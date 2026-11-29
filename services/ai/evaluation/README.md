@@ -72,6 +72,30 @@ Truy vấn M2:
 - Cần M2 xác nhận `specialties` chứa mã hay tên; nếu là tên còn quy tắc dùng mã thì cần bảng ánh xạ có quản lý, không tự đoán.
 - Chưa bổ sung hiển thị danh sách trên giao diện web; đây là tích hợp dữ liệu phía backend chat.
 
+## Từ điển fact dùng chung (Refs #196)
+
+`config/safety_facts.json` chứa từ vựng, không chứa điều kiện chuyển tuyến hoặc
+quyết định duyệt. Từ khóa có dấu và bản bỏ dấu thuộc cùng một mã. Tệp chưa
+được nối vào extractor của chat; phần tích hợp chờ PR #195.
+
+Các fact chưa có từ khóa:
+
+- `sudden_arm_weakness`, `sudden_one_sided_weakness`: bộ ca dùng chung bổ ngữ
+  “đột ngột” cho nhiều vế. Không coi “yếu một tay” hay “yếu nửa người” là bằng
+  chứng về thời điểm khởi phát.
+- `alert`, `normal_breathing`, `explicit_no_acute_symptoms`,
+  `explicit_no_current_symptoms`: cần xác định ngữ cảnh và phạm vi phủ định,
+  hoặc thu thập dưới dạng trường có cấu trúc.
+- `education_only`, `general_hand_hygiene_question`,
+  `general_sleep_hygiene_question`, `preventive_consult_requested`,
+  `routine_checkup_requested`: cần xác định ý định, không chỉ dò chủ đề.
+- `unspecified_pain`: phải xác định thông tin nào thực sự chưa được cung cấp.
+
+Không nhập các ánh xạ từ lexicon nháp mà từ khóa không đủ nghĩa cho mã, ví dụ
+“co giật” không xác nhận co giật nhiều lần, “chảy máu” không xác nhận chảy máu
+nhiều. Trước khi nối vào runtime cần kiểm thử cụm chồng lấn, phủ định và
+triệu chứng của người khác. Test tập từ vựng không thay thế nghiệm thu M-01/M-02.
+
 ## Việc cần duyệt trước khi hoàn tất UC-07
 
 1. Chuyên gia rà soát nhãn từng ca và fact chuẩn hóa, thêm các ca phủ định/ngữ cảnh/mơ hồ khi đánh giá end-to-end.
