@@ -37,7 +37,8 @@ class EvaluateRequest(BaseModel):
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
-    settings = settings or load_settings(read_dotenv(Path(__file__).resolve().parent.parent / ".env"))
+    root = next((p for p in Path(__file__).resolve().parents if (p / "package.json").is_file()), Path.cwd())
+    settings = settings or load_settings(read_dotenv(root / ".env"))
     app = FastAPI(title="health-assistant-ai", version="0.1.0")
 
     @app.middleware("http")
@@ -84,7 +85,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.post("/v1/safety/evaluate", dependencies=[Depends(require_service_key)])
     def evaluate(body: EvaluateRequest):
-        return {"data": safety.evaluate_facts(set(body.facts), body.rules).model_dump()}
+        return {
+            "data": safety.evaluate_facts(
+                set(body.facts), body.rules, settings.safety_care_level_priority
+            ).model_dump()
+        }
 
     @app.post("/v1/chat/answer", dependencies=[Depends(require_service_key)])
     def answer(body: chat.ChatAnswerRequest):
