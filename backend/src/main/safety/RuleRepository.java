@@ -150,6 +150,33 @@ public class RuleRepository {
         .optional();
   }
 
+  /** Called inside the queue transaction so a competing decision cannot change the same rule. */
+  Optional<SafetyRule> lockPendingReview(UUID id) {
+    return jdbc.sql("SELECT " + FIELDS + """
+         FROM safety.rules
+         WHERE id = ? AND review_status = 'PENDING_REVIEW' AND NOT is_synthetic
+         FOR UPDATE
+        """)
+        .param(id)
+        .query(this::map)
+        .optional();
+  }
+
+  void applyReview(UUID id, boolean approved) {
+    int updated = jdbc.sql("""
+        UPDATE safety.rules
+           SET review_status = ?, is_active = ?,
+               source_verified_at = CASE WHEN ? THEN now() ELSE NULL END,
+               updated_at = now()
+         WHERE id = ? AND review_status = 'PENDING_REVIEW' AND NOT is_synthetic
+        """)
+        .params(approved ? "APPROVED" : "RETURNED", approved, approved, id)
+        .update();
+    if (updated != 1) {
+      throw new IllegalStateException("Expected exactly one pending safety rule to update");
+    }
+  }
+
   private SafetyRule map(ResultSet rs, int row) throws SQLException {
     return new SafetyRule(
         rs.getString("id"),

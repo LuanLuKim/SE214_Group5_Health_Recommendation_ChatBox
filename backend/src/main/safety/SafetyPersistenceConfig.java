@@ -8,6 +8,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import integrations.PythonServiceClient;
+import knowledge.review.ReviewSubjectHandler;
 import safety.api.SafetyEvaluator;
 
 /** Database-backed beans exist only with DATA_MODE=postgres. */
@@ -22,6 +23,11 @@ class SafetyPersistenceConfig {
   @Bean
   RuleDraftService ruleDraftService(RuleRepository repository) {
     return new RuleDraftService(repository);
+  }
+
+  @Bean
+  ReviewSubjectHandler ruleReviewHandler(RuleRepository repository) {
+    return new RuleReviewHandler(repository);
   }
 
   @Bean

@@ -20,7 +20,11 @@ Bộ đánh giá Safety Gate thật đặt trong `services/ai` (FastAPI); module
 
 Điểm nạp quy tắc duy nhất cho Safety Gate là `RuleRepository.listEvaluable()` (UC-07): chỉ quy tắc `APPROVED`, đang bật, đã xác minh nguồn và không phải dữ liệu giả lập. Nháp UC-16 không bao giờ tự vào tập này: tạo, sửa, gửi duyệt chỉ đổi sang `DRAFT`/`PENDING_REVIEW`, không đụng `is_active`. Bộ quy tắc mẫu cho test (đủ 5 mức, đủ 5 trạng thái) ở `tests/backend/resources/safety/sample-rules.sql`; seed dev không chứa quy tắc đã duyệt.
 
-Phần M1 của UC-17 (kiểm duyệt đầu vào): cài `knowledge.review.ReviewSubjectHandler` cho `RULE` và chunk M7, cắm vào hàng đợi duyệt chung của M2. Không làm hàng đợi hay màn hình duyệt riêng.
+Phần M1 của UC-17 (#91): `RuleReviewHandler` xử lý `RULE` đang chờ duyệt. Duyệt một quy tắc hợp lệ sẽ ghi mốc xác minh nguồn và bật quy tắc; trả lại cần lý do và giữ quy tắc ngoài tập đánh giá. Không xử lý quy tắc giả lập.
+
+Hàng đợi M2 (#58) phải kiểm tra quyền người duyệt, ghi `knowledge.review_events` và gọi handler trong cùng giao dịch để cả hai thay đổi cùng được lưu hoặc hoàn tác. Handler không tự ghi lịch sử, không cung cấp endpoint và không thay thế kiểm tra quyền. Cần chốt hợp đồng này với M2 trước khi nối vào luồng chung.
+
+Phần chunk M7 chờ schema thật `knowledge.chunks` và giá trị `CHUNK` thống nhất giữa Java và `knowledge.review_events`. Không tạo migration thay M2, không dùng schema thử nghiệm trong runtime và không tạo hàng đợi hay màn hình duyệt riêng.
 
 ## Cách mở rộng
 
