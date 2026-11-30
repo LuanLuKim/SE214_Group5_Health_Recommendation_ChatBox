@@ -80,7 +80,7 @@ public class ChatService {
                   t.setDaemon(true);
                   return t;
                 });
-    this.lexicon = ChatLexicon.loadDefault(json);
+    this.lexicon = ChatLexicon.loadDefault();
   }
 
   public ChatService(

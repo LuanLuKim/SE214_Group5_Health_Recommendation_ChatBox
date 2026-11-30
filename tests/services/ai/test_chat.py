@@ -84,6 +84,17 @@ def test_fact_extraction_uses_m1_vocabulary_and_word_boundaries():
 
     # Whole-word "ho" matches cleanly
     assert "cough" in extract_facts("Tôi bị ho khan nhiều ngày")
+    assert "collapsed" in extract_facts("NGÃ   QUỴ")
+
+
+def test_extract_facts_uses_configured_vocabulary(tmp_path, monkeypatch):
+    vocabulary = tmp_path / "facts.json"
+    vocabulary.write_text(
+        '[{"id":"synthetic_fact","keywords":["synthetic phrase"]}]',
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("SAFETY_FACTS_PATH", str(vocabulary))
+    assert extract_facts("Synthetic   phrase; tôi bị ho") == {"synthetic_fact"}
 
 
 def test_rag_stub_disabled_by_default_and_synthetic_when_enabled():
