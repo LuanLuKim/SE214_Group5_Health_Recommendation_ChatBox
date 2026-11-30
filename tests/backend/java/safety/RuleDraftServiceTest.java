@@ -9,6 +9,7 @@ import java.util.UUID;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import safety.api.CareLevel;
 import shared.domain.ReviewStatus;
@@ -20,8 +21,8 @@ class RuleDraftServiceTest {
   static final RuleDraftInput DRAFT =
       new RuleDraftInput(
           "[TEST] Quy tắc thử nghiệm",
-          new RuleDraftInput.Conditions(List.of("dau_hieu_thu_nghiem"), List.of()),
-          List.of("thoi_diem_bat_dau"),
+          new RuleDraftInput.Conditions(List.of("chest_pain"), List.of()),
+          List.of("severe_breathlessness"),
           CareLevel.INSUFFICIENT_INFO,
           List.of(),
           "Nguồn thử nghiệm",
@@ -56,13 +57,31 @@ class RuleDraftServiceTest {
   }
 
   @Test
+  void rejectsUnknownFactsInEachFactField() {
+    List<String> unknown = List.of("not_in_the_vocabulary");
+    List<RuleDraftInput> invalid = List.of(
+        with(DRAFT.name(), new RuleDraftInput.Conditions(unknown, List.of()), DRAFT.sourceUrl()),
+        with(DRAFT.name(), new RuleDraftInput.Conditions(DRAFT.conditions().all(), unknown), DRAFT.sourceUrl()),
+        new RuleDraftInput(DRAFT.name(), DRAFT.conditions(), unknown, DRAFT.careLevel(),
+            DRAFT.specialtyIds(), DRAFT.sourceName(), DRAFT.sourceUrl()));
+    for (RuleDraftInput input : invalid) {
+      assertThatThrownBy(() -> service.create(input))
+          .isInstanceOfSatisfying(ApiException.class, error -> {
+            assertThat(error.status()).isEqualTo(HttpStatus.BAD_REQUEST);
+            assertThat(error.code()).isEqualTo("UNKNOWN_SAFETY_FACT");
+          });
+    }
+    assertThat(service.list()).isEmpty();
+  }
+
+  @Test
   void draftCanBeCreatedListedReadAndEditedWithoutBecomingActive() {
     SafetyRule created = service.create(DRAFT);
     assertThat(created.reviewStatus()).isEqualTo(ReviewStatus.DRAFT);
     assertThat(created.isSynthetic()).isFalse();
     assertThat(created.name()).isEqualTo(DRAFT.name());
     assertThat(created.conditions()).isEqualTo(DRAFT.conditions());
-    assertThat(created.requiredFields()).containsExactly("thoi_diem_bat_dau");
+    assertThat(created.requiredFields()).containsExactly("severe_breathlessness");
     assertThat(service.list()).hasSize(1);
     UUID id = UUID.fromString(created.id());
     assertThat(service.get(id)).get().extracting(SafetyRule::sourceName).isEqualTo("Nguồn thử nghiệm");
