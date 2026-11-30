@@ -1,9 +1,5 @@
 package chat;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import java.io.IOException;
-import java.io.InputStream;
 import java.text.Normalizer;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -11,13 +7,10 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
+import safety.api.SafetyFacts;
 
-/**
- * Loads the M1-aligned Vietnamese symptom vocabulary from {@code /chat/chat_lexicon.json} and
- * extracts explicit symptom tokens using Unicode-aware word boundaries.
- */
+/** Extracts shared M1 fact IDs using Unicode-aware word boundaries. */
 final class ChatLexicon {
-  private static final String RESOURCE_PATH = "/chat/chat_lexicon.json";
 
   private final Map<Pattern, String> compiledKeywords;
 
@@ -25,30 +18,14 @@ final class ChatLexicon {
     this.compiledKeywords = compiledKeywords;
   }
 
-  static ChatLexicon loadDefault(ObjectMapper json) {
-    try (InputStream in = ChatLexicon.class.getResourceAsStream(RESOURCE_PATH)) {
-      if (in == null) {
-        throw new IllegalStateException("Missing chat lexicon resource: " + RESOURCE_PATH);
-      }
-      JsonNode root = json.readTree(in);
-      JsonNode symptoms = root.path("symptom_keywords");
-      Map<Pattern, String> compiled = new LinkedHashMap<>();
-      symptoms
-          .fields()
-          .forEachRemaining(
-              entry -> {
-                String keyword = normalize(entry.getKey()).toLowerCase(Locale.ROOT);
-                String token = entry.getValue().asText("").trim();
-                if (!keyword.isEmpty() && !token.isEmpty()) {
-                  Pattern pattern =
-                      Pattern.compile("(?<![\\p{L}\\p{N}_])" + Pattern.quote(keyword) + "(?![\\p{L}\\p{N}_])");
-                  compiled.put(pattern, token);
-                }
-              });
-      return new ChatLexicon(compiled);
-    } catch (IOException ex) {
-      throw new IllegalStateException("Failed to load chat lexicon resource", ex);
-    }
+  static ChatLexicon loadDefault() {
+    Map<Pattern, String> compiled = new LinkedHashMap<>();
+    SafetyFacts.configured().keywords().forEach((keyword, id) -> {
+      Pattern pattern =
+          Pattern.compile("(?<![\\p{L}\\p{N}_])" + Pattern.quote(keyword) + "(?![\\p{L}\\p{N}_])");
+      compiled.put(pattern, id);
+    });
+    return new ChatLexicon(compiled);
   }
 
   static String normalize(String text) {
@@ -56,7 +33,7 @@ final class ChatLexicon {
       return "";
     }
     String nfc = Normalizer.normalize(text.trim(), Normalizer.Form.NFC);
-    return nfc.replaceAll("\\s+", " ");
+    return nfc.replaceAll("(?U)\\s+", " ").strip();
   }
 
   Set<String> extractFacts(String normalizedText) {

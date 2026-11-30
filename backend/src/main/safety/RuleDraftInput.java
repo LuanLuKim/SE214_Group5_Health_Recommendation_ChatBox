@@ -4,6 +4,7 @@ import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 import safety.api.CareLevel;
+import safety.api.SafetyFacts;
 import shared.web.ApiException;
 
 /**
@@ -21,7 +22,7 @@ public record RuleDraftInput(
 
   public record Conditions(List<String> all, List<String> any) {}
 
-  /** Returns a trimmed copy, or throws 400 INVALID_RULE_DRAFT without echoing the input. */
+  /** Returns a trimmed copy, or throws a 400 validation error without echoing the input. */
   public RuleDraftInput validated() {
     String cleanName = text(name, 200);
     if (conditions == null) throw invalid();
@@ -33,6 +34,12 @@ public record RuleDraftInput(
     String cleanSourceName = text(sourceName, 200);
     String url = sourceUrl == null ? null : sourceUrl.trim();
     if (!isHttpUrlWithoutCredentials(url)) throw invalid();
+    SafetyFacts facts = SafetyFacts.configured();
+    if (!all.stream().allMatch(facts::contains)
+        || !any.stream().allMatch(facts::contains)
+        || !required.stream().allMatch(facts::contains)) {
+      throw ApiException.invalid("UNKNOWN_SAFETY_FACT", "Quy tắc chứa mã fact không có trong từ điển.");
+    }
     return new RuleDraftInput(
         cleanName, new Conditions(all, any), required, careLevel, specialties, cleanSourceName, url);
   }

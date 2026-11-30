@@ -341,9 +341,10 @@ class ChatServiceTest {
 
   @Test
   void lexiconUsesUnicodeWordBoundariesWithoutSubstringFalsePositives() {
-    ChatLexicon lexicon = ChatLexicon.loadDefault(new ObjectMapper());
+    ChatLexicon lexicon = ChatLexicon.loadDefault();
     assertThat(lexicon.extractFacts("Xin cho tôi hỏi nhỏ về họ hàng")).doesNotContain("cough");
     assertThat(lexicon.extractFacts("Tôi bị ho khan")).contains("cough");
+    assertThat(lexicon.extractFacts("NGÃ   QUỴ")).contains("collapsed");
   }
 
   @Test
