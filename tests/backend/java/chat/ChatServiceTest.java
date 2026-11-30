@@ -8,6 +8,8 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
@@ -22,6 +24,10 @@ import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import accounts.api.ConsentQuery;
 import integrations.PythonServiceClient;
@@ -58,6 +64,74 @@ class ChatServiceTest {
     chatService =
         new ChatService(
             repository, aiClient, safetyEvaluatorProvider, new ObjectMapper(), consentQueryProvider);
+  }
+
+  @Test
+  void safetyEventPrecedesUnavailableAnswerServiceError() throws Exception {
+    when(safetyEvaluator.evaluateFacts(any(), any())).thenReturn(emergencyDecision());
+    List<com.fasterxml.jackson.databind.JsonNode> events = streamEvents();
+    assertThat(events.stream().map(event -> event.path("type").asText()).toList())
+        .containsExactly("safety", "error", "done");
+    assertThat(events.getFirst().path("data").path("careLevel").asText()).isEqualTo("EMERGENCY_NOW");
+    assertThat(events.get(1).path("data").path("code").asText()).isEqualTo("AI_SERVICE_UNAVAILABLE");
+  }
+
+  @Test
+  void safetyEventUsesM1DecisionAndFacilitiesNotDownstreamEcho() throws Exception {
+    when(aiClient.configured()).thenReturn(true);
+    when(safetyEvaluator.evaluateFacts(any(), any())).thenReturn(emergencyDecision());
+    KnowledgeSearch knowledge = mock(KnowledgeSearch.class);
+    when(knowledge.dataStatus()).thenReturn("DATABASE_RESULTS");
+    when(knowledge.facilitiesBySpecialties(List.of("cardiology"))).thenReturn(List.of(
+        new FacilitySummary("fac-1", "[TEST] Bệnh viện", List.of("cardiology"), "TP.HCM",
+            "Địa chỉ mẫu", "https://example.invalid/fac",
+            new SourceReference("src", "[TEST] Nguồn", "https://example.invalid/fac",
+                "2026-11-01T00:00:00Z"))));
+    chatService.setKnowledgeSearch(knowledge);
+    doAnswer(invocation -> {
+      PythonServiceClient.StreamConsumer consumer = invocation.getArgument(2);
+      consumer.onLine("data: {\"type\":\"safety\",\"data\":{\"status\":\"UNAVAILABLE\"}}");
+      consumer.onLine("data: {\"type\":\"done\",\"data\":{\"status\":\"COMPLETED\"}}");
+      return null;
+    }).when(aiClient).postStream(eq("/v1/chat/answer"), any(), any());
+
+    List<com.fasterxml.jackson.databind.JsonNode> events = streamEvents();
+    assertThat(events.stream().map(event -> event.path("type").asText()).toList())
+        .containsExactly("safety", "done");
+    var safety = events.getFirst().path("data");
+    assertThat(safety.path("careLevel").asText()).isEqualTo("EMERGENCY_NOW");
+    assertThat(safety.path("facilities").path(0).path("id").asText()).isEqualTo("fac-1");
+  }
+
+  private static SafetyDecision emergencyDecision() {
+    return new SafetyDecision(SafetyDecision.Status.EVALUATED, CareLevel.EMERGENCY_NOW,
+        List.of("rule-1"), List.of(), List.of("cardiology"), List.of());
+  }
+
+  private List<com.fasterxml.jackson.databind.JsonNode> streamEvents() throws Exception {
+    var mvc = MockMvcBuilders.standaloneSetup(new StreamFixture(chatService)).build();
+    MvcResult result = mvc.perform(get("/test/chat-stream")).andReturn();
+    String body = mvc.perform(asyncDispatch(result)).andReturn().getResponse().getContentAsString();
+    var events = new java.util.ArrayList<com.fasterxml.jackson.databind.JsonNode>();
+    ObjectMapper mapper = new ObjectMapper();
+    for (String line : body.lines().toList()) {
+      if (line.startsWith("data:")) events.add(mapper.readTree(line.substring(5)));
+    }
+    return events;
+  }
+
+  @RestController
+  static class StreamFixture {
+    private final ChatService service;
+
+    StreamFixture(ChatService service) {
+      this.service = service;
+    }
+
+    @GetMapping(value = "/test/chat-stream", produces = "text/event-stream")
+    public SseEmitter stream() {
+      return service.send(UUID.randomUUID(), new SendMessageRequest(null, "Tin nhắn kiểm thử", List.of()));
+    }
   }
 
   @Test
@@ -267,9 +341,10 @@ class ChatServiceTest {
 
   @Test
   void lexiconUsesUnicodeWordBoundariesWithoutSubstringFalsePositives() {
-    ChatLexicon lexicon = ChatLexicon.loadDefault(new ObjectMapper());
+    ChatLexicon lexicon = ChatLexicon.loadDefault();
     assertThat(lexicon.extractFacts("Xin cho tôi hỏi nhỏ về họ hàng")).doesNotContain("cough");
     assertThat(lexicon.extractFacts("Tôi bị ho khan")).contains("cough");
+    assertThat(lexicon.extractFacts("NGÃ   QUỴ")).contains("collapsed");
   }
 
   @Test

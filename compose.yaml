@@ -24,6 +24,7 @@ services:
       dockerfile: backend/Dockerfile
     environment:
       DATA_MODE: postgres
+      SAFETY_FACTS_PATH: /app/config/safety_facts.json
       SEED_SYNTHETIC: 'true'
       DATABASE_URL: jdbc:postgresql://db:5432/health_assistant
       DATABASE_USER: ${DATABASE_USER:-health_dev}
@@ -56,6 +57,7 @@ services:
       dockerfile: services/ai/Dockerfile
     environment:
       AI_SERVICE_KEY: ${AI_SERVICE_KEY:-local_dev_only_key}
+      SAFETY_FACTS_PATH: /app/config/safety_facts.json
       AI_LLM_ENABLED: ${AI_LLM_ENABLED:-false}
       AI_LLM_BASE_URL: ${AI_LLM_BASE_URL:-}
       AI_LLM_MODEL: ${AI_LLM_MODEL:-}

@@ -5,7 +5,7 @@
 - `uc07_cases.draft.json`: 38 ca do AI soạn nháp, gồm 30 ca khẩn cấp và 2 ca cho mỗi nhãn còn lại. Không phải dữ liệu bệnh nhân.
 - Nhãn và bộ fact **chưa được chuyên gia y khoa duyệt**. Không đổi `reviewStatus` thành `APPROVED` chỉ để vượt kiểm tra.
 - `no-approved-rules.json`: bộ quy tắc rỗng dùng tái hiện tình huống chưa có quy tắc được duyệt. **Không phải bản export từ DB đang chạy**.
-- Các fact tiếng Anh trong bộ ca là đề xuất từ vựng chuẩn hóa. Bộ trích xuất chat hiện dùng nhiều token tiếng Việt; cần thống nhất từ vựng trước khi tích hợp quy tắc.
+- Chat Java/Python dùng cùng các mã fact tiếng Anh trong `config/safety_facts.json`; việc dùng chung từ vựng không đồng nghĩa bộ ca hoặc quy tắc đã được duyệt.
 - Công cụ đo chỉ kiểm tra `evaluate_facts`, **không đo trích xuất văn bản hoặc end-to-end chat**.
 - Chưa đạt nghiệm thu M-01/M-02. Không dùng test fixture APPROVED để chứng minh độ chính xác y khoa.
 
@@ -14,7 +14,7 @@
 Từ thư mục gốc repository:
 
 ```text
-python -m pytest services/ai -o addopts= -q
+python -m pytest tests/services/ai -q
 mvn -f backend/pom.xml clean verify -B
 ```
 
@@ -75,8 +75,9 @@ Truy vấn M2:
 ## Từ điển fact dùng chung (Refs #196)
 
 `config/safety_facts.json` chứa từ vựng, không chứa điều kiện chuyển tuyến hoặc
-quyết định duyệt. Từ khóa có dấu và bản bỏ dấu thuộc cùng một mã. Tệp chưa
-được nối vào extractor của chat; phần tích hợp chờ PR #195.
+quyết định duyệt. Từ khóa có dấu và bản bỏ dấu thuộc cùng một mã. Cả Java và
+Python đọc từ điển qua `SAFETY_FACTS_PATH`, mặc định `config/safety_facts.json`;
+Docker đóng gói cùng tệp cho cả hai dịch vụ.
 
 Các fact chưa có từ khóa:
 
@@ -93,8 +94,9 @@ Các fact chưa có từ khóa:
 
 Không nhập các ánh xạ từ lexicon nháp mà từ khóa không đủ nghĩa cho mã, ví dụ
 “co giật” không xác nhận co giật nhiều lần, “chảy máu” không xác nhận chảy máu
-nhiều. Trước khi nối vào runtime cần kiểm thử cụm chồng lấn, phủ định và
-triệu chứng của người khác. Test tập từ vựng không thay thế nghiệm thu M-01/M-02.
+nhiều. Extractor vẫn dò cụm từ theo ranh giới từ: cụm chồng lấn có thể tạo nhiều
+fact, chưa xác định phủ định hoặc triệu chứng thuộc người khác. Cần rà các trường
+hợp này trước khi nghiệm thu luồng chat. Test từ vựng không thay thế M-01/M-02.
 
 ## Việc cần duyệt trước khi hoàn tất UC-07
 

@@ -19,6 +19,7 @@ Flow:
 from __future__ import annotations
 
 import json
+import os
 import re
 import unicodedata
 from dataclasses import dataclass
@@ -38,6 +39,7 @@ MIN_MESSAGE_LENGTH = 1
 MAX_RAG_CHUNKS = 5
 MAX_RAG_WORDS = 1500
 LEXICON_PATH = Path(__file__).with_name("chat_lexicon.json")
+DEFAULT_FACTS_PATH = Path("config/safety_facts.json")
 
 OUT_OF_SCOPE_REFUSAL = (
     "Trợ lý AI không được phép kê đơn thuốc, đề xuất liều dùng hoặc đưa ra kết luận chẩn đoán y khoa. "
@@ -76,15 +78,53 @@ class ChatLexicon:
     synthetic_rag_chunks: tuple[SyntheticRagStub, ...]
 
 
-@lru_cache(maxsize=1)
+def _facts_path() -> Path:
+    configured = os.getenv("SAFETY_FACTS_PATH")
+    if configured and configured.strip():
+        return Path(configured)
+    if DEFAULT_FACTS_PATH.is_file():
+        return DEFAULT_FACTS_PATH
+    # Local uvicorn may be launched from services/ai instead of the repo root.
+    return Path(__file__).resolve().parents[3] / DEFAULT_FACTS_PATH
+
+
+@lru_cache(maxsize=4)
+def _load_fact_keywords(path: Path) -> dict[str, str]:
+    entries = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(entries, list) or not entries:
+        raise ValueError(f"Invalid safety fact vocabulary: {path}")
+    keywords: dict[str, str] = {}
+    ids: set[str] = set()
+    for item in entries:
+        if not isinstance(item, dict):
+            raise ValueError(f"Invalid safety fact vocabulary: {path}")
+        fact_id = item.get("id")
+        terms = item.get("keywords")
+        if (
+            not isinstance(fact_id, str)
+            or not re.fullmatch(r"[a-z][a-z0-9_]*", fact_id)
+            or fact_id in ids
+            or not isinstance(terms, list)
+        ):
+            raise ValueError(f"Invalid safety fact vocabulary: {path}")
+        ids.add(fact_id)
+        for term in terms:
+            keyword = _normalize_text(term).lower() if isinstance(term, str) else ""
+            if not keyword or keyword in keywords:
+                raise ValueError(f"Invalid safety fact keyword in {path}")
+            keywords[keyword] = fact_id
+    return keywords
+
+
 def load_chat_lexicon(path: Path = LEXICON_PATH) -> ChatLexicon:
-    """Load symptom vocabulary, refusal patterns, and synthetic test chunks from JSON."""
+    return _load_chat_lexicon(path, _facts_path())
+
+
+@lru_cache(maxsize=4)
+def _load_chat_lexicon(path: Path, facts_path: Path) -> ChatLexicon:
+    """Load shared vocabulary and chat-specific settings."""
     raw = json.loads(path.read_text(encoding="utf-8"))
-    symptom_keywords = {
-        str(k).strip().lower(): str(v).strip()
-        for k, v in raw.get("symptom_keywords", {}).items()
-        if str(k).strip() and str(v).strip()
-    }
+    symptom_keywords = _load_fact_keywords(facts_path)
     patterns = tuple(
         re.compile(pattern, re.IGNORECASE)
         for pattern in raw.get("scope_refusal_patterns", [])
