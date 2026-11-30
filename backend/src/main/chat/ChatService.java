@@ -117,14 +117,6 @@ public class ChatService {
 
     SseEmitter emitter = new SseEmitter(SSE_TIMEOUT_MS);
 
-    if (!ai.configured()) {
-      sendSseErrorAndComplete(
-          emitter,
-          "AI_SERVICE_UNAVAILABLE",
-          "Dịch vụ AI chưa được cấu hình.");
-      return emitter;
-    }
-
     String normalizedText = ChatLexicon.normalize(text);
     Set<String> observedFacts = new LinkedHashSet<>(lexicon.extractFacts(normalizedText));
     if (request.facts() != null) {
@@ -137,6 +129,24 @@ public class ChatService {
 
     SafetyDecision safetyDecision = evaluateSafety(normalizedText, observedFacts);
     List<FacilitySummary> facilities = resolveFacilities(safetyDecision);
+    try {
+      ObjectNode data = json.valueToTree(safetyDecision);
+      data.set("facilities", json.valueToTree(facilities));
+      ObjectNode event = json.createObjectNode().put("type", "safety");
+      event.set("data", data);
+      emitter.send(SseEmitter.event().data(json.writeValueAsString(event)));
+    } catch (IOException | IllegalStateException ex) {
+      emitter.completeWithError(ex);
+      return emitter;
+    }
+
+    if (!ai.configured()) {
+      sendSseErrorAndComplete(
+          emitter,
+          "AI_SERVICE_UNAVAILABLE",
+          "Dịch vụ AI chưa được cấu hình.");
+      return emitter;
+    }
 
     Map<String, Object> payload = new HashMap<>();
     payload.put("session_id", session.id().toString());
@@ -151,7 +161,7 @@ public class ChatService {
 
     try {
       streamExecutor.execute(
-          () -> streamFromAi(emitter, session.id(), payload, facilities, clientDisconnected));
+          () -> streamFromAi(emitter, session.id(), payload, clientDisconnected));
     } catch (RejectedExecutionException ex) {
       log.warn("Chat stream executor queue full for session {}", session.id(), ex);
       sendSseErrorAndComplete(
@@ -167,7 +177,6 @@ public class ChatService {
       SseEmitter emitter,
       UUID sessionId,
       Map<String, Object> payload,
-      List<FacilitySummary> facilities,
       AtomicBoolean clientDisconnected) {
     StringBuilder assistantResponse = new StringBuilder();
     try {
@@ -183,13 +192,9 @@ public class ChatService {
             }
             String jsonStr = line.substring(6).trim();
             JsonNode eventNode = json.readTree(jsonStr);
-            if ("safety".equals(eventNode.path("type").asText())
-                && eventNode.path("data") instanceof ObjectNode data) {
-              boolean evaluated =
-                  "EVALUATED".equals(data.path("status").asText())
-                      && !data.path("careLevel").isNull()
-                      && !"INSUFFICIENT_INFO".equals(data.path("careLevel").asText());
-              data.set("facilities", json.valueToTree(evaluated ? facilities : List.of()));
+            // M1 in Java owns the decision; the downstream service only consumes it.
+            if ("safety".equals(eventNode.path("type").asText())) {
+              return;
             }
             try {
               emitter.send(SseEmitter.event().data(json.writeValueAsString(eventNode)));
@@ -239,7 +244,6 @@ public class ChatService {
 
   private List<FacilitySummary> resolveFacilities(SafetyDecision decision) {
     if (knowledge == null
-        || !"DATABASE_RESULTS".equals(knowledge.dataStatus())
         || decision.status() != SafetyDecision.Status.EVALUATED
         || decision.careLevel() == null
         || decision.careLevel() == CareLevel.INSUFFICIENT_INFO
@@ -248,6 +252,7 @@ public class ChatService {
       return List.of();
     }
     try {
+      if (!"DATABASE_RESULTS".equals(knowledge.dataStatus())) return List.of();
       return knowledge.facilitiesBySpecialties(decision.specialtyIds());
     } catch (Exception ex) {
       log.warn("Failed to look up verified facilities; continuing without facilities", ex);
