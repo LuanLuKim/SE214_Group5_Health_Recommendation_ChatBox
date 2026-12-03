@@ -99,6 +99,11 @@ app:
       ended-plan-completions: ${LIFESTYLE_RETENTION_ENDED_PLAN_COMPLETIONS:P365D}
       paused-reminders: ${LIFESTYLE_RETENTION_PAUSED_REMINDERS:P90D}
       batch-size: ${LIFESTYLE_RETENTION_BATCH_SIZE:1000}
+  chat:
+    rag:
+      # Số chunk tối đa chat (M4) lấy từ KnowledgeRetriever (M2) và gửi sang dịch vụ AI. Tối đa 20 (giới hạn
+      # của dịch vụ AI); 0 là không gửi. Dịch vụ AI vẫn tự cắt theo ngân sách ngữ cảnh của nó.
+      max-chunks: ${CHAT_RAG_MAX_CHUNKS:5}
   # SCRUM-48: nạp bài và chunk của M7 vào knowledge.* một lần lúc khởi động (chỉ DATA_MODE=postgres).
   # Mọi dòng nạp vào đều DRAFT, rag_eligible = false; chỉ UC-17 duyệt. Chạy lại với cùng file không đổi gì.
   knowledge:
