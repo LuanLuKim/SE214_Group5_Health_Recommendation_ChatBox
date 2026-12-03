@@ -27,6 +27,14 @@ enum TranslationStatus {
   }
 
   /**
+   * Whether a chunk with this status may stay in RAG: {@code auto_verified}, {@code reviewer_corrected} or not
+   * translated (null). {@code pending} and {@code flagged} are never served.
+   */
+  static boolean servable(TranslationStatus status) {
+    return status == null || status == AUTO_VERIFIED || status == REVIEWER_CORRECTED;
+  }
+
+  /**
    * {@code translation_metadata} of a chunks_vi.jsonl row; null for a chunk not translated.
    *
    * @param textSha256 SHA-256 of the Vietnamese text being loaded
