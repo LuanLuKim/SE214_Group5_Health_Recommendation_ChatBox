@@ -227,18 +227,36 @@ class KnowledgeIngestTest {
     approve();
 
     run();
+    // FLAGGED is approved but stays off: its translation did not pass
     assertThat(count("SELECT count(*) FROM knowledge.chunks WHERE review_status = 'APPROVED' AND rag_eligible"))
-        .isEqualTo(4);
+        .isEqualTo(3);
+    assertThat(reviewState(FLAGGED)).isEqualTo("APPROVED/false");
 
     chunks.get(0).put("text_vi", "[TEST] Bôi kem dưỡng ẩm hai lần mỗi ngày.");
-    chunks.get(1).putArray("scope_tags").add("emergency");
+    chunks.get(2).putArray("scope_tags").add("emergency");
     KnowledgeIngest.Report report = run();
 
     assertThat(report.chunks()).containsEntry(Outcome.UPDATED, 2);
-    assertThat(jdbc.sql("SELECT review_status || '/' || rag_eligible FROM knowledge.chunks WHERE id = ?")
-        .param(VERIFIED).query(String.class).single()).isEqualTo("DRAFT/false");
-    assertThat(jdbc.sql("SELECT review_status || '/' || rag_eligible FROM knowledge.chunks WHERE id = ?")
-        .param(FLAGGED).query(String.class).single()).isEqualTo("APPROVED/true");
+    assertThat(reviewState(VERIFIED)).isEqualTo("DRAFT/false");
+    assertThat(reviewState(CORRECTED)).isEqualTo("APPROVED/true");
+  }
+
+  @Test
+  void aChunkWhoseTranslationNoLongerPassesIsSwitchedOffAndTheLoaderNeverSwitchesItBackOn() throws IOException {
+    run();
+    approve();
+    assertThat(reviewState(VERIFIED)).isEqualTo("APPROVED/true");
+
+    // same text, but the gate now leaves a warning on it
+    chunks.get(0).set("translation_metadata", meta("auto_verified_with_warnings", true, 0));
+    run();
+    assertThat(status(VERIFIED)).isEqualTo("flagged");
+    assertThat(reviewState(VERIFIED)).isEqualTo("APPROVED/false");
+
+    chunks.get(0).set("translation_metadata", meta("auto_verified", false, 0));
+    run();
+    assertThat(status(VERIFIED)).isEqualTo("auto_verified");
+    assertThat(reviewState(VERIFIED)).isEqualTo("APPROVED/false");
   }
 
   @Test
@@ -365,10 +383,19 @@ class KnowledgeIngestTest {
     return id;
   }
 
+  /** Approves the article and every chunk the way UC-17 does: only a chunk whose translation passed is switched on. */
   void approve() {
     jdbc.sql("UPDATE knowledge.articles SET review_status = 'APPROVED', verified_at = now() WHERE id = ?")
         .param(ARTICLE).update();
-    jdbc.sql("UPDATE knowledge.chunks SET review_status = 'APPROVED', rag_eligible = true").update();
+    jdbc.sql("""
+        UPDATE knowledge.chunks SET review_status = 'APPROVED',
+          rag_eligible = (translation_status IS NULL OR translation_status IN ('auto_verified', 'reviewer_corrected'))
+        """).update();
+  }
+
+  String reviewState(UUID chunk) {
+    return jdbc.sql("SELECT review_status || '/' || rag_eligible FROM knowledge.chunks WHERE id = ?").param(chunk)
+        .query(String.class).single();
   }
 
   ObjectNode article(UUID id, String corpus, String title, String content) {

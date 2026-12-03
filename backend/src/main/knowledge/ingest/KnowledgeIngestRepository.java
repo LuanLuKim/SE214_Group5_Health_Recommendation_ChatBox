@@ -11,7 +11,9 @@ import knowledge.ingest.IngestSource.ReviewDecision;
 /**
  * SQL of the loader. Values are always bound. Rows land as DRAFT with rag_eligible = false; a row whose
  * text did not change keeps the review decision it has, and a row whose text changed goes back to DRAFT
- * (the old approval does not cover the new text). Articles written by a person (UC-15) are never touched.
+ * (the old approval does not cover the new text). A chunk whose translation no longer passes the gate is
+ * switched off but keeps its decision; the loader never switches a chunk on. Articles written by a person
+ * (UC-15) are never touched.
  */
 class KnowledgeIngestRepository {
   enum Outcome { INSERTED, UPDATED, UNCHANGED }
@@ -67,6 +69,7 @@ class KnowledgeIngestRepository {
               review_status = CASE WHEN t.text_sha256 = EXCLUDED.text_sha256 AND t.review_status <> 'RETIRED'
                                    THEN t.review_status ELSE 'DRAFT' END,
               rag_eligible = CASE WHEN t.text_sha256 = EXCLUDED.text_sha256 AND t.review_status <> 'RETIRED'
+                                       AND ?
                                   THEN t.rag_eligible ELSE false END
             WHERE t.review_status = 'RETIRED'
               OR (t.article_id, t.chunk_key, t.heading, t.heading_path, t.text_sha256, t.original_text, t.language,
@@ -83,7 +86,8 @@ class KnowledgeIngestRepository {
             c.id(), c.articleId(), c.chunkKey(), c.heading(), c.headingPath().toArray(String[]::new), c.text(),
             c.originalText(), c.language(), c.wordCount(), c.textSha256(), c.scopeTags().toArray(String[]::new),
             c.ruleTags().toArray(String[]::new), c.sourceUrl(), c.fetchedAt(), c.normalizerVersion(),
-            c.translationModel(), c.translationStatus() == null ? null : c.translationStatus().value())
+            c.translationModel(), c.translationStatus() == null ? null : c.translationStatus().value(),
+            TranslationStatus.servable(c.translationStatus()))
         .query(Boolean.class)
         .optional()
         .orElse(null));

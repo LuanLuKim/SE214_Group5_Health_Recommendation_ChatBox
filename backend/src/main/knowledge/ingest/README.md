@@ -23,6 +23,7 @@ Phụ trách: M7 (LuanLu). Bảng `knowledge.chunks` và hàng đợi duyệt th
   - Dòng quay về `DRAFT`. Chunk về `rag_eligible = false`; bài bị xóa `verified_at` và thông tin gửi duyệt, `revision` tăng 1.
   - Lý do: quyết định duyệt cũ không áp dụng cho văn bản mới.
   - Chỉ đổi nhãn hoặc metadata thì vẫn giữ quyết định duyệt.
+- Văn bản không đổi nhưng `translation_status` chuyển sang `pending` hoặc `flagged`: giữ quyết định duyệt, chunk về `rag_eligible = false`. Loader chỉ tắt, không bao giờ bật chunk; khi bản dịch đạt lại, chunk chỉ được bật lại qua UC-17 (`ChunkReviewHandler.articleReviewed`, PR #202).
 - Chunk của một bài đã nạp nhưng không còn trong file thì chuyển `RETIRED`:
   - Thường gặp khi văn bản nguồn đổi, vì id chunk sinh từ nội dung.
   - Dòng được giữ lại để lưu lịch sử duyệt.
