@@ -13,6 +13,8 @@ import knowledge.review.ReviewDecision;
 import knowledge.review.ReviewSubjectType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.support.JdbcTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -81,6 +83,19 @@ class RuleReviewHandlerTest {
 
     assertThatThrownBy(() -> apply(invalid, APPROVED, null)).isInstanceOf(ApiException.class);
     assertThatThrownBy(() -> apply(synthetic, APPROVED, null)).isInstanceOf(ApiException.class);
+    assertThat(repository.listEvaluable()).isEmpty();
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"DRAFT", "RETURNED", "RETIRED"})
+  void ruleThatIsNotPendingCannotBeActivated(String status) {
+    UUID id = pendingRule();
+    jdbc.sql("UPDATE safety.rules SET review_status = ? WHERE id = ?").params(status, id).update();
+
+    assertThatThrownBy(() -> apply(id, APPROVED, null))
+        .isInstanceOfSatisfying(ApiException.class,
+            error -> assertThat(error.code()).isEqualTo("NOT_FOUND"));
+    assertThat(repository.get(id).orElseThrow().reviewStatus()).isEqualTo(ReviewStatus.valueOf(status));
     assertThat(repository.listEvaluable()).isEmpty();
   }
 
