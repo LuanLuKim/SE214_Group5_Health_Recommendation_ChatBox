@@ -151,6 +151,10 @@ Response trả cả trường nội dung lẫn `id`, `reviewStatus`, `verifiedAt
 
 Dữ liệu crawler của M7 (`db_row`, snake_case) không phải body API: các cột mới có giá trị mặc định nên lệnh nạp hiện có vẫn chạy, bài nạp vào là `DRAFT`, `createdBy = null`, không có ngày xác minh (`fetched_at` không phải ngày xác minh). M6 đọc mẫu `APPROVED` trực tiếp từ `lifestyle.templates` như trước.
 
+### M2 – UC-17 Contract kiểm duyệt (phase 1 của #58)
+
+Contract hàng đợi, quyết định duyệt, phản hồi ẩn danh và kiểm định thủ công agent được mô tả trong [UC17_REVIEW_CONTRACT.md](UC17_REVIEW_CONTRACT.md). Kiểu dùng chung ở `packages/contracts/src/knowledge-review.ts`, DTO Java ở `knowledge.review.ReviewContracts`; migration V024_1 chuẩn bị lưu version của quyết định và bản ghi kiểm định. Đây là contract cho các phase sau: bốn route review/feedback hiện có vẫn trả `501 NOT_IMPLEMENTED` sau guard; chưa có endpoint nghiệp vụ hay giao diện mới trong phase 1.
+
 ### M3 – UC-04 Quản lý hồ sơ sức khỏe
 
 | Route                  | Hành vi                                                                                                                                                                                 |
