@@ -48,6 +48,8 @@ Hai trường hợp không qua khuôn lỗi trên vì bị chặn trước khi v
 
 Khi tìm bài viết, `topic` khớp toàn bộ tên chủ đề và không phân biệt hoa thường. `limit` từ 1 đến 20, mặc định 20. `offset` tính từ 0, mặc định 0. `meta.total` là số bài khớp bộ lọc trước khi phân trang. `meta.totalPages` bằng 0 nếu không có bài khớp. Danh sách chỉ trả tóm tắt và metadata. API chi tiết trả 404 cho ID không hợp lệ, bài không tồn tại hoặc bài chưa đủ điều kiện công bố.
 
+Giao diện UC-10 hiển thị trường `content` theo Markdown cơ bản (tiêu đề, đoạn văn, danh sách, nhấn mạnh và liên kết). Văn bản thuần vẫn hiển thị được và giữ xuống dòng; JSON API tiếp tục dùng chuỗi `content`, không đổi schema. HTML thô trong nội dung được bỏ qua, không thực thi. Tiêu đề Markdown cấp 1 được hiển thị ở cấp 2 để tiêu đề trang là `h1` duy nhất. Nguồn, ngày cập nhật và ngày xác minh lấy từ các trường API tương ứng, không suy ra từ nội dung Markdown.
+
 ### Tra cứu cơ sở y tế (UC-11)
 
 `GET /api/v1/knowledge/facilities` nhận ba tham số tùy chọn:

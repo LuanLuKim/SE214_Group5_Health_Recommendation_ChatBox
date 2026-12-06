@@ -1,6 +1,7 @@
 import type { Dispatch } from 'react';
 import type { ArticleListAction, ArticleListState } from './article-list-state';
 import { articlePagination } from './article-list-state';
+import { articleHref } from './navigation';
 
 const bookIcon = new URL('./assets/book.svg', import.meta.url).href;
 
@@ -18,9 +19,9 @@ const dateFormat = new Intl.DateTimeFormat('vi-VN', {
   year: 'numeric',
 });
 
-export function articleDate(value: string) {
+export function articleDate(value: string, fallback = 'Chưa có ngày cập nhật') {
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? 'Chưa có ngày cập nhật' : dateFormat.format(date);
+  return Number.isNaN(date.getTime()) ? fallback : dateFormat.format(date);
 }
 
 interface ArticleListProps {
@@ -78,7 +79,11 @@ export function ArticleList({ state, dispatch }: ArticleListProps) {
           <ul className="knowledge-articles">
             {state.articles.map((article) => (
               <li key={article.id}>
-                <article className="knowledge-article">
+                <a
+                  className="knowledge-article"
+                  href={articleHref(article.id)}
+                  aria-label={`Đọc bài viết: ${article.title}`}
+                >
                   <BookIcon />
                   <div className="knowledge-article-info">
                     <h3>{article.title}</h3>
@@ -89,7 +94,7 @@ export function ArticleList({ state, dispatch }: ArticleListProps) {
                     </p>
                   </div>
                   <span className="knowledge-read-more">Đọc bài viết →</span>
-                </article>
+                </a>
               </li>
             ))}
           </ul>

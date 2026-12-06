@@ -186,4 +186,40 @@ test('article cards render API source, Vietnamese date and escaped external text
   assert.ok(!markup.includes('<script>'));
   assert.ok(markup.includes('Trang 2 / 3'));
   assert.ok(markup.includes('41 bài viết'));
+  assert.ok(markup.includes(`href="#knowledge?article=${article.id}"`));
+});
+
+test('a disappearing last page returns to a valid offset while keeping filters', () => {
+  const selected = {
+    ...ready(),
+    filters: { q: 'kiểm thử', topic: article.topic, limit: 20, offset: 20 },
+  };
+  const state = articleListReducer(selected, {
+    type: 'loaded',
+    revision: selected.revision,
+    response: {
+      data: [],
+      meta: { status: 'DATABASE_RESULTS', total: 20, limit: 20, offset: 20, totalPages: 1 },
+    },
+  });
+  assert.equal(state.status, 'loading');
+  assert.deepEqual(state.filters, { ...selected.filters, offset: 0 });
+  assert.equal(state.revision, selected.revision + 1);
+});
+
+test('removing all results on a later page resets the offset once and then shows empty results', () => {
+  const response = {
+    data: [],
+    meta: { status: 'DATABASE_RESULTS', total: 0, limit: 20, offset: 20, totalPages: 0 },
+  };
+  const reset = articleListReducer(ready(), { type: 'loaded', revision: 0, response });
+  assert.equal(reset.filters.offset, 0);
+  assert.equal(reset.status, 'loading');
+  const empty = articleListReducer(reset, {
+    type: 'loaded',
+    revision: reset.revision,
+    response: { ...response, meta: { ...response.meta, offset: 0 } },
+  });
+  assert.equal(empty.status, 'ready');
+  assert.deepEqual(empty.articles, []);
 });
