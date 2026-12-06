@@ -122,7 +122,7 @@ Tất cả route UC-18 yêu cầu authority tương ứng (mặc định chỉ A
 | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
 | M1     | POST `/safety/evaluate`; GET/POST `/safety/rules`; GET/PATCH `/safety/rules/:id`; POST `/safety/rules/:id/submit`                                                                                | Authentication; quản lý quy tắc cần `PERM_SAFETY_RULE_MANAGE` (CONTENT_EXPERT). POST/PATCH trả HTTP 400 (`UNKNOWN_SAFETY_FACT`) nếu `conditions.all`, `conditions.any` hoặc `requiredFields` chứa mã không có trong từ điển fact dùng chung. |
 | M2     | UC-15: GET `/knowledge/authoring/{articles,templates}[/:id]`; POST `/knowledge/{articles,templates}`; PATCH/DELETE `/knowledge/{articles,templates}/:id`; POST `/knowledge/{articles,templates}/:id/submit` | `PERM_CONTENT_MANAGE` (CONTENT_EXPERT và ADMIN) |
-| M2     | GET `/knowledge/reviews`; POST `/knowledge/reviews/:id/decision`; GET `/knowledge/feedback`; PATCH `/knowledge/feedback/:id` | `PERM_CONTENT_REVIEW` (CONTENT_EXPERT; ADMIN không mặc nhiên có) |
+| M2     | GET `/knowledge/reviews`, `/knowledge/reviews/:id?subjectType=`; POST `/knowledge/reviews/:id/decision`; GET `/knowledge/feedback`; PATCH `/knowledge/feedback/:id` | `PERM_CONTENT_REVIEW` (CONTENT_EXPERT; ADMIN không mặc nhiên có) |
 | M3     | GET/PUT/DELETE `/health/profile`; GET `/health/metrics`; PUT/DELETE `/health/metrics/:date`                                                                                                      | Dữ liệu của chính người dùng, consent                                 |
 | M3     | GET `/health/statistics`                                                                                                                                                                         | `PERM_SYSTEM_STATS_VIEW` (ADMIN)                                      |
 | M4     | POST `/chat/messages`; GET `/chat/sessions`; GET `/chat/sessions/:id/messages`; DELETE `/chat/sessions/:id`; POST `/chat/messages/:id/feedback`                                                  | `PERM_ACCOUNT_SELF_MANAGE`; dữ liệu theo chủ phiên; gửi chat cần consent, chia sẻ feedback là opt-in |
@@ -151,9 +151,11 @@ Response trả cả trường nội dung lẫn `id`, `reviewStatus`, `verifiedAt
 
 Dữ liệu crawler của M7 (`db_row`, snake_case) không phải body API: các cột mới có giá trị mặc định nên lệnh nạp hiện có vẫn chạy, bài nạp vào là `DRAFT`, `createdBy = null`, không có ngày xác minh (`fetched_at` không phải ngày xác minh). M6 đọc mẫu `APPROVED` trực tiếp từ `lifestyle.templates` như trước.
 
-### M2 – UC-17 Contract kiểm duyệt (phase 1 của #58)
+### M2 – UC-17 Hàng đợi và quyết định duyệt (phase 2 của #58)
 
-Contract hàng đợi, quyết định duyệt, phản hồi ẩn danh và kiểm định thủ công agent được mô tả trong [UC17_REVIEW_CONTRACT.md](UC17_REVIEW_CONTRACT.md). Kiểu dùng chung ở `packages/contracts/src/knowledge-review.ts`, DTO Java ở `knowledge.review.ReviewContracts`; migration V024_1 chuẩn bị lưu version của quyết định và bản ghi kiểm định. Đây là contract cho các phase sau: bốn route review/feedback hiện có vẫn trả `501 NOT_IMPLEMENTED` sau guard; chưa có endpoint nghiệp vụ hay giao diện mới trong phase 1.
+`GET /knowledge/reviews?subjectType=&limit=&offset=`, `GET /knowledge/reviews/:id?subjectType=` và `POST /knowledge/reviews/:id/decision` đã triển khai cho ARTICLE/TEMPLATE/RULE. Cần `PERM_CONTENT_REVIEW`; request ghi cần CSRF. Actor lấy từ phiên; body quyết định `{subjectType, decision, version, note?}`, trả lại bắt buộc lý do. Token version do server cấp, kiểm tra sau khi khóa mục; event và handler thay trạng thái cùng commit/rollback. Nội dung đã thay đổi trả 409 `REVIEW_SUBJECT_CHANGED`, đã có quyết định trả 409 `REVIEW_ALREADY_DECIDED`, không tạo event trùng.
+
+Chi tiết bộ lọc, phân trang, DTO và mã lỗi trong [UC17_REVIEW_CONTRACT.md](UC17_REVIEW_CONTRACT.md). Kiểu dùng chung ở `packages/contracts/src/knowledge-review.ts`, Java `knowledge.review.ReviewContracts`. Các route feedback vẫn là `501` sau guard; agent checks và giao diện #124 chưa triển khai. M1 cung cấp reader/handler riêng qua interface chung, không có queue duyệt riêng.
 
 ### M3 – UC-04 Quản lý hồ sơ sức khỏe
 

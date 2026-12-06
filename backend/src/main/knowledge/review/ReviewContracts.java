@@ -5,7 +5,7 @@ import java.util.UUID;
 
 /**
  * UC-17 HTTP payloads agreed in docs/UC17_REVIEW_CONTRACT.md, mirrored in @health/contracts.
- * Phase 1 defines data shapes only; controllers and server-side validation follow in phases 2–4.
+ * Review routes use these shapes in phase 2; feedback and agent checks follow in phases 3–4.
  * ReviewSubjectHandler and ReviewDecision remain the existing M1/M2 extension contract.
  */
 public final class ReviewContracts {

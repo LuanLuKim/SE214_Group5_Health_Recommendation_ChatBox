@@ -2,11 +2,11 @@
 
 ## Trạng thái và phạm vi
 
-Phase 1 định nghĩa contract và migration; **chưa triển khai endpoint nghiệp vụ**. Bốn route review/feedback hiện tại vẫn trả `501 NOT_IMPLEMENTED` sau khi qua kiểm tra xác thực/quyền. Các route chi tiết review và agent checks dưới đây là kế hoạch cho phase 2–4, chưa phải API đã chạy. Giao diện nối API thuộc #124.
+Phase 1 đã định nghĩa contract và migration. **Phase 2 triển khai ba endpoint review**: danh sách, chi tiết và phê duyệt/trả lại ARTICLE, TEMPLATE, RULE. Các route feedback vẫn trả `501 NOT_IMPLEMENTED` sau guard; agent checks dành cho phase 4, chưa có endpoint nghiệp vụ. Giao diện nối API thuộc #124.
 
 Nguồn yêu cầu: [đặc tả UC-17](requirements/Dac_ta_Use_Case_chuan_hoa_19_UC.docx), [ranh giới module](MODULES.md), [phân chia M1/M2](TECH_STACK.md), [#58](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/issues/58). Giang xác nhận mô hình kiểm định thủ công ngày 06/12/2026: ghi hỏi–đáp của ca tổng hợp, nguồn tham chiếu, kết luận, ghi chú và nhóm lỗi; server tự ghi người kiểm định/thời điểm, không tự chạy agent.
 
-Kiểu TypeScript: `packages/contracts/src/knowledge-review.ts`, được export qua `@health/contracts`. DTO Java: `knowledge.review.ReviewContracts`. `ReviewSubjectHandler`, `ReviewDecision` và `chat.api.AnonymousFeedbackQuery` giữ nguyên chữ ký.
+Kiểu TypeScript: `packages/contracts/src/knowledge-review.ts`, được export qua `@health/contracts`. DTO Java: `knowledge.review.ReviewContracts`. `ReviewSubjectHandler`, `ReviewDecision` và `chat.api.AnonymousFeedbackQuery` giữ nguyên chữ ký. Phase 2 thêm interface đọc `ReviewSubjectReader`; M2 dùng `ContentReviewRepository`, M1 cung cấp `RuleReviewRepository`, không gọi repository hoặc ghi trực tiếp dữ liệu M1 từ M2.
 
 ## Quy ước chung
 
@@ -29,7 +29,7 @@ Kiểu TypeScript: `packages/contracts/src/knowledge-review.ts`, được export
 
 `ReviewQueueItem`: `id`, `subjectType`, `title`, `reviewStatus=PENDING_REVIEW`, `sourceName`, `sourceUrl`, `submittedAt`, `submittedBy`, `updatedAt`, `version`, `isSynthetic`. Không thêm danh tính tác giả ngoài ID mà module sở hữu đã cho phép đọc. Với RULE hiện chưa lưu người/thời điểm gửi duyệt riêng, `submittedAt` và `submittedBy` là `null`; `updatedAt` vẫn là ngày cập nhật thực, không đổi tên nó thành ngày gửi duyệt.
 
-Sắp hàng đợi theo `coalesce(submittedAt, updatedAt)` mới nhất, rồi `subjectType`, `id` để phân trang ổn định. `ReviewDetail` gồm `subjectType`, `item` và `content`: nội dung bài dùng `ArticleDraft`, mẫu dùng `TemplateDraft`, quy tắc dùng `SafetyRule`; payload và loại phải khớp nhau. Đọc nội dung chỉ phục vụ rà soát, không cấp quyền UC-15 để sửa. Khi nối RULE/CHUNK, module sở hữu phải cung cấp đường đọc snapshot qua interface công khai; M2 không gọi repository hoặc ghi trực tiếp bảng của M1. Chưa thay chữ ký handler đã có trong phase 1.
+Sắp hàng đợi theo `coalesce(submittedAt, updatedAt)` mới nhất, rồi `subjectType`, `id` để phân trang ổn định. Hàng đợi dùng transaction chỉ đọc `REPEATABLE_READ`, gộp các batch có giới hạn từ reader của từng module, rồi chỉ đọc nội dung các mục thuộc trang cần trả. `ReviewDetail` gồm `subjectType`, `item` và `content`: nội dung bài dùng `ArticleDraft`, mẫu dùng `TemplateDraft`, quy tắc dùng `SafetyRule`; payload và loại phải khớp nhau. Đọc nội dung chỉ phục vụ rà soát, không cấp quyền UC-15 để sửa. M1 tiếp tục không cho duyệt quy tắc `is_synthetic`, giống `RuleReviewHandler` hiện hành; reader M1 bỏ qua các fixture này. Khi nối CHUNK, module sở hữu phải bổ sung reader/handler qua interface công khai, không thêm đường SQL riêng trong queue.
 
 Ví dụ body quyết định:
 
@@ -42,11 +42,13 @@ Ví dụ body quyết định:
 }
 ```
 
-- `decision`: `APPROVED` hoặc `RETURNED`. `note` được trim, tối đa 3000 ký tự, mặc định rỗng; khi `RETURNED` phải có lý do không chỉ chứa khoảng trắng.
+- `decision`: `APPROVED` hoặc `RETURNED`. `note` được trim (kể cả khoảng trắng Unicode), tối đa 3000 ký tự, mặc định rỗng, không nhận NUL; khi `RETURNED` phải có lý do không chỉ chứa khoảng trắng.
 - `version`: token SHA-256 gồm 64 ký tự hex chữ thường do backend tạo từ snapshot đang chờ duyệt. Client gửi nguyên token đã đọc, không tự tạo. Đây là token kiểm tra thay đổi, không phải token đăng nhập.
-- Khi triển khai phase 2, token phải bao gồm loại, ID, trạng thái, toàn bộ trường nội dung/nguồn được rà soát, `revision` nếu có và dấu thời gian DB đầy đủ độ chính xác. Không chỉ băm timestamp đã làm tròn mili giây ở giao diện. Cùng snapshot cho cùng token; bất kỳ nội dung hoặc lần gửi duyệt mới nào phải làm token thay đổi.
+- Token băm loại nội dung, toàn bộ row JSON đã sắp khóa, `revision` nếu có và dấu thời gian DB đầy đủ độ chính xác (chuẩn hóa UTC), cộng `xmin` của row. Không băm DTO đã làm tròn mili giây ở giao diện. `xmin` là dấu version lưu trữ nội bộ, giúp phân biệt lần ghi đã commit mới ngay cả khi một writer cũ giữ nguyên timestamp; chỉ hash được trả cho client, không lộ row JSON hay xmin. Cùng snapshot cho cùng token; thay nội dung/metadata hoặc gửi duyệt lại làm token thay đổi.
 - Service khóa mục, kiểm tra trạng thái/token và tính hợp lệ của nội dung; ghi một event rồi gọi handler sở hữu trong **cùng transaction**. Handler lỗi thì event và thay đổi trạng thái cùng rollback. Mục đã có quyết định không tạo thêm event khi gửi lại; mục thay đổi trả 409 thay vì duyệt bản người dùng chưa xem.
 - Với ARTICLE/TEMPLATE, chỉ APPROVED mới có thể công khai/dùng làm mẫu theo điều kiện nguồn và xác minh hiện có. RETURNED không được sử dụng; lý do nằm trong event. Handler RULE hiện có tiếp tục kiểm soát kích hoạt/xác minh của M1.
+- APPROVED kiểm tra lại đầy đủ nội dung/nguồn theo quy tắc biên tập của module sở hữu; dữ liệu hỏng không được tự sửa để đạt điều kiện. Mảng activities cũ có phần tử null đọc thành không hợp lệ, không bỏ phần tử lỗi rồi duyệt phần còn lại. RETURNED vẫn nhận mục chưa đạt để tác giả chỉnh sửa. M2 tăng revision, ghi reviewer vào updatedBy, đặt ngày xác minh khi duyệt và xóa ngày xác minh khi trả lại; không thay nội dung/nguồn.
+- Đồng bộ với handler CHUNK vừa tích hợp từ M1: sau khi đổi trạng thái ARTICLE, handler M2 gọi `articleReviewed(articleId)` nếu bean `ChunkReviewHandler` đã được đăng ký; callback cùng transaction với event/trạng thái bài. Hiện V025 chưa có nên bean này chưa đăng ký, không truy vấn bảng chunks và không mở loại CHUNK qua HTTP. Không tự bật RAG khi duyệt bài.
 - `ReviewDecisionResult`: `{event, reviewStatus}`. Event gồm `id`, `subjectType`, `subjectId`, `subjectVersion`, `reviewerId`, `decision`, `note`, `createdAt`. `subjectVersion` lưu token đã duyệt; sự kiện cũ có thể `null`. `reviewerId` có thể `null` sau khi tài khoản bị xóa, theo V017; không nhận actor rỗng cho quyết định mới.
 
 ## Phản hồi AI ẩn danh — phase 3
@@ -105,4 +107,4 @@ Các lỗi chung 401, 403/CSRF, 413, 429 và 503 giữ theo [API.md](API.md). Ch
 
 `V024_1__knowledge_review_contract.sql` (Flyway version `24.1`) bổ sung `review_events.subject_version` nullable và index tra lịch sử/hàng đợi; tạo `knowledge.agent_checks` và index phục vụ lọc. Không sửa migration cũ, không thay dữ liệu quyết định cũ, không seed hỏi–đáp. Version 24.1 chạy sau V024 và trước V025 chunks/RAG đang được tài liệu M2/M7 tham chiếu; không chiếm version 25 hoặc khiến V025 sau này bị coi là migration cũ chưa áp dụng.
 
-Database kiểm tra trường bắt buộc, độ dài, enum, cấu trúc mảng/số lượng nguồn và FK reviewer. Kiểm tra từng phần tử nguồn/URL, quyền, actor, tính tổng hợp của ca kiểm thử và transaction thuộc service ở phase tiếp theo. Không tuyên bố bảo vệ runtime chỉ vì DTO/schema TypeScript đã tồn tại. Phase 1 không gắn route mới, không đổi hành vi 501 hiện tại, không làm giao diện #124.
+Database kiểm tra trường bắt buộc, độ dài, enum, cấu trúc mảng/số lượng nguồn và FK reviewer. Phần review đã có guard, validation, transaction và handler ở phase 2; feedback/agent vẫn chờ phase sau, không tuyên bố bảo vệ runtime chỉ vì DTO/schema TypeScript đã tồn tại. Chưa làm giao diện #124.
