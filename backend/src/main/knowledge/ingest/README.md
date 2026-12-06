@@ -81,4 +81,4 @@ Sau đó đặt `KNOWLEDGE_INGEST_ENABLED=false`.
 
 `database/migrations/V025__knowledge_chunks.sql` (#209, phase 1) là schema thật cho loader, giữ tên cột theo contract đã chốt. `KnowledgeIngestTest` và `ChunkReviewHandlerTest` chạy trên migration Flyway này, không nạp thêm bảng đề xuất. File SQL schema tạm đã bỏ.
 
-V025 tạo bảng, index tìm kiếm và cho phép event CHUNK; không nạp dữ liệu, không tự duyệt hoặc bật RAG. Retriever và đăng ký handler thuộc phase 2–3 của #209. Nạp dữ liệu M7 thật và hướng dẫn chạy thuộc #50.
+V025 tạo bảng, index tìm kiếm và cho phép event CHUNK; không nạp dữ liệu, không tự duyệt hoặc bật RAG. `JdbcKnowledgeRetriever` đã có ở phase 2 của #209 và tiếp tục dựa vào việc loader chỉ nạp corpus `rag`: bảng không lưu cột corpus. Test tích hợp nạp fixture rồi truy xuất xác nhận `expert_reference` vẫn nằm ngoài kết quả. Đăng ký handler CHUNK thuộc phase 3 của #209. Nạp dữ liệu M7 thật và hướng dẫn chạy thuộc #50.

@@ -12,7 +12,7 @@ Use case: **UC-10, UC-11, UC-15, UC-17**. Phụ trách: Trường Giang (`Ziang0
 
 ## Giao diện công khai cho module khác
 
-`api/KnowledgeSearch` (tra cứu; M1 lấy cơ sở y tế), `api/KnowledgeRetriever` (M4 lấy chunk RAG; schema V025 đã có ở phase 1 của #209, bản cài đặt/bean retriever chờ phase 2, hiện chat chưa nhận chunk), `review/ReviewSubjectHandler` và `review/ReviewHandlers` (hàng đợi duyệt UC-17)
+`api/KnowledgeSearch` (tra cứu; M1 lấy cơ sở y tế), `api/KnowledgeRetriever` (M4 lấy chunk RAG; `JdbcKnowledgeRetriever` là bean trong profile `postgres`, #209 phase 2), `review/ReviewSubjectHandler` và `review/ReviewHandlers` (hàng đợi duyệt UC-17)
 
 ## Hiện trạng và ranh giới
 
@@ -23,6 +23,8 @@ UC-15 nằm trong `authoring/`: `ContentAuthoringController` (route), `ArticleDr
 UC-17 (phần M2 và code dùng chung): một hàng đợi, một bản ghi quyết định (`knowledge.review_events`), một API `/api/v1/knowledge/reviews`, một màn hình Quản trị nội dung. Hàng đợi kiểm tra quyền, mở giao dịch, ghi `review_events`, rồi gọi `ReviewHandlers.apply(decision)` trong cùng giao dịch; `ReviewHandlers` chuyển cho `ReviewSubjectHandler` của module sở hữu (mỗi loại đúng một handler, trùng thì không khởi động; loại chưa có handler thì từ chối để hàng đợi hoàn tác). Phản hồi ẩn danh đọc qua `chat.api.AnonymousFeedbackQuery`. Phần M2 còn có kiểm định kết quả của agent và xử lý phản hồi ẩn danh.
 
 ## Cách mở rộng
+
+UC-17 / #209 phase 2: `JdbcKnowledgeRetriever` tìm full-text trên `knowledge.chunks.search` bằng `plainto_tsquery('simple', query)`, AND các từ, xếp `ts_rank_cd` giảm dần rồi UUID chunk. Không fallback substring hoặc gửi tất cả chunk khi truy vấn rỗng. Chỉ trả chunk APPROVED, `rag_eligible`, bản dịch hợp lệ, bài cha APPROVED/đã xác minh/không synthetic; bỏ cờ `foreign_service` và `stale_source`. Loader loại `expert_reference` trước khi lưu, bảng không có cột corpus. Kết quả giữ nguyên văn bản, tiêu đề bài cha và trích dẫn (ID/tên/ngày xác minh bài cha, URL chunk); bỏ trường trống, quá giới hạn hoặc URL HTTP(S) không hợp lệ trước khi tính đủ limit (tối đa 20). Đọc theo batch có giới hạn trong snapshot nhất quán. Chưa nạp dữ liệu M7 thật (#50); đăng ký handler CHUNK và kiểm tra tích hợp toàn luồng thuộc phase 3 của #209.
 
 UC-17 phase 2 của #58: [docs/UC17_REVIEW_CONTRACT.md](../../../../docs/UC17_REVIEW_CONTRACT.md), `ReviewController`/`ReviewService`/`ReviewEventRepository` triển khai ba route review. `ReviewSubjectReader` đọc snapshot qua module sở hữu (M2 `ContentReviewRepository`, M1 `RuleReviewRepository`); M2 có `ContentReviewHandler` cho bài/mẫu, M1 giữ handler RULE hiện có. Queue đọc/phân trang trong snapshot nhất quán, ghi quyết định với khóa row + token SHA-256, event và handler cùng transaction. TypeScript `@health/contracts` và chữ ký handler M1/query phản hồi M4 giữ nguyên. Feedback vẫn 501, kiểm định agent và giao diện chờ phase sau; không tự chạy LLM.
 

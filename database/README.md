@@ -42,7 +42,7 @@ Flyway đọc `V024_1` thành version `24.1`, chạy sau V024 và trước V025.
 
 `V025__knowledge_chunks.sql` tạo `knowledge.chunks` theo contract loader M7 đã chốt: liên kết bài cha, khóa chunk duy nhất, văn bản/bản gốc, heading/path, ngôn ngữ, nhãn phạm vi/quy tắc, hash, nguồn và thời điểm crawl, metadata chuẩn hóa/bản dịch. `translation_status` nhận `pending`, `auto_verified`, `flagged`, `reviewer_corrected` hoặc NULL (không cần dịch). Chunk mới mặc định `DRAFT`, `rag_eligible = false`; DB chỉ cho phép bật eligibility khi chunk đã `APPROVED`. Điều kiện bài cha, bản dịch và bộ lọc nguồn thuộc handler/retriever, không được suy ra chỉ từ CHECK này.
 
-Cột `search` được PostgreSQL sinh từ heading và text bằng cấu hình `simple`, có index GIN. V025 mở rộng CHECK của `review_events.subject_type` để nhận CHUNK, giữ nguyên bốn loại cũ và các event đã lưu; không sửa V024/V024_1, không seed hoặc tự duyệt dữ liệu. Kiểm thử loader/handler dùng migration thật; file schema đề xuất trước đây đã bỏ. Retriever và đăng ký handler lần lượt thuộc phase 2–3 của #209.
+Cột `search` được PostgreSQL sinh từ heading và text bằng cấu hình `simple`, có index GIN. V025 mở rộng CHECK của `review_events.subject_type` để nhận CHUNK, giữ nguyên bốn loại cũ và các event đã lưu; không sửa V024/V024_1, không seed hoặc tự duyệt dữ liệu. Kiểm thử loader/handler dùng migration thật; file schema đề xuất trước đây đã bỏ. Retriever đã triển khai ở phase 2 của #209; đăng ký handler CHUNK chờ phase 3.
 
 ## Migration
 
