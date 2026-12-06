@@ -80,7 +80,7 @@ Tài khoản demo bắt đầu trống: chưa có hồ sơ, chỉ số hay lộ 
 ## Tùy chọn
 
 - **Câu trả lời thật từ LLM:** điền `AI_LLM_ENABLED=true`, `AI_LLM_BASE_URL`, `AI_LLM_MODEL` (và `AI_LLM_API_KEY` nếu cần) trong `.env`, rồi chạy lại bước 3. Router chạy trên máy chủ (host) thì dùng `http://host.docker.internal:<port>/v1`. Để `false` thì không gọi LLM, chat không có câu trả lời từ mô hình.
-- **Dữ liệu M7 thật cho RAG:** chưa có. Cần migration `knowledge.chunks` (#209) trước, sau đó bước nạp dữ liệu sẽ bổ sung vào tài liệu này (#50).
+- **Dữ liệu M7 thật cho RAG:** chưa có. Schema `knowledge.chunks` đã bổ sung trong V025 (#209, phase 1); retriever chờ phase 2, đăng ký handler chờ phase 3. Bước nạp dữ liệu thật sẽ bổ sung vào tài liệu này (#50).
 
 ## Dừng và làm lại
 

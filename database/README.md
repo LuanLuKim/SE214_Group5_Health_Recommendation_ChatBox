@@ -26,6 +26,7 @@ Một PostgreSQL instance, sáu schema cùng tên module. Không cần sáu data
 | `V020__lifestyle_retention_indexes.sql` | lifestyle | index cho job dọn dữ liệu M6 (lần gửi theo trạng thái/giờ, nhắc tạm tắt, lộ trình chưa tóm tắt) |
 | `V021__knowledge_content_authoring.sql` | knowledge, lifestyle | UC-15: nguồn, bản quyền, người tạo/sửa/gửi duyệt và `revision` cho bài viết và mẫu kế hoạch; mẫu có thêm điều kiện áp dụng, lời nhắc và ngày xác minh |
 | `V024__health_profile_sex.sql`          | health    | profiles: `sex` chỉ nhận `FEMALE`, `MALE`, `OTHER`, `UNSPECIFIED` (UC-04) |
+| `V025__knowledge_chunks.sql`           | knowledge | chunks M7, full-text search/index GIN và loại CHUNK trong review_events (UC-17, #209) |
 
 Đây là schema khởi đầu, chưa đủ để tuyên bố hoàn thành SRS. Khi triển khai nghiệp vụ, cần versioning/audit và reviewer metadata đầy đủ; thông tin bản quyền và ngày nguồn; quản lý consent; dữ liệu eligibility/allergy phù hợp; lịch retry/delivery idempotency; chính sách retention và deletion cho feedback/backup.
 
@@ -36,6 +37,12 @@ Không suy luận quy tắc/plan được duyệt chỉ từ sự có mặt tron
 `V024_1__knowledge_review_contract.sql` thêm `review_events.subject_version` nullable (không sửa event cũ), index cho hàng đợi/lịch sử và bảng `knowledge.agent_checks` cho các ca kiểm định thủ công tổng hợp. Reviewer dùng FK `ON DELETE SET NULL` như review_events; không gắn user/session/message của người gửi câu hỏi. Ràng buộc từng nguồn tham chiếu và quyền ghi được triển khai ở service phase sau, chưa có API mới chỉ nhờ migration này. Contract: [docs/UC17_REVIEW_CONTRACT.md](../docs/UC17_REVIEW_CONTRACT.md).
 
 Flyway đọc `V024_1` thành version `24.1`, chạy sau V024 và trước V025. Cách đánh số này giữ V025 cho phần chunks/RAG mà tài liệu M2/M7 đang tham chiếu và cho phép tích hợp V025 sau đó theo thứ tự bình thường, không cần `outOfOrder` hay sửa lịch sử Flyway.
+
+## UC-17 — chunks/RAG, phase 1 (#209)
+
+`V025__knowledge_chunks.sql` tạo `knowledge.chunks` theo contract loader M7 đã chốt: liên kết bài cha, khóa chunk duy nhất, văn bản/bản gốc, heading/path, ngôn ngữ, nhãn phạm vi/quy tắc, hash, nguồn và thời điểm crawl, metadata chuẩn hóa/bản dịch. `translation_status` nhận `pending`, `auto_verified`, `flagged`, `reviewer_corrected` hoặc NULL (không cần dịch). Chunk mới mặc định `DRAFT`, `rag_eligible = false`; DB chỉ cho phép bật eligibility khi chunk đã `APPROVED`. Điều kiện bài cha, bản dịch và bộ lọc nguồn thuộc handler/retriever, không được suy ra chỉ từ CHECK này.
+
+Cột `search` được PostgreSQL sinh từ heading và text bằng cấu hình `simple`, có index GIN. V025 mở rộng CHECK của `review_events.subject_type` để nhận CHUNK, giữ nguyên bốn loại cũ và các event đã lưu; không sửa V024/V024_1, không seed hoặc tự duyệt dữ liệu. Kiểm thử loader/handler dùng migration thật; file schema đề xuất trước đây đã bỏ. Retriever và đăng ký handler lần lượt thuộc phase 2–3 của #209.
 
 ## Migration
 

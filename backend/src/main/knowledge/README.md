@@ -12,7 +12,7 @@ Use case: **UC-10, UC-11, UC-15, UC-17**. Phụ trách: Trường Giang (`Ziang0
 
 ## Giao diện công khai cho module khác
 
-`api/KnowledgeSearch` (tra cứu; M1 lấy cơ sở y tế), `api/KnowledgeRetriever` (M4 lấy chunk RAG; chưa có bản cài đặt, M2 đăng ký bean đọc `knowledge.chunks` khi có V025, trước đó chat không gửi chunk), `review/ReviewSubjectHandler` và `review/ReviewHandlers` (hàng đợi duyệt UC-17)
+`api/KnowledgeSearch` (tra cứu; M1 lấy cơ sở y tế), `api/KnowledgeRetriever` (M4 lấy chunk RAG; schema V025 đã có ở phase 1 của #209, bản cài đặt/bean retriever chờ phase 2, hiện chat chưa nhận chunk), `review/ReviewSubjectHandler` và `review/ReviewHandlers` (hàng đợi duyệt UC-17)
 
 ## Hiện trạng và ranh giới
 
