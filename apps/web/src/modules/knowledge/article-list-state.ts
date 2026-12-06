@@ -93,6 +93,15 @@ export function articleListReducer(
     }
     case 'loaded':
       if (action.revision !== state.revision) return state;
+      {
+        // A withdrawn article can make the previously selected last page disappear.
+        const page = articlePagination(action.response.meta);
+        if (page && page.offset > 0 && page.offset >= page.total) {
+          const offset =
+            page.total > 0 ? Math.floor((page.total - 1) / page.limit) * page.limit : 0;
+          return loading(state, { ...state.filters, limit: page.limit, offset });
+        }
+      }
       return {
         ...state,
         status: 'ready',

@@ -1,11 +1,21 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArticleList, BookIcon } from './ArticleList';
+import { ArticleDetail } from './ArticleDetail';
 import { useArticles } from './useArticles';
 
-export function ArticleSearch() {
+export function ArticleSearch({ articleId }: { articleId: string | undefined }) {
   const { state, dispatch } = useArticles();
   const [query, setQuery] = useState('');
   const [topic, setTopic] = useState('');
+  const wasDetail = useRef(articleId !== undefined);
+  const returningToList = articleId === undefined && wasDetail.current;
+
+  useEffect(() => {
+    if (wasDetail.current && articleId === undefined) dispatch({ type: 'retry' });
+    wasDetail.current = articleId !== undefined;
+  }, [articleId, dispatch]);
+
+  if (articleId !== undefined) return <ArticleDetail key={articleId} id={articleId} />;
 
   return (
     <>
@@ -61,7 +71,10 @@ export function ArticleSearch() {
           Tìm kiếm
         </button>
       </form>
-      <ArticleList state={state} dispatch={dispatch} />
+      <ArticleList
+        state={returningToList ? { ...state, status: 'loading' } : state}
+        dispatch={dispatch}
+      />
     </>
   );
 }
