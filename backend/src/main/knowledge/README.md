@@ -12,7 +12,7 @@ Use case: **UC-10, UC-11, UC-15, UC-17**. Phụ trách: Trường Giang (`Ziang0
 
 ## Giao diện công khai cho module khác
 
-`api/KnowledgeSearch` (tra cứu, M4 dùng để lấy nguồn), `review/ReviewSubjectHandler` (hàng đợi duyệt UC-17)
+`api/KnowledgeSearch` (tra cứu; M1 lấy cơ sở y tế), `api/KnowledgeRetriever` (M4 lấy chunk RAG; chưa có bản cài đặt, M2 đăng ký bean đọc `knowledge.chunks` khi có V025, trước đó chat không gửi chunk), `review/ReviewSubjectHandler` và `review/ReviewHandlers` (hàng đợi duyệt UC-17)
 
 ## Hiện trạng và ranh giới
 
@@ -20,7 +20,7 @@ Tra cứu công khai chỉ trả nội dung `APPROVED` có `verified_at`. UC-11:
 
 UC-15 nằm trong `authoring/`: `ContentAuthoringController` (route), `ArticleDrafts`/`TemplateDrafts` (một `DraftService` chung: tạo, sửa, xóa, gửi duyệt), `ArticleDraftRepository`/`TemplateDraftRepository` (SQL, kiểm trạng thái và `revision` ngay trong câu lệnh ghi). Mẫu kế hoạch ghi vào `lifestyle.templates`, bảng M6 đọc mẫu đã duyệt; không xóa mẫu đang được lộ trình dùng. Không có route nào duyệt nội dung: bản gửi duyệt chờ UC-17.
 
-UC-17 (phần M2 và code dùng chung): một hàng đợi, một bản ghi quyết định (`knowledge.review_events`), một API `/api/v1/knowledge/reviews`, một màn hình Quản trị nội dung. Sau khi lưu quyết định, gọi `ReviewSubjectHandler` của module sở hữu nội dung. Phần M2 còn có kiểm định kết quả của agent và xử lý phản hồi ẩn danh.
+UC-17 (phần M2 và code dùng chung): một hàng đợi, một bản ghi quyết định (`knowledge.review_events`), một API `/api/v1/knowledge/reviews`, một màn hình Quản trị nội dung. Hàng đợi kiểm tra quyền, mở giao dịch, ghi `review_events`, rồi gọi `ReviewHandlers.apply(decision)` trong cùng giao dịch; `ReviewHandlers` chuyển cho `ReviewSubjectHandler` của module sở hữu (mỗi loại đúng một handler, trùng thì không khởi động; loại chưa có handler thì từ chối để hàng đợi hoàn tác). Phản hồi ẩn danh đọc qua `chat.api.AnonymousFeedbackQuery`. Phần M2 còn có kiểm định kết quả của agent và xử lý phản hồi ẩn danh.
 
 ## Cách mở rộng
 
