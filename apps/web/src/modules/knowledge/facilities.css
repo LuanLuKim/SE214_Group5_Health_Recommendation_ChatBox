@@ -72,6 +72,41 @@
   line-height: 18px;
 }
 
+.facility-card .knowledge-read-more:hover,
+.facility-detail a:hover {
+  text-decoration: underline;
+}
+
+.facility-information h2,
+.facility-verification h2 {
+  margin-bottom: 16px;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 31px;
+  letter-spacing: normal;
+}
+
+.facility-information dl {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+}
+
+.facility-information dt {
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.facility-information dd {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 21px;
+}
+
 @media (max-width: 950px) and (min-width: 761px) {
   .facility-search {
     flex-wrap: wrap;

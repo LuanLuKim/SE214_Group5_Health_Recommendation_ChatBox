@@ -116,6 +116,7 @@ test('cards show the facility name, specialties, province and Vietnamese verific
   assert.ok(markup.includes('Chuyên khoa A, Chuyên khoa B · Tỉnh kiểm thử'));
   assert.ok(markup.includes('01/11/2026'));
   assert.ok(markup.includes('Cơ sở có nhãn [TEST]'));
+  assert.ok(markup.includes(`href="#knowledge?tab=facilities&amp;facility=${facility.id}"`));
   assert.ok(!markup.includes('Phân trang'));
 });
 
