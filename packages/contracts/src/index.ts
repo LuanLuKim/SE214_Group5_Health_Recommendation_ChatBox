@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+export * from './knowledge-review.js';
+
 export const careLevelSchema = z.enum([
   'EMERGENCY_NOW',
   'SEEK_CARE_SOON',
@@ -217,9 +219,7 @@ export const ruleDraftInputSchema = z.strictObject({
     .refine((value) => {
       const url = new URL(value);
       return (
-        (url.protocol === 'https:' || url.protocol === 'http:') &&
-        !url.username &&
-        !url.password
+        (url.protocol === 'https:' || url.protocol === 'http:') && !url.username && !url.password
       );
     }),
 });

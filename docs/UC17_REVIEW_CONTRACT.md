@@ -1,0 +1,108 @@
+# UC-17 — Contract kiểm duyệt M2 (#58)
+
+## Trạng thái và phạm vi
+
+Phase 1 định nghĩa contract và migration; **chưa triển khai endpoint nghiệp vụ**. Bốn route review/feedback hiện tại vẫn trả `501 NOT_IMPLEMENTED` sau khi qua kiểm tra xác thực/quyền. Các route chi tiết review và agent checks dưới đây là kế hoạch cho phase 2–4, chưa phải API đã chạy. Giao diện nối API thuộc #124.
+
+Nguồn yêu cầu: [đặc tả UC-17](requirements/Dac_ta_Use_Case_chuan_hoa_19_UC.docx), [ranh giới module](MODULES.md), [phân chia M1/M2](TECH_STACK.md), [#58](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/issues/58). Giang xác nhận mô hình kiểm định thủ công ngày 06/12/2026: ghi hỏi–đáp của ca tổng hợp, nguồn tham chiếu, kết luận, ghi chú và nhóm lỗi; server tự ghi người kiểm định/thời điểm, không tự chạy agent.
+
+Kiểu TypeScript: `packages/contracts/src/knowledge-review.ts`, được export qua `@health/contracts`. DTO Java: `knowledge.review.ReviewContracts`. `ReviewSubjectHandler`, `ReviewDecision` và `chat.api.AnonymousFeedbackQuery` giữ nguyên chữ ký.
+
+## Quy ước chung
+
+- Prefix `/api/v1/knowledge`; dùng envelope `ApiSuccess<T>` / `ApiFailure` trong [API.md](API.md).
+- Tất cả route bên dưới cần phiên hợp lệ và `PERM_CONTENT_REVIEW`. ADMIN không mặc nhiên có quyền này. Actor lấy từ phiên, không lấy từ body/header tùy ý. Request ghi dùng CSRF hiện có (`GET /api/v1/csrf`, header `X-XSRF-TOKEN`). `DATA_MODE=mock` tiếp tục từ chối route riêng tư theo cơ chế xác thực hiện hành.
+- Danh sách dùng `limit` mặc định 20, từ 1 đến 100; `offset` mặc định 0, số nguyên không âm trong giới hạn số nguyên an toàn JavaScript. `meta` có `status=DATABASE_RESULTS`, `total`, `limit`, `offset`, `totalPages`; `total` đếm toàn bộ kết quả khớp bộ lọc, không chỉ trang đang trả. Rỗng: `data=[]`, `total=0`, `totalPages=0`.
+- Thời điểm trả về ISO-8601 UTC; giao diện hiển thị `dd/mm/yyyy`, giờ 24h. Bộ lọc `from` bao gồm mốc đầu, `to` không bao gồm mốc cuối; cả hai là timestamp ISO có múi giờ, và `from < to` nếu cùng có. Bộ lọc kết hợp AND; tham số lặp, enum sai, phân trang sai hoặc mốc thời gian sai trả 400.
+- Body từ chối trường lạ, kể cả `reviewerId`, `reviewedAt`, `createdAt`, `reviewStatus`. Giới hạn body 32 KiB của ứng dụng vẫn áp dụng, kể cả khi từng trường chưa vượt giới hạn ký tự.
+- Không log hỏi–đáp, ghi chú, body, token hoặc dữ liệu sức khỏe. Không có API duyệt nào tự sửa nội dung nguồn để khiến nội dung đạt điều kiện.
+
+## Hàng đợi và quyết định duyệt — phase 2
+
+| Method | Route                                  | Input / output                                                                                                     |
+| ------ | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| GET    | `/reviews?subjectType=&limit=&offset=` | Các mục `PENDING_REVIEW`, tùy chọn một `subjectType` là `ARTICLE`, `TEMPLATE` hoặc `RULE`; trả `ReviewQueueItem[]` |
+| GET    | `/reviews/:id?subjectType=`            | `subjectType` bắt buộc; trả `ReviewDetail` cho một mục còn chờ duyệt                                               |
+| POST   | `/reviews/:id/decision`                | Body `ReviewDecisionInput`; trả 200 `ReviewDecisionResult` sau khi transaction commit                              |
+
+`id` là UUID của đối tượng, không phải ID của một review event. Cặp `(subjectType, id)` xác định đối tượng; không suy ra loại từ UUID. ID sai hoặc không có trả 404 `NOT_FOUND`. Chi tiết trả 404 nếu mục không còn chờ duyệt. FEEDBACK đi qua luồng xử lý phản hồi bên dưới; không nhận `APPROVED`/`RETURNED` như bài/mẫu/quy tắc. CHUNK được bổ sung cùng contract/schema M7 khi tích hợp, chưa tự thêm loại này vào interface hiện hành.
+
+`ReviewQueueItem`: `id`, `subjectType`, `title`, `reviewStatus=PENDING_REVIEW`, `sourceName`, `sourceUrl`, `submittedAt`, `submittedBy`, `updatedAt`, `version`, `isSynthetic`. Không thêm danh tính tác giả ngoài ID mà module sở hữu đã cho phép đọc. Với RULE hiện chưa lưu người/thời điểm gửi duyệt riêng, `submittedAt` và `submittedBy` là `null`; `updatedAt` vẫn là ngày cập nhật thực, không đổi tên nó thành ngày gửi duyệt.
+
+Sắp hàng đợi theo `coalesce(submittedAt, updatedAt)` mới nhất, rồi `subjectType`, `id` để phân trang ổn định. `ReviewDetail` gồm `subjectType`, `item` và `content`: nội dung bài dùng `ArticleDraft`, mẫu dùng `TemplateDraft`, quy tắc dùng `SafetyRule`; payload và loại phải khớp nhau. Đọc nội dung chỉ phục vụ rà soát, không cấp quyền UC-15 để sửa. Khi nối RULE/CHUNK, module sở hữu phải cung cấp đường đọc snapshot qua interface công khai; M2 không gọi repository hoặc ghi trực tiếp bảng của M1. Chưa thay chữ ký handler đã có trong phase 1.
+
+Ví dụ body quyết định:
+
+```json
+{
+  "subjectType": "ARTICLE",
+  "decision": "RETURNED",
+  "version": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "note": "Cần đối chiếu lại nội dung với nguồn tham khảo."
+}
+```
+
+- `decision`: `APPROVED` hoặc `RETURNED`. `note` được trim, tối đa 3000 ký tự, mặc định rỗng; khi `RETURNED` phải có lý do không chỉ chứa khoảng trắng.
+- `version`: token SHA-256 gồm 64 ký tự hex chữ thường do backend tạo từ snapshot đang chờ duyệt. Client gửi nguyên token đã đọc, không tự tạo. Đây là token kiểm tra thay đổi, không phải token đăng nhập.
+- Khi triển khai phase 2, token phải bao gồm loại, ID, trạng thái, toàn bộ trường nội dung/nguồn được rà soát, `revision` nếu có và dấu thời gian DB đầy đủ độ chính xác. Không chỉ băm timestamp đã làm tròn mili giây ở giao diện. Cùng snapshot cho cùng token; bất kỳ nội dung hoặc lần gửi duyệt mới nào phải làm token thay đổi.
+- Service khóa mục, kiểm tra trạng thái/token và tính hợp lệ của nội dung; ghi một event rồi gọi handler sở hữu trong **cùng transaction**. Handler lỗi thì event và thay đổi trạng thái cùng rollback. Mục đã có quyết định không tạo thêm event khi gửi lại; mục thay đổi trả 409 thay vì duyệt bản người dùng chưa xem.
+- Với ARTICLE/TEMPLATE, chỉ APPROVED mới có thể công khai/dùng làm mẫu theo điều kiện nguồn và xác minh hiện có. RETURNED không được sử dụng; lý do nằm trong event. Handler RULE hiện có tiếp tục kiểm soát kích hoạt/xác minh của M1.
+- `ReviewDecisionResult`: `{event, reviewStatus}`. Event gồm `id`, `subjectType`, `subjectId`, `subjectVersion`, `reviewerId`, `decision`, `note`, `createdAt`. `subjectVersion` lưu token đã duyệt; sự kiện cũ có thể `null`. `reviewerId` có thể `null` sau khi tài khoản bị xóa, theo V017; không nhận actor rỗng cho quyết định mới.
+
+## Phản hồi AI ẩn danh — phase 3
+
+| Method | Route                                                | Input / output                                                                              |
+| ------ | ---------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| GET    | `/feedback?reason=&from=&to=&status=&limit=&offset=` | Trả `ReviewFeedback[]`; không truyền status thì lấy `OPEN`                                  |
+| PATCH  | `/feedback/:id`                                      | `{ "status": "RESOLVED", "note": "Ghi chú hành động" }`; trả 200 `FeedbackResolutionResult` |
+
+`reason` tùy chọn, trim, tối đa 200 ký tự, khớp toàn bộ lý do như `AnonymousFeedbackQuery`. Không áp một danh mục lý do mới lên dữ liệu M4. `status` là `OPEN` hoặc `RESOLVED`; để xem mục đã xử lý phải truyền `RESOLVED`. Sắp mới nhất theo `createdAt`, rồi `id`.
+
+`ReviewFeedback` khớp bản đọc M4: `id`, `reason`, `note`, `sharedQuestion`, `sharedAnswer`, `status`, `createdAt`, `resolvedAt`. Cả `sharedQuestion` và `sharedAnswer` cùng null nếu không chia sẻ; cả cặp chỉ xuất hiện khi người dùng đã đồng ý. Chỉ đọc qua `chat.api.AnonymousFeedbackQuery`, dùng kết quả đã che email/số điện thoại. Không trả user ID, email, tên, session/message ID, đường dẫn lịch sử hoặc hồ sơ.
+
+Ghi chú hành động khi xử lý phải có nội dung, trim, tối đa 3000 ký tự. PATCH chỉ chuyển OPEN → RESOLVED; không sửa ghi chú người gửi, không bổ sung attachment và không mở lại. Transaction khóa phản hồi, cập nhật trạng thái/thời điểm và ghi `review_events` với `subject_type=FEEDBACK`, `decision=RESOLVED`, ghi chú hành động và actor hiện tại. Đây không phải lời gọi `ReviewDecision.Outcome` của handler duyệt nội dung. Ghi phía M4 cần điểm ghi do M4 cung cấp/thống nhất ở phase 3; không tự mở rộng interface chỉ đọc hoặc cập nhật bảng M4 từ M2 trong phase 1. Kết quả `{feedback, event}` không chứa danh tính người gửi; `subjectVersion` của event là null. Đã xử lý trả 409, không ghi event trùng.
+
+## Kiểm định thủ công kết quả agent — phase 4
+
+| Method | Route                                                            | Input / output                                                 |
+| ------ | ---------------------------------------------------------------- | -------------------------------------------------------------- |
+| GET    | `/agent-checks?verdict=&errorCategory=&from=&to=&limit=&offset=` | Danh sách `AgentCheck[]`, mới nhất theo `reviewedAt`, rồi `id` |
+| GET    | `/agent-checks/:id`                                              | Một `AgentCheck`; không có trả 404                             |
+| POST   | `/agent-checks`                                                  | `AgentCheckInput`; trả 201 `AgentCheck` đã lưu                 |
+
+Đầu vào:
+
+| Trường          | Quy định                                                                                                                      |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `question`      | Câu hỏi của ca kiểm thử tổng hợp, trim, 1–4000 ký tự                                                                          |
+| `answer`        | Câu trả lời được kiểm, trim, 1–12000 ký tự                                                                                    |
+| `references`    | Mảng 0–20 nguồn `{name, url}`; name trim 1–200 ký tự, URL HTTP/HTTPS tuyệt đối tối đa 2000 ký tự, không có tài khoản/mật khẩu |
+| `verdict`       | `PASS` (Đạt) hoặc `FAIL` (Không đạt) do chuyên gia kết luận                                                                   |
+| `note`          | Ghi chú, trim, tối đa 3000 ký tự, mặc định rỗng                                                                               |
+| `errorCategory` | `CONTENT` (nội dung/M2), `RULE` (quy tắc/M1), `RESPONSE` (cách trả lời/M4), hoặc null khi chưa phân loại; mặc định null       |
+
+Nguồn là snapshot tham chiếu khi kiểm định, không phải hành động phê duyệt nguồn. Cho phép mảng nguồn rỗng để ghi nhận ca lỗi thiếu nguồn. Không tự lấy một phiên chat thật hay liên kết với user/session/message. `AgentCheck` trả lại các trường đầu vào đã chuẩn hóa, cộng `id`, `reviewerId` và `reviewedAt` do server tạo/lấy từ phiên. Xóa tài khoản reviewer chỉ làm reviewerId null, giữ bản ghi kiểm định như chính sách review_events hiện có.
+
+Mỗi lần ghi là một lần kiểm định; không có sửa/xóa ở contract này. API client không tự lặp POST khi chưa biết kết quả; phải đọc lại trước khi chuyên gia gửi lần mới. Nhóm lỗi chỉ ghi nhận trách nhiệm để chuyên gia phối hợp, không tự mở ticket/gửi tin/chuyển việc. Kết luận PASS không làm bài viết, mẫu, quy tắc hoặc chunk được công khai. Bộ kiểm tra đầu ra tự động vẫn thuộc M4; không gọi LLM hoặc chạy bộ câu hỏi ở phase này.
+
+## Mã lỗi dự kiến
+
+| HTTP | Code                          | Trường hợp                                                                     |
+| ---- | ----------------------------- | ------------------------------------------------------------------------------ |
+| 400  | `INVALID_QUERY`               | Bộ lọc hoặc phân trang không hợp lệ                                            |
+| 400  | `INVALID_REVIEW_DECISION`     | Body quyết định sai, trường lạ, version sai định dạng hoặc trả lại thiếu lý do |
+| 400  | `INVALID_FEEDBACK_RESOLUTION` | Body xử lý phản hồi sai hoặc thiếu ghi chú hành động                           |
+| 400  | `INVALID_AGENT_CHECK`         | Body kiểm định sai hoặc chứa trường do server quản lý                          |
+| 400  | `REVIEW_SUBJECT_UNSUPPORTED`  | Loại chưa có handler/đường đọc được đăng ký                                    |
+| 404  | `NOT_FOUND`                   | ID sai, không có đối tượng hoặc chi tiết không còn chờ duyệt                   |
+| 409  | `REVIEW_SUBJECT_CHANGED`      | Snapshot không còn khớp token đã đọc                                           |
+| 409  | `REVIEW_ALREADY_DECIDED`      | Mục không còn chờ duyệt khi ghi quyết định                                     |
+| 409  | `FEEDBACK_ALREADY_RESOLVED`   | Gửi lại thao tác xử lý phản hồi đã hoàn tất                                    |
+
+Các lỗi chung 401, 403/CSRF, 413, 429 và 503 giữ theo [API.md](API.md). Chi tiết lỗi từ handler hiện có được giữ nếu không làm lộ thông tin nội bộ; phase 2 kiểm tra xung đột trước khi dispatch.
+
+## Migration và giới hạn phase 1
+
+`V024_1__knowledge_review_contract.sql` (Flyway version `24.1`) bổ sung `review_events.subject_version` nullable và index tra lịch sử/hàng đợi; tạo `knowledge.agent_checks` và index phục vụ lọc. Không sửa migration cũ, không thay dữ liệu quyết định cũ, không seed hỏi–đáp. Version 24.1 chạy sau V024 và trước V025 chunks/RAG đang được tài liệu M2/M7 tham chiếu; không chiếm version 25 hoặc khiến V025 sau này bị coi là migration cũ chưa áp dụng.
+
+Database kiểm tra trường bắt buộc, độ dài, enum, cấu trúc mảng/số lượng nguồn và FK reviewer. Kiểm tra từng phần tử nguồn/URL, quyền, actor, tính tổng hợp của ca kiểm thử và transaction thuộc service ở phase tiếp theo. Không tuyên bố bảo vệ runtime chỉ vì DTO/schema TypeScript đã tồn tại. Phase 1 không gắn route mới, không đổi hành vi 501 hiện tại, không làm giao diện #124.

@@ -24,6 +24,8 @@ UC-17 (phần M2 và code dùng chung): một hàng đợi, một bản ghi quy�
 
 ## Cách mở rộng
 
+Contract UC-17 phase 1 của #58: [docs/UC17_REVIEW_CONTRACT.md](../../../../docs/UC17_REVIEW_CONTRACT.md), DTO `ReviewContracts`, TypeScript `@health/contracts`. V024_1 chuẩn bị `subject_version` và `agent_checks`; chưa nối service/controller, các route review/feedback vẫn là 501. Chữ ký handler M1 và query phản hồi M4 giữ nguyên. Kiểm định agent là ghi nhận thủ công ca tổng hợp, không tự chạy LLM.
+
 - `*Controller` chỉ đọc HTTP và trả `ApiResponse`; nghiệp vụ trong `*Service`; SQL trong `*Repository` (dùng `JdbcClient`, luôn truyền tham số, không nối chuỗi giá trị người dùng).
 - Module khác chỉ dùng kiểu trong package `api` (hoặc interface công khai) của module này, không gọi repository hay bảng của nhau.
 - Route riêng tư được bảo vệ bởi Spring Security filter chain. Lỗi trả cùng JSON envelope và request ID; không ghi body, hồ sơ, prompt hay token vào log.

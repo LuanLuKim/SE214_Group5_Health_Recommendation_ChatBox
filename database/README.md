@@ -31,6 +31,12 @@ Một PostgreSQL instance, sáu schema cùng tên module. Không cần sáu data
 
 Không suy luận quy tắc/plan được duyệt chỉ từ sự có mặt trong bảng. `review_events.subject_id` là tham chiếu đa loại ở mức ứng dụng; service phải kiểm tra loại và đối tượng. Feedback review snapshot không chứa danh tính trực tiếp, nhưng linkage xóa riêng tư phải được thiết kế trước khi bật dữ liệu thật. Seed có một plan nháp chỉ để kiểm tra liên kết FK, không phải plan được phép áp dụng qua API.
 
+## UC-17 — phase 1 (#58)
+
+`V024_1__knowledge_review_contract.sql` thêm `review_events.subject_version` nullable (không sửa event cũ), index cho hàng đợi/lịch sử và bảng `knowledge.agent_checks` cho các ca kiểm định thủ công tổng hợp. Reviewer dùng FK `ON DELETE SET NULL` như review_events; không gắn user/session/message của người gửi câu hỏi. Ràng buộc từng nguồn tham chiếu và quyền ghi được triển khai ở service phase sau, chưa có API mới chỉ nhờ migration này. Contract: [docs/UC17_REVIEW_CONTRACT.md](../docs/UC17_REVIEW_CONTRACT.md).
+
+Flyway đọc `V024_1` thành version `24.1`, chạy sau V024 và trước V025. Cách đánh số này giữ V025 cho phần chunks/RAG mà tài liệu M2/M7 đang tham chiếu và cho phép tích hợp V025 sau đó theo thứ tự bình thường, không cần `outOfOrder` hay sửa lịch sử Flyway.
+
 ## Migration
 
 Migration chạy bằng Flyway khi backend Spring Boot khởi động với `DATA_MODE=postgres` (bảng lịch sử `public.flyway_schema_history`, mỗi file trong một transaction, chỉ chạy file chưa áp dụng). Tên file theo mẫu `VNNN__<module>_<mô-tả>.sql`, số tăng liên tục, ví dụ `V013__accounts_refresh_tokens.sql`. Database đã migrate bằng runner Node cũ (`public.schema_migrations`) cần tạo lại: `npm run db:down`, xóa volume cục bộ của chính bạn, rồi chạy lại.
