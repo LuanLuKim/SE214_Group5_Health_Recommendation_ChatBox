@@ -48,6 +48,8 @@ Các kiểu JSON chung cho frontend nằm tại `packages/contracts/src/index.ts
 
 UC-18 quản lý tài khoản thuộc M5. UC-19 thống kê hệ thống thuộc M3. UC-08 ghi nhận phản hồi thuộc M4; phần chuyên gia xem/xử lý nằm trong UC-17 của M2. UC-17 là một use case, chỉ phần việc được chia theo giai đoạn: phần M1 kiểm duyệt đầu vào (quy tắc cảnh báo, tài liệu trong tiền xử lý trước khi đưa vào agent); phần M2 kiểm duyệt đầu ra (bài viết, mẫu kế hoạch được công khai, kết quả của agent qua feedback). Hai bên dùng chung code duyệt (hàng đợi, bản ghi, màn hình Quản trị nội dung) do M2 sở hữu; M1 cắm phần xử lý qua interface `ReviewSubjectHandler`.
 
+UC-17 phase 3 (#58): M4 bổ sung interface ghi riêng `chat.api.AnonymousFeedbackResolution`, không đổi query chỉ đọc. M2 kiểm quyền, mở transaction, gọi bridge khóa/chuyển trạng thái và lưu `knowledge.review_events`; M4 tự cập nhật bảng của mình, không lộ user/session/message ID. Snapshot và ghi chú hành động được che email/số điện thoại bằng cơ chế M4; lỗi ghi ở một phía rollback cả hai.
+
 ## Thứ tự tích hợp
 
 1. M5 hoàn thiện xác thực/consent và thay guard từ chối mặc định.

@@ -2,7 +2,7 @@
 
 ## Trạng thái và phạm vi
 
-Phase 1 đã định nghĩa contract và migration. **Phase 2 triển khai ba endpoint review**: danh sách, chi tiết và phê duyệt/trả lại ARTICLE, TEMPLATE, RULE. Các route feedback vẫn trả `501 NOT_IMPLEMENTED` sau guard; agent checks dành cho phase 4, chưa có endpoint nghiệp vụ. Giao diện nối API thuộc #124.
+Phase 1 đã định nghĩa contract và migration. **Phase 2 triển khai ba endpoint review**: danh sách, chi tiết và phê duyệt/trả lại ARTICLE, TEMPLATE, RULE. **Phase 3 triển khai GET/PATCH feedback**: lọc phản hồi ẩn danh và ghi nhận xử lý trong cùng transaction với audit. Agent checks dành cho phase 4, chưa có endpoint nghiệp vụ. Giao diện nối API thuộc #124.
 
 Nguồn yêu cầu: [đặc tả UC-17](requirements/Dac_ta_Use_Case_chuan_hoa_19_UC.docx), [ranh giới module](MODULES.md), [phân chia M1/M2](TECH_STACK.md), [#58](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/issues/58). Giang xác nhận mô hình kiểm định thủ công ngày 06/12/2026: ghi hỏi–đáp của ca tổng hợp, nguồn tham chiếu, kết luận, ghi chú và nhóm lỗi; server tự ghi người kiểm định/thời điểm, không tự chạy agent.
 
@@ -58,11 +58,15 @@ Ví dụ body quyết định:
 | GET    | `/feedback?reason=&from=&to=&status=&limit=&offset=` | Trả `ReviewFeedback[]`; không truyền status thì lấy `OPEN`                                  |
 | PATCH  | `/feedback/:id`                                      | `{ "status": "RESOLVED", "note": "Ghi chú hành động" }`; trả 200 `FeedbackResolutionResult` |
 
-`reason` tùy chọn, trim, tối đa 200 ký tự, khớp toàn bộ lý do như `AnonymousFeedbackQuery`. Không áp một danh mục lý do mới lên dữ liệu M4. `status` là `OPEN` hoặc `RESOLVED`; để xem mục đã xử lý phải truyền `RESOLVED`. Sắp mới nhất theo `createdAt`, rồi `id`.
+`reason` tùy chọn, trim, tối đa 200 ký tự, không chứa ký tự điều khiển, khớp toàn bộ lý do như `AnonymousFeedbackQuery`. Không áp một danh mục lý do mới lên dữ liệu M4. `status` là `OPEN` hoặc `RESOLVED`; để xem mục đã xử lý phải truyền `RESOLVED`. Sắp mới nhất theo `createdAt`, rồi `id`. `from`/`to` là timestamp ISO có múi giờ, năm 0001–9999; from bao gồm mốc đầu và to không bao gồm mốc cuối. Danh sách/count chạy trong transaction `REPEATABLE_READ` để cùng thấy một snapshot.
 
 `ReviewFeedback` khớp bản đọc M4: `id`, `reason`, `note`, `sharedQuestion`, `sharedAnswer`, `status`, `createdAt`, `resolvedAt`. Cả `sharedQuestion` và `sharedAnswer` cùng null nếu không chia sẻ; cả cặp chỉ xuất hiện khi người dùng đã đồng ý. Chỉ đọc qua `chat.api.AnonymousFeedbackQuery`, dùng kết quả đã che email/số điện thoại. Không trả user ID, email, tên, session/message ID, đường dẫn lịch sử hoặc hồ sơ.
 
-Ghi chú hành động khi xử lý phải có nội dung, trim, tối đa 3000 ký tự. PATCH chỉ chuyển OPEN → RESOLVED; không sửa ghi chú người gửi, không bổ sung attachment và không mở lại. Transaction khóa phản hồi, cập nhật trạng thái/thời điểm và ghi `review_events` với `subject_type=FEEDBACK`, `decision=RESOLVED`, ghi chú hành động và actor hiện tại. Đây không phải lời gọi `ReviewDecision.Outcome` của handler duyệt nội dung. Ghi phía M4 cần điểm ghi do M4 cung cấp/thống nhất ở phase 3; không tự mở rộng interface chỉ đọc hoặc cập nhật bảng M4 từ M2 trong phase 1. Kết quả `{feedback, event}` không chứa danh tính người gửi; `subjectVersion` của event là null. Đã xử lý trả 409, không ghi event trùng.
+Ghi chú hành động khi xử lý phải có nội dung, trim cả khoảng trắng Unicode, không nhận NUL, tối đa 3000 ký tự trước và sau khi che email/số điện thoại. Nếu redaction làm ghi chú vượt giới hạn thì trả 400 và rollback, không cắt ghi chú. PATCH chỉ chuyển OPEN → RESOLVED; không sửa ghi chú người gửi, không bổ sung attachment và không mở lại. Transaction khóa phản hồi, cập nhật trạng thái/thời điểm và ghi `review_events` với `subject_type=FEEDBACK`, `decision=RESOLVED`, ghi chú hành động đã che thông tin liên hệ và actor hiện tại. Đây không phải lời gọi `ReviewDecision.Outcome` của handler duyệt nội dung.
+
+Điểm ghi M4 là interface mới `chat.api.AnonymousFeedbackResolution`, cài đặt `JdbcAnonymousFeedbackResolution` trong M4; yêu cầu `Propagation.MANDATORY`. `AnonymousFeedbackQuery` giữ nguyên chữ ký. M2 gọi bridge trong transaction của `FeedbackService`, không viết trực tiếp `chat.feedback`. Bridge trả lại snapshot đã che email/số điện thoại và ghi chú hành động đã che; chỉ M2 lưu event. Lỗi phía cập nhật M4 hoặc ghi audit đều rollback toàn bộ; hai lượt xử lý đồng thời chỉ một lượt thành công.
+
+Kết quả PATCH là `{feedback, event}`: phần feedback vẫn chỉ có các trường anonymous của M4; `subjectVersion` của event là null, `reviewerId` là chuyên gia đang xử lý, không phải người gửi. Đã xử lý trả 409 `FEEDBACK_ALREADY_RESOLVED`, không ghi event trùng. `note` trong GET/feedback là ghi chú **người gửi** đã che thông tin liên hệ; ghi chú **hành động** nằm trong event của kết quả PATCH và bảng `knowledge.review_events`, không ghi đè ghi chú người gửi.
 
 ## Kiểm định thủ công kết quả agent — phase 4
 
@@ -107,4 +111,4 @@ Các lỗi chung 401, 403/CSRF, 413, 429 và 503 giữ theo [API.md](API.md). Ch
 
 `V024_1__knowledge_review_contract.sql` (Flyway version `24.1`) bổ sung `review_events.subject_version` nullable và index tra lịch sử/hàng đợi; tạo `knowledge.agent_checks` và index phục vụ lọc. Không sửa migration cũ, không thay dữ liệu quyết định cũ, không seed hỏi–đáp. Version 24.1 chạy sau V024 và trước V025 chunks/RAG đang được tài liệu M2/M7 tham chiếu; không chiếm version 25 hoặc khiến V025 sau này bị coi là migration cũ chưa áp dụng.
 
-Database kiểm tra trường bắt buộc, độ dài, enum, cấu trúc mảng/số lượng nguồn và FK reviewer. Phần review đã có guard, validation, transaction và handler ở phase 2; feedback/agent vẫn chờ phase sau, không tuyên bố bảo vệ runtime chỉ vì DTO/schema TypeScript đã tồn tại. Chưa làm giao diện #124.
+Database kiểm tra trường bắt buộc, độ dài, enum, cấu trúc mảng/số lượng nguồn và FK reviewer. Review và feedback đã có guard, validation và transaction ở phase 2–3; agent vẫn chờ phase 4, không tuyên bố bảo vệ runtime chỉ vì DTO/schema TypeScript đã tồn tại. Phase 3 dùng V015/V024_1 hiện có, không thêm migration. Chưa làm giao diện #124.
