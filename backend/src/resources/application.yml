@@ -66,6 +66,13 @@ app:
       bootstrap-enabled: ${ADMIN_BOOTSTRAP_ENABLED:false}
       email: ${ADMIN_EMAIL:}
       password: ${ADMIN_PASSWORD:}
+    # Chỉ môi trường demo (SCRUM-50): tài khoản Người dùng và Chuyên gia nội dung đăng nhập được.
+    demo:
+      enabled: ${DEMO_ACCOUNTS_ENABLED:false}
+      user-email: ${DEMO_USER_EMAIL:}
+      user-password: ${DEMO_USER_PASSWORD:}
+      expert-email: ${DEMO_EXPERT_EMAIL:}
+      expert-password: ${DEMO_EXPERT_PASSWORD:}
     google-client-id: ${GOOGLE_CLIENT_ID:}
     facebook-app-id: ${FACEBOOK_APP_ID:}
     facebook-app-secret: ${FACEBOOK_APP_SECRET:}
