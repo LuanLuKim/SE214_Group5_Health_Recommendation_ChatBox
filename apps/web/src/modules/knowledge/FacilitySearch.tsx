@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import { FacilityList, LocationIcon } from './FacilityList';
+import { FacilityDetail } from './FacilityDetail';
 import { useFacilities } from './useFacilities';
 
-export function FacilitySearch() {
+export function FacilitySearch({ facilityId }: { facilityId?: string | undefined }) {
   const { state, dispatch } = useFacilities();
   const [query, setQuery] = useState('');
   const [specialty, setSpecialty] = useState('');
   const [province, setProvince] = useState('');
+  // Keep the search and dropdown choices while opening a facility and returning to the list.
+  if (facilityId !== undefined) return <FacilityDetail key={facilityId} id={facilityId} />;
   return (
     <>
       <div className="knowledge-title">

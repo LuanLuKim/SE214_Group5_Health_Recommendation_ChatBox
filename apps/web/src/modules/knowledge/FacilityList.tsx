@@ -1,5 +1,6 @@
 import type { Dispatch } from 'react';
 import type { FacilityListAction, FacilityListState } from './facility-list-state';
+import { facilityHref } from './facility-navigation';
 
 const locationIcon = new URL('./assets/location.svg', import.meta.url).href;
 const dateFormat = new Intl.DateTimeFormat('vi-VN', {
@@ -97,7 +98,13 @@ export function FacilityList({
                       </time>
                     </p>
                   </div>
-                  <span className="knowledge-read-more">Xem chi tiết →</span>
+                  <a
+                    href={facilityHref(facility.id)}
+                    className="knowledge-read-more"
+                    aria-label={`Xem chi tiết ${facility.name}`}
+                  >
+                    Xem chi tiết →
+                  </a>
                 </article>
               </li>
             ))}
