@@ -1,7 +1,9 @@
 package knowledge.chunks;
 
+import java.util.List;
 import java.util.UUID;
 import knowledge.review.ReviewDecision;
+import knowledge.review.ReviewItem;
 import knowledge.review.ReviewSubjectHandler;
 import knowledge.review.ReviewSubjectType;
 import org.springframework.transaction.annotation.Propagation;
@@ -22,6 +24,12 @@ public class ChunkReviewHandler implements ReviewSubjectHandler {
   @Override
   public ReviewSubjectType subjectType() {
     return ReviewSubjectType.CHUNK;
+  }
+
+  /** Chunks keep no author and no submission time; see {@link ChunkReviewRepository#listReviewable}. */
+  @Override
+  public List<ReviewItem> pending() {
+    return repository.listReviewable();
   }
 
   /** The queue must authorize the reviewer and insert its review event in this transaction. */

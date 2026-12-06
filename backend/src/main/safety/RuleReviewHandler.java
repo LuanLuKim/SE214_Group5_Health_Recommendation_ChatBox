@@ -1,6 +1,9 @@
 package safety;
 
+import java.util.List;
+import java.util.UUID;
 import knowledge.review.ReviewDecision;
+import knowledge.review.ReviewItem;
 import knowledge.review.ReviewSubjectHandler;
 import knowledge.review.ReviewSubjectType;
 import org.springframework.transaction.annotation.Propagation;
@@ -18,6 +21,37 @@ public class RuleReviewHandler implements ReviewSubjectHandler {
   @Override
   public ReviewSubjectType subjectType() {
     return ReviewSubjectType.RULE;
+  }
+
+  /**
+   * Rules keep no author. A pending rule cannot be edited and submitting sets {@code updated_at}, so that
+   * is when it entered review.
+   */
+  @Override
+  public List<ReviewItem> pending() {
+    return repository.listPendingReview().stream()
+        .map(rule -> new ReviewItem(
+            ReviewSubjectType.RULE,
+            UUID.fromString(rule.id()),
+            rule.name(),
+            summary(rule),
+            null,
+            rule.sourceName(),
+            rule.sourceUrl(),
+            rule.updatedAt(),
+            rule.reviewStatus(),
+            List.of()))
+        .toList();
+  }
+
+  private static String summary(SafetyRule rule) {
+    StringBuilder text = new StringBuilder(rule.careLevel().name());
+    RuleDraftInput.Conditions conditions = rule.conditions();
+    if (conditions != null && conditions.all() != null && !conditions.all().isEmpty())
+      text.append(" · tất cả: ").append(String.join(", ", conditions.all()));
+    if (conditions != null && conditions.any() != null && !conditions.any().isEmpty())
+      text.append(" · một trong: ").append(String.join(", ", conditions.any()));
+    return text.toString();
   }
 
   /** The queue must authorize the reviewer and insert its review event in this transaction. */

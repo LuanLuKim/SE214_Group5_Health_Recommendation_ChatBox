@@ -1,8 +1,14 @@
 package knowledge.chunks;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import knowledge.review.ReviewItem;
+import knowledge.review.ReviewSubjectType;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import shared.domain.ReviewStatus;
 
 /** SQL of the CHUNK review. Values are always bound. */
 class ChunkReviewRepository {
@@ -24,6 +30,39 @@ class ChunkReviewRepository {
 
   ChunkReviewRepository(JdbcClient jdbc) {
     this.jdbc = jdbc;
+  }
+
+  /**
+   * What the UC-17 queue may decide: the same chunks {@link #lockReviewable} accepts, grouped by article,
+   * emergency chunks of an article first. The title is the heading path (the article title when there is
+   * none) and the summary the first 300 characters of the Vietnamese text.
+   */
+  List<ReviewItem> listReviewable() {
+    return jdbc.sql("""
+        SELECT c.id, c.review_status, c.scope_tags, c.translation_status, c.source_url,
+               coalesce(nullif(array_to_string(c.heading_path, ' › '), ''), nullif(c.heading, ''), a.title) AS title,
+               left(c.text, 300) AS summary, a.source_name
+          FROM knowledge.chunks c JOIN knowledge.articles a ON a.id = c.article_id
+         WHERE c.review_status IN ('DRAFT', 'PENDING_REVIEW')
+         ORDER BY a.title, a.id, NOT ('emergency' = ANY(c.scope_tags)), c.chunk_key
+        """)
+        .query((rs, row) -> {
+          List<String> flags = new ArrayList<>(Arrays.asList((String[]) rs.getArray("scope_tags").getArray()));
+          String translation = rs.getString("translation_status");
+          if ("pending".equals(translation) || "flagged".equals(translation)) flags.add("translation_" + translation);
+          return new ReviewItem(
+              ReviewSubjectType.CHUNK,
+              rs.getObject("id", UUID.class),
+              rs.getString("title"),
+              rs.getString("summary"),
+              null,
+              rs.getString("source_name"),
+              rs.getString("source_url"),
+              null,
+              ReviewStatus.valueOf(rs.getString("review_status")),
+              flags);
+        })
+        .list();
   }
 
   /**

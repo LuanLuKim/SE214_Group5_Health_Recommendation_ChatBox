@@ -30,7 +30,21 @@ Phần chunk M7: `knowledge/chunks/ChunkReviewHandler` xử lý loại `CHUNK`. 
 - Duyệt: `review_status = 'APPROVED'`. `rag_eligible = true` chỉ khi bài cha đã `APPROVED`, có `verified_at`, không phải dữ liệu giả lập, **và** `translation_status` là `NULL` (chunk gốc tiếng Việt), `auto_verified` hoặc `reviewer_corrected`. Chunk `pending`/`flagged` vẫn ghi nhận quyết định nhưng không được bật.
 - Trả lại: bắt buộc có lý do, `review_status = 'RETURNED'`, `rag_eligible = false`.
 - Sau khi đổi trạng thái bài, M2 gọi `articleReviewed(articleId)` trong cùng giao dịch. Nhờ vậy duyệt bài trước hay chunk trước đều cho cùng kết quả, và bài bị rút thì chunk bị tắt.
-- Cờ `stale_source`, `ui_leftover`, `foreign_service` không tự loại chunk khi duyệt; người duyệt thấy cờ, bộ truy xuất RAG (M2) lọc theo thống nhất trên #50.
+- Cờ (`scope_tags`, ví dụ `stale_source`, `foreign_service`) không tự loại chunk khi duyệt; người duyệt thấy cờ, bộ truy xuất RAG (M2) lọc theo thống nhất trên #50. Cờ `ui_leftover` của M7 hiện chưa được loader lưu vào DB nên chưa hiển thị được.
+
+Hàng đợi liệt kê mục chờ duyệt qua `ReviewSubjectHandler.pending()`, trả `List<ReviewItem>`: đúng những mục `apply` nhận, không cần transaction.
+
+| Trường `ReviewItem` | `RULE` | `CHUNK` |
+| --- | --- | --- |
+| `title` | tên quy tắc | đường dẫn tiêu đề (`A › B`), không có thì tiêu đề bài |
+| `summary` | mức cảnh báo và điều kiện | 300 ký tự đầu của bản Việt |
+| `authorId` | `null` (bảng không lưu người soạn) | `null` |
+| `sourceName`, `sourceUrl` | nguồn của quy tắc | nguồn của bài, URL của chunk |
+| `submittedAt` | `updated_at`: gửi duyệt đặt lại cột này, quy tắc chờ duyệt không sửa được | `null` (bảng không lưu) |
+| `status` | `PENDING_REVIEW` | `DRAFT` hoặc `PENDING_REVIEW` |
+| `flags` | rỗng | `scope_tags` của chunk, thêm `translation_pending`/`translation_flagged` |
+
+Thứ tự: quy tắc gửi trước lên trước; chunk theo bài, chunk `emergency` của mỗi bài lên trước. Quy tắc giả lập không được liệt kê vì không thể duyệt.
 
 Handler chunk **chưa đăng ký bean**: bảng `knowledge.chunks` và CHECK `CHUNK` của `review_events` thuộc V025 (M2), hiện chỉ có bản đề xuất dùng cho test. Khi V025 lên `main`: cho test chạy trên migration thật, rồi đăng ký bean trong cấu hình profile `postgres`. Không tạo migration thay M2, không tạo hàng đợi hay màn hình duyệt riêng.
 

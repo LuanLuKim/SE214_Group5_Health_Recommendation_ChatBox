@@ -75,6 +75,11 @@ class ReviewHandlersTest {
     }
 
     @Override
+    public List<ReviewItem> pending() {
+      return List.of();
+    }
+
+    @Override
     public void apply(ReviewDecision decision) {
       applied.add(decision);
     }

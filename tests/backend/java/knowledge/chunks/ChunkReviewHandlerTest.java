@@ -11,6 +11,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import javax.sql.DataSource;
 import knowledge.review.ReviewDecision;
+import knowledge.review.ReviewItem;
 import knowledge.review.ReviewSubjectHandler;
 import knowledge.review.ReviewSubjectType;
 import org.junit.jupiter.api.BeforeEach;
@@ -27,6 +28,7 @@ import org.springframework.transaction.IllegalTransactionStateException;
 import org.springframework.transaction.annotation.AnnotationTransactionAttributeSource;
 import org.springframework.transaction.interceptor.TransactionInterceptor;
 import org.springframework.transaction.support.TransactionTemplate;
+import shared.domain.ReviewStatus;
 import shared.web.ApiException;
 import support.TestDatabase;
 
@@ -149,6 +151,56 @@ class ChunkReviewHandlerTest {
           .isInstanceOfSatisfying(ApiException.class,
               error -> assertThat(error.code()).isEqualTo("INVALID_CHUNK_REVIEW"));
     }
+  }
+
+  @Test
+  void pendingListsExactlyTheChunksTheQueueCanDecide() {
+    UUID article = article("APPROVED");
+    for (String status : new String[] {"DRAFT", "PENDING_REVIEW", "APPROVED", "RETURNED", "RETIRED"}) {
+      UUID chunk = chunk(article, status, "auto_verified");
+      boolean listed = handler.pending().stream().anyMatch(item -> item.subjectId().equals(chunk));
+      boolean accepted;
+      try {
+        apply(chunk, APPROVED, null);
+        accepted = true;
+      } catch (ApiException e) {
+        accepted = false;
+      }
+      assertThat(listed).as(status).isEqualTo(accepted).isEqualTo(status.endsWith("REVIEW") || status.equals("DRAFT"));
+    }
+    assertThat(handler.pending()).isEmpty();
+  }
+
+  @Test
+  void pendingDescribesEachChunkWithItsArticleSourceAndWarnings() {
+    UUID article = article("DRAFT");
+    UUID plain = chunk(article, "DRAFT", "auto_verified");
+    jdbc.sql("UPDATE knowledge.chunks SET chunk_key = 'b', heading = '[TEST] Mục' WHERE id = ?").param(plain).update();
+    UUID urgent = chunk(article, "PENDING_REVIEW", "flagged");
+    jdbc.sql("""
+        UPDATE knowledge.chunks SET chunk_key = 'c', heading_path = '{"[TEST] Bài","Khi nào gọi 115"}',
+          scope_tags = '{emergency,stale_source}', text = repeat('x', 400)
+        WHERE id = ?""").param(urgent).update();
+    UUID untitled = chunk(article, "DRAFT", null);
+    jdbc.sql("UPDATE knowledge.chunks SET chunk_key = 'a' WHERE id = ?").param(untitled).update();
+
+    var items = handler.pending();
+
+    assertThat(items).extracting(ReviewItem::subjectId).containsExactly(urgent, untitled, plain);
+    ReviewItem first = items.getFirst();
+    assertThat(first.subjectType()).isEqualTo(ReviewSubjectType.CHUNK);
+    assertThat(first.title()).isEqualTo("[TEST] Bài › Khi nào gọi 115");
+    assertThat(first.summary()).hasSize(300);
+    assertThat(first.authorId()).isNull();
+    assertThat(first.submittedAt()).isNull();
+    assertThat(first.sourceName()).isEqualTo("[TEST] Nguồn");
+    assertThat(first.sourceUrl()).isEqualTo("https://example.invalid/a");
+    assertThat(first.status()).isEqualTo(ReviewStatus.PENDING_REVIEW);
+    assertThat(first.flags()).containsExactly("emergency", "stale_source", "translation_flagged");
+    assertThat(items.get(1).title()).isEqualTo("[TEST] Bài");
+    assertThat(items.get(1).flags()).isEmpty();
+    assertThat(items.get(2).title()).isEqualTo("[TEST] Mục");
+    assertThat(items.get(2).summary()).isEqualTo("[TEST] Đoạn");
   }
 
   @Test

@@ -150,6 +150,17 @@ public class RuleRepository {
         .optional();
   }
 
+  /** What the UC-17 queue may decide: the same rows {@link #lockPendingReview} accepts, oldest first. */
+  List<SafetyRule> listPendingReview() {
+    return jdbc.sql("SELECT " + FIELDS + """
+         FROM safety.rules
+         WHERE review_status = 'PENDING_REVIEW' AND NOT is_synthetic
+         ORDER BY updated_at, id
+        """)
+        .query(this::map)
+        .list();
+  }
+
   /** Called inside the queue transaction so a competing decision cannot change the same rule. */
   Optional<SafetyRule> lockPendingReview(UUID id) {
     return jdbc.sql("SELECT " + FIELDS + """

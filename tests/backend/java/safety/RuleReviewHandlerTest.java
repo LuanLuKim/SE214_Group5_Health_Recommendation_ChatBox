@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.UUID;
 import javax.sql.DataSource;
 import knowledge.review.ReviewDecision;
+import knowledge.review.ReviewItem;
 import knowledge.review.ReviewSubjectType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -97,6 +98,33 @@ class RuleReviewHandlerTest {
             error -> assertThat(error.code()).isEqualTo("NOT_FOUND"));
     assertThat(repository.get(id).orElseThrow().reviewStatus()).isEqualTo(ReviewStatus.valueOf(status));
     assertThat(repository.listEvaluable()).isEmpty();
+  }
+
+  @Test
+  void pendingListsExactlyTheRulesTheQueueCanDecide() {
+    UUID pending = pendingRule();
+    UUID older = pendingRule();
+    jdbc.sql("UPDATE safety.rules SET updated_at = now() - interval '1 day' WHERE id = ?").param(older).update();
+    UUID synthetic = pendingRule();
+    jdbc.sql("UPDATE safety.rules SET is_synthetic = true WHERE id = ?").param(synthetic).update();
+    UUID draft = pendingRule();
+    jdbc.sql("UPDATE safety.rules SET review_status = 'DRAFT' WHERE id = ?").param(draft).update();
+
+    assertThat(handler.pending()).extracting(ReviewItem::subjectId).containsExactly(older, pending);
+    ReviewItem item = handler.pending().getLast();
+    assertThat(item.subjectType()).isEqualTo(ReviewSubjectType.RULE);
+    assertThat(item.title()).isEqualTo("[TEST] Review fixture");
+    assertThat(item.summary()).isEqualTo("INSUFFICIENT_INFO · tất cả: chest_pain");
+    assertThat(item.authorId()).isNull();
+    assertThat(item.sourceName()).isEqualTo("Fixture source");
+    assertThat(item.sourceUrl()).isEqualTo("https://example.invalid/fixture");
+    assertThat(item.submittedAt()).isEqualTo(repository.get(pending).orElseThrow().updatedAt());
+    assertThat(item.status()).isEqualTo(ReviewStatus.PENDING_REVIEW);
+    assertThat(item.flags()).isEmpty();
+
+    apply(pending, APPROVED, null);
+    apply(older, RETURNED, "Review the source again.");
+    assertThat(handler.pending()).isEmpty();
   }
 
   @Test
