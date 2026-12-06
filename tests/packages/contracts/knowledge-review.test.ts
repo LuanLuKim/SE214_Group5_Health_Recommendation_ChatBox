@@ -27,7 +27,7 @@ const feedback = {
 
 test('returning content requires a nonblank reason; approval keeps its optional note', () => {
   assert.equal(reviewDecisionInputSchema.parse(decision).note, '');
-  for (const note of ['', ' \n\t ']) {
+  for (const note of ['', ' \n\t ', '\u00a0\u2003\uFEFF']) {
     assert.equal(
       reviewDecisionInputSchema.safeParse({ ...decision, decision: 'RETURNED', note }).success,
       false,
@@ -42,6 +42,10 @@ test('returning content requires a nonblank reason; approval keeps its optional 
   assert.equal(returned.note, 'Cần sửa nguồn');
   assert.equal(
     reviewDecisionInputSchema.safeParse({ ...decision, note: 'x'.repeat(3001) }).success,
+    false,
+  );
+  assert.equal(
+    reviewDecisionInputSchema.safeParse({ ...decision, note: 'bad\0text' }).success,
     false,
   );
 });

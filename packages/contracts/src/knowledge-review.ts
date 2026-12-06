@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { ArticleDraft, SafetyRule, TemplateDraft } from './index.js';
 
-// UC-17 phase 1 contract. Routes are implemented in the subsequent backend phases.
+// UC-17: review routes in phase 2; feedback and agent-check routes follow in phases 3–4.
 export const reviewContentTypeSchema = z.enum(['ARTICLE', 'TEMPLATE', 'RULE']);
 export type ReviewContentType = z.infer<typeof reviewContentTypeSchema>;
 export const reviewOutcomeSchema = z.enum(['APPROVED', 'RETURNED']);
@@ -44,6 +44,9 @@ export const reviewDecisionInputSchema = z
     note: z.string().trim().max(3000).default(''),
   })
   .superRefine((value, context) => {
+    if (value.note.includes('\0')) {
+      context.addIssue({ code: 'custom', path: ['note'], message: 'Ghi chú không được chứa NUL.' });
+    }
     if (value.decision === 'RETURNED' && !value.note) {
       context.addIssue({ code: 'custom', path: ['note'], message: 'Cần ghi lý do trả lại.' });
     }

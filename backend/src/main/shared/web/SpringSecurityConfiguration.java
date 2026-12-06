@@ -163,6 +163,7 @@ public class SpringSecurityConfiguration {
                 .requestMatchers(
                     HttpMethod.GET,
                     "/api/v1/knowledge/reviews",
+                    "/api/v1/knowledge/reviews/*",
                     "/api/v1/knowledge/feedback")
                 .hasAuthority("PERM_CONTENT_REVIEW")
                 .requestMatchers(HttpMethod.GET, "/api/v1/knowledge/authoring/**")
