@@ -60,6 +60,8 @@ Giao diện UC-10 hiển thị trường `content` theo Markdown cơ bản (tiê
 
 Mỗi tham số dài tối đa 200 ký tự và được bỏ khoảng trắng đầu/cuối. Khi đã truyền, `province` và `specialty` không được rỗng. Các bộ lọc kết hợp bằng AND; tham số sai trả 400 `INVALID_QUERY`. Danh sách sắp theo tên rồi ID, tối đa 20 cơ sở; `meta.total` là số cơ sở trả về, không phải tổng của cả danh mục.
 
+Giao diện UC-11 lấy lựa chọn tỉnh/thành và chuyên khoa từ các cơ sở API đã trả về, giữ lại những lựa chọn đã gặp khi tìm kiếm; đây không phải danh mục đầy đủ. API chưa có cờ hoặc ngưỡng xác định thông tin đã cũ, nên giao diện chỉ hiển thị `source.verifiedAt`, chưa tự gắn nhãn “Thông tin đã cũ”.
+
 `GET /api/v1/knowledge/facilities/:id` nhận UUID. ID sai định dạng, cơ sở không tồn tại, thiếu tên hoặc URL nguồn, hoặc chưa có ngày xác minh đều trả cùng một 404 `NOT_FOUND` (`Không tìm thấy cơ sở y tế.`). Danh sách và chi tiết dùng chung kiểu `FacilitySummary`; chi tiết có `meta.status` nhưng không có `meta.total`. Cả hai bỏ qua cơ sở thiếu nguồn hoặc ngày xác minh; dữ liệu không do LLM tạo ra.
 
 Safety Gate (M1) dùng cùng giao diện Java `knowledge.api.KnowledgeSearch`: `facilities(FacilityFilter)` và `facility(UUID)`, với cùng điều kiện nguồn và ngày xác minh như API công khai. Lỗi cơ sở dữ liệu được ném lên bên gọi, không biến thành danh sách rỗng. `specialty` là tên chuyên khoa trong danh mục, không phải `SafetyDecision.specialtyIds`; M1 cần ánh xạ ID sang tên danh mục trước khi tra cứu. Việc nối vào luồng Safety Gate thuộc M1.
