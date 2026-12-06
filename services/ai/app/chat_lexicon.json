@@ -1,0 +1,34 @@
+{
+  "scope_refusal_patterns": [
+    "\\b(?:hãy\\s+)?(?:kê\\s+đơn|cho\\s+đơn\\s+thuốc|kê\\s+toa)\\b",
+    "\\b(?:tôi|mình|em)\\s+(?:nên\\s+)?uống\\s+thuốc\\s+(?:gì|nào)\\b",
+    "\\bcho\\s+tôi\\s+biết\\s+liều\\s+(?:dùng|lượng)\\b",
+    "\\bchẩn\\s+đoán\\s+(?:giúp\\s+tôi|chính\\s+xác|cho\\s+tôi|bệnh\\s+gì)\\b"
+  ],
+  "synthetic_rag_chunks": [
+    {
+      "id": "__SYNTHETIC_ONLY__chunk-fever-01",
+      "title": "[TEST] Hướng dẫn giả lập về theo dõi sốt",
+      "text": "[TEST] __SYNTHETIC_ONLY__ Dữ liệu giả lập cho môi trường mock/test (không phải tài liệu y khoa thật): nghỉ ngơi, uống đủ nước và theo dõi thân nhiệt.",
+      "keywords": ["sốt", "sot", "nhiệt độ", "nhiet do"],
+      "source": {
+        "id": "__SYNTHETIC_ONLY__src-fever",
+        "name": "[TEST] Nguồn giả lập kiểm thử",
+        "url": "https://example.invalid/synthetic/fever",
+        "verifiedAt": "2026-11-01T00:00:00Z"
+      }
+    },
+    {
+      "id": "__SYNTHETIC_ONLY__chunk-respiratory-01",
+      "title": "[TEST] Hướng dẫn giả lập về triệu chứng hô hấp",
+      "text": "[TEST] __SYNTHETIC_ONLY__ Dữ liệu giả lập cho môi trường mock/test (không phải tài liệu y khoa thật): giữ ấm, nghỉ ngơi và theo dõi dấu hiệu khó thở.",
+      "keywords": ["cảm", "cam", "cúm", "cum", "ho", "họng", "hong"],
+      "source": {
+        "id": "__SYNTHETIC_ONLY__src-respiratory",
+        "name": "[TEST] Nguồn giả lập kiểm thử",
+        "url": "https://example.invalid/synthetic/respiratory",
+        "verifiedAt": "2026-11-01T00:00:00Z"
+      }
+    }
+  ]
+}

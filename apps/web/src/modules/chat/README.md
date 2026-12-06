@@ -5,7 +5,7 @@ Use cases: **UC-06, UC-08, UC-09**. Owner: Đặng Việt Thành (`Vncnt-uit`).
 ## Navigation
 
 - Frontend: `apps/web/src/modules/chat/`
-- Backend: `backend/src/main/java/vn/edu/uit/se214/health/chat/`
+- Backend: `backend/src/main/chat/`
 - Database: `database/migrations/V004__chat.sql`
 - Shared contracts: `packages/contracts/src/index.ts`
 - Routes and access expectations: `docs/API.md`
@@ -13,6 +13,20 @@ Use cases: **UC-06, UC-08, UC-09**. Owner: Đặng Việt Thành (`Vncnt-uit`).
 ## Integration boundary
 
 Calls M1 before any generative AI; retrieves approved evidence from M2. M5 supplies session/consent/ownership. M2 reviews only an explicitly shared anonymous pair. No provider credentials or medical responses are configured in the scaffold.
+
+### Safety Gate events (UC-07)
+
+For an accepted `POST /api/v1/chat/messages`, the first SSE data event has
+`type: "safety"`. Its `data` contains M1's `status`, `careLevel`, `matchedRuleIds`,
+`missingFields`, `specialtyIds`, `sources`, and `facilities`. Keep this result
+visible if a later `error` event reports that answer generation failed. Do not
+infer or replace the care level from streamed answer text. `UNAVAILABLE` means
+the assessment could not be made, not that the risk is low.
+
+Show facilities only when the server supplies them. An empty list is not an
+all-clear, and a recommendation is not a claim that the facility is nearest.
+The chat page is still a scaffold; this describes the backend event for the
+future chat UI, not a completed end-to-end flow.
 
 ## Extend this module
 

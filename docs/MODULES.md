@@ -22,7 +22,7 @@ apps/web/src/modules/<module>/
   components/      Thêm khi cần
   hooks/           Thêm khi cần
 
-backend/src/main/java/vn/edu/uit/se214/health/<module>/
+backend/src/main/<module>/
   README.md             Phạm vi, phụ thuộc, cách mở rộng
   <Module>Controller    HTTP: đọc request, trả ApiResponse; Spring Security bảo vệ route riêng tư
   <...>Service          Nghiệp vụ
@@ -36,15 +36,15 @@ Không tạo thư mục rỗng cho đủ cây. Thêm file khi có nhiệm vụ c
 
 Các kiểu JSON chung cho frontend nằm tại `packages/contracts/src/index.ts`; backend có record Java tương ứng (ví dụ `system/ModuleRegistry`, `knowledge/api/*`). Đổi một bên thì đổi cả bên kia trong cùng PR.
 
-| Bên cung cấp | Bên dùng | Hợp đồng cần giữ                                                                                                                                                                   |
-| ------------ | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| M5           | Tất cả   | Phiên đã xác thực, quyền và quyền sở hữu; consent trước chức năng sức khỏe. Không tin vai trò do client gửi.                                                                       |
-| M1           | M4       | `SafetyEvaluator` trả `SafetyDecision`; không có quy tắc thì `UNAVAILABLE` + `careLevel: null`.                                                                                    |
-| M2           | M4       | `KnowledgeRetriever` chỉ trả nguồn đã duyệt, còn hiệu lực.                                                                                                                         |
-| M4           | M2       | `AnonymousFeedback` chỉ có cặp người dùng chủ động chia sẻ; không có user ID hoặc toàn bộ lịch sử.                                                                                 |
-| M1, M2       | M1, M6   | Quyết định duyệt (UC-17, hàng đợi chung của M2): phần M1 duyệt quy tắc và tài liệu được đưa vào agent; phần M2 duyệt bài viết, mẫu kế hoạch được công khai; chọn mẫu cá nhân ở M6. |
-| M3           | M6       | Hồ sơ/dị ứng của chính người dùng; truy cập qua service với kiểm tra quyền.                                                                                                        |
-| M4, M5       | M3       | Sự kiện tổng hợp cho UC-19, không truyền nội dung hội thoại/hồ sơ vào thống kê.                                                                                                    |
+| Bên cung cấp | Bên dùng | Hợp đồng cần giữ                                                                                                                                                                                                                                                                                                               |
+| ------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| M5           | Tất cả   | Phiên đã xác thực, quyền và quyền sở hữu; consent trước chức năng sức khỏe. Không tin vai trò do client gửi.                                                                                                                                                                                                                   |
+| M1           | M4       | `SafetyEvaluator` trả `SafetyDecision`; không có quy tắc thì `UNAVAILABLE` + `careLevel: null`.                                                                                                                                                                                                                                |
+| M2           | M4       | `knowledge.api.KnowledgeRetriever` chỉ trả chunk `rag_eligible`, chưa `RETIRED`, không gắn `foreign_service`/`stale_source`. Chat gửi tối đa `app.chat.rag.max-chunks` chunk; retriever lỗi thì chat vẫn trả lời, không có chunk. Chưa có bản cài đặt tới V025 (M2).                                                           |
+| M4           | M2       | `chat.api.AnonymousFeedbackQuery` (chỉ đọc, `DATA_MODE=postgres`): lý do, ghi chú, cặp hỏi–đáp chỉ khi người dùng chủ động chia sẻ, trạng thái; email và số điện thoại bị che; không có user, phiên, tin nhắn hay lịch sử.                                                                                                     |
+| M1, M2       | M1, M6   | Quyết định duyệt (UC-17, hàng đợi chung của M2): phần M1 duyệt quy tắc và tài liệu được đưa vào agent; phần M2 duyệt bài viết, mẫu kế hoạch được công khai; chọn mẫu cá nhân ở M6. Hàng đợi gọi `knowledge.review.ReviewHandlers.apply` trong cùng giao dịch đã ghi `review_events`; mỗi loại đúng một `ReviewSubjectHandler`. |
+| M3           | M6       | Hồ sơ/dị ứng của chính người dùng; truy cập qua service với kiểm tra quyền.                                                                                                                                                                                                                                                    |
+| M4, M5       | M3       | Sự kiện tổng hợp cho UC-19, không truyền nội dung hội thoại/hồ sơ vào thống kê.                                                                                                                                                                                                                                                |
 
 UC-18 quản lý tài khoản thuộc M5. UC-19 thống kê hệ thống thuộc M3. UC-08 ghi nhận phản hồi thuộc M4; phần chuyên gia xem/xử lý nằm trong UC-17 của M2. UC-17 là một use case, chỉ phần việc được chia theo giai đoạn: phần M1 kiểm duyệt đầu vào (quy tắc cảnh báo, tài liệu trong tiền xử lý trước khi đưa vào agent); phần M2 kiểm duyệt đầu ra (bài viết, mẫu kế hoạch được công khai, kết quả của agent qua feedback). Hai bên dùng chung code duyệt (hàng đợi, bản ghi, màn hình Quản trị nội dung) do M2 sở hữu; M1 cắm phần xử lý qua interface `ReviewSubjectHandler`.
 
