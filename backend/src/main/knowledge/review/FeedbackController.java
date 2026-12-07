@@ -8,8 +8,6 @@ import chat.api.AnonymousFeedbackQuery.Status;
 import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.Instant;
-import java.time.OffsetDateTime;
-import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -57,17 +55,6 @@ public class FeedbackController {
   }
 
   private FeedbackService available() { return feedback.orElseThrow(ApiException::authNotConfigured); }
-
-  private static Instant time(String value) {
-    if (value == null) return null;
-    if (value.length() > 100) throw query();
-    try {
-      OffsetDateTime date = OffsetDateTime.parse(value);
-      // Four-digit positive years keep the HTTP timestamp compatible with PostgreSQL and the UI.
-      if (date.getYear() < 1 || date.getYear() > 9999) throw query();
-      return date.toInstant();
-    } catch (DateTimeParseException error) { throw query(); }
-  }
 
   private static UUID id(String value) {
     try {

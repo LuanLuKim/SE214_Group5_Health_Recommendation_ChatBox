@@ -54,7 +54,11 @@ test('a review needs an exact snapshot token and cannot treat feedback as a publ
   for (const version of ['', 'a'.repeat(63), 'G'.repeat(64), 'A'.repeat(64)]) {
     assert.equal(reviewDecisionInputSchema.safeParse({ ...decision, version }).success, false);
   }
-  for (const subjectType of ['FEEDBACK', 'CHUNK', 'anything']) {
+  assert.equal(
+    reviewDecisionInputSchema.safeParse({ ...decision, subjectType: 'CHUNK' }).success,
+    true,
+  );
+  for (const subjectType of ['FEEDBACK', 'DOCUMENT', 'anything']) {
     assert.equal(reviewDecisionInputSchema.safeParse({ ...decision, subjectType }).success, false);
   }
   assert.equal(

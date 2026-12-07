@@ -20,7 +20,11 @@ public record ReviewSnapshot(ContentType subjectType, JsonNode stored, String st
   private static final ObjectMapper JSON = new ObjectMapper();
 
   public UUID id() { return UUID.fromString(stored.path("id").asText()); }
-  public boolean pending() { return "PENDING_REVIEW".equals(stored.path("review_status").asText()); }
+  /** Loaded passages are never submitted by an author, so their DRAFT already waits for review. */
+  public boolean pending() {
+    String status = stored.path("review_status").asText();
+    return "PENDING_REVIEW".equals(status) || (subjectType == ContentType.CHUNK && "DRAFT".equals(status));
+  }
 
   public QueueItem item() {
     String submittedBy = text("submitted_by");
