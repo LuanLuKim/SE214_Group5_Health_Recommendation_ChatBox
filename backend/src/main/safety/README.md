@@ -32,7 +32,7 @@ Phần chunk M7: `knowledge/chunks/ChunkReviewHandler` xử lý loại `CHUNK`. 
 - Sau khi đổi trạng thái bài, M2 gọi `articleReviewed(articleId)` trong cùng giao dịch. Nhờ vậy duyệt bài trước hay chunk trước đều cho cùng kết quả, và bài bị rút thì chunk bị tắt.
 - Cờ `stale_source`, `ui_leftover`, `foreign_service` không tự loại chunk khi duyệt; người duyệt thấy cờ, bộ truy xuất RAG (M2) lọc theo thống nhất trên #50.
 
-Handler chunk **chưa đăng ký bean**: bảng `knowledge.chunks` và CHECK `CHUNK` của `review_events` thuộc V025 (M2), hiện chỉ có bản đề xuất dùng cho test. Khi V025 lên `main`: cho test chạy trên migration thật, rồi đăng ký bean trong cấu hình profile `postgres`. Không tạo migration thay M2, không tạo hàng đợi hay màn hình duyệt riêng.
+Handler chunk **đã đăng ký bean** qua `knowledge.chunks.ChunkReviewConfig` trong profile `postgres` (#209, phase 3). V025 cung cấp bảng `knowledge.chunks` và CHECK `CHUNK` của `review_events`; kiểm thử dùng migration thật. Bean có proxy transaction `MANDATORY`, được đưa vào `ReviewHandlers` và callback ARTICLE hiện có. `ChunkRagIntegrationTest` kiểm tra hai thứ tự duyệt, rollback event/trạng thái, đồng bộ eligibility và payload RAG gửi sang AI. HTTP reader/contract cho CHUNK được tích hợp tiếp trong #58; không có hàng đợi hay màn hình duyệt riêng.
 
 ## Cách mở rộng
 

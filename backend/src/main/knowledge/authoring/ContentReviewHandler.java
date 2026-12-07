@@ -42,7 +42,7 @@ public class ContentReviewHandler implements ReviewSubjectHandler {
       }
     }
     repository.apply(decision);
-    // V025 will register this bean. Keep article/chunk eligibility in the same transaction then.
+    // The registered CHUNK handler keeps article/chunk eligibility in the same audit transaction.
     if (type == ReviewSubjectType.ARTICLE) {
       chunks.ifAvailable(handler -> handler.articleReviewed(decision.subjectId()));
     }

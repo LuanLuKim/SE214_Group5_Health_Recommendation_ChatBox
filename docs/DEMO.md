@@ -80,7 +80,7 @@ Tài khoản demo bắt đầu trống: chưa có hồ sơ, chỉ số hay lộ 
 ## Tùy chọn
 
 - **Câu trả lời thật từ LLM:** điền `AI_LLM_ENABLED=true`, `AI_LLM_BASE_URL`, `AI_LLM_MODEL` (và `AI_LLM_API_KEY` nếu cần) trong `.env`, rồi chạy lại bước 3. Router chạy trên máy chủ (host) thì dùng `http://host.docker.internal:<port>/v1`. Để `false` thì không gọi LLM, chat không có câu trả lời từ mô hình.
-- **Dữ liệu M7 thật cho RAG:** chưa có. Cần migration `knowledge.chunks` (#209) trước, sau đó bước nạp dữ liệu sẽ bổ sung vào tài liệu này (#50).
+- **Dữ liệu M7 thật cho RAG:** chưa có. #209 đã bổ sung schema V025, `JdbcKnowledgeRetriever` và bean handler CHUNK trong profile `postgres`. Chỉ chunk đã duyệt, có bài cha đã duyệt/xác minh, bản dịch hợp lệ và không mang cờ bị loại mới được truy xuất. API/hàng đợi CHUNK được tích hợp tiếp trong #58; bước nạp dữ liệu thật sẽ bổ sung vào tài liệu này (#50). Bật LLM không tự tạo hoặc duyệt chunk.
 
 ## Dừng và làm lại
 

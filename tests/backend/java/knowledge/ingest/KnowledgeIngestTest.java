@@ -19,16 +19,14 @@ import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import org.springframework.transaction.support.TransactionTemplate;
 import knowledge.ingest.KnowledgeIngestRepository.Outcome;
 import support.TestDatabase;
 
 /**
- * SCRUM-48 loader on the real migrations plus the proposed knowledge.chunks table, with small [TEST]
+ * SCRUM-48 loader on the real migrations, including V025 knowledge.chunks, with small [TEST]
  * files shaped like the M7 output (normalizer + tools/translate).
  */
 class KnowledgeIngestTest {
@@ -57,9 +55,6 @@ class KnowledgeIngestTest {
   @BeforeEach
   void setUp() throws IOException {
     dataSource = TestDatabase.fresh();
-    var schema = new ResourceDatabasePopulator(new ClassPathResource("knowledge-ingest/proposed_knowledge_chunks.sql"));
-    schema.setSqlScriptEncoding("UTF-8");
-    schema.execute(dataSource);
     jdbc = JdbcClient.create(dataSource);
     ingest = ingestWith(MODEL);
     normalized = Files.createDirectories(dir.resolve("normalized/articles")).getParent();
@@ -101,6 +96,19 @@ class KnowledgeIngestTest {
         .query(OffsetDateTime.class).single()).isEqualTo(OffsetDateTime.parse(FETCHED_NATIVE));
     assertThat(jdbc.sql("SELECT fetched_at FROM knowledge.chunks WHERE id = ?").param(VERIFIED)
         .query(OffsetDateTime.class).single()).isEqualTo(OffsetDateTime.parse(FETCHED));
+  }
+
+  @Test
+  void retrievalAfterIngestStillExcludesTheExpertReferenceCorpus() throws IOException {
+    run();
+    // Simulate publication in this isolated database; the loader itself never approves anything.
+    jdbc.sql("UPDATE knowledge.articles SET review_status = 'APPROVED', verified_at = now()").update();
+    jdbc.sql("UPDATE knowledge.chunks SET review_status = 'APPROVED', rag_eligible = true").update();
+    var retriever = new knowledge.JdbcKnowledgeRetriever(jdbc, "", 2);
+    assertThat(retriever.retrieve("Bôi kem dưỡng ẩm", 20)).extracting(chunk -> chunk.id())
+        .containsExactly(VERIFIED.toString());
+    assertThat(retriever.retrieve("Liều thuốc", 20)).isEmpty();
+    assertThat(count("SELECT count(*) FROM knowledge.chunks WHERE id = ?", REFERENCE_CHUNK)).isZero();
   }
 
   @Test
