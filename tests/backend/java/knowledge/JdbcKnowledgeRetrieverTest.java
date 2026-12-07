@@ -23,7 +23,7 @@ class JdbcKnowledgeRetrieverTest {
   @BeforeEach
   void setup() {
     db = JdbcClient.create(TestDatabase.fresh());
-    retriever = new JdbcKnowledgeRetriever(db);
+    retriever = new JdbcKnowledgeRetriever(db, "tôi,bị,thì,phải,làm,sao", 2);
     article = article();
   }
 
@@ -44,7 +44,25 @@ class JdbcKnowledgeRetrieverTest {
   }
 
   @Test
-  void ordersByRelevanceBeforeIdAndRequiresAllPlainQueryTerms() {
+  void answersAnEverydayQuestionThatHasWordsTheChunkDoesNotContain() {
+    UUID itch = chunk(article, "[TEST] Ngứa da", "[TEST] Nên dưỡng ẩm và tránh gãi.");
+    chunk(article, "[TEST] Mất ngủ", "[TEST] Đi ngủ đúng giờ.");
+
+    assertThat(ids(retriever.retrieve("Tôi bị ngứa da thì phải làm sao?", 5))).containsExactly(itch);
+    assertThat(ids(retriever.retrieve("ngứa da kéo dài nhiều ngày", 5))).containsExactly(itch);
+    assertThat(retriever.retrieve("Tôi thì phải làm sao?", 5)).isEmpty(); // Only filler words.
+  }
+
+  @Test
+  void findsComposedTextForAQuestionTypedWithCombiningMarks() {
+    UUID id = chunk(article, "[TEST] Dưỡng ẩm", "[TEST] Chăm sóc da.");
+    String typed = java.text.Normalizer.normalize("dưỡng ẩm", java.text.Normalizer.Form.NFD);
+
+    assertThat(ids(retriever.retrieve(typed, 5))).containsExactly(id);
+  }
+
+  @Test
+  void ordersByRelevanceBeforeIdAndNeedsTheMinimumNumberOfQueryTerms() {
     UUID weak = chunk(article, "[TEST]", "[TEST] alpha filler filler filler filler beta");
     UUID strong = chunk(article, "[TEST]", "[TEST] alpha beta alpha beta alpha beta");
     chunk(article, "[TEST]", "[TEST] alpha only");

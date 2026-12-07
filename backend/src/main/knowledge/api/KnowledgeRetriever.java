@@ -28,8 +28,10 @@ public interface KnowledgeRetriever {
 
   /**
    * At most {@code min(limit, MAX_CHUNKS)} chunks, most relevant first with stable ID ties; never null.
-   * Null/blank queries or nonpositive limits return an empty list. Queries use PostgreSQL simple
-   * full-text search with literal terms (AND), not tsquery operators or a substring fallback.
+   * Null/blank queries or nonpositive limits return an empty list. The query is a user's question: it is
+   * composed (NFC), searched with PostgreSQL simple full-text search without the configured filler words,
+   * and a chunk needs only the configured minimum number of the remaining words. Chunks with more of them
+   * come first. No tsquery operators or substring fallback.
    */
   List<RetrievedChunk> retrieve(String query, int limit);
 

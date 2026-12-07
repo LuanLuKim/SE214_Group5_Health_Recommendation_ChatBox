@@ -104,7 +104,7 @@ class KnowledgeIngestTest {
     // Simulate publication in this isolated database; the loader itself never approves anything.
     jdbc.sql("UPDATE knowledge.articles SET review_status = 'APPROVED', verified_at = now()").update();
     jdbc.sql("UPDATE knowledge.chunks SET review_status = 'APPROVED', rag_eligible = true").update();
-    var retriever = new knowledge.JdbcKnowledgeRetriever(jdbc);
+    var retriever = new knowledge.JdbcKnowledgeRetriever(jdbc, "", 2);
     assertThat(retriever.retrieve("Bôi kem dưỡng ẩm", 20)).extracting(chunk -> chunk.id())
         .containsExactly(VERIFIED.toString());
     assertThat(retriever.retrieve("Liều thuốc", 20)).isEmpty();
