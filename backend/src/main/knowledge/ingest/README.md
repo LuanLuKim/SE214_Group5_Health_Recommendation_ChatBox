@@ -77,9 +77,8 @@ KNOWLEDGE_INGEST_TRANSLATION_MODEL=<tên ghi vào translation_model>            
 
 Sau đó đặt `KNOWLEDGE_INGEST_ENABLED=false`.
 
-## Còn chờ
+## Schema và kiểm thử
 
-- Bảng `knowledge.chunks` thật là migration V025 của M2 (V024 là UC-04 của M3), M2 mở PR ngày 22/11. Hiện test chạy trên bản sao bảng đề xuất ở `tests/backend/resources/knowledge-ingest/proposed_knowledge_chunks.sql`. Bản sao này đã có giá trị `pending` và loại `CHUNK` cho `review_events`. Khi V025 lên `main`:
-  1. xóa file đó;
-  2. bỏ bước nạp file đó trong `KnowledgeIngestTest`;
-  3. sửa tên cột trong `KnowledgeIngestRepository` nếu M2 đặt tên khác.
+`database/migrations/V025__knowledge_chunks.sql` (#209, phase 1) là schema thật cho loader, giữ tên cột theo contract đã chốt. `KnowledgeIngestTest` và `ChunkReviewHandlerTest` chạy trên migration Flyway này, không nạp thêm bảng đề xuất. File SQL schema tạm đã bỏ.
+
+V025 tạo bảng, index tìm kiếm và cho phép event CHUNK; không nạp dữ liệu, không tự duyệt hoặc bật RAG. `JdbcKnowledgeRetriever` đã có ở phase 2 của #209 và tiếp tục dựa vào việc loader chỉ nạp corpus `rag`: bảng không lưu cột corpus. Test tích hợp nạp fixture rồi truy xuất xác nhận `expert_reference` vẫn nằm ngoài kết quả. Handler CHUNK đã đăng ký trong profile `postgres` ở phase 3 của #209; callback khi duyệt bài đồng bộ eligibility trong cùng transaction. Nạp dữ liệu M7 thật và hướng dẫn chạy thuộc #50.

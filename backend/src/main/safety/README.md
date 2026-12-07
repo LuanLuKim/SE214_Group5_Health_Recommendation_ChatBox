@@ -24,7 +24,15 @@ Phần M1 của UC-17 (#91): `RuleReviewHandler` xử lý `RULE` đang chờ duy
 
 Hàng đợi M2 (#58) phải kiểm tra quyền người duyệt, ghi `knowledge.review_events` và gọi handler trong cùng giao dịch để cả hai thay đổi cùng được lưu hoặc hoàn tác. Handler không tự ghi lịch sử, không cung cấp endpoint và không thay thế kiểm tra quyền. Cần chốt hợp đồng này với M2 trước khi nối vào luồng chung.
 
-Phần chunk M7 chờ schema thật `knowledge.chunks` và giá trị `CHUNK` thống nhất giữa Java và `knowledge.review_events`. Không tạo migration thay M2, không dùng schema thử nghiệm trong runtime và không tạo hàng đợi hay màn hình duyệt riêng.
+Phần chunk M7: `knowledge/chunks/ChunkReviewHandler` xử lý loại `CHUNK`. Code đặt trong module `knowledge` vì chỉ module đó được đọc, ghi `knowledge.*`. Hợp đồng:
+
+- Nhận chunk `DRAFT` (trạng thái loader nạp vào) hoặc `PENDING_REVIEW`. Chunk đã có quyết định hoặc `RETIRED` thì từ chối; chunk có văn bản mới được loader đưa về `DRAFT`.
+- Duyệt: `review_status = 'APPROVED'`. `rag_eligible = true` chỉ khi bài cha đã `APPROVED`, có `verified_at`, không phải dữ liệu giả lập, **và** `translation_status` là `NULL` (chunk gốc tiếng Việt), `auto_verified` hoặc `reviewer_corrected`. Chunk `pending`/`flagged` vẫn ghi nhận quyết định nhưng không được bật.
+- Trả lại: bắt buộc có lý do, `review_status = 'RETURNED'`, `rag_eligible = false`.
+- Sau khi đổi trạng thái bài, M2 gọi `articleReviewed(articleId)` trong cùng giao dịch. Nhờ vậy duyệt bài trước hay chunk trước đều cho cùng kết quả, và bài bị rút thì chunk bị tắt.
+- Cờ `stale_source`, `ui_leftover`, `foreign_service` không tự loại chunk khi duyệt; người duyệt thấy cờ, bộ truy xuất RAG (M2) lọc theo thống nhất trên #50.
+
+Handler chunk **đã đăng ký bean** qua `knowledge.chunks.ChunkReviewConfig` trong profile `postgres` (#209, phase 3). V025 cung cấp bảng `knowledge.chunks` và CHECK `CHUNK` của `review_events`; kiểm thử dùng migration thật. Bean có proxy transaction `MANDATORY`, được đưa vào `ReviewHandlers` và callback ARTICLE hiện có. `ChunkRagIntegrationTest` kiểm tra hai thứ tự duyệt, rollback event/trạng thái, đồng bộ eligibility và payload RAG gửi sang AI. `ChunkReviewReader` đưa đoạn `DRAFT`/`PENDING_REVIEW` vào hàng đợi chung `/knowledge/reviews`; không có hàng đợi hay màn hình duyệt riêng.
 
 ## Cách mở rộng
 

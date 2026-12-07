@@ -5,7 +5,7 @@ import { modulePages } from './modules';
 
 type View = ModuleId | 'overview';
 function currentView(): View {
-  const parsed = moduleIdSchema.safeParse(window.location.hash.slice(1));
+  const parsed = moduleIdSchema.safeParse(window.location.hash.slice(1).split('?')[0]);
   return parsed.success ? parsed.data : 'overview';
 }
 
@@ -35,6 +35,23 @@ export function App() {
     document.title = `${view === 'overview' ? 'Tổng quan' : modules.find((item) => item.id === view)?.title} · Trợ lý Sức khỏe AI`;
   }, [view]);
   const Page = view === 'overview' ? null : modulePages[view];
+  if (view === 'knowledge' && Page) {
+    return (
+      <>
+        <a
+          className="skip-link"
+          href="#main-content"
+          onClick={(event) => {
+            event.preventDefault();
+            document.getElementById('main-content')?.focus();
+          }}
+        >
+          Đến nội dung chính
+        </a>
+        <Page />
+      </>
+    );
+  }
   return (
     <div className="app-shell">
       <a

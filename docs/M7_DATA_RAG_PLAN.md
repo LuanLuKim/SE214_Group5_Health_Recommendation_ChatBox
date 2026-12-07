@@ -71,7 +71,7 @@ Thứ tự đề xuất: **P1 → P2 → P3** (đủ cho #79 và #50), P4 nếu 
 
 ## P3. Nạp dữ liệu (#50, hạn 14/11)
 
-- [ ] Migration `009_knowledge_chunks.sql` (số tiếp theo sau `008_lifestyle_reminders.sql`): bảng `knowledge.chunks` — `id`, `article_id` FK, `heading_path text[]`, `text`, `language`, `scope_tags text[]`, `text_sha256`, `word_count`, `review_status`, `rag_eligible bool default false`, `source_next_review_due date`. Bàn với chủ M2/M4 trước khi merge vì là schema của M2.
+- [x] Migration `V025__knowledge_chunks.sql` (#209, phase 1): bảng `knowledge.chunks`, full-text search/index GIN và event CHUNK theo contract loader đã chốt. Thay thế đề xuất migration 009 ban đầu; schema hiện hành xem `database/README.md` và `backend/src/main/knowledge/ingest/README.md`. Nguồn quá hạn được M7 gắn cờ `stale_source` để retriever lọc.
 - [ ] `tools/load/run.py`: đọc `db_rows.json` + `chunks.jsonl`, upsert theo uuid, `--dry-run`, in số dòng thêm/sửa/bỏ qua. Không import code từ `apps/`.
 - [ ] Test với PGlite/Postgres: chạy hai lần không đổi số dòng; không dòng nào `APPROVED`.
 

@@ -3,6 +3,7 @@ package chat;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
@@ -32,6 +33,8 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import accounts.api.ConsentQuery;
 import integrations.PythonServiceClient;
 import knowledge.api.FacilitySummary;
+import knowledge.api.KnowledgeRetriever;
+import knowledge.api.KnowledgeRetriever.RetrievedChunk;
 import knowledge.api.KnowledgeSearch;
 import safety.api.CareLevel;
 import safety.api.SafetyDecision;
@@ -118,6 +121,105 @@ class ChatServiceTest {
       if (line.startsWith("data:")) events.add(mapper.readTree(line.substring(5)));
     }
     return events;
+  }
+
+  // --- M2 → M4: KnowledgeRetriever chunks in the AI request (SCRUM-52) ---------------------------------
+
+  @Test
+  void approvedChunksFromTheRetrieverAreSentWithTheSafetyDecision() throws Exception {
+    KnowledgeRetriever retriever = mock(KnowledgeRetriever.class);
+    when(retriever.retrieve(any(), eq(5))).thenReturn(List.of(
+        chunk("chunk-1", "https://example.invalid/a"),
+        chunk("chunk-bad-url", "ftp://example.invalid/b")));
+    useRetriever(retriever, 5);
+
+    Map<String, Object> payload = sentPayload();
+
+    assertThat(payload).containsKey("safety_decision");
+    List<Map<String, Object>> chunks = chunksOf(payload);
+    assertThat(chunks).hasSize(1);
+    assertThat(chunks.getFirst())
+        .containsEntry("id", "chunk-1")
+        .containsEntry("title", "[TEST] Viêm da")
+        .containsEntry("text", "[TEST] Bôi kem dưỡng ẩm.");
+    assertThat(chunks.getFirst().get("source")).isEqualTo(Map.of(
+        "id", "src-chunk-1", "name", "[TEST] Nguồn", "url", "https://example.invalid/a",
+        "verifiedAt", "2026-11-01T00:00:00Z"));
+  }
+
+  @Test
+  void aFailingRetrieverSendsNoChunksAndTheAnswerStillStreams() throws Exception {
+    KnowledgeRetriever retriever = mock(KnowledgeRetriever.class);
+    when(retriever.retrieve(any(), anyInt())).thenThrow(new IllegalStateException("[TEST] down"));
+    useRetriever(retriever, 5);
+
+    Map<String, Object> payload = sentPayload();
+
+    assertThat(chunksOf(payload)).isEmpty();
+    assertThat(lastEvents.stream().map(event -> event.path("type").asText()).toList())
+        .containsExactly("safety", "done");
+  }
+
+  @Test
+  void theNumberOfChunksFollowsConfigurationUpToTheAiServiceLimit() throws Exception {
+    KnowledgeRetriever retriever = mock(KnowledgeRetriever.class);
+    when(retriever.retrieve(any(), anyInt())).thenReturn(List.of(
+        chunk("c1", "https://example.invalid/1"), chunk("c2", "https://example.invalid/2"),
+        chunk("c3", "https://example.invalid/3")));
+    useRetriever(retriever, 2);
+
+    assertThat(chunksOf(sentPayload())).extracting(c -> c.get("id")).containsExactly("c1", "c2");
+    verify(retriever).retrieve(any(), eq(2));
+
+    chatService.setRagMaxChunks(500);
+    sentPayload();
+    verify(retriever).retrieve(any(), eq(KnowledgeRetriever.MAX_CHUNKS));
+  }
+
+  @Test
+  void withoutARetrieverOrWithZeroChunksTheRequestCarriesNone() throws Exception {
+    assertThat(chunksOf(sentPayload())).isEmpty();
+
+    KnowledgeRetriever retriever = mock(KnowledgeRetriever.class);
+    useRetriever(retriever, 0);
+    assertThat(chunksOf(sentPayload())).isEmpty();
+    verify(retriever, org.mockito.Mockito.never()).retrieve(any(), anyInt());
+  }
+
+  private List<com.fasterxml.jackson.databind.JsonNode> lastEvents = List.of();
+
+  @SuppressWarnings("unchecked")
+  private void useRetriever(KnowledgeRetriever retriever, int maxChunks) {
+    ObjectProvider<KnowledgeRetriever> provider = mock(ObjectProvider.class);
+    when(provider.getIfAvailable()).thenReturn(retriever);
+    chatService.setKnowledgeRetrievers(provider);
+    chatService.setRagMaxChunks(maxChunks);
+  }
+
+  /** Streams one message to a stubbed AI service and returns the body ChatService posted to it. */
+  @SuppressWarnings("unchecked")
+  private Map<String, Object> sentPayload() throws Exception {
+    when(aiClient.configured()).thenReturn(true);
+    AtomicReference<Object> body = new AtomicReference<>();
+    doAnswer(invocation -> {
+      body.set(invocation.getArgument(1));
+      PythonServiceClient.StreamConsumer consumer = invocation.getArgument(2);
+      consumer.onLine("data: {\"type\":\"done\",\"data\":{\"status\":\"COMPLETED\"}}");
+      return null;
+    }).when(aiClient).postStream(eq("/v1/chat/answer"), any(), any());
+    lastEvents = streamEvents();
+    return (Map<String, Object>) body.get();
+  }
+
+  @SuppressWarnings("unchecked")
+  private static List<Map<String, Object>> chunksOf(Map<String, Object> payload) {
+    assertThat(payload).containsKey("chunks");
+    return (List<Map<String, Object>>) payload.get("chunks");
+  }
+
+  private static RetrievedChunk chunk(String id, String url) {
+    return new RetrievedChunk(id, "[TEST] Viêm da", "[TEST] Bôi kem dưỡng ẩm.",
+        new SourceReference("src-" + id, "[TEST] Nguồn", url, "2026-11-01T00:00:00Z"));
   }
 
   @RestController
@@ -500,6 +602,32 @@ class ChatServiceTest {
                     assistantMsg.id(), userId, new ChatFeedbackRequest("OTHER", "Không có câu hỏi", true)))
         .isInstanceOf(ApiException.class)
         .hasMessageContaining("Không tìm thấy câu hỏi liền trước");
+  }
+
+  @Test
+  void submitFeedbackRejectsAReasonOrNoteOverTheLimit() {
+    UUID userId = UUID.randomUUID();
+    ChatSession session = repository.createSession(userId);
+    ChatMessage assistantMsg = repository.addMessage(session.id(), "assistant", "Câu trả lời.");
+
+    assertThatThrownBy(() -> chatService.submitFeedback(
+            assistantMsg.id(), userId, new ChatFeedbackRequest("a".repeat(201), "", false)))
+        .isInstanceOf(ApiException.class)
+        .hasMessageContaining("Lý do");
+    assertThatThrownBy(() -> chatService.submitFeedback(
+            assistantMsg.id(), userId, new ChatFeedbackRequest("OTHER", "a".repeat(3001), false)))
+        .isInstanceOf(ApiException.class)
+        .hasMessageContaining("Ghi chú");
+  }
+
+  @Test
+  void redactingALongTextWithoutAContactStaysFast() {
+    String longText = "a".repeat(200_000);
+
+    String redacted = org.junit.jupiter.api.Assertions.assertTimeoutPreemptively(
+        java.time.Duration.ofSeconds(5), () -> PiiRedactor.redact(longText));
+
+    assertThat(redacted).isEqualTo(longText);
   }
 
   @Test

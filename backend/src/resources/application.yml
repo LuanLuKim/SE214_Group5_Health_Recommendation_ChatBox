@@ -66,6 +66,13 @@ app:
       bootstrap-enabled: ${ADMIN_BOOTSTRAP_ENABLED:false}
       email: ${ADMIN_EMAIL:}
       password: ${ADMIN_PASSWORD:}
+    # Chỉ môi trường demo (SCRUM-50): tài khoản Người dùng và Chuyên gia nội dung đăng nhập được.
+    demo:
+      enabled: ${DEMO_ACCOUNTS_ENABLED:false}
+      user-email: ${DEMO_USER_EMAIL:}
+      user-password: ${DEMO_USER_PASSWORD:}
+      expert-email: ${DEMO_EXPERT_EMAIL:}
+      expert-password: ${DEMO_EXPERT_PASSWORD:}
     google-client-id: ${GOOGLE_CLIENT_ID:}
     facebook-app-id: ${FACEBOOK_APP_ID:}
     facebook-app-secret: ${FACEBOOK_APP_SECRET:}
@@ -99,9 +106,19 @@ app:
       ended-plan-completions: ${LIFESTYLE_RETENTION_ENDED_PLAN_COMPLETIONS:P365D}
       paused-reminders: ${LIFESTYLE_RETENTION_PAUSED_REMINDERS:P90D}
       batch-size: ${LIFESTYLE_RETENTION_BATCH_SIZE:1000}
+  chat:
+    rag:
+      # Số chunk tối đa chat (M4) lấy từ KnowledgeRetriever (M2) và gửi sang dịch vụ AI. Tối đa 20 (giới hạn
+      # của dịch vụ AI); 0 là không gửi. Dịch vụ AI vẫn tự cắt theo ngân sách ngữ cảnh của nó.
+      max-chunks: ${CHAT_RAG_MAX_CHUNKS:5}
   # SCRUM-48: nạp bài và chunk của M7 vào knowledge.* một lần lúc khởi động (chỉ DATA_MODE=postgres).
   # Mọi dòng nạp vào đều DRAFT, rag_eligible = false; chỉ UC-17 duyệt. Chạy lại với cùng file không đổi gì.
   knowledge:
+    # UC-06: chat gửi nguyên câu hỏi sang truy xuất RAG. Từ đệm bị bỏ trước khi tìm; chunk phải chứa ít nhất
+    # min-matched-terms từ còn lại (câu chỉ còn một từ thì cần đúng từ đó).
+    retrieval:
+      stop-words: ${KNOWLEDGE_RETRIEVAL_STOP_WORDS:ai,anh,bao,bị,bạn,cho,chị,các,cách,có,cũng,cần,của,em,gì,hay,hỏi,khi,không,là,làm,mà,mình,muốn,một,nhiêu,nhé,như,nào,nên,những,phải,ra,rất,sao,sẽ,thì,thế,tôi,và,vào,vậy,với,xin,đang,đã,được,để,ạ,ơi}
+      min-matched-terms: ${KNOWLEDGE_RETRIEVAL_MIN_TERMS:2}
     ingest:
       enabled: ${KNOWLEDGE_INGEST_ENABLED:false}
       # Thư mục có chunks.jsonl và articles/*.json của bộ chuẩn hóa.

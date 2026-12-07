@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -20,11 +21,14 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import accounts.api.ConsentQuery;
 import integrations.PythonServiceClient;
 import knowledge.api.FacilitySummary;
+import knowledge.api.KnowledgeRetriever;
+import knowledge.api.KnowledgeRetriever.RetrievedChunk;
 import knowledge.api.KnowledgeSearch;
 import safety.api.CareLevel;
 import safety.api.SafetyDecision;
@@ -33,13 +37,13 @@ import shared.web.ApiException;
 
 @Service
 public class ChatService {
+  // Same limits as the UC-17 queue filter (reason) and action note.
+  private static final int MAX_FEEDBACK_REASON = 200;
+  private static final int MAX_FEEDBACK_NOTE = 3000;
   private static final Logger log = LoggerFactory.getLogger(ChatService.class);
   private static final int MAX_MESSAGE_LENGTH = 4000;
   private static final long SSE_TIMEOUT_MS = 60_000L;
-  private static final Pattern EMAIL_PATTERN =
-      Pattern.compile("[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}");
-  private static final Pattern PHONE_PATTERN =
-      Pattern.compile("(?<!\\d)(?:\\+84|0)(?:[\\s.-]?\\d){9,10}(?!\\d)");
+  private static final Pattern HTTP_URL = Pattern.compile("^https?://.*");
 
   private final ChatRepository repository;
   private final PythonServiceClient ai;
@@ -49,10 +53,24 @@ public class ChatService {
   private final Executor streamExecutor;
   private final ChatLexicon lexicon;
   private KnowledgeSearch knowledge;
+  private ObjectProvider<KnowledgeRetriever> retrievers;
+  private int ragMaxChunks;
 
   @Autowired
   public void setKnowledgeSearch(KnowledgeSearch knowledge) {
     this.knowledge = knowledge;
+  }
+
+  /** M2 → M4 RAG source. Without a registered retriever (before V025) the chat sends no chunks. */
+  @Autowired
+  public void setKnowledgeRetrievers(ObjectProvider<KnowledgeRetriever> retrievers) {
+    this.retrievers = retrievers;
+  }
+
+  /** app.chat.rag.max-chunks, clamped to 0–{@link KnowledgeRetriever#MAX_CHUNKS}; 0 sends none. */
+  @Autowired
+  public void setRagMaxChunks(@Value("${app.chat.rag.max-chunks}") int maxChunks) {
+    this.ragMaxChunks = Math.max(0, Math.min(maxChunks, KnowledgeRetriever.MAX_CHUNKS));
   }
 
   @Autowired
@@ -153,6 +171,7 @@ public class ChatService {
     payload.put("message", text);
     payload.put("facts", List.copyOf(observedFacts));
     payload.put("safety_decision", safetyDecision);
+    payload.put("chunks", retrieveChunks(text));
 
     AtomicBoolean clientDisconnected = new AtomicBoolean(false);
     emitter.onTimeout(() -> clientDisconnected.set(true));
@@ -260,6 +279,69 @@ public class ChatService {
     }
   }
 
+  /**
+   * Approved passages for the AI service, in its request shape. A failing retriever or a chunk outside the
+   * service's field limits never fails the answer: the chat goes on with fewer (or no) chunks.
+   */
+  private List<Map<String, Object>> retrieveChunks(String query) {
+    KnowledgeRetriever retriever = retrievers != null ? retrievers.getIfAvailable() : null;
+    if (retriever == null || ragMaxChunks == 0) {
+      return List.of();
+    }
+    List<RetrievedChunk> found;
+    try {
+      found = retriever.retrieve(query, ragMaxChunks);
+    } catch (Exception ex) {
+      log.warn("Knowledge retriever failed; continuing without RAG chunks", ex);
+      return List.of();
+    }
+    if (found == null) {
+      return List.of();
+    }
+    List<Map<String, Object>> chunks = new ArrayList<>();
+    for (RetrievedChunk chunk : found) {
+      if (chunks.size() == ragMaxChunks) {
+        break;
+      }
+      if (!fitsAiRequest(chunk)) {
+        log.warn("Dropping RAG chunk {} outside the AI service limits", chunk == null ? null : chunk.id());
+        continue;
+      }
+      chunks.add(Map.of(
+          "id", chunk.id(),
+          "title", chunk.title(),
+          "text", chunk.text(),
+          "source", Map.of(
+              "id", chunk.source().id(),
+              "name", chunk.source().name(),
+              "url", chunk.source().url(),
+              "verifiedAt", chunk.source().verifiedAt())));
+    }
+    return chunks;
+  }
+
+  /** Same limits as RagChunk and SourceReference of the AI service. */
+  private static boolean fitsAiRequest(RetrievedChunk chunk) {
+    return chunk != null
+        && within(chunk.id(), 128)
+        && within(chunk.title(), 300)
+        && within(chunk.text(), 10_000)
+        && chunk.source() != null
+        && present(chunk.source().id())
+        && present(chunk.source().name())
+        && present(chunk.source().verifiedAt())
+        && present(chunk.source().url())
+        && HTTP_URL.matcher(chunk.source().url()).matches();
+  }
+
+  private static boolean within(String value, int maxLength) {
+    return present(value) && value.length() <= maxLength;
+  }
+
+  private static boolean present(String value) {
+    return value != null && !value.isBlank();
+  }
+
   private static void sendSseErrorAndComplete(SseEmitter emitter, String code, String message) {
     try {
       String safeCode = code.replace("\"", "");
@@ -332,6 +414,12 @@ public class ChatService {
     if (request == null || request.reason() == null || request.reason().trim().isEmpty()) {
       throw ApiException.invalidRequest("Lý do đánh giá không được để trống.");
     }
+    if (request.reason().trim().length() > MAX_FEEDBACK_REASON) {
+      throw ApiException.invalidRequest("Lý do đánh giá quá dài.");
+    }
+    if (request.note() != null && request.note().trim().length() > MAX_FEEDBACK_NOTE) {
+      throw ApiException.invalidRequest("Ghi chú đánh giá quá dài.");
+    }
 
     ChatMessage message =
         repository
@@ -372,16 +460,8 @@ public class ChatService {
     return repository.createFeedback(
         request.reason().trim(),
         request.note() != null ? request.note().trim() : "",
-        sanitizePii(sharedQuestion),
-        sanitizePii(sharedAnswer));
-  }
-
-  private static String sanitizePii(String text) {
-    if (text == null) {
-      return null;
-    }
-    String cleaned = EMAIL_PATTERN.matcher(text).replaceAll("[REDACTED_EMAIL]");
-    return PHONE_PATTERN.matcher(cleaned).replaceAll("[REDACTED_PHONE]");
+        PiiRedactor.redact(sharedQuestion),
+        PiiRedactor.redact(sharedAnswer));
   }
 
   private void requireConsent(UUID userId) {

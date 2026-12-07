@@ -1,0 +1,206 @@
+/* UC-19 system statistics. Single-series small multiples: one hue (--green), recessive grid,
+   4px rounded data ends, hover tooltip, table view. Prefixed st-. */
+
+.st-root {
+  display: grid;
+  gap: 16px;
+  margin-top: 8px;
+}
+.st-root h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.st-muted {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.st-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+}
+.st-filters .segmented {
+  border: 0;
+  padding: 0;
+  flex-basis: 100%;
+}
+.st-filters label {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.st-filters input {
+  border: 1px solid #cad9cc;
+  border-radius: 8px;
+  padding: 9px 10px;
+  font: inherit;
+  color: #213c38;
+  background: #fff;
+}
+.st-filters input[aria-invalid='true'] {
+  border-color: #b3261e;
+}
+.st-error {
+  margin: 0;
+  color: #b3261e;
+  font-size: 13px;
+}
+.st-error::before {
+  content: '⚠ ';
+}
+.st-problem {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+.st-problem p,
+.st-range,
+.st-note {
+  margin: 0;
+}
+.st-report {
+  display: grid;
+  gap: 16px;
+}
+.st-range {
+  font-size: 13px;
+}
+.st-note {
+  background: #fdf8ec;
+  border: 1px solid #f0e2bd;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 13px;
+}
+.st-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.st-tile {
+  display: grid;
+  gap: 2px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+}
+.st-tile span,
+.st-tile small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.st-tile strong {
+  font-size: 26px;
+  font-weight: 600;
+}
+.st-charts {
+  display: grid;
+  gap: 12px;
+}
+.st-chart {
+  margin: 0;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px 8px;
+}
+.st-chart figcaption {
+  font-size: 13px;
+  font-weight: 600;
+}
+.st-chart figcaption span {
+  color: var(--muted);
+  font-weight: 400;
+}
+.st-plot {
+  position: relative;
+}
+.st-plot svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.st-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.st-axis {
+  fill: var(--muted);
+  font-size: 11px;
+}
+.st-bar {
+  fill: var(--green);
+}
+.st-bar-active {
+  fill: #174a3e;
+}
+.st-hit {
+  fill: transparent;
+}
+.st-tooltip {
+  position: absolute;
+  top: 0;
+  transform: translate(-50%, -4px);
+  display: grid;
+  gap: 2px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #213c38;
+  color: #fff;
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.st-tooltip span {
+  opacity: 0.8;
+}
+.st-table summary {
+  cursor: pointer;
+  color: var(--green);
+  font-size: 13px;
+}
+.st-table-wrap {
+  overflow-x: auto;
+  margin-top: 10px;
+}
+.st-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  background: #fff;
+}
+.st-table th,
+.st-table td {
+  text-align: left;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.st-table td + td,
+.st-table th + th {
+  text-align: right;
+}
+.st-card-link {
+  display: block;
+}
+.st-back {
+  display: inline-block;
+  margin-top: 24px;
+}
+.st-card-link:hover {
+  border-color: var(--green);
+}
+
+@media (max-width: 760px) {
+  .st-tiles {
+    grid-template-columns: 1fr;
+  }
+}
