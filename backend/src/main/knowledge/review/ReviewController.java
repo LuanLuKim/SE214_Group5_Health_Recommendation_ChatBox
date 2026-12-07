@@ -1,5 +1,7 @@
 package knowledge.review;
 
+import static knowledge.review.ReviewQuery.*;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
@@ -58,22 +60,4 @@ public class ReviewController {
     } catch (IllegalArgumentException ignored) { }
     throw ApiException.notFound("Không tìm thấy nội dung đang chờ duyệt.");
   }
-  private static void queryNames(HttpServletRequest request, List<String> allowed) {
-    if (!allowed.containsAll(request.getParameterMap().keySet())) throw query();
-  }
-  private static String single(HttpServletRequest request, String name) {
-    String[] values = request.getParameterValues(name);
-    if (values == null) return null;
-    if (values.length != 1) throw query();
-    return values[0];
-  }
-  private static long number(String value, long defaultValue, long min, long max) {
-    if (value == null) return defaultValue;
-    if (value.matches("0|[1-9][0-9]{0,15}")) {
-      long parsed = Long.parseLong(value);
-      if (parsed >= min && parsed <= max) return parsed;
-    }
-    throw query();
-  }
-  private static ApiException query() { return ApiException.invalid("INVALID_QUERY", "Tham số tra cứu hàng đợi không hợp lệ."); }
 }

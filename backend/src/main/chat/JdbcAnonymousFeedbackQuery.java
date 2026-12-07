@@ -68,11 +68,11 @@ public class JdbcAnonymousFeedbackQuery implements AnonymousFeedbackQuery {
     return new FeedbackPage(items, total);
   }
 
-  private static AnonymousFeedback map(ResultSet rs, int rowNum) throws SQLException {
+  static AnonymousFeedback map(ResultSet rs, int rowNum) throws SQLException {
     OffsetDateTime resolvedAt = rs.getObject("resolved_at", OffsetDateTime.class);
     return new AnonymousFeedback(
         rs.getObject("id", UUID.class),
-        rs.getString("reason"),
+        PiiRedactor.redact(rs.getString("reason")),
         PiiRedactor.redact(rs.getString("note")),
         PiiRedactor.redact(rs.getString("shared_question")),
         PiiRedactor.redact(rs.getString("shared_answer")),
