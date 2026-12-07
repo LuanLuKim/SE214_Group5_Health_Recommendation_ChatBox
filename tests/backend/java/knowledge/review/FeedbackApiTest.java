@@ -158,6 +158,16 @@ class FeedbackApiTest {
   }
 
   @Test
+  void aContactTypedAsTheReasonIsMaskedWhenListedAndWhenResolved() throws Exception {
+    UUID typed = insert("[TEST] Sai, goi " + PHONE + " / " + EMAIL, "", null, null, DAY1, false);
+
+    JsonNode listed = find(response(as(expert, get(ROOT)), 200), typed);
+    assertThat(listed.path("reason").asText()).isEqualTo("[TEST] Sai, goi [REDACTED_PHONE] / [REDACTED_EMAIL]");
+    JsonNode resolved = response(as(expert, patch(ROOT + "/" + typed).content(RESOLVE)), 200);
+    assertThat(resolved.toString()).doesNotContain(PHONE, EMAIL);
+  }
+
+  @Test
   void resolutionStoresMaskedActionNoteAndServerActorWithoutChangingTheUserSnapshot() throws Exception {
     String original = db.queryForObject("SELECT note FROM chat.feedback WHERE id = ?", String.class, shared);
     String body = json.createObjectNode().put("status", "RESOLVED")
