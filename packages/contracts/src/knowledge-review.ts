@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { ArticleDraft, SafetyRule, TemplateDraft } from './index.js';
 
-// UC-17: review routes in phase 2; feedback and agent-check routes follow in phases 3–4.
+// UC-17: review/feedback routes in phases 2–3; agent-check routes follow in phase 4.
 export const reviewContentTypeSchema = z.enum(['ARTICLE', 'TEMPLATE', 'RULE']);
 export type ReviewContentType = z.infer<typeof reviewContentTypeSchema>;
 export const reviewOutcomeSchema = z.enum(['APPROVED', 'RETURNED']);
@@ -110,7 +110,12 @@ export const reviewFeedbackSchema = z
 export type ReviewFeedback = z.infer<typeof reviewFeedbackSchema>;
 export const feedbackResolutionInputSchema = z.strictObject({
   status: z.literal('RESOLVED'),
-  note: z.string().trim().min(1).max(3000),
+  note: z
+    .string()
+    .trim()
+    .min(1)
+    .max(3000)
+    .refine((note) => !note.includes('\0'), 'Ghi chú không được chứa NUL.'),
 });
 export type FeedbackResolutionInput = z.infer<typeof feedbackResolutionInputSchema>;
 export interface FeedbackResolutionResult {

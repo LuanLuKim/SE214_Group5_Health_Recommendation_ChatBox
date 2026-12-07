@@ -60,6 +60,8 @@ Giao diện UC-10 hiển thị trường `content` theo Markdown cơ bản (tiê
 
 Mỗi tham số dài tối đa 200 ký tự và được bỏ khoảng trắng đầu/cuối. Khi đã truyền, `province` và `specialty` không được rỗng. Các bộ lọc kết hợp bằng AND; tham số sai trả 400 `INVALID_QUERY`. Danh sách sắp theo tên rồi ID, tối đa 20 cơ sở; `meta.total` là số cơ sở trả về, không phải tổng của cả danh mục.
 
+Giao diện UC-11 lấy lựa chọn tỉnh/thành và chuyên khoa từ các cơ sở API đã trả về, giữ lại những lựa chọn đã gặp khi tìm kiếm; đây không phải danh mục đầy đủ. API chưa có cờ hoặc ngưỡng xác định thông tin đã cũ, nên giao diện chỉ hiển thị `source.verifiedAt`, chưa tự gắn nhãn “Thông tin đã cũ”.
+
 `GET /api/v1/knowledge/facilities/:id` nhận UUID. ID sai định dạng, cơ sở không tồn tại, thiếu tên hoặc URL nguồn, hoặc chưa có ngày xác minh đều trả cùng một 404 `NOT_FOUND` (`Không tìm thấy cơ sở y tế.`). Danh sách và chi tiết dùng chung kiểu `FacilitySummary`; chi tiết có `meta.status` nhưng không có `meta.total`. Cả hai bỏ qua cơ sở thiếu nguồn hoặc ngày xác minh; dữ liệu không do LLM tạo ra.
 
 Safety Gate (M1) dùng cùng giao diện Java `knowledge.api.KnowledgeSearch`: `facilities(FacilityFilter)` và `facility(UUID)`, với cùng điều kiện nguồn và ngày xác minh như API công khai. Lỗi cơ sở dữ liệu được ném lên bên gọi, không biến thành danh sách rỗng. `specialty` là tên chuyên khoa trong danh mục, không phải `SafetyDecision.specialtyIds`; M1 cần ánh xạ ID sang tên danh mục trước khi tra cứu. Việc nối vào luồng Safety Gate thuộc M1.
@@ -155,7 +157,13 @@ Dữ liệu crawler của M7 (`db_row`, snake_case) không phải body API: các
 
 `GET /knowledge/reviews?subjectType=&limit=&offset=`, `GET /knowledge/reviews/:id?subjectType=` và `POST /knowledge/reviews/:id/decision` đã triển khai cho ARTICLE/TEMPLATE/RULE. Cần `PERM_CONTENT_REVIEW`; request ghi cần CSRF. Actor lấy từ phiên; body quyết định `{subjectType, decision, version, note?}`, trả lại bắt buộc lý do. Token version do server cấp, kiểm tra sau khi khóa mục; event và handler thay trạng thái cùng commit/rollback. Nội dung đã thay đổi trả 409 `REVIEW_SUBJECT_CHANGED`, đã có quyết định trả 409 `REVIEW_ALREADY_DECIDED`, không tạo event trùng.
 
-Chi tiết bộ lọc, phân trang, DTO và mã lỗi trong [UC17_REVIEW_CONTRACT.md](UC17_REVIEW_CONTRACT.md). Kiểu dùng chung ở `packages/contracts/src/knowledge-review.ts`, Java `knowledge.review.ReviewContracts`. Các route feedback vẫn là `501` sau guard; agent checks và giao diện #124 chưa triển khai. M1 cung cấp reader/handler riêng qua interface chung, không có queue duyệt riêng.
+Chi tiết bộ lọc, phân trang, DTO và mã lỗi trong [UC17_REVIEW_CONTRACT.md](UC17_REVIEW_CONTRACT.md). Kiểu dùng chung ở `packages/contracts/src/knowledge-review.ts`, Java `knowledge.review.ReviewContracts`. Agent checks và giao diện #124 chưa triển khai. M1 cung cấp reader/handler riêng qua interface chung, không có queue duyệt riêng.
+
+### M2 – UC-17 Phản hồi AI ẩn danh (phase 3 của #58)
+
+`GET /knowledge/feedback?reason=&from=&to=&status=&limit=&offset=` đã triển khai, mặc định chỉ `OPEN`; muốn xem đã xử lý truyền `status=RESOLVED`. Bộ lọc kết hợp AND, lý do khớp toàn bộ; from bao gồm mốc đầu/to không bao gồm mốc cuối (timestamp ISO có múi giờ, năm 0001–9999). `limit` mặc định 20, tối đa 100; `meta.total` đếm toàn bộ kết quả khớp. Chỉ trả snapshot opt-in từ `chat.api.AnonymousFeedbackQuery`, che email/số điện thoại (cả lý do, ghi chú và hỏi–đáp); khi gửi phản hồi, lý do tối đa 200 ký tự và ghi chú tối đa 3000 ký tự; không trả user/session/message ID hay lịch sử.
+
+`PATCH /knowledge/feedback/:id` nhận `{status:"RESOLVED", note:"Ghi chú hành động"}`, cần CSRF và `PERM_CONTENT_REVIEW` như GET. Ghi chú bắt buộc, trim, không NUL, tối đa 3000 ký tự trước/sau khi che email/số điện thoại. M4 khóa/cập nhật snapshot qua `AnonymousFeedbackResolution`, M2 lưu `review_events` trong cùng transaction. Trả `{feedback,event}` sau commit; actor/thời điểm do server ghi, không nhận từ body. Thiếu phản hồi trả 404, đã xử lý trả 409 `FEEDBACK_ALREADY_RESOLVED`; lỗi ghi rollback cả hai bên. Ghi chú hành động không ghi đè ghi chú người gửi; chi tiết contract xem [UC17_REVIEW_CONTRACT.md](UC17_REVIEW_CONTRACT.md).
 
 ### M3 – UC-04 Quản lý hồ sơ sức khỏe
 

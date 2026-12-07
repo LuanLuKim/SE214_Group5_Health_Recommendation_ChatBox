@@ -105,7 +105,7 @@ public class ReviewService {
       if (!body.path(key).isTextual()) throw invalid();
     if (body.has("note") && !body.path("note").isTextual()) throw invalid();
     String version = body.path("version").asText();
-    String note = trimNote(body.path("note").asText(""));
+    String note = ReviewNotes.trim(body.path("note").asText(""));
     if (!version.matches("[0-9a-f]{64}") || note.length() > 3000 || note.indexOf('\0') >= 0) throw invalid();
     try {
       ContentType type = ContentType.valueOf(body.path("subjectType").asText());
@@ -119,16 +119,6 @@ public class ReviewService {
 
   private static ApiException invalid() {
     return ApiException.invalid("INVALID_REVIEW_DECISION", "Quyết định duyệt không hợp lệ.");
-  }
-  private static String trimNote(String value) {
-    int first = 0;
-    int last = value.length();
-    while (first < last && space(value.charAt(first))) first++;
-    while (last > first && space(value.charAt(last - 1))) last--;
-    return value.substring(first, last);
-  }
-  private static boolean space(char value) {
-    return Character.isWhitespace(value) || Character.isSpaceChar(value) || value == '\uFEFF';
   }
   private static ApiException notFound() { return ApiException.notFound("Không tìm thấy nội dung đang chờ duyệt."); }
   private static ApiException conflict(String code, String message) {

@@ -121,6 +121,12 @@ test('resolved feedback requires its timestamp and a meaningful action note', ()
     feedbackResolutionInputSchema.safeParse({ status: 'RESOLVED', note: ' \n ' }).success,
     false,
   );
+  for (const note of ['\u00a0\u2003\uFEFF', 'bad\0text', 'x'.repeat(3001)]) {
+    assert.equal(
+      feedbackResolutionInputSchema.safeParse({ status: 'RESOLVED', note }).success,
+      false,
+    );
+  }
   assert.equal(
     feedbackResolutionInputSchema.safeParse({ status: 'OPEN', note: 'Reopen' }).success,
     false,

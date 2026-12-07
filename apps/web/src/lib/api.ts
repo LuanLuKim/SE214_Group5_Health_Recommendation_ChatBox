@@ -4,6 +4,7 @@ import {
   type ArticleDetail,
   type ArticleSummary,
   type ApiSuccess,
+  type FacilitySearchParams,
   type FacilitySummary,
 } from '@health/contracts';
 
@@ -122,5 +123,13 @@ export function getArticles(query: string | ArticleSearchParams = {}, signal?: A
 export const getArticle = (id: string, signal?: AbortSignal) =>
   getJson<ArticleDetail>(`/api/v1/knowledge/articles/${encodeURIComponent(id)}`, signal);
 
-export const getFacilities = (query: string, signal?: AbortSignal) =>
-  getJson<FacilitySummary[]>(`/api/v1/knowledge/facilities?q=${encodeURIComponent(query)}`, signal);
+export function getFacilities(query: string | FacilitySearchParams = {}, signal?: AbortSignal) {
+  const params = typeof query === 'string' ? { q: query } : query;
+  const search = new URLSearchParams({ q: params.q ?? '' });
+  if (params.province) search.set('province', params.province);
+  if (params.specialty) search.set('specialty', params.specialty);
+  return getJson<FacilitySummary[]>(`/api/v1/knowledge/facilities?${search}`, signal);
+}
+
+export const getFacility = (id: string, signal?: AbortSignal) =>
+  getJson<FacilitySummary>(`/api/v1/knowledge/facilities/${encodeURIComponent(id)}`, signal);

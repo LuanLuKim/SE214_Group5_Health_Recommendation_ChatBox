@@ -18,13 +18,21 @@ public class ReviewEventRepository {
 
   public Event record(UUID id, DecisionInput input, UUID actor) {
     ReviewSubjectType type = ReviewSubjectType.valueOf(input.subjectType().name());
+    return insert(id, type, input.version(), actor, input.decision().name(), input.note());
+  }
+
+  public Event recordFeedbackResolution(UUID id, UUID actor, String note) {
+    return insert(id, ReviewSubjectType.FEEDBACK, null, actor, "RESOLVED", note);
+  }
+
+  private Event insert(UUID id, ReviewSubjectType type, String version, UUID actor, String decision, String note) {
     return jdbc.sql("""
         INSERT INTO knowledge.review_events
           (id, subject_type, subject_id, subject_version, reviewer_id, decision, note)
         VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id, created_at
-        """).params(UUID.randomUUID(), type.name(), id, input.version(), actor, input.decision().name(), input.note())
-        .query((rs, row) -> new Event(rs.getObject("id", UUID.class), type, id, input.version(), actor,
-            input.decision().name(), input.note(), Instants.iso(rs.getObject("created_at", OffsetDateTime.class))))
+        """).params(UUID.randomUUID(), type.name(), id, version, actor, decision, note)
+        .query((rs, row) -> new Event(rs.getObject("id", UUID.class), type, id, version, actor,
+            decision, note, Instants.iso(rs.getObject("created_at", OffsetDateTime.class))))
         .single();
   }
 }
