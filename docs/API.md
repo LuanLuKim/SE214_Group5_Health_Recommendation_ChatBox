@@ -161,6 +161,8 @@ Chi tiết bộ lọc, phân trang, DTO và mã lỗi trong [UC17_REVIEW_CONTRAC
 
 ### M2 – UC-17 Phản hồi AI ẩn danh (phase 3 của #58)
 
+Nguyên nhân và hành động xử lý được ghi bằng `note`; `reason` vẫn là lý do người gửi. PATCH không nhận `errorCategory` (trường này thuộc kiểm định agent). Quyết định giữ contract và bằng chứng kiểm thử phase 5: [báo cáo UC-17 backend](reviews/uc17-backend-phase5-2026-12-07.md).
+
 `GET /knowledge/feedback?reason=&from=&to=&status=&limit=&offset=` đã triển khai, mặc định chỉ `OPEN`; muốn xem đã xử lý truyền `status=RESOLVED`. Bộ lọc kết hợp AND, lý do khớp toàn bộ; from bao gồm mốc đầu/to không bao gồm mốc cuối (timestamp ISO có múi giờ, năm 0001–9999). `limit` mặc định 20, tối đa 100; `meta.total` đếm toàn bộ kết quả khớp. Chỉ trả snapshot opt-in từ `chat.api.AnonymousFeedbackQuery`, che email/số điện thoại (cả lý do, ghi chú và hỏi–đáp); khi gửi phản hồi, lý do tối đa 200 ký tự và ghi chú tối đa 3000 ký tự; không trả user/session/message ID hay lịch sử.
 
 `PATCH /knowledge/feedback/:id` nhận `{status:"RESOLVED", note:"Ghi chú hành động"}`, cần CSRF và `PERM_CONTENT_REVIEW` như GET. Ghi chú bắt buộc, trim, không NUL, tối đa 3000 ký tự trước/sau khi che email/số điện thoại. M4 khóa/cập nhật snapshot qua `AnonymousFeedbackResolution`, M2 lưu `review_events` trong cùng transaction. Trả `{feedback,event}` sau commit; actor/thời điểm do server ghi, không nhận từ body. Thiếu phản hồi trả 404, đã xử lý trả 409 `FEEDBACK_ALREADY_RESOLVED`; lỗi ghi rollback cả hai bên. Ghi chú hành động không ghi đè ghi chú người gửi; chi tiết contract xem [UC17_REVIEW_CONTRACT.md](UC17_REVIEW_CONTRACT.md).

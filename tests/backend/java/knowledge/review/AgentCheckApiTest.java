@@ -146,6 +146,23 @@ class AgentCheckApiTest {
   }
 
   @Test
+  void detailReadsAndPreviouslyIssuedCookiesRespectTheCurrentReviewPermission() throws Exception {
+    JsonNode created = response(as(expert, post(ROOT).content(check("FAIL", "RESPONSE"))), 201).path("data");
+    String detail = ROOT + "/" + created.path("id").asText();
+    for (UUID actor : List.of(user, admin)) {
+      mvc.perform(as(actor, get(detail))).andExpect(status().isForbidden());
+    }
+    mvc.perform(get(detail)).andExpect(status().isUnauthorized());
+    Cookie oldCookie = access(expert);
+    db.update("DELETE FROM accounts.user_roles WHERE user_id = ?", expert);
+    mvc.perform(get(detail).cookie(oldCookie)).andExpect(status().isForbidden());
+    mvc.perform(get(ROOT).cookie(oldCookie)).andExpect(status().isForbidden());
+    mvc.perform(post(ROOT).cookie(oldCookie, new Cookie("XSRF-TOKEN", csrf)).header("X-XSRF-TOKEN", csrf)
+        .contentType(MediaType.APPLICATION_JSON).content(check("PASS", null))).andExpect(status().isForbidden());
+    assertThat(db.queryForObject("SELECT count(*) FROM knowledge.agent_checks", Integer.class)).isEqualTo(1);
+  }
+
+  @Test
   void onlyContentReviewersWithCsrfCanUseTheRoutes() throws Exception {
     for (UUID actor : List.of(user, admin)) {
       mvc.perform(as(actor, get(ROOT))).andExpect(status().isForbidden());
