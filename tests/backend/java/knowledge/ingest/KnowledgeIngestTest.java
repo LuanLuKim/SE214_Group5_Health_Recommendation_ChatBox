@@ -199,6 +199,26 @@ class KnowledgeIngestTest {
   }
 
   @Test
+  void recordsOnlyDecisionsForTheVersionBeingLoaded() throws IOException {
+    UUID expert = user("CONTENT_EXPERT", "ACTIVE");
+    String recordedAt = "2026-11-15T15:39:06Z";
+    ObjectNode withoutHash =
+        decision(NATIVE, "APPROVED", chunks.get(3).path("text_vi").asText(), "2026-11-15T15:37:06Z");
+    withoutHash.remove("corrected_text_vi_sha256");
+    ObjectNode returned = decision(FLAGGED, "RETURNED", chunks.get(1).path("text_vi").asText(), recordedAt);
+    returned.set("reviewed_text_vi_sha256", returned.remove("corrected_text_vi_sha256"));
+    Path file = decisions(
+        decision(CORRECTED, "APPROVED", "[TEST] Earlier translation.", "2026-11-15T15:37:06Z"),
+        withoutHash,
+        decision(FLAGGED, "RETURNED", "[TEST] Earlier translation.", "2026-11-15T15:38:06Z"),
+        returned);
+
+    assertThat(run(List.of(file), expert).recordedDecisions()).isEqualTo(1);
+    assertThat(jdbc.sql("SELECT subject_id || '/' || decision FROM knowledge.review_events WHERE created_at = ?")
+        .param(OffsetDateTime.parse(recordedAt)).query(String.class).list()).containsExactly(FLAGGED + "/RETURNED");
+  }
+
+  @Test
   void decisionsNeedAnActiveContentExpertAndAreLeftOutWithoutOne() throws IOException {
     Path file = decisions(decision(CORRECTED, "APPROVED", "[TEST] Trẻ dưới 1 tuổi.", "2026-11-15T15:37:06Z"));
     UUID admin = user("ADMIN", "ACTIVE");
