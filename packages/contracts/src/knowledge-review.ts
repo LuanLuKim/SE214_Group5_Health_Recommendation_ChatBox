@@ -1,8 +1,8 @@
 import { z } from 'zod';
 import type { ArticleDraft, SafetyRule, TemplateDraft } from './index.js';
 
-// UC-17: review/feedback routes in phases 2–3; agent-check routes follow in phase 4.
-export const reviewContentTypeSchema = z.enum(['ARTICLE', 'TEMPLATE', 'RULE']);
+// UC-17: review, feedback and agent-check routes.
+export const reviewContentTypeSchema = z.enum(['ARTICLE', 'TEMPLATE', 'RULE', 'CHUNK']);
 export type ReviewContentType = z.infer<typeof reviewContentTypeSchema>;
 export const reviewOutcomeSchema = z.enum(['APPROVED', 'RETURNED']);
 export type ReviewOutcome = z.infer<typeof reviewOutcomeSchema>;
@@ -28,12 +28,31 @@ export interface ReviewQueueItem {
   isSynthetic: boolean;
 }
 
+export interface ChunkReviewContent {
+  id: string;
+  articleId: string;
+  articleTitle: string;
+  articleReviewStatus: 'DRAFT' | 'PENDING_REVIEW' | 'APPROVED' | 'RETURNED';
+  chunkKey: string;
+  heading: string | null;
+  headingPath: string[];
+  text: string;
+  originalText: string | null;
+  language: string;
+  scopeTags: string[];
+  ruleTags: string[];
+  translationStatus: 'pending' | 'auto_verified' | 'flagged' | 'reviewer_corrected' | null;
+  sourceUrl: string;
+  fetchedAt: string;
+}
+
 export type ReviewDetail = {
   item: ReviewQueueItem;
 } & (
   | { subjectType: 'ARTICLE'; content: ArticleDraft }
   | { subjectType: 'TEMPLATE'; content: TemplateDraft }
   | { subjectType: 'RULE'; content: SafetyRule }
+  | { subjectType: 'CHUNK'; content: ChunkReviewContent }
 );
 
 export const reviewDecisionInputSchema = z

@@ -272,7 +272,7 @@ class ReviewApiTest {
     for (ObjectNode body : List.of(valid.deepCopy().put("decision", "RETURNED").put("note", " \n "),
         valid.deepCopy().put("decision", "RETURNED").put("note", "\u00a0\u2003\uFEFF"),
         valid.deepCopy().put("note", "x".repeat(3001)), valid.deepCopy().put("version", "bad"),
-        valid.deepCopy().put("subjectType", "FEEDBACK"), valid.deepCopy().put("subjectType", "CHUNK"),
+        valid.deepCopy().put("subjectType", "FEEDBACK"), valid.deepCopy().put("subjectType", "DOCUMENT"),
         valid.deepCopy().put("note", "bad\0text")))
       response(as(expert, post(REVIEWS + "/" + id + "/decision")).content(body.toString()), 400);
     assertThat(events(id)).isZero();

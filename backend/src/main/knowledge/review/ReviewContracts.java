@@ -5,13 +5,13 @@ import java.util.UUID;
 
 /**
  * UC-17 HTTP payloads agreed in docs/UC17_REVIEW_CONTRACT.md, mirrored in @health/contracts.
- * Review and feedback routes use these shapes in phases 2–3; agent checks follow in phase 4.
+ * Review, feedback and agent-check routes use these shapes.
  * ReviewSubjectHandler and ReviewDecision remain the existing M1/M2 extension contract.
  */
 public final class ReviewContracts {
   private ReviewContracts() {}
 
-  public enum ContentType { ARTICLE, TEMPLATE, RULE }
+  public enum ContentType { ARTICLE, TEMPLATE, RULE, CHUNK }
 
   public record QueueItem(
       UUID id, ContentType subjectType, String title, String reviewStatus,
