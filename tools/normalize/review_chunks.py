@@ -39,7 +39,7 @@ sys.path.insert(0, str(HERE))
 from normalizer.tags import ORDER, REVIEW_FLAGS  # noqa: E402
 from review_interactions import CORPUS_OUTPUTS, Stop, chat, load_store, save_store  # noqa: E402
 from run import CHUNK_VERDICTS  # noqa: E402
-from project_config import read_env  # noqa: E402
+from project_config import read_m7_llm_env  # noqa: E402
 
 PROJECT_NOTE = """Context: a student project building a Vietnamese health-information chatbot (RAG). These chunks come
 from public NHS (UK) and WHO pages, as DRAFT data that content experts will review. The chatbot gives general
@@ -132,9 +132,10 @@ def main(argv=None) -> int:
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
 
-    base = read_env().get("REVIEW_LLM_BASE_URL", "")
-    model = read_env().get("REVIEW_LLM_MODEL", "")
-    effort = read_env().get("REVIEW_LLM_REASONING", "medium")
+    env = read_m7_llm_env("REVIEW")
+    base = env.get("REVIEW_LLM_BASE_URL", "")
+    model = env.get("REVIEW_LLM_MODEL", "")
+    effort = env.get("REVIEW_LLM_REASONING", "medium")
     chunks = load_chunks()
     store = load_store(args.verdicts)
     verdicts = store["verdicts"]
@@ -151,7 +152,7 @@ def main(argv=None) -> int:
           f"to_resolve={len(open_disputes())} model={model} effort={effort}")
     if args.dry_run:
         return 0
-    key = read_env().get("REVIEW_LLM_API_KEY")
+    key = env.get("REVIEW_LLM_API_KEY")
     missing = [name for name, value in (("REVIEW_LLM_BASE_URL", base), ("REVIEW_LLM_MODEL", model), ("REVIEW_LLM_API_KEY", key)) if not value]
     if missing:
         print(f"set your own endpoint first: {', '.join(missing)} (see the module docstring)", file=sys.stderr)

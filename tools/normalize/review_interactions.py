@@ -42,7 +42,7 @@ sys.path.insert(0, str(HERE))
 from normalizer.chunking import MEDICINE_TOPICS  # noqa: E402
 from normalizer.tags import SUBSTANCES, interaction_candidates  # noqa: E402
 from run import COLLECTION_DIR, OUTPUT_DIR, ROOT, VERDICTS, load_medicine_names  # noqa: E402
-from project_config import data_path, read_env  # noqa: E402
+from project_config import data_path, read_m7_llm_env  # noqa: E402
 
 CORPUS_OUTPUTS = (OUTPUT_DIR, data_path("normalized_reference"))
 STOP_STATUS = {401, 402, 403, 429}
@@ -162,9 +162,10 @@ def main(argv=None) -> int:
     parser.add_argument("--dry-run", action="store_true", help="count work, send nothing")
     args = parser.parse_args(argv)
 
-    base = read_env().get("REVIEW_LLM_BASE_URL", "")
-    model = read_env().get("REVIEW_LLM_MODEL", "")
-    effort = read_env().get("REVIEW_LLM_REASONING", "medium")
+    env = read_m7_llm_env("REVIEW")
+    base = env.get("REVIEW_LLM_BASE_URL", "")
+    model = env.get("REVIEW_LLM_MODEL", "")
+    effort = env.get("REVIEW_LLM_REASONING", "medium")
     cands = collect_candidates()
     store = load_store(args.verdicts)
     verdicts = store["verdicts"]
@@ -176,7 +177,7 @@ def main(argv=None) -> int:
           f"conflicts_to_resolve={len(conflicts(cands, verdicts))} model={model} effort={effort}")
     if args.dry_run:
         return 0
-    key = read_env().get("REVIEW_LLM_API_KEY")
+    key = env.get("REVIEW_LLM_API_KEY")
     missing = [name for name, value in (("REVIEW_LLM_BASE_URL", base), ("REVIEW_LLM_MODEL", model), ("REVIEW_LLM_API_KEY", key)) if not value]
     if missing:
         print(f"set your own endpoint first: {', '.join(missing)} (see the module docstring)", file=sys.stderr)
