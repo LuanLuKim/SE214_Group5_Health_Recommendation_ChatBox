@@ -182,11 +182,87 @@ test('article cards render API source, Vietnamese date and escaped external text
   const markup = renderToStaticMarkup(createElement(ArticleList, { state, dispatch: () => {} }));
   assert.ok(markup.includes(article.source.name));
   assert.ok(markup.includes('02/11/2026'));
+  assert.ok(markup.includes('Ngày xác minh:'));
+  assert.ok(markup.includes('<time dateTime="2026-11-01T00:00:00Z">01/11/2026</time>'));
   assert.ok(markup.includes('&lt;script&gt;'));
   assert.ok(!markup.includes('<script>'));
   assert.ok(markup.includes('Trang 2 / 3'));
   assert.ok(markup.includes('41 bài viết'));
   assert.ok(markup.includes(`href="#knowledge?article=${article.id}"`));
+});
+
+// All cases use synthetic fixtures, including the unmarked DATABASE_RESULTS case.
+for (const scenario of [
+  {
+    name: 'synthetic response without a title marker',
+    status: 'SYNTHETIC_DATA',
+    marked: false,
+    fixture: true,
+  },
+  { name: 'unmarked database article', status: 'DATABASE_RESULTS', marked: false, fixture: false },
+  {
+    name: 'TEST article in a database response',
+    status: 'DATABASE_RESULTS',
+    marked: true,
+    fixture: true,
+  },
+  { name: 'TEST article without metadata', status: undefined, marked: true, fixture: true },
+]) {
+  test(`list labels distinguish ${scenario.name}`, () => {
+    const state = {
+      ...ready(),
+      articles: [{ ...article, title: scenario.marked ? article.title : 'Bài viết không có nhãn' }],
+      meta: scenario.status ? { status: scenario.status } : undefined,
+    };
+    const markup = renderToStaticMarkup(createElement(ArticleList, { state, dispatch: () => {} }));
+    const label = markup.match(/<p class="knowledge-data-label">([^<]+)<\/p>/)?.[1];
+    assert.equal(
+      label,
+      scenario.fixture ? 'Dữ liệu thử nghiệm tổng hợp · [TEST]' : 'Bài viết đã duyệt',
+    );
+    assert.ok(markup.includes(article.source.name));
+    assert.ok(markup.includes('01/11/2026'));
+    if (!scenario.fixture) assert.ok(!markup.includes('Dữ liệu thử nghiệm tổng hợp'));
+  });
+}
+
+test('a database list labels each article independently when a TEST article is present', () => {
+  const state = {
+    ...ready(),
+    articles: [{ ...article, id: 'unmarked-fixture', title: 'Bài viết không có nhãn' }, article],
+  };
+  const markup = renderToStaticMarkup(createElement(ArticleList, { state, dispatch: () => {} }));
+  const cards = [...markup.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((match) => match[1]);
+  assert.equal(cards.length, 2);
+  const [unmarkedCard, testCard] = cards;
+  assert.ok(unmarkedCard);
+  assert.ok(testCard);
+  assert.ok(unmarkedCard.includes('<p class="knowledge-data-label">Bài viết đã duyệt</p>'));
+  assert.ok(!unmarkedCard.includes('Dữ liệu thử nghiệm tổng hợp'));
+  assert.ok(testCard.includes('Dữ liệu thử nghiệm tổng hợp · [TEST]'));
+  assert.ok(!testCard.includes('Bài viết đã duyệt'));
+});
+
+test('list cards never substitute the update date for a missing verification date', () => {
+  const state = {
+    ...ready(),
+    articles: [{ ...article, source: { ...article.source, verifiedAt: '' } }],
+  };
+  const markup = renderToStaticMarkup(createElement(ArticleList, { state, dispatch: () => {} }));
+  assert.ok(markup.includes('Chưa có ngày xác minh'));
+  assert.equal((markup.match(/02\/11\/2026/g) ?? []).length, 1);
+});
+
+test('a missing or unknown response status does not imply approval for an unmarked list article', () => {
+  for (const meta of [undefined, { status: 'UNKNOWN' }]) {
+    const state = {
+      ...ready(),
+      articles: [{ ...article, title: 'Bài viết không có nhãn' }],
+      meta,
+    };
+    const markup = renderToStaticMarkup(createElement(ArticleList, { state, dispatch: () => {} }));
+    assert.ok(!markup.includes('knowledge-data-label'));
+  }
 });
 
 test('a disappearing last page returns to a valid offset while keeping filters', () => {

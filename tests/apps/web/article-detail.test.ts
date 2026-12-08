@@ -32,6 +32,63 @@ function renderArticle(data = article) {
   );
 }
 
+// All cases use synthetic fixtures, including the unmarked DATABASE_RESULTS case.
+for (const scenario of [
+  {
+    name: 'synthetic response without a title marker',
+    status: 'SYNTHETIC_DATA',
+    marked: false,
+    fixture: true,
+  },
+  { name: 'unmarked database article', status: 'DATABASE_RESULTS', marked: false, fixture: false },
+  {
+    name: 'TEST article in a database response',
+    status: 'DATABASE_RESULTS',
+    marked: true,
+    fixture: true,
+  },
+  { name: 'TEST article without metadata', status: undefined, marked: true, fixture: true },
+]) {
+  test(`detail labels distinguish ${scenario.name}`, () => {
+    const data = { ...article, title: scenario.marked ? article.title : 'Bài viết không có nhãn' };
+    const markup = renderToStaticMarkup(
+      createElement(ArticleDetailView, {
+        state: {
+          status: 'ready',
+          response: { data, ...(scenario.status ? { meta: { status: scenario.status } } : {}) },
+        },
+        retry: () => {},
+      }),
+    );
+    const label = markup.match(/<p class="knowledge-data-label">([^<]+)<\/p>/)?.[1];
+    assert.equal(
+      label,
+      scenario.fixture ? 'Dữ liệu thử nghiệm tổng hợp · [TEST]' : 'Bài viết đã duyệt',
+    );
+    assert.ok(markup.includes(article.source.name));
+    assert.ok(markup.includes('01/11/2026'));
+    if (!scenario.fixture) assert.ok(!markup.includes('Dữ liệu thử nghiệm tổng hợp'));
+  });
+}
+
+test('a missing or unknown response status does not imply approval for an unmarked detail article', () => {
+  for (const meta of [undefined, { status: 'UNKNOWN' }]) {
+    const markup = renderToStaticMarkup(
+      createElement(ArticleDetailView, {
+        state: {
+          status: 'ready',
+          response: {
+            data: { ...article, title: 'Bài viết không có nhãn' },
+            ...(meta ? { meta } : {}),
+          },
+        },
+        retry: () => {},
+      }),
+    );
+    assert.ok(!markup.includes('knowledge-data-label'));
+  }
+});
+
 test('details render Markdown, API metadata and distinct update/verification dates', () => {
   const markup = renderArticle();
   assert.ok(markup.includes('<h2>[TEST] Tiêu đề nội dung</h2>'));
@@ -91,6 +148,7 @@ test('detail loading, not-found and failure states keep a route back to the list
     assert.ok(markup.includes('href="#knowledge"'));
     assert.ok(!markup.includes(article.content));
     assert.ok(!markup.includes('Thông tin bài viết'));
+    assert.ok(!markup.includes('knowledge-data-label'));
     if (status === 'loading') {
       assert.ok(markup.includes('Đang tải thông tin…'));
       assert.ok(markup.includes('role="status"'));
