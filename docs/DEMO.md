@@ -80,7 +80,28 @@ Tài khoản demo bắt đầu trống: chưa có hồ sơ, chỉ số hay lộ 
 ## Tùy chọn
 
 - **Câu trả lời thật từ LLM:** điền `AI_LLM_ENABLED=true`, `AI_LLM_BASE_URL`, `AI_LLM_MODEL` (và `AI_LLM_API_KEY` nếu cần) trong `.env`, rồi chạy lại bước 3. Router chạy trên máy chủ (host) thì dùng `http://host.docker.internal:<port>/v1`. Để `false` thì không gọi LLM, chat không có câu trả lời từ mô hình.
-- **Dữ liệu M7 thật cho RAG:** chưa có. #209 đã bổ sung schema V025, `JdbcKnowledgeRetriever` và bean handler CHUNK trong profile `postgres`. Chỉ chunk đã duyệt, có bài cha đã duyệt/xác minh, bản dịch hợp lệ và không mang cờ bị loại mới được truy xuất. API/hàng đợi CHUNK được tích hợp tiếp trong #58; bước nạp dữ liệu thật sẽ bổ sung vào tài liệu này (#50). Bật LLM không tự tạo hoặc duyệt chunk.
+
+### Nạp gói dữ liệu M7
+
+Giải nén gói dữ liệu nội bộ của nhóm. Tệp Compose bổ sung gắn hai thư mục đầu vào ở chế độ chỉ đọc. Trỏ chúng tới `normalized/` có `chunks.jsonl` và `articles/`, và `translated/` có `chunks_vi.jsonl` và `db_rows_vi.json`. Ví dụ sau giả sử gói được giải nén vào `.data/m7`.
+
+```bash
+M7_NORMALIZED_DIR=.data/m7/normalized M7_TRANSLATED_DIR=.data/m7/translated KNOWLEDGE_INGEST_ENABLED=true \
+  docker compose -f compose.yaml -f compose.ingest.yaml --profile full up --build -d --wait
+```
+
+Trên PowerShell, đặt ba biến môi trường rồi chạy cùng lệnh Compose.
+
+```powershell
+$env:M7_NORMALIZED_DIR = '.data/m7/normalized'
+$env:M7_TRANSLATED_DIR = '.data/m7/translated'
+$env:KNOWLEDGE_INGEST_ENABLED = 'true'
+docker compose -f compose.yaml -f compose.ingest.yaml --profile full up --build -d --wait
+```
+
+Giữ cùng tên project (`-p` nếu đã dùng) trong các lệnh khởi động và kiểm tra. Xem nhật ký `backend` và chờ các dòng `Knowledge ingest: articles` và `Knowledge ingest: chunks` trước khi kiểm tra hàng đợi duyệt. Lượt nạp lại cùng bộ tệp phải giữ nguyên số bản ghi. Để bỏ cấu hình nạp ở lần khởi động sau, dùng lại lệnh Compose ở bước 3 với cùng project.
+
+Các đoạn mới vào hàng đợi ở trạng thái `DRAFT`. RAG chỉ đọc đoạn và bài chứa đoạn đã qua UC-17, với bản dịch hợp lệ và nguồn đủ điều kiện. Cấu hình Compose này chỉ nạp bài và đoạn tài liệu. Xem [hướng dẫn loader](../backend/src/main/knowledge/ingest/README.md) nếu cần nhập riêng lịch sử duyệt đã xác minh.
 
 ## Dừng và làm lại
 

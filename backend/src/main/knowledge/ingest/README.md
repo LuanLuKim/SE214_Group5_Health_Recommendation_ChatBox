@@ -48,11 +48,12 @@ Phụ trách: M7 (LuanLu). Bảng `knowledge.chunks` và hàng đợi duyệt th
 
   `NULL` nghĩa là "không cần dịch": 37 chunk viết sẵn bằng tiếng Việt không qua bộ dịch. Chúng vẫn phải đạt duyệt nội dung như mọi chunk khác. `pending` và `flagged` không bao giờ được bật.
 
-- Quyết định duyệt có thời điểm ghi nhận (`approval_recorded_at`, ví dụ bộ 79 chunk cấp cứu) được ghi vào `knowledge.review_events`:
+- Loader chỉ ghi quyết định vào `knowledge.review_events` khi có thời điểm ghi nhận (`approval_recorded_at`) và SHA-256 trong quyết định khớp bản tiếng Việt đang nạp.
   - loại `CHUNK`, đúng thời điểm trong file, dưới tài khoản `reviewer-id`;
   - tài khoản đó phải là `CONTENT_EXPERT` đang hoạt động, nếu không thì loader dừng và không ghi gì;
   - không có `reviewer-id` thì không ghi quyết định nào, báo cáo ghi số quyết định bị bỏ;
-  - nạp lại cùng file không thêm dòng (id sinh từ nội dung quyết định);
+  - `reviewed_text_sha256` lưu SHA-256 của đúng văn bản đã đối chiếu. Với sự kiện nhập, `subject_version` là `NULL`. UC-17 dùng trường này để nhận diện snapshot khi duyệt trực tiếp;
+  - nạp lại cùng file giữ nguyên sự kiện theo ID. Sự kiện cũ chưa có hash vẫn giữ `NULL`, kể cả khi nạp lại;
   - ghi quyết định **không** bật chunk: chunk chỉ vào RAG khi bài cha được duyệt qua UC-17.
 
 - `translation_model` lấy từ cấu hình `translation-model` (`KNOWLEDGE_INGEST_TRANSLATION_MODEL`), không lấy từ file:
