@@ -214,8 +214,35 @@ class KnowledgeIngestTest {
         returned);
 
     assertThat(run(List.of(file), expert).recordedDecisions()).isEqualTo(1);
-    assertThat(jdbc.sql("SELECT subject_id || '/' || decision FROM knowledge.review_events WHERE created_at = ?")
-        .param(OffsetDateTime.parse(recordedAt)).query(String.class).list()).containsExactly(FLAGGED + "/RETURNED");
+    assertThat(run(List.of(file), expert).recordedDecisions()).isZero();
+    assertThat(count("SELECT count(*) FROM knowledge.review_events")).isEqualTo(1);
+    assertThat(jdbc.sql("""
+        SELECT reviewed_text_sha256 FROM knowledge.review_events
+        WHERE subject_id = ? AND decision = 'RETURNED' AND created_at = ? AND subject_version IS NULL
+        """).params(FLAGGED, OffsetDateTime.parse(recordedAt)).query(String.class).list())
+        .containsExactly(returned.path("reviewed_text_vi_sha256").asText());
+  }
+
+  @Test
+  void replayPreservesAnExistingEventWithUnknownTextHash() throws IOException {
+    UUID expert = user("CONTENT_EXPERT", "ACTIVE");
+    String at = "2026-11-15T15:39:06Z";
+    Path file = decisions(decision(FLAGGED, "RETURNED", chunks.get(1).path("text_vi").asText(), at));
+    run();
+    // An event recorded by the pre-migration loader, with its original deterministic ID.
+    UUID legacyId = UUID.nameUUIDFromBytes(("scrum148:" + FLAGGED + ":RETURNED:" + OffsetDateTime.parse(at))
+        .getBytes(StandardCharsets.UTF_8));
+    jdbc.sql("""
+        INSERT INTO knowledge.review_events (id, subject_type, subject_id, reviewer_id, decision, note, created_at)
+        VALUES (?, 'CHUNK', ?, ?, 'RETURNED', '[TEST] Legacy decision', ?)
+        """).params(legacyId, FLAGGED, expert, OffsetDateTime.parse(at)).update();
+
+    assertThat(run(List.of(file), expert).recordedDecisions()).isZero();
+    assertThat(count("SELECT count(*) FROM knowledge.review_events")).isEqualTo(1);
+    assertThat(jdbc.sql("""
+        SELECT reviewed_text_sha256 IS NULL AND subject_version IS NULL
+        FROM knowledge.review_events WHERE id = ?
+        """).param(legacyId).query(Boolean.class).single()).isTrue();
   }
 
   @Test
