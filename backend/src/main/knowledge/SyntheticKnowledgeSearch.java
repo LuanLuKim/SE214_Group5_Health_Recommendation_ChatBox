@@ -32,7 +32,8 @@ public class SyntheticKnowledgeSearch implements KnowledgeSearch {
                   "Synthetic fixture",
                   "https://example.invalid/articles/sleep",
                   VERIFIED_AT),
-              VERIFIED_AT));
+              VERIFIED_AT,
+              true));
 
   static final List<FacilitySummary> FACILITIES =
       List.of(
@@ -60,7 +61,8 @@ public class SyntheticKnowledgeSearch implements KnowledgeSearch {
         .toList();
     return new ArticlePage(
         matches.stream().skip(offset).limit(limit)
-            .map(a -> new ArticleSummary(a.id(), a.title(), a.topic(), a.source(), a.updatedAt()))
+            .map(a -> new ArticleSummary(a.id(), a.title(), a.topic(), a.source(), a.updatedAt(),
+                a.isSynthetic()))
             .toList(),
         matches.size());
   }

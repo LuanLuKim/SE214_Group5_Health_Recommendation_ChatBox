@@ -13,6 +13,7 @@ import { ArticleList } from '../../../apps/web/src/modules/knowledge/ArticleList
 const article: ArticleSummary = {
   id: '00000000-0000-4000-8000-000000000010',
   title: '[TEST] Bài viết kiểm thử giao diện',
+  isSynthetic: false,
   topic: 'Chủ đề kiểm thử',
   source: {
     id: '00000000-0000-4000-8000-000000000010',
@@ -201,6 +202,20 @@ for (const scenario of [
   },
   { name: 'unmarked database article', status: 'DATABASE_RESULTS', marked: false, fixture: false },
   {
+    name: 'synthetic database article without a title marker',
+    status: 'DATABASE_RESULTS',
+    marked: false,
+    isSynthetic: true,
+    fixture: true,
+  },
+  {
+    name: 'synthetic article without metadata or a title marker',
+    status: undefined,
+    marked: false,
+    isSynthetic: true,
+    fixture: true,
+  },
+  {
     name: 'TEST article in a database response',
     status: 'DATABASE_RESULTS',
     marked: true,
@@ -211,7 +226,13 @@ for (const scenario of [
   test(`list labels distinguish ${scenario.name}`, () => {
     const state = {
       ...ready(),
-      articles: [{ ...article, title: scenario.marked ? article.title : 'Bài viết không có nhãn' }],
+      articles: [
+        {
+          ...article,
+          title: scenario.marked ? article.title : 'Bài viết không có nhãn',
+          isSynthetic: scenario.isSynthetic ?? false,
+        },
+      ],
       meta: scenario.status ? { status: scenario.status } : undefined,
     };
     const markup = renderToStaticMarkup(createElement(ArticleList, { state, dispatch: () => {} }));

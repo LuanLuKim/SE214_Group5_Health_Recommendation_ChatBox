@@ -36,7 +36,11 @@ export function ArticleDetailView({
           <h1 id="heading-knowledge">{article?.title ?? 'Bài viết sức khỏe'}</h1>
         </div>
         {state.status === 'ready' && article && (
-          <ArticleDataLabel title={article.title} status={state.response.meta?.status} />
+          <ArticleDataLabel
+            title={article.title}
+            status={state.response.meta?.status}
+            isSynthetic={article.isSynthetic}
+          />
         )}
       </div>
       {state.status === 'ready' && article ? (

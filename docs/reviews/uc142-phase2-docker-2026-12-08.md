@@ -95,3 +95,26 @@ Script local dùng đường dẫn Playwright Core và Edge trên máy nghiệm 
 - Ghi bằng chứng bài thật vào báo cáo này rồi mới kết luận đủ điều kiện đóng #142. Lượt kiểm tra hiện tại không tạo hoặc tự duyệt bài thật để thay thế dữ liệu còn thiếu.
 
 Kiểm thử tương thích đầy đủ Chrome/Edge/Firefox thuộc #143. Kết quả Edge trong báo cáo này phục vụ tiêu chí hiển thị dữ liệu của #142.
+
+## Bổ sung theo change request PR #225 — 08/12/2026
+
+Lượt kiểm tra bổ sung dùng commit nền `51383e8` cùng thay đổi theo review trong working tree, chưa commit.
+
+Toàn bộ `mvn -B -f tests/results/uc142-review-check/backend/pom.xml verify` đạt **438 test, 0 lỗi, 0 bỏ qua**, `BUILD SUCCESS`, exit code 0. Bản sao kiểm thử tách output Maven khỏi IDE. Surefire vẫn ghi thông báo chờ JVM tắt 30 giây sau `System.exit(0)`, tương tự lượt nghiệm thu backend UC-17; kết quả tổng hợp không có test thất bại.
+
+Review phát hiện bài có `is_synthetic=true` nhưng thiếu `[TEST]` trong tiêu đề bị gắn nhãn đã duyệt khi API trả `DATABASE_RESULTS`. Bản sửa bổ sung `isSynthetic: boolean` vào cả API danh sách và chi tiết, DTO Java và contract TypeScript; chế độ mock trả `true`. Hai màn hình lấy cờ này từ từng bài, đồng thời giữ nhận diện theo `SYNTHETIC_DATA` và dấu `[TEST]` trong tiêu đề. Không có migration mới; dùng cột `knowledge.articles.is_synthetic` hiện có.
+
+Kiểm tra bổ sung dùng project Docker **`uc142-review`**, với volume/database riêng. Hai bản ghi có cùng tiêu đề **“Bài kiểm tra cờ tổng hợp”**, đều thiếu `[TEST]`, đã duyệt và có ngày xác minh; cờ lần lượt là `true` và `false`. Cả hai đều chứa văn bản giả lập và nguồn `example.invalid`. Bản ghi cờ `false` mô phỏng nhánh dữ liệu thật trong môi trường kiểm thử, không phải bài thật đã được chuyên gia nghiệm thu từ #50.
+
+| Kiểm tra bổ sung                  | Kết quả                                                                                                                                      |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run check`                   | Đạt: 101 web test, 7 contract test, typecheck và production build                                                                            |
+| Test API PostgreSQL               | `PostgresModeTest.publicArticlesExposeSyntheticFlagsIndependentlyOfTheirTitles` đối chiếu cờ `true`/`false` trong JSON danh sách và chi tiết |
+| Test API client → giao diện       | `article-data-api.test.ts`: hai bài cùng tiêu đề thiếu `[TEST]`, cờ khác nhau, hiển thị đúng nhãn ở danh sách và chi tiết                    |
+| Browser → API Docker → PostgreSQL | **6/6 ca đạt** trên Edge, gồm danh sách hai bài và chi tiết từng bài ở desktop 1280px/mobile 360px                                           |
+
+Ở cả hai kích thước, bản ghi cờ `true` hiển thị **“Dữ liệu thử nghiệm tổng hợp · [TEST]”**, bản ghi cờ `false` hiển thị **“Bài viết đã duyệt”**. Nguồn và ngày xác minh khớp API; không tràn ngang hoặc có lỗi JavaScript chưa được xử lý. Không chặn request browser để trả fixture JSON.
+
+Bằng chứng local bổ sung nằm trong `tests/results/` (gitignore): `uc142-review-web.log`, `uc142-review-verify.log`, `uc142-review-docker.log`, `uc142-review-live.log`; thư mục `uc142-review-browser/` chứa `results.json` và 6 ảnh chụp. `uc142-review-fixtures.sql` và `uc142-review-live.cjs` lưu dữ liệu/script dùng cho lượt kiểm tra riêng này. Nạp file SQL bằng `docker compose -p uc142-review cp` rồi `psql -f` để giữ nguyên UTF-8 trên PowerShell.
+
+Điều kiện nghiệm thu bài thật ở phần trước vẫn còn hiệu lực. PR dùng **`Refs #142`**; giữ issue mở tới khi đối chiếu được bài thật đã duyệt từ #50. CI và review lại cần chạy trên commit đã push chứa bản sửa này; kết quả local không thay thế kết quả CI của commit đó.

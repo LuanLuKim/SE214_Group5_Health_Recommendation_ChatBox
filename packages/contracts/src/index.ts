@@ -123,6 +123,7 @@ export interface ArticleSummary {
   topic: string;
   source: SourceReference;
   updatedAt: string;
+  isSynthetic: boolean;
 }
 
 // UC-15 authoring (backend: knowledge.authoring). Server-managed fields are read-only.

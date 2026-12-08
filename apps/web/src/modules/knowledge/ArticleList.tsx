@@ -88,7 +88,11 @@ export function ArticleList({ state, dispatch }: ArticleListProps) {
                   <BookIcon />
                   <div className="knowledge-article-info">
                     <h3>{article.title}</h3>
-                    <ArticleDataLabel title={article.title} status={state.meta?.status} />
+                    <ArticleDataLabel
+                      title={article.title}
+                      status={state.meta?.status}
+                      isSynthetic={article.isSynthetic}
+                    />
                     <p className="knowledge-article-topic">{article.topic}</p>
                     <p className="knowledge-article-source">
                       Nguồn: {article.source.name} · Cập nhật{' '}

@@ -12,6 +12,7 @@ import { articleHref, knowledgeRoute } from '../../../apps/web/src/modules/knowl
 const article: ArticleDetail = {
   id: '00000000-0000-4000-8000-000000000010',
   title: '[TEST] Bài viết chi tiết',
+  isSynthetic: false,
   topic: 'Chủ đề kiểm thử',
   content: '## [TEST] Tiêu đề nội dung\n\nĐoạn văn **kiểm thử**.\n\n- Mục thứ nhất\n- Mục thứ hai',
   source: {
@@ -42,6 +43,20 @@ for (const scenario of [
   },
   { name: 'unmarked database article', status: 'DATABASE_RESULTS', marked: false, fixture: false },
   {
+    name: 'synthetic database article without a title marker',
+    status: 'DATABASE_RESULTS',
+    marked: false,
+    isSynthetic: true,
+    fixture: true,
+  },
+  {
+    name: 'synthetic article without metadata or a title marker',
+    status: undefined,
+    marked: false,
+    isSynthetic: true,
+    fixture: true,
+  },
+  {
     name: 'TEST article in a database response',
     status: 'DATABASE_RESULTS',
     marked: true,
@@ -50,7 +65,11 @@ for (const scenario of [
   { name: 'TEST article without metadata', status: undefined, marked: true, fixture: true },
 ]) {
   test(`detail labels distinguish ${scenario.name}`, () => {
-    const data = { ...article, title: scenario.marked ? article.title : 'Bài viết không có nhãn' };
+    const data = {
+      ...article,
+      title: scenario.marked ? article.title : 'Bài viết không có nhãn',
+      isSynthetic: scenario.isSynthetic ?? false,
+    };
     const markup = renderToStaticMarkup(
       createElement(ArticleDetailView, {
         state: {
