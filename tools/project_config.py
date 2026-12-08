@@ -26,10 +26,12 @@ def read_env(path: Path = ROOT / ".env") -> dict[str, str]:
 
 def read_m7_llm_env(agent: str) -> dict[str, str]:
     """Use the private M7 gateway profile when no agent-specific connection is configured."""
-    values = read_env(ROOT / ".env")
+    root_values = _read_env_file(ROOT / ".env")
+    values = {**root_values, **os.environ}
     prefix = f"{agent}_LLM_"
     base, key, model = (prefix + field for field in ("BASE_URL", "API_KEY", "MODEL"))
-    if any(name in os.environ or values.get(name) for name in (base, key)):
+    # Even when cleared by the process, an explicit root connection disables the shared one.
+    if any(root_values.get(name) or os.environ.get(name) for name in (base, key)):
         return values
 
     profile = _read_env_file(ROOT / "tools" / "translate" / ".env")

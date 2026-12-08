@@ -61,6 +61,40 @@ class ProjectConfigTests(unittest.TestCase):
             self.assertNotIn("REVIEW_LLM_MODEL", review)
             self.assertNotIn("REVIEW_LLM_API_KEY", review)
 
+    def test_m7_blank_process_connection_uses_shared_profile(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            profile = root / "tools/translate/.env"
+            profile.parent.mkdir(parents=True)
+            profile.write_text("LLM_BASE_URL=https://router.example.test/v1\n"
+                               "LLM_API_KEY=fixture-key\nLLM_MODEL=translation-model\n")
+            blank = {f"{agent}_LLM_{field}": "" for agent in ("TRANSLATE", "REVIEW")
+                     for field in ("BASE_URL", "API_KEY")}
+            (root / ".env").write_text("".join(f"{name}=\n" for name in blank)
+                                       + "REVIEW_LLM_MODEL=review-model\n")
+            with patch.object(project_config, "ROOT", root), patch.dict(os.environ, blank, clear=True):
+                for agent, model in (("TRANSLATE", "translation-model"), ("REVIEW", "review-model")):
+                    with self.subTest(agent=agent):
+                        values = project_config.read_m7_llm_env(agent)
+                        self.assertEqual(values[f"{agent}_LLM_BASE_URL"], "https://router.example.test/v1")
+                        self.assertEqual(values[f"{agent}_LLM_API_KEY"], "fixture-key")
+                        self.assertEqual(values[f"{agent}_LLM_MODEL"], model)
+
+    def test_m7_blank_process_connection_can_clear_root_override(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            profile = root / "tools/translate/.env"
+            profile.parent.mkdir(parents=True)
+            profile.write_text("LLM_BASE_URL=https://router.example.test/v1\n"
+                               "LLM_API_KEY=fixture-key\nLLM_MODEL=translation-model\n")
+            (root / ".env").write_text("TRANSLATE_LLM_BASE_URL=https://other.example.test/v1\n"
+                                       "TRANSLATE_LLM_API_KEY=root-key\n")
+            blank = {"TRANSLATE_LLM_BASE_URL": "", "TRANSLATE_LLM_API_KEY": ""}
+            with patch.object(project_config, "ROOT", root), patch.dict(os.environ, blank, clear=True):
+                values = project_config.read_m7_llm_env("TRANSLATE")
+                self.assertEqual(values["TRANSLATE_LLM_BASE_URL"], "")
+                self.assertEqual(values["TRANSLATE_LLM_API_KEY"], "")
+
     def test_paths_do_not_depend_on_working_directory(self):
         before = Path.cwd()
         with tempfile.TemporaryDirectory() as directory:
