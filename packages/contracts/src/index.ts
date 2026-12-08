@@ -217,10 +217,14 @@ export const ruleDraftInputSchema = z.strictObject({
     .url()
     .max(2000)
     .refine((value) => {
-      const url = new URL(value);
-      return (
-        (url.protocol === 'https:' || url.protocol === 'http:') && !url.username && !url.password
-      );
+      try {
+        const url = new URL(value);
+        return (
+          (url.protocol === 'https:' || url.protocol === 'http:') && !url.username && !url.password
+        );
+      } catch {
+        return false;
+      }
     }),
 });
 export type RuleDraftInput = z.infer<typeof ruleDraftInputSchema>;
