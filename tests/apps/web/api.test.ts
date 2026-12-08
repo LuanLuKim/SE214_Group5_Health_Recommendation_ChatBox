@@ -1,0 +1,223 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { type ArticleDetail, type ApiSuccess } from '@health/contracts';
+import { ApiError, getArticle, getArticles } from '../../../apps/web/src/lib/api';
+
+type FetchInput = Parameters<typeof fetch>[0];
+
+const article: ArticleDetail = {
+  id: '00000000-0000-4000-8000-000000000010',
+  title: '[TEST] Bài viết kiểm thử API client',
+  topic: 'Chủ đề kiểm thử',
+  content: '[TEST] Nội dung giả lập để kiểm thử API client.',
+  source: {
+    id: '00000000-0000-4000-8000-000000000010',
+    name: '[TEST] Nguồn giả lập',
+    url: 'https://example.invalid/articles/test',
+    verifiedAt: '2026-11-01T00:00:00Z',
+  },
+  updatedAt: '2026-11-02T00:00:00Z',
+};
+
+test('keyword search remains compatible and preserves request settings', async (t) => {
+  const query = 'kiểm thử & % + ? #';
+  t.mock.method(globalThis, 'fetch', async (input: FetchInput, init?: RequestInit) => {
+    const url = new URL(String(input), 'http://localhost');
+    assert.equal(url.pathname, '/api/v1/knowledge/articles');
+    assert.equal(url.searchParams.get('q'), query);
+    assert.deepEqual([...url.searchParams.keys()], ['q']);
+    assert.equal(init?.credentials, 'include');
+    assert.equal(new Headers(init?.headers).get('Accept'), 'application/json');
+    assert.ok(init?.signal instanceof AbortSignal);
+    return Response.json({ data: [], meta: { status: 'SYNTHETIC_DATA' } });
+  });
+
+  await getArticles(query);
+});
+
+test('article search sends filters and pagination and retains the complete response', async (t) => {
+  const { content: _content, ...summary } = article;
+  const payload: ApiSuccess<(typeof summary)[]> = {
+    data: [summary],
+    meta: { status: 'DATABASE_RESULTS', total: 41, limit: 20, offset: 20, totalPages: 3 },
+  };
+  t.mock.method(globalThis, 'fetch', async (input: FetchInput) => {
+    const url = new URL(String(input), 'http://localhost');
+    assert.equal(url.pathname, '/api/v1/knowledge/articles');
+    assert.equal(url.searchParams.get('q'), '[TEST] & +');
+    assert.equal(url.searchParams.get('topic'), article.topic);
+    assert.equal(url.searchParams.get('limit'), '20');
+    assert.equal(url.searchParams.get('offset'), '20');
+    return Response.json(payload);
+  });
+
+  const result = await getArticles({
+    q: '[TEST] & +',
+    topic: article.topic,
+    limit: 20,
+    offset: 20,
+  });
+
+  assert.deepEqual(result, payload);
+});
+
+test('clearing the topic omits that filter and preserves an explicit zero offset', async (t) => {
+  const payload = {
+    data: [],
+    meta: { status: 'DATABASE_RESULTS', total: 0, limit: 20, offset: 0, totalPages: 0 },
+  };
+  t.mock.method(globalThis, 'fetch', async (input: FetchInput) => {
+    const url = new URL(String(input), 'http://localhost');
+    assert.equal(url.searchParams.get('q'), '');
+    assert.equal(url.searchParams.has('topic'), false);
+    assert.equal(url.searchParams.has('limit'), false);
+    assert.equal(url.searchParams.get('offset'), '0');
+    return Response.json(payload);
+  });
+
+  assert.deepEqual(await getArticles({ topic: '', offset: 0 }), payload);
+});
+
+test('omitting search options uses the backend defaults', async (t) => {
+  t.mock.method(globalThis, 'fetch', async (input: FetchInput) => {
+    const url = new URL(String(input), 'http://localhost');
+    assert.deepEqual([...url.searchParams], [['q', '']]);
+    return Response.json({ data: [] });
+  });
+
+  assert.deepEqual(await getArticles(), { data: [] });
+});
+
+test('article details retain content, source, dates and data status', async (t) => {
+  const payload: ApiSuccess<ArticleDetail> = {
+    data: article,
+    meta: { status: 'SYNTHETIC_DATA' },
+  };
+  t.mock.method(globalThis, 'fetch', async (input: FetchInput) => {
+    const url = new URL(String(input), 'http://localhost');
+    assert.equal(url.pathname, `/api/v1/knowledge/articles/${article.id}`);
+    assert.equal(url.search, '');
+    return Response.json(payload);
+  });
+
+  assert.deepEqual(await getArticle(article.id), payload);
+});
+
+for (const [status, code, message] of [
+  [400, 'INVALID_QUERY', 'Tham số q không hợp lệ.'],
+  [404, 'NOT_FOUND', 'Không tìm thấy bài viết.'],
+  [503, 'DATABASE_UNAVAILABLE', 'Kho dữ liệu tạm thời không khả dụng.'],
+] as const) {
+  test(`HTTP ${status} retains the API error code, message and request ID`, async (t) => {
+    const requestId = 'test-request-id';
+    t.mock.method(globalThis, 'fetch', async () =>
+      Response.json({ error: { code, message, requestId } }, { status }),
+    );
+
+    await assert.rejects(getArticle(article.id), (error: unknown) => {
+      assert.ok(error instanceof ApiError);
+      assert.equal(error.status, status);
+      assert.equal(error.code, code);
+      assert.equal(error.message, message);
+      assert.equal(error.requestId, requestId);
+      return true;
+    });
+  });
+}
+
+test('non-JSON HTTP failures retain the status without exposing the raw response body', async (t) => {
+  t.mock.method(
+    globalThis,
+    'fetch',
+    async () =>
+      new Response('<html>Proxy error</html>', {
+        status: 502,
+        headers: { 'Content-Type': 'text/html', 'X-Request-ID': 'test-proxy-request' },
+      }),
+  );
+
+  await assert.rejects(getArticles(), (error: unknown) => {
+    assert.ok(error instanceof ApiError);
+    assert.equal(error.status, 502);
+    assert.equal(error.code, undefined);
+    assert.equal(error.message, 'Không thể tải dữ liệu. Vui lòng thử lại.');
+    assert.equal(error.requestId, 'test-proxy-request');
+    return true;
+  });
+});
+
+test('HTTP failures with an unexpected JSON shape use the fallback error', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({ error: { message: 123 } }, { status: 500 }),
+  );
+
+  await assert.rejects(getArticles(), (error: unknown) => {
+    assert.ok(error instanceof ApiError);
+    assert.equal(error.status, 500);
+    assert.equal(error.code, undefined);
+    assert.equal(error.message, 'Không thể tải dữ liệu. Vui lòng thử lại.');
+    assert.equal(error.requestId, undefined);
+    return true;
+  });
+});
+
+test('network failures remain distinct from HTTP API errors', async (t) => {
+  const networkError = new TypeError('Failed to fetch');
+  t.mock.method(globalThis, 'fetch', async () => {
+    throw networkError;
+  });
+
+  await assert.rejects(getArticles(), (error: unknown) => error === networkError);
+});
+
+test('the caller can cancel an in-flight search', async (t) => {
+  const controller = new AbortController();
+  t.mock.method(globalThis, 'fetch', (_input: FetchInput, init?: RequestInit) => {
+    const signal = init?.signal;
+    assert.ok(signal);
+    return new Promise<Response>((_resolve, reject) => {
+      signal.throwIfAborted();
+      signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+    });
+  });
+
+  const request = getArticles({}, controller.signal);
+  controller.abort();
+
+  await assert.rejects(request, (error: unknown) => {
+    assert.ok(error instanceof DOMException);
+    assert.equal(error.name, 'AbortError');
+    return true;
+  });
+});
+
+test('requests retain the eight-second timeout and its distinct failure', async (t) => {
+  const timeoutError = new DOMException('Request timed out', 'TimeoutError');
+  t.mock.method(AbortSignal, 'timeout', (milliseconds: number) => {
+    assert.equal(milliseconds, 8000);
+    return AbortSignal.abort(timeoutError);
+  });
+  t.mock.method(globalThis, 'fetch', async (_input: FetchInput, init?: RequestInit) => {
+    assert.ok(init?.signal);
+    init.signal.throwIfAborted();
+    return Response.json({ data: [] });
+  });
+
+  await assert.rejects(getArticle(article.id), (error: unknown) => error === timeoutError);
+});
+
+test('cancelling while reading an HTTP error body remains a cancellation', async (t) => {
+  const controller = new AbortController();
+  const response = new Response(null, { status: 404 });
+  t.mock.method(response, 'json', async () => {
+    controller.abort();
+    throw controller.signal.reason;
+  });
+  t.mock.method(globalThis, 'fetch', async () => response);
+
+  await assert.rejects(getArticle(article.id, controller.signal), (error: unknown) => {
+    assert.ok(error instanceof DOMException);
+    assert.equal(error.name, 'AbortError');
+    return true;
+  });
+});
