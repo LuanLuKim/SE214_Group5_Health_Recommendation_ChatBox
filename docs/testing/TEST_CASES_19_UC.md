@@ -187,6 +187,8 @@ Chạy qua giao diện chat (UC-06), sau khi Chuyên gia đã duyệt và kích 
 
 ## UC-17 Rà soát và phê duyệt nội dung
 
+Đối chiếu tự động phần backend của TC-17: [báo cáo phase 5 ngày 07/12/2026](../reviews/uc17-backend-phase5-2026-12-07.md). Các ca bên dưới còn bước thao tác giao diện; cột KQ chỉ điền khi chạy đúng quy trình nghiệm thu, không lấy kết quả API để mặc định giao diện đã đạt.
+
 | Mã       | Vai trò | Bước và dữ liệu                                                        | Kết quả mong đợi                                                         | Liên quan   | KQ  |
 | -------- | ------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------ | ----------- | --- |
 | TC-17-01 | CG      | Mở hàng đợi duyệt, lọc theo loại (bài viết, mẫu, quy tắc, tài liệu M7) | Thấy loại, người soạn, nguồn, thời điểm gửi, trạng thái                  | A.1–2       |     |

@@ -1,6 +1,11 @@
 package knowledge.review;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -9,11 +14,15 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import jakarta.servlet.http.Cookie;
+import integrations.PythonServiceClient;
 import java.sql.Connection;
 import java.sql.Statement;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -27,10 +36,15 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import support.TestDatabase;
 import system.HealthAssistantApplication;
+import knowledge.api.KnowledgeRetriever;
+import safety.ApprovedSafetyRule;
+import safety.api.SafetyDecision;
+import safety.api.SafetyEvaluator;
 
 /** UC-17 through the real security chain, PostgreSQL and transactional module handlers. */
 @SpringBootTest(classes = HealthAssistantApplication.class)
@@ -57,6 +71,9 @@ class ReviewApiTest {
   @Autowired JdbcTemplate db;
   @Autowired AccessTokenService tokens;
   @Autowired ObjectMapper json;
+  @Autowired SafetyEvaluator safety;
+  @Autowired KnowledgeRetriever retriever;
+  @MockitoBean(name = "aiService") PythonServiceClient ai;
   UUID expert;
   UUID admin;
   UUID user;
@@ -74,6 +91,7 @@ class ReviewApiTest {
     properties.add("spring.datasource.password", () -> "postgres");
     properties.add("app.data-mode", () -> "postgres");
     properties.add("app.seed-synthetic", () -> "true");
+    properties.add("app.accounts.terms-version", () -> "v1");
     properties.add("app.accounts.auth-token.secret", () -> "test-only-auth-token-secret-at-least-32-bytes");
     properties.add("app.rate-limit-per-minute", () -> "10000");
   }
@@ -81,6 +99,7 @@ class ReviewApiTest {
   @BeforeEach
   void setup() throws Exception {
     db.update("DELETE FROM knowledge.review_events");
+    db.update("DELETE FROM knowledge.agent_checks");
     db.update("DELETE FROM knowledge.articles");
     db.update("DELETE FROM lifestyle.plans");
     db.update("DELETE FROM lifestyle.templates");
@@ -196,6 +215,86 @@ class ReviewApiTest {
   }
 
   @Test
+  void approvedTemplatesBecomeSelectableInM6WhilePendingAndReturnedTemplatesStayUnavailable() throws Exception {
+    acceptHealthData(user);
+    UUID approved = pending("TEMPLATE");
+    UUID returned = pending("TEMPLATE");
+    mvc.perform(as(user, get("/api/v1/lifestyle/templates")))
+        .andExpect(status().isOk()).andExpect(jsonPath("$.data.templates").isEmpty());
+    response(as(user, put("/api/v1/lifestyle/plan")).content("{\"templateId\":\"" + approved + "\"}"), 404);
+    assertThat(db.queryForObject("SELECT count(*) FROM lifestyle.plans WHERE user_id = ?", Integer.class, user)).isZero();
+
+    decide("TEMPLATE", approved, "APPROVED", "[TEST] Accepted source", expert, 200);
+    decide("TEMPLATE", returned, "RETURNED", "[TEST] Revise applicability", expert, 200);
+
+    mvc.perform(as(user, get("/api/v1/lifestyle/templates")))
+        .andExpect(status().isOk()).andExpect(jsonPath("$.data.templates.length()").value(1))
+        .andExpect(jsonPath("$.data.templates[0].id").value(approved.toString()));
+    mvc.perform(as(user, get("/api/v1/lifestyle/templates/" + approved))).andExpect(status().isOk());
+    response(as(user, put("/api/v1/lifestyle/plan")).content("{\"templateId\":\"" + approved + "\"}"), 200);
+    response(as(user, put("/api/v1/lifestyle/plan")).content("{\"templateId\":\"" + returned + "\"}"), 404);
+    assertThat(db.queryForList("SELECT template_id FROM lifestyle.plans WHERE user_id = ? AND ended_at IS NULL", UUID.class, user))
+        .containsExactly(approved);
+  }
+
+  @Test
+  @SuppressWarnings("unchecked")
+  void onlyApprovedRulesReachTheSafetyGateWithTheirVerifiedSource() throws Exception {
+    UUID approved = pending("RULE");
+    UUID returned = pending("RULE");
+    when(ai.configured()).thenReturn(true);
+    assertThat(safety.evaluateFacts("[TEST] Explicit fixture fact", Set.of("chest_pain")).status())
+        .isEqualTo(SafetyDecision.Status.UNAVAILABLE);
+    verify(ai, never()).post(eq("/v1/safety/evaluate"), any(), eq(JsonNode.class));
+    decide("RULE", approved, "APPROVED", "[TEST] Reviewed fixture", expert, 200);
+    decide("RULE", returned, "RETURNED", "[TEST] Needs source correction", expert, 200);
+
+    AtomicReference<List<ApprovedSafetyRule>> offered = new AtomicReference<>();
+    when(ai.post(eq("/v1/safety/evaluate"), any(), eq(JsonNode.class))).thenAnswer(call -> {
+      Map<String, Object> payload = call.getArgument(1);
+      List<ApprovedSafetyRule> rules = (List<ApprovedSafetyRule>) payload.get("rules");
+      offered.set(rules);
+      return json.valueToTree(Map.of("data", Map.of("status", "EVALUATED", "careLevel", "INSUFFICIENT_INFO",
+          "matchedRuleIds", List.of(approved.toString()), "missingFields", List.of(), "specialtyIds", List.of(),
+          "sources", List.of(rules.getFirst().source()))));
+    });
+    SafetyDecision result = safety.evaluateFacts("[TEST] Explicit fixture fact", Set.of("chest_pain"));
+    assertThat(result.status()).isEqualTo(SafetyDecision.Status.EVALUATED);
+    assertThat(result.matchedRuleIds()).containsExactly(approved.toString());
+    assertThat(offered.get()).extracting(ApprovedSafetyRule::id).containsExactly(approved.toString());
+    assertThat(offered.get().getFirst().source().url()).isEqualTo("https://example.invalid/rule");
+    assertThat(Instant.parse(offered.get().getFirst().source().verifiedAt())).isNotNull();
+  }
+
+  @Test
+  void passingAManualAgentCheckDoesNotPublishAnyPendingContent() throws Exception {
+    UUID article = pending("ARTICLE");
+    UUID template = pending("TEMPLATE");
+    UUID rule = pending("RULE");
+    UUID chunk = UUID.randomUUID();
+    db.update("""
+        INSERT INTO knowledge.chunks (id, article_id, chunk_key, text, language, text_sha256, source_url, fetched_at)
+        VALUES (?, ?, ?, '[TEST] Pending passage', 'vi', ?, 'https://example.invalid/chunk', now())
+        """, chunk, article, chunk.toString(), "a".repeat(64));
+    String body = json.createObjectNode().put("question", "[TEST] Synthetic workflow case")
+        .put("answer", "[TEST] Supplied API fixture, not a model-generated answer")
+        .put("verdict", "PASS").put("note", "[TEST] Persistence acceptance only").toString();
+
+    JsonNode check = response(as(reviewerOnly, post(ROOT + "/agent-checks")).content(body), 201).path("data");
+
+    assertThat(check.path("reviewerId").asText()).isEqualTo(reviewerOnly.toString());
+    assertThat(Instant.parse(check.path("reviewedAt").asText())).isNotNull();
+    mvc.perform(as(reviewerOnly, get(REVIEWS))).andExpect(status().isOk()).andExpect(jsonPath("$.meta.total").value(4));
+    mvc.perform(get(ROOT + "/articles/" + article)).andExpect(status().isNotFound());
+    assertThat(retriever.retrieve("Pending passage", 20)).isEmpty();
+    assertThat(db.queryForObject("SELECT review_status FROM lifestyle.templates WHERE id = ?", String.class, template))
+        .isEqualTo("PENDING_REVIEW");
+    assertThat(db.queryForObject("SELECT is_active FROM safety.rules WHERE id = ?", Boolean.class, rule)).isFalse();
+    assertThat(db.queryForObject("SELECT rag_eligible FROM knowledge.chunks WHERE id = ?", Boolean.class, chunk)).isFalse();
+    assertThat(db.queryForObject("SELECT count(*) FROM knowledge.review_events", Integer.class)).isZero();
+  }
+
+  @Test
   void changedHiddenFieldsAndSubMillisecondTimesInvalidateTheSnapshot() throws Exception {
     UUID id = pending("ARTICLE");
     db.update("UPDATE knowledge.articles SET updated_at = '2026-12-01T12:00:00.123100Z' WHERE id = ?", id);
@@ -304,6 +403,14 @@ class ReviewApiTest {
     db.update("DELETE FROM accounts.user_roles WHERE user_id = ?", expert);
     mvc.perform(as(expert, get(REVIEWS))).andExpect(status().isForbidden());
     assertThat(events(id)).isZero();
+  }
+
+  private void acceptHealthData(UUID actor) {
+    db.update("""
+        INSERT INTO accounts.consents
+          (user_id, terms_version, adult_confirmed, accepted_at, health_data_processing_accepted, non_diagnostic_acknowledged)
+        VALUES (?, 'v1', true, now(), true, true)
+        """, actor);
   }
 
   private UUID account(String role) {
