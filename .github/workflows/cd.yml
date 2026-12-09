@@ -73,6 +73,8 @@ jobs:
     name: web-dist
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      TERMS_VERSION: ${{ vars.TERMS_VERSION || 'v1' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

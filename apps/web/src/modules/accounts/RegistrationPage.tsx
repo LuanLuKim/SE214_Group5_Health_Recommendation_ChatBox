@@ -18,8 +18,9 @@ import {
   type RegistrationErrors,
   type RegistrationValues,
 } from './registration-validation';
+import { resolveTermsVersion } from './terms-version';
 
-const termsVersion = import.meta.env.VITE_TERMS_VERSION ?? 'v1';
+const termsVersion = resolveTermsVersion(import.meta.env.VITE_TERMS_VERSION);
 
 const initialValues: RegistrationValues = {
   displayName: '',
@@ -599,7 +600,9 @@ export default function RegistrationPage() {
               </button>
             </div>
             <h2 id="registration-terms-title">Điều khoản và quyền riêng tư</h2>
-            <p className="registration-terms-version">Bản prototype · Cập nhật 27/11/2026</p>
+            <p className="registration-terms-version">
+              Phiên bản {termsVersion} · Bản prototype · Cập nhật 27/11/2026
+            </p>
             <div className="registration-terms-sections">
               <article>
                 <h3>01&nbsp; Dịch vụ</h3>
