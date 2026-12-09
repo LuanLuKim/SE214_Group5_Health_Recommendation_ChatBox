@@ -6,7 +6,6 @@
     "jsx": "react-jsx",
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "types": ["vite/client", "node"],
-    "allowImportingTsExtensions": true,
     "noEmit": true
   },
   "include": ["src", "../../tests/apps/web", "vite.config.ts"]

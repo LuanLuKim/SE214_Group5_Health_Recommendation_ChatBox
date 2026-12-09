@@ -116,6 +116,23 @@ class AccountRegistrationTest {
   }
 
   @Test
+  void currentTermsArePublicAndMatchTheConfiguredVersion() throws Exception {
+    mvc.perform(
+            org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(
+                "/api/v1/accounts/terms/current"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.version").value("v1"))
+        .andExpect(jsonPath("$.data.effectiveDate").value("2026-11-27"))
+        .andExpect(jsonPath("$.data.title").value("Điều khoản và quyền riêng tư"))
+        .andExpect(jsonPath("$.data.sections.length()").value(5))
+        .andExpect(jsonPath("$.data.sections[0].heading").value("01 Dịch vụ"))
+        .andExpect(jsonPath("$.data.notice").isNotEmpty())
+        .andExpect(
+            org.springframework.test.web.servlet.result.MockMvcResultMatchers.header()
+                .string("Cache-Control", "no-store"));
+  }
+
+  @Test
   void springSecurityRequiresValidAccessJwtCookieForPrivateRoutes() throws Exception {
     mvc.perform(
             org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(

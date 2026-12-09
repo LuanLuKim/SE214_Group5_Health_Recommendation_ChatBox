@@ -6,7 +6,6 @@ import {
   type RegistrationConsentValues,
   type RegistrationValues,
 } from '../../../apps/web/src/modules/accounts/registration-validation';
-import { resolveTermsVersion } from '../../../apps/web/src/modules/accounts/terms-version';
 
 const validValues: RegistrationValues = {
   displayName: 'Nguyễn Văn A',
@@ -46,9 +45,8 @@ test('registration cannot be submitted without every explicit consent', () => {
   assert.throws(() => registrationConsent({ ...acceptedConsent, termsAccepted: false }, 'v1'));
 });
 
-test('registration uses the effective v2 terms version from the shared build configuration', () => {
-  const termsVersion = resolveTermsVersion('v2');
-  assert.deepEqual(registrationConsent(acceptedConsent, termsVersion), {
+test('registration consent carries the version returned by the terms API', () => {
+  assert.deepEqual(registrationConsent(acceptedConsent, 'v2'), {
     termsAccepted: true,
     healthDataProcessingAccepted: true,
     nonDiagnosticAcknowledged: true,

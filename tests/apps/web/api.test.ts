@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { type ArticleDetail, type ApiSuccess } from '@health/contracts';
 import {
   ApiError,
+  getCurrentTerms,
   getArticle,
   getArticles,
   resendRegistrationCode,
@@ -25,6 +26,26 @@ const article: ArticleDetail = {
   },
   updatedAt: '2026-11-02T00:00:00Z',
 };
+
+test('current terms are loaded from the public accounts API', async (t) => {
+  const terms = {
+    version: 'v2',
+    effectiveDate: '2026-12-01',
+    title: 'Điều khoản mới',
+    sections: [{ heading: 'Dịch vụ', content: 'Nội dung điều khoản.' }],
+    notice: 'Bản cập nhật.',
+  };
+  t.mock.method(globalThis, 'fetch', async (input: FetchInput, init?: RequestInit) => {
+    const url = new URL(String(input), 'http://localhost');
+    assert.equal(url.pathname, '/api/v1/accounts/terms/current');
+    assert.equal(init?.method, undefined);
+    assert.equal(init?.credentials, 'include');
+    assert.equal(new Headers(init?.headers).get('Accept'), 'application/json');
+    return Response.json({ data: terms });
+  });
+
+  assert.deepEqual(await getCurrentTerms(), { data: terms });
+});
 
 test('keyword search remains compatible and preserves request settings', async (t) => {
   const query = 'kiểm thử & % + ? #';

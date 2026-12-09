@@ -39,6 +39,14 @@ export interface RegistrationResult {
   createdAt: string;
 }
 
+export interface TermsDocument {
+  version: string;
+  effectiveDate: string;
+  title: string;
+  sections: Array<{ heading: string; content: string }>;
+  notice: string;
+}
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -131,6 +139,10 @@ export const verifyEmailRegistration = (body: { email: string; code: string }) =
 
 export const resendRegistrationCode = (body: { email: string }) =>
   sendJson<RegistrationInitiation>('POST', `${accountsPath}/register/resend`, body);
+
+export const getCurrentTerms = (signal?: AbortSignal) =>
+  getJson<TermsDocument>(`${accountsPath}/terms/current`, signal);
+
 export async function getModules(signal?: AbortSignal) {
   const payload = await getJson<unknown>('/api/v1/modules', signal);
   return moduleListSchema.parse(payload.data);

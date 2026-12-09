@@ -30,24 +30,24 @@ docker compose -f deploy/compose.yaml up -d --wait
 
 ### Biến trong `deploy/.env`
 
-| Biến                                                                    | Bắt buộc | Ý nghĩa                                                                                                                            |
-| ----------------------------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `IMAGE_PREFIX`                                                          | Có       | Tiền tố tên image do CD đẩy lên, đã điền sẵn trong file mẫu. Chỉ sửa khi repo đổi chủ hoặc dùng registry khác                      |
-| `IMAGE_TAG`                                                             |          | `latest` hoặc mã commit đầy đủ trên `main`. Dùng mã commit để cố định phiên bản                                                    |
-| `DATABASE_USER`, `DATABASE_PASSWORD`                                    | Có       | Tài khoản PostgreSQL. Không dùng lại `local_dev_only`                                                                              |
-| `WEB_ORIGIN`                                                            | Có       | Địa chỉ frontend được phép gọi API (CORS), ví dụ `https://demo.example.vn`, không có `/` ở cuối                                    |
-| `AI_SERVICE_KEY`, `STATS_SERVICE_KEY`                                   | Có       | Khóa giữa backend và từng dịch vụ Python. Chuỗi ngẫu nhiên, mỗi khóa một giá trị                                                   |
-| `DJANGO_SECRET_KEY`                                                     | Có       | Khóa bí mật của Django                                                                                                             |
-| `AUTH_TOKEN_SECRET`, `EMAIL_OTP_HASH_SECRET`                            | Có       | Khóa ký access token và khóa băm mã OTP (M5). Mỗi khóa một chuỗi ngẫu nhiên, ít nhất 32 byte                                       |
-| `TERMS_VERSION`                                                         |          | Phiên bản điều khoản backend yêu cầu khi đăng ký. Phải khớp biến GitHub Actions `TERMS_VERSION` dùng build web tĩnh; mặc định `v1` |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `MAIL_FROM` |          | Gửi mã OTP và nhắc nhở. Để trống thì đăng ký/khôi phục bằng email trả 503, không bật được nhắc email                               |
-| `REMINDERS_ENABLED`                                                     |          | Mặc định `true`: worker gửi nhắc nhở (UC-14). `false` chỉ dừng việc gửi                                                            |
-| `GOOGLE_CLIENT_ID`, `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET`            |          | Đăng nhập Google/Facebook. Để trống nhà cung cấp không dùng                                                                        |
-| `SWAGGER_ENABLED`                                                       |          | Mặc định `false`: không công khai Swagger UI và `/v3/api-docs`                                                                     |
-| `BACKEND_BIND`, `BACKEND_PORT`                                          |          | Mặc định `127.0.0.1:4000`. Đặt `BACKEND_BIND=0.0.0.0` chỉ khi demo trong mạng nội bộ không có reverse proxy                        |
-| `FORWARD_HEADERS`                                                       |          | `native` khi có reverse proxy phía trước, `none` khi không có                                                                      |
-| `APP_ENV`, `SEED_SYNTHETIC`                                             |          | Mặc định `production` và `false`. Máy demo cần dữ liệu mẫu: `APP_ENV=demo`, `SEED_SYNTHETIC=true`                                  |
-| `AI_LLM_ENABLED`, `AI_LLM_BASE_URL`, `AI_LLM_API_KEY`, `AI_LLM_MODEL`   |          | Chỉ dịch vụ AI đọc. Giữ `AI_LLM_ENABLED=false` cho tới khi chat (M4) được nối                                                      |
+| Biến                                                                    | Bắt buộc | Ý nghĩa                                                                                                       |
+| ----------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------- |
+| `IMAGE_PREFIX`                                                          | Có       | Tiền tố tên image do CD đẩy lên, đã điền sẵn trong file mẫu. Chỉ sửa khi repo đổi chủ hoặc dùng registry khác |
+| `IMAGE_TAG`                                                             |          | `latest` hoặc mã commit đầy đủ trên `main`. Dùng mã commit để cố định phiên bản                               |
+| `DATABASE_USER`, `DATABASE_PASSWORD`                                    | Có       | Tài khoản PostgreSQL. Không dùng lại `local_dev_only`                                                         |
+| `WEB_ORIGIN`                                                            | Có       | Địa chỉ frontend được phép gọi API (CORS), ví dụ `https://demo.example.vn`, không có `/` ở cuối               |
+| `AI_SERVICE_KEY`, `STATS_SERVICE_KEY`                                   | Có       | Khóa giữa backend và từng dịch vụ Python. Chuỗi ngẫu nhiên, mỗi khóa một giá trị                              |
+| `DJANGO_SECRET_KEY`                                                     | Có       | Khóa bí mật của Django                                                                                        |
+| `AUTH_TOKEN_SECRET`, `EMAIL_OTP_HASH_SECRET`                            | Có       | Khóa ký access token và khóa băm mã OTP (M5). Mỗi khóa một chuỗi ngẫu nhiên, ít nhất 32 byte                  |
+| `TERMS_VERSION`                                                         |          | Phiên bản điều khoản backend phục vụ qua API. Cần có tài liệu tương ứng trong backend; mặc định `v1`          |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `MAIL_FROM` |          | Gửi mã OTP và nhắc nhở. Để trống thì đăng ký/khôi phục bằng email trả 503, không bật được nhắc email          |
+| `REMINDERS_ENABLED`                                                     |          | Mặc định `true`: worker gửi nhắc nhở (UC-14). `false` chỉ dừng việc gửi                                       |
+| `GOOGLE_CLIENT_ID`, `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET`            |          | Đăng nhập Google/Facebook. Để trống nhà cung cấp không dùng                                                   |
+| `SWAGGER_ENABLED`                                                       |          | Mặc định `false`: không công khai Swagger UI và `/v3/api-docs`                                                |
+| `BACKEND_BIND`, `BACKEND_PORT`                                          |          | Mặc định `127.0.0.1:4000`. Đặt `BACKEND_BIND=0.0.0.0` chỉ khi demo trong mạng nội bộ không có reverse proxy   |
+| `FORWARD_HEADERS`                                                       |          | `native` khi có reverse proxy phía trước, `none` khi không có                                                 |
+| `APP_ENV`, `SEED_SYNTHETIC`                                             |          | Mặc định `production` và `false`. Máy demo cần dữ liệu mẫu: `APP_ENV=demo`, `SEED_SYNTHETIC=true`             |
+| `AI_LLM_ENABLED`, `AI_LLM_BASE_URL`, `AI_LLM_API_KEY`, `AI_LLM_MODEL`   |          | Chỉ dịch vụ AI đọc. Giữ `AI_LLM_ENABLED=false` cho tới khi chat (M4) được nối                                 |
 
 Tạo chuỗi ngẫu nhiên: `openssl rand -hex 32`. Bí mật chỉ nằm trong `deploy/.env` trên máy chạy (Git bỏ qua file này) hoặc trong kho secret của nền tảng. Không đưa vào commit, issue, chat.
 
@@ -61,13 +61,13 @@ Backend chỉ nói HTTP. Đặt một reverse proxy (Caddy, Nginx, hoặc proxy 
 
 ## Frontend
 
-Frontend là trang tĩnh. Phiên bản điều khoản được nhúng lúc build từ biến `TERMS_VERSION`; CD đọc GitHub Actions repository variable cùng tên (mặc định `v1`). Giá trị này phải khớp `TERMS_VERSION` trong `deploy/.env`. Khi tự build bản web, dùng cùng giá trị với backend rồi đưa thư mục `apps/web/dist` lên hosting tĩnh (GitHub Pages, Netlify, Vercel, hoặc chính reverse proxy):
+Frontend là trang tĩnh và lấy nội dung điều khoản hiện hành từ `GET /api/v1/accounts/terms/current`. Backend chọn tài liệu theo `TERMS_VERSION` trong `deploy/.env` (mặc định `v1`); không cần đặt biến này khi build web. Khi tự build bản web, cấu hình địa chỉ backend rồi đưa thư mục `apps/web/dist` lên hosting tĩnh (GitHub Pages, Netlify, Vercel, hoặc chính reverse proxy):
 
 ```bash
-TERMS_VERSION=v2 VITE_API_ORIGIN=https://api.example.vn npm run build
+VITE_API_ORIGIN=https://api.example.vn npm run build
 ```
 
-Ví dụ trên dùng `v2`; đặt `TERMS_VERSION` thành cùng giá trị trong `deploy/.env` và GitHub Actions variable nếu lấy artifact CD. Khi nội dung điều khoản thay đổi, cập nhật nội dung trong form đăng ký cùng phiên bản trước khi build và phát hành. `TERMS_VERSION` trong bundle là thông tin công khai, không chứa bí mật. `VITE_API_ORIGIN` cũng nằm trong bundle công khai, không được chứa bí mật. Nếu proxy phục vụ frontend và chuyển `/api`, `/healthz` tới backend trên cùng một tên miền thì để trống `VITE_API_ORIGIN`. Địa chỉ frontend phải khớp `WEB_ORIGIN` của backend.
+Mỗi phiên bản điều khoản là một tài liệu JSON trong `backend/src/resources/terms/` (ví dụ `v1.json`). Khi phát hành phiên bản mới, thêm tài liệu có cùng `version`, rồi đổi `TERMS_VERSION` trong `deploy/.env` và triển khai backend; backend sẽ từ chối khởi động nếu không có tài liệu khớp, còn frontend sẽ lấy phiên bản/nội dung mới từ API. `VITE_API_ORIGIN` nằm trong bundle công khai, không được chứa bí mật. Nếu proxy phục vụ frontend và chuyển `/api`, `/healthz` tới backend trên cùng một tên miền thì để trống `VITE_API_ORIGIN`. Địa chỉ frontend phải khớp `WEB_ORIGIN` của backend.
 
 ## Kiểm tra sau khi chạy
 

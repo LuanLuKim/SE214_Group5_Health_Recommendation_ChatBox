@@ -7,8 +7,10 @@ import mailIcon from '../../assets/mail.svg';
 import closeIcon from '../../assets/close.svg';
 import {
   ApiError,
+  getCurrentTerms,
   resendRegistrationCode,
   startEmailRegistration,
+  type TermsDocument,
   verifyEmailRegistration,
 } from '../../lib/api';
 import {
@@ -18,9 +20,6 @@ import {
   type RegistrationErrors,
   type RegistrationValues,
 } from './registration-validation';
-import { resolveTermsVersion } from './terms-version';
-
-const termsVersion = resolveTermsVersion(import.meta.env.VITE_TERMS_VERSION);
 
 const initialValues: RegistrationValues = {
   displayName: '',
@@ -45,6 +44,12 @@ function formatRemaining(seconds: number) {
 function errorMessage(error: unknown, fallback: string) {
   if (error instanceof ApiError) return error.message;
   return fallback;
+}
+
+function formatTermsDate(date: string) {
+  const parsed = new Date(`${date}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) return date;
+  return new Intl.DateTimeFormat('vi-VN').format(parsed);
 }
 
 function RegistrationBrand() {
@@ -100,6 +105,10 @@ export default function RegistrationPage() {
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [showOtp, setShowOtp] = useState(false);
   const [showTerms, setShowTerms] = useState(false);
+  const [terms, setTerms] = useState<TermsDocument | null>(null);
+  const [termsLoading, setTermsLoading] = useState(true);
+  const [termsError, setTermsError] = useState('');
+  const [termsReload, setTermsReload] = useState(0);
   const [pendingEmail, setPendingEmail] = useState('');
   const [otp, setOtp] = useState('');
   const [expiresAt, setExpiresAt] = useState(0);
@@ -110,6 +119,25 @@ export default function RegistrationPage() {
   const [otpError, setOtpError] = useState('');
   const [success, setSuccess] = useState(false);
   const otpInput = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setTerms(null);
+    setTermsLoading(true);
+    setTermsError('');
+    getCurrentTerms(controller.signal)
+      .then(({ data }) => setTerms(data))
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) {
+          setTermsError(errorMessage(error, 'Không thể tải điều khoản. Vui lòng thử lại.'));
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setTermsLoading(false);
+      });
+
+    return () => controller.abort();
+  }, [termsReload]);
 
   useEffect(() => {
     if (!showOtp) return;
@@ -159,6 +187,10 @@ export default function RegistrationPage() {
   async function submitRegistration(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setRequestError('');
+    if (!terms) {
+      setRequestError('Cần tải được điều khoản hiện hành trước khi đăng ký.');
+      return;
+    }
     const validationErrors = validateRegistration(values, consent);
     setErrors(validationErrors);
     if (Object.keys(validationErrors).length > 0) return;
@@ -169,7 +201,7 @@ export default function RegistrationPage() {
         displayName: values.displayName.trim(),
         email: values.email.trim(),
         password: values.password,
-        consent: registrationConsent(consent, termsVersion),
+        consent: registrationConsent(consent, terms.version),
       });
       const now = Date.now();
       const expiration = new Date(data.expiresAt).getTime();
@@ -184,7 +216,14 @@ export default function RegistrationPage() {
       setOtpError('');
       setShowOtp(true);
     } catch (error) {
-      if (error instanceof ApiError && error.code === 'REGISTRATION_ALREADY_PENDING') {
+      if (error instanceof ApiError && error.code === 'TERMS_VERSION_INVALID') {
+        setConsent(initialConsent);
+        setTerms(null);
+        setRequestError(
+          'Điều khoản vừa được cập nhật. Hãy tải lại và xác nhận đồng ý phiên bản mới.',
+        );
+        setTermsReload((current) => current + 1);
+      } else if (error instanceof ApiError && error.code === 'REGISTRATION_ALREADY_PENDING') {
         setPendingEmail(values.email.trim());
         setOtp('');
         setOtpError('Email đang chờ xác thực. Nhập mã đã nhận hoặc gửi lại mã.');
@@ -392,6 +431,7 @@ export default function RegistrationPage() {
                     id="registration-terms"
                     type="checkbox"
                     checked={consent.termsAccepted && consent.healthDataProcessingAccepted}
+                    disabled={!terms}
                     onChange={(event) => {
                       updateConsent('termsAccepted', event.currentTarget.checked);
                       updateConsent('healthDataProcessingAccepted', event.currentTarget.checked);
@@ -428,6 +468,23 @@ export default function RegistrationPage() {
                 >
                   Xem nội dung Điều khoản &amp; Chính sách →
                 </button>
+                {termsLoading && (
+                  <p className="registration-hint" role="status">
+                    Đang tải điều khoản hiện hành…
+                  </p>
+                )}
+                {termsError && (
+                  <p className="registration-field-error" role="alert">
+                    {termsError}{' '}
+                    <button
+                      type="button"
+                      className="registration-inline-link"
+                      onClick={() => setTermsReload((current) => current + 1)}
+                    >
+                      Thử lại
+                    </button>
+                  </p>
+                )}
               </div>
 
               <ConsentCheckbox
@@ -459,7 +516,7 @@ export default function RegistrationPage() {
                 </button>
               </div>
             )}
-            <button className="registration-submit" type="submit" disabled={submitting}>
+            <button className="registration-submit" type="submit" disabled={submitting || !terms}>
               {submitting ? 'Đang gửi...' : 'Đăng ký tài khoản'}
             </button>
           </form>
@@ -599,51 +656,36 @@ export default function RegistrationPage() {
                 Đóng
               </button>
             </div>
-            <h2 id="registration-terms-title">Điều khoản và quyền riêng tư</h2>
-            <p className="registration-terms-version">
-              Phiên bản {termsVersion} · Bản prototype · Cập nhật 27/11/2026
-            </p>
-            <div className="registration-terms-sections">
-              <article>
-                <h3>01&nbsp; Dịch vụ</h3>
-                <p>
-                  Thông tin giáo dục và gợi ý lối sống không thay thế chẩn đoán, điều trị hoặc dịch
-                  vụ khẩn cấp.
+            <h2 id="registration-terms-title">{terms?.title ?? 'Điều khoản và quyền riêng tư'}</h2>
+            {terms ? (
+              <>
+                <p className="registration-terms-version">
+                  Phiên bản {terms.version} · Có hiệu lực từ {formatTermsDate(terms.effectiveDate)}
                 </p>
-              </article>
-              <article>
-                <h3>02&nbsp; Dữ liệu</h3>
-                <p>
-                  Gồm thông tin tài khoản, tuổi xác nhận, hồ sơ/chỉ số sức khỏe, thói quen và lựa
-                  chọn nhắc nhở do bạn cung cấp.
-                </p>
-              </article>
-              <article>
-                <h3>03&nbsp; Mục đích &amp; quyền kiểm soát</h3>
-                <p>
-                  Dữ liệu được dùng để vận hành và cá nhân hóa gợi ý trong tài khoản. Bạn có thể
-                  xem, sửa hoặc yêu cầu xóa dữ liệu.
-                </p>
-              </article>
-              <article>
-                <h3>04&nbsp; Bảo vệ &amp; chia sẻ</h3>
-                <p>
-                  Dữ liệu cần được bảo vệ, giới hạn quyền truy cập và không dùng cho quảng cáo. Việc
-                  chia sẻ phải có căn cứ và thông báo phù hợp.
-                </p>
-              </article>
-              <article>
-                <h3>05&nbsp; Chấp thuận</h3>
-                <p>
-                  Bạn có thể rút chấp thuận hoặc đóng tài khoản trong phần Quyền riêng tư. Prototype
-                  chỉ mô phỏng trạng thái đồng ý.
-                </p>
-              </article>
-            </div>
-            <p className="registration-terms-warning">
-              Lưu ý: nội dung minh họa giao diện, chưa thay thế văn bản pháp lý được phê duyệt; cần
-              rà soát trước khi triển khai.
-            </p>
+                <div className="registration-terms-sections">
+                  {terms.sections.map((section) => (
+                    <article key={section.heading}>
+                      <h3>{section.heading}</h3>
+                      <p>{section.content}</p>
+                    </article>
+                  ))}
+                </div>
+                <p className="registration-terms-warning">{terms.notice}</p>
+              </>
+            ) : (
+              <div role={termsError ? 'alert' : 'status'}>
+                <p>{termsError || 'Đang tải điều khoản hiện hành…'}</p>
+                {termsError && (
+                  <button
+                    type="button"
+                    className="registration-inline-link"
+                    onClick={() => setTermsReload((current) => current + 1)}
+                  >
+                    Thử tải lại
+                  </button>
+                )}
+              </div>
+            )}
             <button
               className="registration-terms-done"
               type="button"
