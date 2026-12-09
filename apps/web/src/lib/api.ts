@@ -100,6 +100,55 @@ export async function sendJson<T>(
   return (payload ?? { data: undefined }) as ApiSuccess<T>;
 }
 
+/**
+ * Sends an authenticated POST request with CSRF protection and returns the raw SSE byte stream.
+ * Throws {@link ApiError} using the shared error envelope when the server rejects the request.
+ */
+export async function postEventStream(
+  path: string,
+  body?: unknown,
+  signal?: AbortSignal,
+): Promise<ReadableStream<Uint8Array>> {
+  const timeout = AbortSignal.timeout(60_000);
+  const requestSignal = signal ? AbortSignal.any([signal, timeout]) : timeout;
+  const token = await csrfToken(requestSignal);
+  const headers: Record<string, string> = {
+    Accept: 'text/event-stream',
+    'X-XSRF-TOKEN': token,
+  };
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  const init: RequestInit = {
+    method: 'POST',
+    signal: requestSignal,
+    headers,
+    credentials: 'include',
+  };
+  if (body !== undefined) init.body = JSON.stringify(body);
+  const response = await fetch(`${origin}${path}`, init);
+  if (!response.ok) {
+    const payload: unknown = await response.json().catch(() => {
+      requestSignal.throwIfAborted();
+      return undefined;
+    });
+    const error = apiFailure(payload);
+    throw new ApiError(
+      response.status,
+      error?.code,
+      error?.message || 'Dịch vụ AI đang tạm thời gián đoạn.',
+      error?.requestId ?? response.headers.get('X-Request-ID') ?? undefined,
+    );
+  }
+  if (!response.body) {
+    throw new ApiError(
+      502,
+      'EMPTY_STREAM',
+      'Không nhận được luồng phản hồi từ máy chủ.',
+      response.headers.get('X-Request-ID') ?? undefined,
+    );
+  }
+  return response.body;
+}
+
 export async function getModules(signal?: AbortSignal) {
   const payload = await getJson<unknown>('/api/v1/modules', signal);
   return moduleListSchema.parse(payload.data);

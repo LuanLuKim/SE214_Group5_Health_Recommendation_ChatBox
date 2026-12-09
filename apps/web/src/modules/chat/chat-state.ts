@@ -1,0 +1,256 @@
+import { ApiError } from '../../lib/api';
+import type {
+  AssistantTurnKind,
+  ChatAssistantTurn,
+  ChatSseEvent,
+  ChatTurn,
+  ChatUserTurn,
+} from './chat-types';
+
+const SPECIALTY_LABELS: Record<string, string> = {
+  general_internal: 'Nội tổng quát',
+  internal_medicine: 'Nội tổng quát',
+  emergency: 'Cấp cứu',
+  cardiology: 'Tim mạch',
+  respiratory: 'Hô hấp',
+  pulmonology: 'Hô hấp',
+  gastroenterology: 'Tiêu hóa',
+  neurology: 'Thần kinh',
+  pediatrics: 'Nhi khoa',
+  dermatology: 'Da liễu',
+  ent: 'Tai Mũi Họng',
+};
+
+const FIELD_LABELS: Record<string, string> = {
+  onset: 'Thời điểm bắt đầu',
+  onset_time: 'Thời điểm bắt đầu',
+  duration: 'Thời gian kéo dài',
+  severity: 'Mức độ nặng',
+  age: 'Độ tuổi',
+  age_group: 'Nhóm tuổi',
+  associated_symptoms: 'Triệu chứng kèm theo',
+  pregnancy: 'Tình trạng thai kỳ',
+  chronic_conditions: 'Bệnh nền',
+};
+
+function pad2(value: number): string {
+  return String(value).padStart(2, '0');
+}
+
+/** Formats time strictly in 24-hour HH:mm format (NFR-22). */
+export function formatTime24h(date = new Date()): string {
+  return `${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
+}
+
+/** Formats an ISO date string strictly as dd/mm/yyyy (NFR-22). Returns null for invalid dates. */
+export function formatDateDdMmYyyy(isoDate: string | undefined): string | null {
+  if (!isoDate) return null;
+  const parsed = new Date(isoDate);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return `${pad2(parsed.getDate())}/${pad2(parsed.getMonth() + 1)}/${parsed.getFullYear()}`;
+}
+
+export interface DescribedChatError {
+  message: string;
+  code?: string | undefined;
+  requestId?: string | undefined;
+  actionHref?: string | undefined;
+  actionLabel?: string | undefined;
+  canRetry: boolean;
+}
+
+export function describeChatError(error: unknown): DescribedChatError {
+  if (error instanceof ApiError) {
+    if (error.status === 401 || error.code === 'UNAUTHORIZED') {
+      return {
+        message: error.message || 'Bạn cần đăng nhập để trò chuyện với trợ lý AI.',
+        code: error.code,
+        requestId: error.requestId,
+        actionHref: '#accounts',
+        actionLabel: 'Đăng nhập',
+        canRetry: false,
+      };
+    }
+    if (error.status === 403 || error.code === 'CONSENT_REQUIRED' || error.code === 'FORBIDDEN') {
+      return {
+        message:
+          error.message || 'Bạn cần đồng ý xử lý dữ liệu trước khi sử dụng tính năng trò chuyện.',
+        code: error.code,
+        requestId: error.requestId,
+        actionHref: '#accounts',
+        actionLabel: 'Quản lý tài khoản',
+        canRetry: false,
+      };
+    }
+    return {
+      message: error.message || 'Dịch vụ AI đang tạm thời gián đoạn.',
+      code: error.code,
+      requestId: error.requestId,
+      canRetry: true,
+    };
+  }
+
+  return {
+    message: 'Không thể kết nối đến dịch vụ AI. Vui lòng kiểm tra kết nối và thử lại.',
+    canRetry: true,
+  };
+}
+
+export function formatSpecialtyLabel(id: string): string {
+  const key = id.trim().toLowerCase();
+  if (SPECIALTY_LABELS[key]) {
+    return SPECIALTY_LABELS[key];
+  }
+  return id.replace(/[_-]+/g, ' ').trim();
+}
+
+export function formatMissingFieldLabel(field: string): string {
+  const key = field.trim().toLowerCase();
+  return FIELD_LABELS[key] ?? field.replace(/[_-]+/g, ' ').trim();
+}
+
+export function createTurnPair(
+  message: string,
+  timestamp = formatTime24h(),
+): { userTurn: ChatUserTurn; assistantTurn: ChatAssistantTurn } {
+  const suffix = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+  return {
+    userTurn: {
+      id: `user-${suffix}`,
+      role: 'user',
+      text: message,
+      timestamp,
+    },
+    assistantTurn: {
+      id: `assistant-${suffix}`,
+      role: 'assistant',
+      kind: 'sending',
+      timestamp,
+      text: '',
+      sources: [],
+      specialties: [],
+      missingFields: [],
+    },
+  };
+}
+
+function classifyCompletedKind(turn: ChatAssistantTurn, doneStatus?: string): AssistantTurnKind {
+  if (doneStatus === 'EMERGENCY_HANDLED' || turn.safety?.careLevel === 'EMERGENCY_NOW') {
+    return 'emergency';
+  }
+  if (doneStatus === 'CLARIFICATION_NEEDED' || turn.safety?.careLevel === 'INSUFFICIENT_INFO') {
+    return 'clarify';
+  }
+  if (doneStatus === 'OUT_OF_SCOPE') {
+    return 'blocked';
+  }
+  if (
+    turn.text.includes('chưa đáp ứng yêu cầu an toàn') ||
+    turn.text.includes('không được phép kê đơn') ||
+    turn.text.includes('nội dung phản hồi không đạt kiểm tra an toàn')
+  ) {
+    return 'blocked';
+  }
+  if (
+    turn.sources.length === 0 &&
+    (turn.text.includes('chưa tìm thấy tài liệu') ||
+      turn.text.includes('không tìm thấy tài liệu y khoa chính thức'))
+  ) {
+    return 'no_source';
+  }
+  return 'completed';
+}
+
+export function applySseEventToAssistantTurn(
+  turn: ChatAssistantTurn,
+  event: ChatSseEvent,
+): ChatAssistantTurn {
+  switch (event.type) {
+    case 'safety': {
+      const nextKind: AssistantTurnKind =
+        event.data.status === 'EVALUATED' && event.data.careLevel === 'EMERGENCY_NOW'
+          ? 'emergency'
+          : turn.kind === 'sending'
+            ? 'streaming_pending'
+            : turn.kind;
+      return {
+        ...turn,
+        kind: nextKind,
+        safety: event.data,
+        specialties:
+          event.data.specialtyIds.length > 0 ? event.data.specialtyIds : turn.specialties,
+        missingFields:
+          event.data.missingFields.length > 0 ? event.data.missingFields : turn.missingFields,
+        sources: event.data.sources.length > 0 ? event.data.sources : turn.sources,
+      };
+    }
+    case 'token': {
+      const nextText = turn.text + event.data;
+      const nextKind: AssistantTurnKind =
+        turn.kind === 'emergency' ? 'emergency' : 'streaming_checked';
+      return {
+        ...turn,
+        kind: nextKind,
+        text: nextText,
+      };
+    }
+    case 'sources': {
+      return {
+        ...turn,
+        sources: event.data,
+      };
+    }
+    case 'error': {
+      return {
+        ...turn,
+        kind: 'error',
+        errorMessage: event.data.message || 'Dịch vụ AI đang tạm thời gián đoạn.',
+        errorCode: event.data.code,
+        canRetry: event.data.canRetry ?? true,
+      };
+    }
+    case 'done': {
+      if (turn.kind === 'error' || event.data.status === 'FALLBACK_SAFETY_RETAINED') {
+        return {
+          ...turn,
+          kind: 'error',
+          canRetry: turn.canRetry ?? true,
+        };
+      }
+      if (event.data.status === 'FAILED') {
+        return {
+          ...turn,
+          kind: 'error',
+          errorMessage: turn.errorMessage || 'Dịch vụ AI đang tạm thời gián đoạn.',
+          canRetry: true,
+        };
+      }
+      const merged: ChatAssistantTurn = {
+        ...turn,
+        specialties:
+          event.data.specialties && event.data.specialties.length > 0
+            ? event.data.specialties
+            : turn.specialties,
+        missingFields:
+          event.data.missingFields && event.data.missingFields.length > 0
+            ? event.data.missingFields
+            : turn.missingFields,
+        timestamp: formatTime24h(),
+      };
+      return {
+        ...merged,
+        kind: classifyCompletedKind(merged, event.data.status),
+      };
+    }
+  }
+}
+
+export function updateAssistantTurnInList(
+  turns: ChatTurn[],
+  assistantId: string,
+  updater: (turn: ChatAssistantTurn) => ChatAssistantTurn,
+): ChatTurn[] {
+  return turns.map((turn) =>
+    turn.id === assistantId && turn.role === 'assistant' ? updater(turn) : turn,
+  );
+}

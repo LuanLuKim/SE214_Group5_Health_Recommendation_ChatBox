@@ -1,0 +1,372 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { ApiError } from '../../../apps/web/src/lib/api';
+import ChatPage from '../../../apps/web/src/modules/chat/Page';
+import { ChatTurnItem } from '../../../apps/web/src/modules/chat/ChatMessageCard';
+import {
+  consumeSseStream,
+  parseSseDataLine,
+  streamChatMessage,
+} from '../../../apps/web/src/modules/chat/chat-api';
+import {
+  applySseEventToAssistantTurn,
+  createTurnPair,
+  describeChatError,
+  formatDateDdMmYyyy,
+  formatSpecialtyLabel,
+  formatTime24h,
+} from '../../../apps/web/src/modules/chat/chat-state';
+
+test('parseSseDataLine parses valid SSE JSON events and ignores comments/empty lines', () => {
+  assert.equal(parseSseDataLine(''), null);
+  assert.equal(parseSseDataLine(': keepalive'), null);
+  assert.equal(parseSseDataLine('data: {"type":"token","data":"Xin chào"}')?.type, 'token');
+  assert.equal(parseSseDataLine('data: not-json'), null);
+});
+
+test('consumeSseStream emits all events across chunk boundaries', async () => {
+  const encoder = new TextEncoder();
+  const stream = new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(
+        encoder.encode(
+          'data: {"type":"safety","data":{"status":"EVALUATED","careLevel":"ROUTINE_CONSULT","matchedRuleIds":[],"missingFields":[],"specialtyIds":["general_internal"],"sources":[]}}\n\ndata: {"type":"tok',
+        ),
+      );
+      controller.enqueue(
+        encoder.encode(
+          'en","data":"Bạn nên ghi lại triệu chứng."}\n\ndata: {"type":"done","data":{"status":"COMPLETED"}}\n\n',
+        ),
+      );
+      controller.close();
+    },
+  });
+
+  const events: string[] = [];
+  await consumeSseStream(stream, (ev) => {
+    events.push(ev.type);
+  });
+  assert.deepEqual(events, ['safety', 'token', 'done']);
+});
+
+test('NFR-22 formatting uses dd/mm/yyyy and 24-hour HH:mm', () => {
+  assert.equal(formatDateDdMmYyyy('2026-03-05T14:30:00Z'), '05/03/2026');
+  assert.equal(formatDateDdMmYyyy('invalid-date'), null);
+  assert.equal(formatDateDdMmYyyy(undefined), null);
+  assert.equal(formatTime24h(new Date(2026, 2, 5, 9, 5)), '09:05');
+  assert.equal(formatTime24h(new Date(2026, 2, 5, 21, 40)), '21:40');
+});
+
+test('describeChatError distinguishes auth, consent, transient server errors, and network failures', () => {
+  const unauth = describeChatError(new ApiError(401, 'UNAUTHORIZED', 'Cần đăng nhập', 'req-1'));
+  assert.equal(unauth.canRetry, false);
+  assert.equal(unauth.actionHref, '#accounts');
+  assert.equal(unauth.actionLabel, 'Đăng nhập');
+  assert.equal(unauth.requestId, 'req-1');
+
+  const consent = describeChatError(
+    new ApiError(403, 'CONSENT_REQUIRED', 'Chưa đồng ý xử lý dữ liệu', 'req-2'),
+  );
+  assert.equal(consent.canRetry, false);
+  assert.equal(consent.actionHref, '#accounts');
+  assert.equal(consent.actionLabel, 'Quản lý tài khoản');
+
+  const outage = describeChatError(
+    new ApiError(503, 'AI_SERVICE_UNAVAILABLE', 'AI tạm gián đoạn', 'req-3'),
+  );
+  assert.equal(outage.canRetry, true);
+  assert.equal(outage.code, 'AI_SERVICE_UNAVAILABLE');
+  assert.equal(outage.requestId, 'req-3');
+
+  const network = describeChatError(new TypeError('Failed to fetch'));
+  assert.equal(network.canRetry, true);
+  assert.match(network.message, /kết nối/i);
+});
+
+test('streamChatMessage fetches CSRF token, sends X-XSRF-TOKEN, and streams SSE events', async () => {
+  const originalFetch = globalThis.fetch;
+  const calls: Array<{ url: string; init: RequestInit | undefined }> = [];
+  const encoder = new TextEncoder();
+
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = typeof input === 'string' ? input : input.toString();
+    calls.push({ url, init });
+    if (url.endsWith('/api/v1/csrf')) {
+      return new Response(JSON.stringify({ data: { token: 'csrf-chat-123' } }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    const stream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(encoder.encode('data: {"type":"token","data":"Xin chào"}\n\n'));
+        controller.enqueue(
+          encoder.encode('data: {"type":"done","data":{"status":"COMPLETED"}}\n\n'),
+        );
+        controller.close();
+      },
+    });
+    return new Response(stream, {
+      status: 200,
+      headers: { 'Content-Type': 'text/event-stream' },
+    });
+  }) as typeof fetch;
+
+  try {
+    const events: string[] = [];
+    await streamChatMessage({
+      message: 'Tôi bị sốt nhẹ',
+      onEvent: (ev) => events.push(ev.type),
+    });
+
+    assert.equal(calls.length, 2);
+    assert.ok(calls[0]?.url.endsWith('/api/v1/csrf'));
+    assert.ok(calls[1]?.url.endsWith('/api/v1/chat/messages'));
+    const postInit = calls[1]?.init;
+    assert.equal(postInit?.method, 'POST');
+    assert.equal(postInit?.credentials, 'include');
+    const headers = postInit?.headers as Record<string, string>;
+    assert.equal(headers['X-XSRF-TOKEN'], 'csrf-chat-123');
+    assert.equal(headers['Accept'], 'text/event-stream');
+    assert.deepEqual(events, ['token', 'done']);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('streamChatMessage throws ApiError with envelope metadata on HTTP 503 failure', async () => {
+  const originalFetch = globalThis.fetch;
+
+  globalThis.fetch = (async (input: RequestInfo | URL) => {
+    const url = typeof input === 'string' ? input : input.toString();
+    if (url.endsWith('/api/v1/csrf')) {
+      return new Response(JSON.stringify({ data: { token: 'csrf-chat-503' } }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    return new Response(
+      JSON.stringify({
+        error: {
+          code: 'AI_SERVICE_UNAVAILABLE',
+          message: 'Dịch vụ AI tạm quá tải.',
+          requestId: 'req-503-xyz',
+        },
+      }),
+      {
+        status: 503,
+        headers: { 'Content-Type': 'application/json' },
+      },
+    );
+  }) as typeof fetch;
+
+  try {
+    await assert.rejects(
+      () =>
+        streamChatMessage({
+          message: 'Test outage',
+          onEvent: () => {},
+        }),
+      (err: unknown) => {
+        assert.ok(err instanceof ApiError);
+        assert.equal(err.status, 503);
+        assert.equal(err.code, 'AI_SERVICE_UNAVAILABLE');
+        assert.equal(err.message, 'Dịch vụ AI tạm quá tải.');
+        assert.equal(err.requestId, 'req-503-xyz');
+        return true;
+      },
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('applySseEventToAssistantTurn transitions through UC-06 normal completion flow', () => {
+  const { assistantTurn } = createTurnPair(
+    'Tôi cần chuẩn bị thông tin gì trước khi đi khám?',
+    '09:41',
+  );
+  assert.equal(assistantTurn.kind, 'sending');
+
+  let turn = applySseEventToAssistantTurn(assistantTurn, {
+    type: 'safety',
+    data: {
+      status: 'EVALUATED',
+      careLevel: 'ROUTINE_CONSULT',
+      matchedRuleIds: ['R-1'],
+      missingFields: [],
+      specialtyIds: ['general_internal'],
+      sources: [],
+    },
+  });
+  assert.equal(turn.kind, 'streaming_pending');
+
+  turn = applySseEventToAssistantTurn(turn, {
+    type: 'token',
+    data: 'Bạn có thể ghi lại thời điểm bắt đầu.',
+  });
+  assert.equal(turn.kind, 'streaming_checked');
+
+  turn = applySseEventToAssistantTurn(turn, {
+    type: 'sources',
+    data: [
+      {
+        id: 'src-1',
+        name: 'Chuẩn bị thông tin khi đi khám',
+        url: 'https://example.org/guide',
+        verifiedAt: '2026-11-28T00:00:00Z',
+      },
+    ],
+  });
+  turn = applySseEventToAssistantTurn(turn, {
+    type: 'done',
+    data: { status: 'COMPLETED', specialties: ['general_internal'] },
+  });
+
+  assert.equal(turn.kind, 'completed');
+  assert.equal(turn.sources.length, 1);
+  assert.equal(formatSpecialtyLabel(turn.specialties[0] ?? ''), 'Nội tổng quát');
+});
+
+test('applySseEventToAssistantTurn handles emergency, clarify, blocked, no_source, and error states', () => {
+  const base = createTurnPair('Test', '09:41').assistantTurn;
+
+  // Emergency
+  const emergency = applySseEventToAssistantTurn(base, {
+    type: 'safety',
+    data: {
+      status: 'EVALUATED',
+      careLevel: 'EMERGENCY_NOW',
+      matchedRuleIds: ['R-EMG'],
+      missingFields: [],
+      specialtyIds: ['emergency'],
+      sources: [],
+    },
+  });
+  assert.equal(emergency.kind, 'emergency');
+
+  // Clarify
+  let clarify = applySseEventToAssistantTurn(base, {
+    type: 'safety',
+    data: {
+      status: 'EVALUATED',
+      careLevel: 'INSUFFICIENT_INFO',
+      matchedRuleIds: [],
+      missingFields: ['onset'],
+      specialtyIds: [],
+      sources: [],
+    },
+  });
+  clarify = applySseEventToAssistantTurn(clarify, {
+    type: 'token',
+    data: 'Bạn nhận thấy triệu chứng gì?',
+  });
+  clarify = applySseEventToAssistantTurn(clarify, {
+    type: 'done',
+    data: { status: 'CLARIFICATION_NEEDED' },
+  });
+  assert.equal(clarify.kind, 'clarify');
+
+  // Blocked
+  const blocked = applySseEventToAssistantTurn(
+    applySseEventToAssistantTurn(base, { type: 'token', data: 'Refusal' }),
+    { type: 'done', data: { status: 'OUT_OF_SCOPE' } },
+  );
+  assert.equal(blocked.kind, 'blocked');
+
+  // No source
+  const noSource = applySseEventToAssistantTurn(
+    applySseEventToAssistantTurn(base, {
+      type: 'token',
+      data: 'Hiện tại hệ thống chưa tìm thấy tài liệu phù hợp.',
+    }),
+    { type: 'done', data: { status: 'COMPLETED' } },
+  );
+  assert.equal(noSource.kind, 'no_source');
+
+  // Error retains safety gate
+  const withSafety = applySseEventToAssistantTurn(base, {
+    type: 'safety',
+    data: {
+      status: 'EVALUATED',
+      careLevel: 'SEEK_CARE_SOON',
+      matchedRuleIds: ['R-2'],
+      missingFields: [],
+      specialtyIds: [],
+      sources: [],
+    },
+  });
+  const errored = applySseEventToAssistantTurn(withSafety, {
+    type: 'error',
+    data: { code: 'LLM_SERVICE_UNAVAILABLE', message: 'Tạm gián đoạn', canRetry: true },
+  });
+  assert.equal(errored.kind, 'error');
+  assert.equal(errored.errorCode, 'LLM_SERVICE_UNAVAILABLE');
+  assert.equal(errored.safety?.careLevel, 'SEEK_CARE_SOON');
+  assert.equal(errored.canRetry, true);
+});
+
+test('ChatPage renders initial welcome state and composer in Vietnamese', () => {
+  const html = renderToStaticMarkup(createElement(ChatPage));
+  assert.ok(html.includes('heading-chat'));
+  assert.ok(html.includes('Bạn muốn hỏi gì về sức khỏe?'));
+  assert.ok(html.includes('Nhập câu hỏi của bạn...'));
+  assert.ok(html.includes('Chỉ chia sẻ thông tin cần thiết cho câu hỏi.'));
+});
+
+test('ChatTurnItem renders emergency, retry, and error envelope details accurately', () => {
+  const emergencyHtml = renderToStaticMarkup(
+    createElement(ChatTurnItem, {
+      turn: {
+        ...createTurnPair('Test', '09:41').assistantTurn,
+        kind: 'emergency',
+      },
+    }),
+  );
+  assert.ok(emergencyHtml.includes('Cấp cứu ngay'));
+  assert.ok(emergencyHtml.includes('Gọi 115 hoặc đến cơ sở y tế gần nhất ngay.'));
+  assert.ok(emergencyHtml.includes('Lượt tư vấn đã kết thúc.'));
+
+  const errorHtml = renderToStaticMarkup(
+    createElement(ChatTurnItem, {
+      turn: {
+        ...createTurnPair('Test', '09:41').assistantTurn,
+        kind: 'error',
+        errorCode: 'AI_SERVICE_UNAVAILABLE',
+        errorRequestId: 'req-999',
+        safety: {
+          status: 'EVALUATED',
+          careLevel: 'SEEK_CARE_SOON',
+          matchedRuleIds: [],
+          missingFields: [],
+          specialtyIds: [],
+          sources: [],
+        },
+      },
+      onRetry: () => {},
+    }),
+  );
+  assert.ok(errorHtml.includes('Hướng dẫn từ Safety Gate'));
+  assert.ok(errorHtml.includes('Dịch vụ AI đang tạm thời gián đoạn'));
+  assert.ok(errorHtml.includes('AI_SERVICE_UNAVAILABLE'));
+  assert.ok(errorHtml.includes('req-999'));
+  assert.ok(errorHtml.includes('Thử lại'));
+
+  const authErrorHtml = renderToStaticMarkup(
+    createElement(ChatTurnItem, {
+      turn: {
+        ...createTurnPair('Test', '09:41').assistantTurn,
+        kind: 'error',
+        errorMessage: 'Cần đăng nhập.',
+        errorCode: 'UNAUTHORIZED',
+        errorActionHref: '#accounts',
+        errorActionLabel: 'Đăng nhập',
+        canRetry: false,
+      },
+    }),
+  );
+  assert.ok(authErrorHtml.includes('Đăng nhập'));
+  assert.ok(!authErrorHtml.includes('Thử lại'));
+});

@@ -1,0 +1,282 @@
+import type { SourceReference } from '@health/contracts';
+import { formatDateDdMmYyyy, formatMissingFieldLabel, formatSpecialtyLabel } from './chat-state';
+import type { ChatAssistantTurn, ChatTurn } from './chat-types';
+
+function isSafeExternalUrl(url: string | undefined): boolean {
+  if (!url) return false;
+  try {
+    const parsed = new URL(url);
+    return (
+      (parsed.protocol === 'https:' || parsed.protocol === 'http:') &&
+      !parsed.hostname.endsWith('.invalid')
+    );
+  } catch {
+    return false;
+  }
+}
+
+function CitationsCard({ sources }: { sources: SourceReference[] }) {
+  if (sources.length === 0) return null;
+  return (
+    <section className="chat-card chat-card-white" aria-label="Nguồn tham khảo">
+      <div className="chat-card-title">Nguồn tham khảo</div>
+      <ul className="chat-source-list">
+        {sources.map((src, idx) => {
+          const verifiedLabel = formatDateDdMmYyyy(src.verifiedAt);
+          return (
+            <li key={`${src.id}-${idx}`} className="chat-source-item">
+              <div className="chat-source-name">
+                [{idx + 1}]{' '}
+                {isSafeExternalUrl(src.url) ? (
+                  <a href={src.url} target="_blank" rel="noreferrer">
+                    {src.name}
+                  </a>
+                ) : (
+                  <span>{src.name}</span>
+                )}
+              </div>
+              {verifiedLabel && <div className="chat-source-meta">Cập nhật {verifiedLabel}</div>}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+function SafetyFacilitiesList({ turn }: { turn: ChatAssistantTurn }) {
+  const facilities = turn.safety?.facilities ?? [];
+  if (facilities.length === 0) return null;
+  return (
+    <ul className="chat-facility-list">
+      {facilities.map((facility) => (
+        <li key={facility.id} className="chat-facility-item">
+          <strong>{facility.name}</strong>
+          {facility.address ? <span> · {facility.address}</span> : null}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function ChatWelcomeCard() {
+  return (
+    <section className="chat-card chat-card-mint chat-welcome-card" aria-label="Bắt đầu hội thoại">
+      <h2>Bạn muốn hỏi gì về sức khỏe?</h2>
+      <p>Nhập câu hỏi hoặc mô tả tình trạng bằng tiếng Việt.</p>
+    </section>
+  );
+}
+
+export function ChatTurnItem({
+  turn,
+  onRetry,
+}: {
+  turn: ChatTurn;
+  onRetry?: (() => void) | undefined;
+}) {
+  if (turn.role === 'user') {
+    return (
+      <div className="chat-user-row">
+        <article
+          className="chat-card chat-card-mint chat-user-bubble"
+          aria-label="Tin nhắn của bạn"
+        >
+          <div className="chat-meta">Bạn · {turn.timestamp}</div>
+          <div className="chat-body-text">{turn.text}</div>
+        </article>
+      </div>
+    );
+  }
+
+  if (turn.kind === 'sending') {
+    return (
+      <article className="chat-card chat-card-mint" role="status" aria-live="polite">
+        <div className="chat-status-title">Đang gửi tin nhắn</div>
+        <p className="chat-status-body">Tin nhắn đang chờ hệ thống tiếp nhận.</p>
+      </article>
+    );
+  }
+
+  if (turn.kind === 'streaming_pending') {
+    return (
+      <article className="chat-card chat-card-mint" role="status" aria-live="polite">
+        <div className="chat-status-title">Đang chuẩn bị câu trả lời</div>
+        <p className="chat-status-body">Trợ lý đang xử lý câu hỏi và kiểm tra nguồn phù hợp.</p>
+      </article>
+    );
+  }
+
+  if (turn.kind === 'streaming_checked') {
+    return (
+      <article className="chat-card chat-card-white" aria-live="polite">
+        <div className="chat-meta">Trợ lý Sức khỏe AI · Đang trả lời</div>
+        <div className="chat-body-text">
+          {turn.text}{' '}
+          <span className="chat-streaming-note">Phần còn lại đang được kiểm tra...</span>
+        </div>
+      </article>
+    );
+  }
+
+  if (turn.kind === 'emergency') {
+    return (
+      <div className="chat-assistant-stack">
+        <article className="chat-card chat-card-danger" role="alert">
+          <div className="chat-danger-title">Cấp cứu ngay</div>
+          <p className="chat-body-text">Gọi 115 hoặc đến cơ sở y tế gần nhất ngay.</p>
+          <SafetyFacilitiesList turn={turn} />
+        </article>
+        <p className="chat-ended-note">Lượt tư vấn đã kết thúc.</p>
+      </div>
+    );
+  }
+
+  if (turn.kind === 'error') {
+    return (
+      <div className="chat-assistant-stack">
+        {turn.safety && (
+          <section className="chat-card chat-card-mint" aria-label="Hướng dẫn từ Safety Gate">
+            <div className="chat-card-title">Hướng dẫn từ Safety Gate</div>
+            <p className="chat-body-text">
+              {turn.safety.status === 'UNAVAILABLE'
+                ? 'Chưa đánh giá được mức độ rủi ro lâm sàng. Bạn có thể xem cơ sở y tế trong danh mục để tìm hỗ trợ phù hợp.'
+                : 'Có thể xem cơ sở y tế trong danh mục để tìm hỗ trợ phù hợp.'}
+            </p>
+            <SafetyFacilitiesList turn={turn} />
+          </section>
+        )}
+
+        <article className="chat-card chat-card-danger" role="alert">
+          <div className="chat-danger-title">Dịch vụ AI đang tạm thời gián đoạn</div>
+          <p className="chat-body-text">
+            {turn.errorMessage && turn.errorMessage !== 'Dịch vụ AI đang tạm thời gián đoạn.'
+              ? `${turn.errorMessage} `
+              : ''}
+            {turn.canRetry !== false
+              ? 'Tin nhắn của bạn vẫn hiển thị. Chọn Thử lại để tiếp tục.'
+              : ''}
+          </p>
+          {(turn.errorCode || turn.errorRequestId) && (
+            <div className="chat-source-meta">
+              {[
+                turn.errorCode ? `Mã lỗi: ${turn.errorCode}` : null,
+                turn.errorRequestId ? `Mã yêu cầu: ${turn.errorRequestId}` : null,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </div>
+          )}
+          {turn.errorActionHref && turn.errorActionLabel ? (
+            <div className="chat-retry-wrap">
+              <a className="chat-primary-button chat-action-link" href={turn.errorActionHref}>
+                {turn.errorActionLabel}
+              </a>
+            </div>
+          ) : (
+            turn.canRetry !== false &&
+            onRetry && (
+              <div className="chat-retry-wrap">
+                <button type="button" className="chat-primary-button" onClick={onRetry}>
+                  Thử lại
+                </button>
+              </div>
+            )
+          )}
+        </article>
+      </div>
+    );
+  }
+
+  if (turn.kind === 'blocked') {
+    return (
+      <article className="chat-card chat-card-warning" role="status">
+        <div className="chat-card-title">Câu trả lời đã bị chặn</div>
+        <p className="chat-body-text">
+          Phản hồi chưa đáp ứng yêu cầu an toàn. Bạn có thể đặt câu hỏi khác về thông tin sức khỏe
+          tham khảo.
+        </p>
+      </article>
+    );
+  }
+
+  if (turn.kind === 'no_source') {
+    return (
+      <article className="chat-card chat-card-mint" role="status">
+        <div className="chat-card-title">Chưa tìm thấy nguồn phù hợp</div>
+        <p className="chat-body-text">
+          Trợ lý chưa tìm thấy tài liệu đã duyệt phù hợp. Bạn có thể diễn đạt cụ thể hơn hoặc xem
+          mục{' '}
+          <a className="chat-inline-link" href="#knowledge">
+            Kiến thức
+          </a>
+          .
+        </p>
+      </article>
+    );
+  }
+
+  if (turn.kind === 'clarify') {
+    return (
+      <div className="chat-assistant-stack">
+        <article className="chat-card chat-card-white">
+          <div className="chat-meta">Trợ lý Sức khỏe AI · Cần thêm thông tin</div>
+          <div className="chat-body-text">{turn.text}</div>
+        </article>
+        {turn.missingFields.length > 0 && (
+          <div className="chat-clarify-fields">
+            {turn.missingFields
+              .map((field) => `${formatMissingFieldLabel(field)} · Chưa biết`)
+              .join(' · ')}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // Completed turn
+  return (
+    <div className="chat-assistant-stack">
+      <article className="chat-card chat-card-white">
+        <div className="chat-meta">Trợ lý Sức khỏe AI · {turn.timestamp}</div>
+        <div className="chat-body-text">{turn.text}</div>
+      </article>
+
+      <CitationsCard sources={turn.sources} />
+
+      {turn.specialties.length > 0 && (
+        <section className="chat-card chat-card-mint" aria-label="Gợi ý chuyên khoa">
+          <div className="chat-card-title">Gợi ý chuyên khoa</div>
+          <div className="chat-body-text">
+            {turn.specialties.map(formatSpecialtyLabel).join(', ')}
+          </div>
+        </section>
+      )}
+
+      <SafetyFacilitiesList turn={turn} />
+
+      <div className="chat-disclaimer">
+        Thông tin chỉ để tham khảo và không thay thế tư vấn của nhân viên y tế.
+      </div>
+
+      <div className="chat-rating-row" aria-label="Đánh giá câu trả lời (Giai đoạn 3)">
+        <button
+          type="button"
+          className="chat-rating-button"
+          disabled
+          title="Chức năng đánh giá (UC-08) sẽ được kích hoạt ở giai đoạn tiếp theo"
+        >
+          Hữu ích
+        </button>
+        <button
+          type="button"
+          className="chat-rating-button"
+          disabled
+          title="Chức năng đánh giá (UC-08) sẽ được kích hoạt ở giai đoạn tiếp theo"
+        >
+          Chưa hữu ích
+        </button>
+      </div>
+    </div>
+  );
+}

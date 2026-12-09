@@ -35,7 +35,7 @@ export function App() {
     document.title = `${view === 'overview' ? 'Tổng quan' : modules.find((item) => item.id === view)?.title} · Trợ lý Sức khỏe AI`;
   }, [view]);
   const Page = view === 'overview' ? null : modulePages[view];
-  if (view === 'knowledge' && Page) {
+  if ((view === 'knowledge' || view === 'chat') && Page) {
     return (
       <>
         <a
