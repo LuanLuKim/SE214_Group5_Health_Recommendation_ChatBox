@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { ArticleSearch } from './ArticleSearch';
 import FacilitiesPage from './FacilitiesPage';
-import { KnowledgeHeader } from './KnowledgeHeader';
 import { knowledgeRoute } from './navigation';
+import { CustomerLayout } from '../customer/CustomerLayout';
 
 function currentRoute() {
   return knowledgeRoute(typeof window === 'undefined' ? '' : window.location.hash);
@@ -21,8 +21,7 @@ export default function Page() {
   }, []);
 
   return (
-    <div className="knowledge-page">
-      <KnowledgeHeader active={route.tab} />
+    <CustomerLayout active={route.tab}>
       <main id="main-content" className="knowledge-main" tabIndex={-1}>
         {route.tab === 'facilities' ? (
           <FacilitiesPage />
@@ -30,6 +29,6 @@ export default function Page() {
           <ArticleSearch articleId={route.articleId} />
         )}
       </main>
-    </div>
+    </CustomerLayout>
   );
 }

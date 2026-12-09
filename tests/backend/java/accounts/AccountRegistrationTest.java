@@ -453,6 +453,9 @@ class AccountRegistrationTest {
         .andExpect(
             org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie()
                 .exists("XSRF-TOKEN"))
+        .andExpect(
+            org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie()
+                .path("XSRF-TOKEN", "/"))
         .andReturn();
 
     mvc.perform(

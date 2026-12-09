@@ -4,6 +4,7 @@ import { App } from './App';
 import './styles.css';
 import '@fontsource-variable/inter';
 import './modules/knowledge/knowledge.css';
+import './modules/customer/customer.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

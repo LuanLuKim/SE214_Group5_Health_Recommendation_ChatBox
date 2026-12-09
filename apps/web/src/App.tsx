@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
-import { moduleIdSchema, modules, type ModuleId } from '@health/contracts';
+import { modules } from '@health/contracts';
 import { getModules } from './lib/api';
 import { modulePages } from './modules';
+import RegistrationPage from './modules/accounts/RegistrationPage';
+import CustomerShellPage from './modules/customer/CustomerShellPage';
+import { resolveView, type View } from './routes';
 
-type View = ModuleId | 'overview';
 function currentView(): View {
-  const parsed = moduleIdSchema.safeParse(window.location.hash.slice(1).split('?')[0]);
-  return parsed.success ? parsed.data : 'overview';
+  return resolveView(window.location.hash);
 }
 
 export function App() {
@@ -19,6 +20,18 @@ export function App() {
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
   useEffect(() => {
+    if (
+      view === 'home' ||
+      view === 'knowledge' ||
+      view === 'facilities' ||
+      view === 'health' ||
+      view === 'chat' ||
+      view === 'lifestyle' ||
+      view === 'register' ||
+      view === 'login'
+    ) {
+      return;
+    }
     const controller = new AbortController();
     setConnection('loading');
     void getModules(controller.signal)
@@ -30,28 +43,46 @@ export function App() {
         if (!controller.signal.aborted) setConnection('offline');
       });
     return () => controller.abort();
-  }, [refresh]);
+  }, [refresh, view]);
   useEffect(() => {
-    document.title = `${view === 'overview' ? 'Tổng quan' : modules.find((item) => item.id === view)?.title} · Trợ lý Sức khỏe AI`;
+    const title =
+      view === 'overview'
+        ? 'Tổng quan'
+        : view === 'home'
+          ? 'Trang chủ'
+          : view === 'facilities'
+            ? 'Cơ sở y tế'
+            : view === 'register'
+              ? 'Tạo tài khoản'
+              : view === 'login'
+                ? 'Đăng nhập'
+                : modules.find((item) => item.id === view)?.title;
+    document.title = `${title} · Trợ lý Sức khỏe AI`;
   }, [view]);
-  const Page = view === 'overview' ? null : modulePages[view];
-  if (view === 'knowledge' && Page) {
+  if (view === 'register') {
     return (
       <>
         <a
           className="skip-link"
-          href="#main-content"
+          href="#registration-content"
           onClick={(event) => {
             event.preventDefault();
-            document.getElementById('main-content')?.focus();
+            document.getElementById('registration-content')?.focus();
           }}
         >
           Đến nội dung chính
         </a>
-        <Page />
+        <RegistrationPage />
       </>
     );
   }
+  if (view === 'home' || view === 'login') return <CustomerShellPage active="home" />;
+  if (view === 'knowledge') return <CustomerShellPage active="articles" />;
+  if (view === 'facilities') return <CustomerShellPage active="facilities" />;
+  if (view === 'health' || view === 'chat' || view === 'lifestyle') {
+    return <CustomerShellPage active={view} />;
+  }
+  const Page = view === 'overview' ? null : modulePages[view];
   return (
     <div className="app-shell">
       <a
@@ -87,7 +118,7 @@ export function App() {
               key={module.id}
               className={view === module.id ? 'active' : ''}
               aria-current={view === module.id ? 'page' : undefined}
-              href={`#${module.id}`}
+              href={module.id === 'accounts' ? '#register' : `#${module.id}`}
             >
               <span className="nav-number">{String(module.number).padStart(2, '0')}</span>
               <span>{module.title}</span>
@@ -147,7 +178,11 @@ export function App() {
               </div>
               <div className="module-grid">
                 {modules.map((module) => (
-                  <a className="module-card" key={module.id} href={`#${module.id}`}>
+                  <a
+                    className="module-card"
+                    key={module.id}
+                    href={module.id === 'accounts' ? '#register' : `#${module.id}`}
+                  >
                     <div className="card-top">
                       <span className="module-number">
                         {String(module.number).padStart(2, '0')}

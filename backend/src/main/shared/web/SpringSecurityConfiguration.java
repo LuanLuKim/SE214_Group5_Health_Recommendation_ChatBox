@@ -235,7 +235,8 @@ public class SpringSecurityConfiguration {
   @Bean
   CookieCsrfTokenRepository csrfTokenRepository() {
     CookieCsrfTokenRepository csrfTokens = CookieCsrfTokenRepository.withHttpOnlyFalse();
-    csrfTokens.setCookiePath("/api/v1");
+    // Swagger UI reads this cookie from /swagger-ui before adding the request header.
+    csrfTokens.setCookiePath("/");
     csrfTokens.setCookieCustomizer(cookie -> cookie.sameSite("Lax"));
     return csrfTokens;
   }

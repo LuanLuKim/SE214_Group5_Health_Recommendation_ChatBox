@@ -21,7 +21,7 @@ export function ArticleSearch({ articleId }: { articleId: string | undefined }) 
     <>
       <div className="knowledge-title">
         <p className="knowledge-breadcrumb">
-          <a href="#overview">Trang chủ</a> / Kiến thức
+          <a href="#home">Trang chủ</a> / Kiến thức
         </p>
         <div className="knowledge-title-row">
           <BookIcon />
