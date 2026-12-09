@@ -174,6 +174,19 @@ export function App() {
                 <span>19 use case</span>
                 <span>React + TypeScript</span>
               </div>
+              <section className="customer-entry" aria-labelledby="customer-entry-title">
+                <div>
+                  <div className="eyebrow">TRẢI NGHIỆM DÀNH CHO KHÁCH HÀNG</div>
+                  <h2 id="customer-entry-title">Trang khách hàng</h2>
+                  <p>
+                    Mở giao diện khách hàng để xem khung trang và tiếp tục tới phần đăng ký đang
+                    triển khai.
+                  </p>
+                </div>
+                <a className="customer-entry-link" href="#home">
+                  Mở trang khách hàng <span aria-hidden="true">→</span>
+                </a>
+              </section>
               <div className="section-heading">
                 <h2>Các module của dự án</h2>
                 <span>Chọn module để bắt đầu</span>

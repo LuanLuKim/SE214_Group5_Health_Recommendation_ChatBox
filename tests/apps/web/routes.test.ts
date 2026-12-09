@@ -15,6 +15,7 @@ describe('customer and workspace routes', () => {
   it('keeps the accounts module route and adds a dedicated registration route', () => {
     assert.equal(resolveView('#accounts'), 'accounts');
     assert.equal(resolveView('#register'), 'register');
+    assert.equal(resolveView('#home'), 'home');
     assert.equal(resolveView('#safety'), 'safety');
     assert.equal(resolveView('#knowledge'), 'knowledge');
     assert.equal(resolveView('#knowledge?article=123'), 'knowledge');
