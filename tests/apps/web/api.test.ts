@@ -8,6 +8,7 @@ type FetchInput = Parameters<typeof fetch>[0];
 const article: ArticleDetail = {
   id: '00000000-0000-4000-8000-000000000010',
   title: '[TEST] Bài viết kiểm thử API client',
+  isSynthetic: true,
   topic: 'Chủ đề kiểm thử',
   content: '[TEST] Nội dung giả lập để kiểm thử API client.',
   source: {
