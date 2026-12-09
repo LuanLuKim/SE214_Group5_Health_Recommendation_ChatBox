@@ -20,18 +20,7 @@ export function App() {
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
   useEffect(() => {
-    if (
-      view === 'home' ||
-      view === 'knowledge' ||
-      view === 'facilities' ||
-      view === 'health' ||
-      view === 'chat' ||
-      view === 'lifestyle' ||
-      view === 'register' ||
-      view === 'login'
-    ) {
-      return;
-    }
+    if (view === 'home' || view === 'register' || view === 'login') return;
     const controller = new AbortController();
     setConnection('loading');
     void getModules(controller.signal)
@@ -77,12 +66,25 @@ export function App() {
     );
   }
   if (view === 'home' || view === 'login') return <CustomerShellPage active="home" />;
-  if (view === 'knowledge') return <CustomerShellPage active="articles" />;
-  if (view === 'facilities') return <CustomerShellPage active="facilities" />;
-  if (view === 'health' || view === 'chat' || view === 'lifestyle') {
-    return <CustomerShellPage active={view} />;
+  const Page =
+    view === 'overview' ? null : modulePages[view === 'facilities' ? 'knowledge' : view];
+  if ((view === 'knowledge' || view === 'facilities') && Page) {
+    return (
+      <>
+        <a
+          className="skip-link"
+          href="#main-content"
+          onClick={(event) => {
+            event.preventDefault();
+            document.getElementById('main-content')?.focus();
+          }}
+        >
+          Đến nội dung chính
+        </a>
+        <Page />
+      </>
+    );
   }
-  const Page = view === 'overview' ? null : modulePages[view];
   return (
     <div className="app-shell">
       <a
@@ -118,7 +120,7 @@ export function App() {
               key={module.id}
               className={view === module.id ? 'active' : ''}
               aria-current={view === module.id ? 'page' : undefined}
-              href={module.id === 'accounts' ? '#register' : `#${module.id}`}
+              href={`#${module.id}`}
             >
               <span className="nav-number">{String(module.number).padStart(2, '0')}</span>
               <span>{module.title}</span>
@@ -181,7 +183,7 @@ export function App() {
                   <a
                     className="module-card"
                     key={module.id}
-                    href={module.id === 'accounts' ? '#register' : `#${module.id}`}
+                    href={`#${module.id}`}
                   >
                     <div className="card-top">
                       <span className="module-number">

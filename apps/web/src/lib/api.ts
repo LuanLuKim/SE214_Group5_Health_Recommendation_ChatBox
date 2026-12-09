@@ -4,6 +4,7 @@ import {
   type ArticleDetail,
   type ArticleSummary,
   type ApiSuccess,
+  type FacilitySearchParams,
   type FacilitySummary,
 } from '@health/contracts';
 
@@ -85,7 +86,6 @@ export async function getJson<T>(path: string, signal?: AbortSignal): Promise<Ap
   }
   return (await response.json()) as ApiSuccess<T>;
 }
-
 async function csrfToken(signal?: AbortSignal): Promise<string> {
   const { data } = await getJson<{ token: string }>('/api/v1/csrf', signal);
   if (typeof data.token !== 'string' || data.token.trim().length === 0) {
@@ -93,7 +93,6 @@ async function csrfToken(signal?: AbortSignal): Promise<string> {
   }
   return data.token;
 }
-
 export async function sendJson<T>(
   method: 'POST' | 'PUT' | 'PATCH' | 'DELETE',
   path: string,
@@ -132,7 +131,6 @@ export const verifyEmailRegistration = (body: { email: string; code: string }) =
 
 export const resendRegistrationCode = (body: { email: string }) =>
   sendJson<RegistrationInitiation>('POST', `${accountsPath}/register/resend`, body);
-
 export async function getModules(signal?: AbortSignal) {
   const payload = await getJson<unknown>('/api/v1/modules', signal);
   return moduleListSchema.parse(payload.data);
@@ -156,5 +154,13 @@ export function getArticles(query: string | ArticleSearchParams = {}, signal?: A
 export const getArticle = (id: string, signal?: AbortSignal) =>
   getJson<ArticleDetail>(`/api/v1/knowledge/articles/${encodeURIComponent(id)}`, signal);
 
-export const getFacilities = (query: string, signal?: AbortSignal) =>
-  getJson<FacilitySummary[]>(`/api/v1/knowledge/facilities?q=${encodeURIComponent(query)}`, signal);
+export function getFacilities(query: string | FacilitySearchParams = {}, signal?: AbortSignal) {
+  const params = typeof query === 'string' ? { q: query } : query;
+  const search = new URLSearchParams({ q: params.q ?? '' });
+  if (params.province) search.set('province', params.province);
+  if (params.specialty) search.set('specialty', params.specialty);
+  return getJson<FacilitySummary[]>(`/api/v1/knowledge/facilities?${search}`, signal);
+}
+
+export const getFacility = (id: string, signal?: AbortSignal) =>
+  getJson<FacilitySummary>(`/api/v1/knowledge/facilities/${encodeURIComponent(id)}`, signal);

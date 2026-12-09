@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { ArticleSearch } from './ArticleSearch';
-import FacilitiesPage from './FacilitiesPage';
+import { FacilitySearch } from './FacilitySearch';
+import { KnowledgeHeader } from './KnowledgeHeader';
+import { facilityIdFromHash } from './facility-navigation';
 import { knowledgeRoute } from './navigation';
-import { CustomerLayout } from '../customer/CustomerLayout';
 
 function currentRoute() {
-  return knowledgeRoute(typeof window === 'undefined' ? '' : window.location.hash);
+  const hash = typeof window === 'undefined' ? '' : window.location.hash;
+  return { ...knowledgeRoute(hash), facilityId: facilityIdFromHash(hash) };
 }
 
 export default function Page() {
@@ -21,14 +23,15 @@ export default function Page() {
   }, []);
 
   return (
-    <CustomerLayout active={route.tab}>
+    <div className="knowledge-page">
+      <KnowledgeHeader active={route.tab} />
       <main id="main-content" className="knowledge-main" tabIndex={-1}>
         {route.tab === 'facilities' ? (
-          <FacilitiesPage />
+          <FacilitySearch facilityId={route.facilityId} />
         ) : (
           <ArticleSearch articleId={route.articleId} />
         )}
       </main>
-    </CustomerLayout>
+    </div>
   );
 }

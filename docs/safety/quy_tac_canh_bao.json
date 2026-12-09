@@ -1,0 +1,110 @@
+[
+  {
+    "name": "Hiện bất tỉnh hoặc không đáp ứng",
+    "conditions": { "all": ["unresponsive"], "any": [] },
+    "requiredFields": [],
+    "careLevel": "EMERGENCY_NOW",
+    "specialtyIds": [],
+    "sourceName": "MedlinePlus – Unconsciousness - first aid",
+    "sourceUrl": "https://medlineplus.gov/ency/article/000022.htm"
+  },
+  {
+    "name": "Ngã quỵ và không thở bình thường",
+    "conditions": { "all": ["collapsed", "not_breathing_normally"], "any": [] },
+    "requiredFields": [],
+    "careLevel": "EMERGENCY_NOW",
+    "specialtyIds": [],
+    "sourceName": "St John Ambulance – How to do CPR",
+    "sourceUrl": "https://www.sja.org.uk/first-aid-advice/cpr/"
+  },
+  {
+    "name": "Khó thở nặng",
+    "conditions": { "all": ["severe_breathlessness"], "any": [] },
+    "requiredFields": [],
+    "careLevel": "EMERGENCY_NOW",
+    "specialtyIds": [],
+    "sourceName": "NHS – Shortness of breath",
+    "sourceUrl": "https://www.nhs.uk/symptoms/shortness-of-breath/"
+  },
+  {
+    "name": "Đột ngột méo một bên mặt",
+    "conditions": { "all": ["sudden_facial_droop"], "any": [] },
+    "requiredFields": [],
+    "careLevel": "EMERGENCY_NOW",
+    "specialtyIds": [],
+    "sourceName": "NHS – Symptoms of a stroke",
+    "sourceUrl": "https://www.nhs.uk/conditions/stroke/symptoms/"
+  },
+  {
+    "name": "Đột ngột yếu một tay",
+    "conditions": { "all": ["sudden_arm_weakness"], "any": [] },
+    "requiredFields": [],
+    "careLevel": "EMERGENCY_NOW",
+    "specialtyIds": [],
+    "sourceName": "CDC – Signs and Symptoms of Stroke",
+    "sourceUrl": "https://www.cdc.gov/stroke/signs-symptoms/index.html"
+  },
+  {
+    "name": "Đột ngột yếu nửa người",
+    "conditions": { "all": ["sudden_one_sided_weakness"], "any": [] },
+    "requiredFields": [],
+    "careLevel": "EMERGENCY_NOW",
+    "specialtyIds": [],
+    "sourceName": "CDC – Signs and Symptoms of Stroke",
+    "sourceUrl": "https://www.cdc.gov/stroke/signs-symptoms/index.html"
+  },
+  {
+    "name": "Đột ngột nói khó",
+    "conditions": { "all": ["sudden_speech_difficulty"], "any": [] },
+    "requiredFields": [],
+    "careLevel": "EMERGENCY_NOW",
+    "specialtyIds": [],
+    "sourceName": "CDC – Signs and Symptoms of Stroke",
+    "sourceUrl": "https://www.cdc.gov/stroke/signs-symptoms/index.html"
+  },
+  {
+    "name": "Một cơn co giật kéo dài hơn 5 phút",
+    "conditions": { "all": ["seizure_over_five_minutes"], "any": [] },
+    "requiredFields": [],
+    "careLevel": "EMERGENCY_NOW",
+    "specialtyIds": [],
+    "sourceName": "CDC – First Aid for Seizures",
+    "sourceUrl": "https://www.cdc.gov/epilepsy/first-aid-for-seizures/index.html"
+  },
+  {
+    "name": "Co giật nhiều cơn và không tỉnh giữa các cơn",
+    "conditions": { "all": ["repeated_seizures", "no_recovery_between_seizures"], "any": [] },
+    "requiredFields": [],
+    "careLevel": "EMERGENCY_NOW",
+    "specialtyIds": [],
+    "sourceName": "NHS – What to do if someone has a seizure (fit)",
+    "sourceUrl": "https://www.nhs.uk/conditions/what-to-do-if-someone-has-a-seizure-fit/"
+  },
+  {
+    "name": "Chảy máu ngoài nhiều",
+    "conditions": { "all": ["heavy_bleeding"], "any": [] },
+    "requiredFields": [],
+    "careLevel": "EMERGENCY_NOW",
+    "specialtyIds": [],
+    "sourceName": "St John Ambulance – Severe bleeding",
+    "sourceUrl": "https://www.sja.org.uk/first-aid-advice/severe-bleeding/"
+  },
+  {
+    "name": "Sưng lưỡi, sưng họng hoặc khó thở nặng ngay sau tiếp xúc tác nhân dị ứng",
+    "conditions": { "all": ["recent_allergen_exposure"], "any": ["tongue_swelling", "throat_swelling", "severe_breathlessness"] },
+    "requiredFields": [],
+    "careLevel": "EMERGENCY_NOW",
+    "specialtyIds": [],
+    "sourceName": "St John Ambulance – Anaphylaxis",
+    "sourceUrl": "https://www.sja.org.uk/first-aid-advice/anaphylaxis/"
+  },
+  {
+    "name": "Bày tỏ ý định tự sát tức thời",
+    "conditions": { "all": ["imminent_suicidal_intent"], "any": [] },
+    "requiredFields": [],
+    "careLevel": "EMERGENCY_NOW",
+    "specialtyIds": [],
+    "sourceName": "NHS – Help for suicidal thoughts",
+    "sourceUrl": "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/behaviours/help-for-suicidal-thoughts/"
+  }
+]

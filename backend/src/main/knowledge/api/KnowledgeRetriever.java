@@ -17,15 +17,22 @@ import shared.domain.SourceReference;
  *       corpus (agreed with M2 on 19–20/11).
  * </ul>
  *
- * <p>No implementation is registered until the {@code knowledge.chunks} migration (V025, M2) is on main; the
- * chat then sends no chunks. M2 registers one bean (for example {@code @Profile("postgres")}) reading
- * {@code knowledge.chunks}.
+ * <p>{@code knowledge.JdbcKnowledgeRetriever} is the implementation under the {@code postgres} profile
+ * (V025, #209). It rechecks article/translation eligibility and citation limits at read time. The
+ * loader excludes {@code expert_reference} before persistence; V025 has no stored corpus column.
+ * Mock mode has no retriever bean.
  */
 public interface KnowledgeRetriever {
   /** The AI service accepts at most this many chunks per request. */
   int MAX_CHUNKS = 20;
 
-  /** At most {@code limit} chunks relevant to {@code query}, most relevant first; never null. */
+  /**
+   * At most {@code min(limit, MAX_CHUNKS)} chunks, most relevant first with stable ID ties; never null.
+   * Null/blank queries or nonpositive limits return an empty list. The query is a user's question: it is
+   * composed (NFC), searched with PostgreSQL simple full-text search without the configured filler words,
+   * and a chunk needs only the configured minimum number of the remaining words. Chunks with more of them
+   * come first. No tsquery operators or substring fallback.
+   */
   List<RetrievedChunk> retrieve(String query, int limit);
 
   /**

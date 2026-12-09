@@ -4,7 +4,7 @@ export type View = ModuleId | 'home' | 'overview' | 'register' | 'login' | 'faci
 
 export function resolveView(hash: string): View {
   const route = hash.slice(1).split('?')[0];
-  if (route === 'register' || route === 'accounts') return 'register';
+  if (route === 'register') return 'register';
   if (route === 'login') return 'login';
   if (route === 'overview') return 'overview';
   if (route === 'home') return 'home';
@@ -15,5 +15,5 @@ export function resolveView(hash: string): View {
     return 'facilities';
   }
   const parsed = moduleIdSchema.safeParse(route);
-  return parsed.success ? parsed.data : 'home';
+  return parsed.success ? parsed.data : 'overview';
 }

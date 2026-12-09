@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import integrations.PythonServiceClient;
 import knowledge.review.ReviewSubjectHandler;
+import knowledge.review.ReviewSubjectReader;
 import safety.api.SafetyEvaluator;
 
 /** Database-backed beans exist only with DATA_MODE=postgres. */
@@ -28,6 +29,11 @@ class SafetyPersistenceConfig {
   @Bean
   ReviewSubjectHandler ruleReviewHandler(RuleRepository repository) {
     return new RuleReviewHandler(repository);
+  }
+
+  @Bean
+  ReviewSubjectReader ruleReviewReader(JdbcClient jdbc, RuleRepository repository, ObjectMapper json) {
+    return new RuleReviewRepository(jdbc, repository, json);
   }
 
   @Bean

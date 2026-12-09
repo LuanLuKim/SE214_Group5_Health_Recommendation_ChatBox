@@ -19,9 +19,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.aop.framework.ProxyFactory;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import org.springframework.jdbc.support.JdbcTransactionManager;
 import org.springframework.transaction.IllegalTransactionStateException;
 import org.springframework.transaction.annotation.AnnotationTransactionAttributeSource;
@@ -30,7 +28,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import shared.web.ApiException;
 import support.TestDatabase;
 
-/** Real migrations plus the proposed knowledge.chunks table (test only) until V025 is on main. */
+/** CHUNK decisions on the real migrations, including V025 knowledge.chunks. */
 class ChunkReviewHandlerTest {
   private final UUID reviewer = UUID.randomUUID();
   private JdbcClient jdbc;
@@ -41,9 +39,6 @@ class ChunkReviewHandlerTest {
   @BeforeEach
   void setUp() {
     DataSource dataSource = TestDatabase.fresh();
-    var schema = new ResourceDatabasePopulator(new ClassPathResource("knowledge-ingest/proposed_knowledge_chunks.sql"));
-    schema.setSqlScriptEncoding("UTF-8");
-    schema.execute(dataSource);
     jdbc = JdbcClient.create(dataSource);
     transactions = new JdbcTransactionManager(dataSource);
     transaction = new TransactionTemplate(transactions);

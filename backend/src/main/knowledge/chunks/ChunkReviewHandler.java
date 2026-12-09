@@ -9,8 +9,8 @@ import org.springframework.transaction.annotation.Transactional;
 import shared.web.ApiException;
 
 /**
- * UC-17 part M1: applies decisions from the authorized shared queue to M7 chunks. Not a Spring bean
- * until the knowledge.chunks migration (V025, M2) is on main; see safety/README.md.
+ * UC-17 part M1: applies decisions from the authorized shared queue to M7 chunks. Registered under
+ * the postgres profile by ChunkReviewConfig with V025 (#209); see safety/README.md.
  */
 public class ChunkReviewHandler implements ReviewSubjectHandler {
   private final ChunkReviewRepository repository;

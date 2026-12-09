@@ -154,7 +154,8 @@ public class SpringSecurityConfiguration {
                 .hasAuthority("PERM_CONTENT_MANAGE")
                 .requestMatchers(
                     HttpMethod.POST,
-                    "/api/v1/knowledge/reviews/*/decision")
+                    "/api/v1/knowledge/reviews/*/decision",
+                    "/api/v1/knowledge/agent-checks")
                 .hasAuthority("PERM_CONTENT_REVIEW")
                 .requestMatchers(
                     HttpMethod.PATCH,
@@ -163,7 +164,10 @@ public class SpringSecurityConfiguration {
                 .requestMatchers(
                     HttpMethod.GET,
                     "/api/v1/knowledge/reviews",
-                    "/api/v1/knowledge/feedback")
+                    "/api/v1/knowledge/reviews/*",
+                    "/api/v1/knowledge/feedback",
+                    "/api/v1/knowledge/agent-checks",
+                    "/api/v1/knowledge/agent-checks/*")
                 .hasAuthority("PERM_CONTENT_REVIEW")
                 .requestMatchers(HttpMethod.GET, "/api/v1/knowledge/authoring/**")
                 .hasAuthority("PERM_CONTENT_MANAGE")
