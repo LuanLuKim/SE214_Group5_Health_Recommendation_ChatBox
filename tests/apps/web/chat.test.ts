@@ -11,9 +11,11 @@ import {
   streamChatMessage,
 } from '../../../apps/web/src/modules/chat/chat-api';
 import {
+  applyErrorToAssistantTurn,
   applySseEventToAssistantTurn,
   createTurnPair,
   describeChatError,
+  finalizeInterruptedStream,
   formatDateDdMmYyyy,
   formatSpecialtyLabel,
   formatTime24h,
@@ -60,7 +62,10 @@ test('NFR-22 formatting uses dd/mm/yyyy and 24-hour HH:mm', () => {
 });
 
 test('describeChatError distinguishes auth, consent, transient server errors, and network failures', () => {
-  const unauth = describeChatError(new ApiError(401, 'UNAUTHORIZED', 'Cần đăng nhập', 'req-1'));
+  const unauth = describeChatError(
+    new ApiError(401, 'SESSION_INVALID', 'Phiên đăng nhập không hợp lệ', 'req-1'),
+  );
+  assert.equal(unauth.title, 'Cần đăng nhập');
   assert.equal(unauth.canRetry, false);
   assert.equal(unauth.actionHref, '#accounts');
   assert.equal(unauth.actionLabel, 'Đăng nhập');
@@ -69,6 +74,7 @@ test('describeChatError distinguishes auth, consent, transient server errors, an
   const consent = describeChatError(
     new ApiError(403, 'CONSENT_REQUIRED', 'Chưa đồng ý xử lý dữ liệu', 'req-2'),
   );
+  assert.equal(consent.title, 'Cần đồng ý xử lý dữ liệu');
   assert.equal(consent.canRetry, false);
   assert.equal(consent.actionHref, '#accounts');
   assert.equal(consent.actionLabel, 'Quản lý tài khoản');
@@ -76,11 +82,13 @@ test('describeChatError distinguishes auth, consent, transient server errors, an
   const outage = describeChatError(
     new ApiError(503, 'AI_SERVICE_UNAVAILABLE', 'AI tạm gián đoạn', 'req-3'),
   );
+  assert.equal(outage.title, 'Dịch vụ AI đang tạm thời gián đoạn');
   assert.equal(outage.canRetry, true);
   assert.equal(outage.code, 'AI_SERVICE_UNAVAILABLE');
   assert.equal(outage.requestId, 'req-3');
 
   const network = describeChatError(new TypeError('Failed to fetch'));
+  assert.equal(network.title, 'Dịch vụ AI đang tạm thời gián đoạn');
   assert.equal(network.canRetry, true);
   assert.match(network.message, /kết nối/i);
 });
@@ -359,14 +367,94 @@ test('ChatTurnItem renders emergency, retry, and error envelope details accurate
       turn: {
         ...createTurnPair('Test', '09:41').assistantTurn,
         kind: 'error',
-        errorMessage: 'Cần đăng nhập.',
-        errorCode: 'UNAUTHORIZED',
+        errorTitle: 'Cần đăng nhập',
+        errorMessage: 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn.',
+        errorCode: 'SESSION_INVALID',
         errorActionHref: '#accounts',
         errorActionLabel: 'Đăng nhập',
         canRetry: false,
       },
     }),
   );
+  assert.ok(authErrorHtml.includes('Cần đăng nhập'));
+  assert.ok(!authErrorHtml.includes('Dịch vụ AI đang tạm thời gián đoạn'));
   assert.ok(authErrorHtml.includes('Đăng nhập'));
   assert.ok(!authErrorHtml.includes('Thử lại'));
+});
+
+test('SSE edge cases: SAFE_FALLBACK_VIOLATION, EMERGENCY_NOW preservation, interrupted streams, and null-safe arrays', () => {
+  const base = createTurnPair('Test edge cases', '19:57').assistantTurn;
+
+  // 1. Exact Output Checker SAFE_FALLBACK_VIOLATION string with done.status === 'COMPLETED'
+  const blockedViolation = applySseEventToAssistantTurn(
+    applySseEventToAssistantTurn(base, {
+      type: 'token',
+      data: 'Nội dung trả lời đã bị chặn vì phát hiện thông tin không được phép (chẩn đoán bệnh, hướng dẫn dùng thuốc hoặc điều trị y khoa).',
+    }),
+    { type: 'done', data: { status: 'COMPLETED' } },
+  );
+  assert.equal(blockedViolation.kind, 'blocked');
+
+  // 2. EMERGENCY_NOW must stay 'emergency' even if downstream AI emits error + FAILED
+  let emg = applySseEventToAssistantTurn(base, {
+    type: 'safety',
+    data: {
+      status: 'EVALUATED',
+      careLevel: 'EMERGENCY_NOW',
+      matchedRuleIds: ['R-EMG'],
+      missingFields: [],
+      specialtyIds: ['emergency'],
+      sources: [],
+    },
+  });
+  emg = applySseEventToAssistantTurn(emg, {
+    type: 'error',
+    data: { code: 'AI_SERVICE_UNAVAILABLE', message: 'AI chưa cấu hình', canRetry: true },
+  });
+  emg = applySseEventToAssistantTurn(emg, {
+    type: 'done',
+    data: { status: 'FAILED' },
+  });
+  emg = applyErrorToAssistantTurn(emg, describeChatError(new Error('network')));
+  emg = finalizeInterruptedStream(emg);
+  assert.equal(emg.kind, 'emergency');
+
+  // 3. Stream closing silently while pending/streaming transitions to retryable error with Safety Gate preserved
+  const pendingSafety = applySseEventToAssistantTurn(base, {
+    type: 'safety',
+    data: {
+      status: 'EVALUATED',
+      careLevel: 'SEEK_CARE_SOON',
+      matchedRuleIds: [],
+      missingFields: [],
+      specialtyIds: [],
+      sources: [],
+    },
+  });
+  const interrupted = finalizeInterruptedStream(pendingSafety);
+  assert.equal(interrupted.kind, 'error');
+  assert.equal(interrupted.errorCode, 'STREAM_INTERRUPTED');
+  assert.equal(interrupted.canRetry, true);
+  assert.equal(interrupted.safety?.careLevel, 'SEEK_CARE_SOON');
+
+  const alreadyCompleted = applySseEventToAssistantTurn(pendingSafety, {
+    type: 'done',
+    data: { status: 'COMPLETED' },
+  });
+  assert.equal(finalizeInterruptedStream(alreadyCompleted).kind, 'completed');
+
+  // 4. Null/undefined arrays in safety event do not crash
+  const malformedSafety = applySseEventToAssistantTurn(base, {
+    type: 'safety',
+    data: {
+      status: 'UNAVAILABLE',
+      careLevel: null,
+      matchedRuleIds: [],
+      missingFields: undefined as unknown as string[],
+      specialtyIds: null as unknown as string[],
+      sources: undefined as unknown as [],
+    },
+  });
+  assert.equal(malformedSafety.kind, 'streaming_pending');
+  assert.deepEqual(malformedSafety.specialties, []);
 });

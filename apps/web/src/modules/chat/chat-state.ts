@@ -51,6 +51,7 @@ export function formatDateDdMmYyyy(isoDate: string | undefined): string | null {
 }
 
 export interface DescribedChatError {
+  title: string;
   message: string;
   code?: string | undefined;
   requestId?: string | undefined;
@@ -61,8 +62,9 @@ export interface DescribedChatError {
 
 export function describeChatError(error: unknown): DescribedChatError {
   if (error instanceof ApiError) {
-    if (error.status === 401 || error.code === 'UNAUTHORIZED') {
+    if (error.status === 401 || error.code === 'UNAUTHORIZED' || error.code === 'SESSION_INVALID') {
       return {
+        title: 'Cần đăng nhập',
         message: error.message || 'Bạn cần đăng nhập để trò chuyện với trợ lý AI.',
         code: error.code,
         requestId: error.requestId,
@@ -73,6 +75,7 @@ export function describeChatError(error: unknown): DescribedChatError {
     }
     if (error.status === 403 || error.code === 'CONSENT_REQUIRED' || error.code === 'FORBIDDEN') {
       return {
+        title: 'Cần đồng ý xử lý dữ liệu',
         message:
           error.message || 'Bạn cần đồng ý xử lý dữ liệu trước khi sử dụng tính năng trò chuyện.',
         code: error.code,
@@ -83,6 +86,7 @@ export function describeChatError(error: unknown): DescribedChatError {
       };
     }
     return {
+      title: 'Dịch vụ AI đang tạm thời gián đoạn',
       message: error.message || 'Dịch vụ AI đang tạm thời gián đoạn.',
       code: error.code,
       requestId: error.requestId,
@@ -91,6 +95,7 @@ export function describeChatError(error: unknown): DescribedChatError {
   }
 
   return {
+    title: 'Dịch vụ AI đang tạm thời gián đoạn',
     message: 'Không thể kết nối đến dịch vụ AI. Vui lòng kiểm tra kết nối và thử lại.',
     canRetry: true,
   };
@@ -134,6 +139,13 @@ export function createTurnPair(
   };
 }
 
+function isEmergencyTurn(turn: ChatAssistantTurn): boolean {
+  return (
+    turn.kind === 'emergency' ||
+    (turn.safety?.status === 'EVALUATED' && turn.safety.careLevel === 'EMERGENCY_NOW')
+  );
+}
+
 function classifyCompletedKind(turn: ChatAssistantTurn, doneStatus?: string): AssistantTurnKind {
   if (doneStatus === 'EMERGENCY_HANDLED' || turn.safety?.careLevel === 'EMERGENCY_NOW') {
     return 'emergency';
@@ -144,21 +156,64 @@ function classifyCompletedKind(turn: ChatAssistantTurn, doneStatus?: string): As
   if (doneStatus === 'OUT_OF_SCOPE') {
     return 'blocked';
   }
+  const lowerText = turn.text.toLowerCase();
   if (
-    turn.text.includes('chưa đáp ứng yêu cầu an toàn') ||
-    turn.text.includes('không được phép kê đơn') ||
-    turn.text.includes('nội dung phản hồi không đạt kiểm tra an toàn')
+    lowerText.includes('nội dung trả lời đã bị chặn') ||
+    lowerText.includes('chưa đáp ứng yêu cầu an toàn') ||
+    lowerText.includes('không được phép kê đơn') ||
+    lowerText.includes('nội dung phản hồi không đạt kiểm tra an toàn')
   ) {
     return 'blocked';
   }
   if (
     turn.sources.length === 0 &&
-    (turn.text.includes('chưa tìm thấy tài liệu') ||
-      turn.text.includes('không tìm thấy tài liệu y khoa chính thức'))
+    (lowerText.includes('chưa tìm thấy tài liệu') ||
+      lowerText.includes('không tìm thấy tài liệu y khoa chính thức'))
   ) {
     return 'no_source';
   }
   return 'completed';
+}
+
+export function applyErrorToAssistantTurn(
+  turn: ChatAssistantTurn,
+  described: DescribedChatError,
+): ChatAssistantTurn {
+  if (isEmergencyTurn(turn)) {
+    return turn;
+  }
+  return {
+    ...turn,
+    kind: 'error',
+    errorTitle: described.title,
+    errorMessage: described.message,
+    errorCode: described.code,
+    errorRequestId: described.requestId,
+    errorActionHref: described.actionHref,
+    errorActionLabel: described.actionLabel,
+    canRetry: described.canRetry,
+  };
+}
+
+export function finalizeInterruptedStream(turn: ChatAssistantTurn): ChatAssistantTurn {
+  if (isEmergencyTurn(turn)) {
+    return turn;
+  }
+  if (
+    turn.kind === 'sending' ||
+    turn.kind === 'streaming_pending' ||
+    turn.kind === 'streaming_checked'
+  ) {
+    return {
+      ...turn,
+      kind: 'error',
+      errorTitle: 'Dịch vụ AI đang tạm thời gián đoạn',
+      errorMessage: 'Kết nối tới trợ lý AI bị gián đoạn trước khi hoàn tất câu trả lời.',
+      errorCode: 'STREAM_INTERRUPTED',
+      canRetry: true,
+    };
+  }
+  return turn;
 }
 
 export function applySseEventToAssistantTurn(
@@ -167,6 +222,9 @@ export function applySseEventToAssistantTurn(
 ): ChatAssistantTurn {
   switch (event.type) {
     case 'safety': {
+      const specialtyIds = Array.isArray(event.data.specialtyIds) ? event.data.specialtyIds : [];
+      const missingFields = Array.isArray(event.data.missingFields) ? event.data.missingFields : [];
+      const sources = Array.isArray(event.data.sources) ? event.data.sources : [];
       const nextKind: AssistantTurnKind =
         event.data.status === 'EVALUATED' && event.data.careLevel === 'EMERGENCY_NOW'
           ? 'emergency'
@@ -176,18 +234,20 @@ export function applySseEventToAssistantTurn(
       return {
         ...turn,
         kind: nextKind,
-        safety: event.data,
-        specialties:
-          event.data.specialtyIds.length > 0 ? event.data.specialtyIds : turn.specialties,
-        missingFields:
-          event.data.missingFields.length > 0 ? event.data.missingFields : turn.missingFields,
-        sources: event.data.sources.length > 0 ? event.data.sources : turn.sources,
+        safety: {
+          ...event.data,
+          specialtyIds,
+          missingFields,
+          sources,
+        },
+        specialties: specialtyIds.length > 0 ? specialtyIds : turn.specialties,
+        missingFields: missingFields.length > 0 ? missingFields : turn.missingFields,
+        sources: sources.length > 0 ? sources : turn.sources,
       };
     }
     case 'token': {
       const nextText = turn.text + event.data;
-      const nextKind: AssistantTurnKind =
-        turn.kind === 'emergency' ? 'emergency' : 'streaming_checked';
+      const nextKind: AssistantTurnKind = isEmergencyTurn(turn) ? 'emergency' : 'streaming_checked';
       return {
         ...turn,
         kind: nextKind,
@@ -195,25 +255,38 @@ export function applySseEventToAssistantTurn(
       };
     }
     case 'sources': {
+      const nextSources = Array.isArray(event.data) ? event.data : turn.sources;
       return {
         ...turn,
-        sources: event.data,
+        sources: nextSources,
       };
     }
     case 'error': {
+      if (isEmergencyTurn(turn)) {
+        return turn;
+      }
       return {
         ...turn,
         kind: 'error',
+        errorTitle: 'Dịch vụ AI đang tạm thời gián đoạn',
         errorMessage: event.data.message || 'Dịch vụ AI đang tạm thời gián đoạn.',
         errorCode: event.data.code,
         canRetry: event.data.canRetry ?? true,
       };
     }
     case 'done': {
+      if (isEmergencyTurn(turn)) {
+        return {
+          ...turn,
+          kind: 'emergency',
+          timestamp: formatTime24h(),
+        };
+      }
       if (turn.kind === 'error' || event.data.status === 'FALLBACK_SAFETY_RETAINED') {
         return {
           ...turn,
           kind: 'error',
+          errorTitle: turn.errorTitle || 'Dịch vụ AI đang tạm thời gián đoạn',
           canRetry: turn.canRetry ?? true,
         };
       }
@@ -221,20 +294,19 @@ export function applySseEventToAssistantTurn(
         return {
           ...turn,
           kind: 'error',
+          errorTitle: turn.errorTitle || 'Dịch vụ AI đang tạm thời gián đoạn',
           errorMessage: turn.errorMessage || 'Dịch vụ AI đang tạm thời gián đoạn.',
           canRetry: true,
         };
       }
+      const doneSpecialties = Array.isArray(event.data.specialties) ? event.data.specialties : [];
+      const doneMissingFields = Array.isArray(event.data.missingFields)
+        ? event.data.missingFields
+        : [];
       const merged: ChatAssistantTurn = {
         ...turn,
-        specialties:
-          event.data.specialties && event.data.specialties.length > 0
-            ? event.data.specialties
-            : turn.specialties,
-        missingFields:
-          event.data.missingFields && event.data.missingFields.length > 0
-            ? event.data.missingFields
-            : turn.missingFields,
+        specialties: doneSpecialties.length > 0 ? doneSpecialties : turn.specialties,
+        missingFields: doneMissingFields.length > 0 ? doneMissingFields : turn.missingFields,
         timestamp: formatTime24h(),
       };
       return {

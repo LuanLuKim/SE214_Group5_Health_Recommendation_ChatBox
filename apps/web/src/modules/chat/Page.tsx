@@ -3,9 +3,11 @@ import { ChatHeader } from './ChatHeader';
 import { ChatTurnItem, ChatWelcomeCard } from './ChatMessageCard';
 import { streamChatMessage } from './chat-api';
 import {
+  applyErrorToAssistantTurn,
   applySseEventToAssistantTurn,
   createTurnPair,
   describeChatError,
+  finalizeInterruptedStream,
   updateAssistantTurnInList,
 } from './chat-state';
 import type { ChatTurn } from './chat-types';
@@ -26,6 +28,8 @@ export default function Page() {
   const lastTurn = turns[turns.length - 1];
   const isEmergencyEnded = lastTurn?.role === 'assistant' && lastTurn.kind === 'emergency';
   const hasActiveError = lastTurn?.role === 'assistant' && lastTurn.kind === 'error';
+  const hasRetryableError = hasActiveError && lastTurn.canRetry !== false;
+  const hasBlockingError = hasActiveError && lastTurn.canRetry === false;
   const isBusy = phase !== 'idle';
 
   async function submitMessage(text: string, existingPair?: { assistantId: string }) {
@@ -46,6 +50,7 @@ export default function Page() {
           prev,
           assistantId,
           ({
+            errorTitle: _ignoredTitle,
             errorMessage: _ignoredMessage,
             errorCode: _ignoredCode,
             errorRequestId: _ignoredRequestId,
@@ -84,22 +89,18 @@ export default function Page() {
           );
         },
       });
+      if (!controller.signal.aborted) {
+        setTurns((prev) => updateAssistantTurnInList(prev, assistantId, finalizeInterruptedStream));
+      }
     } catch (error) {
       if (controller.signal.aborted) {
         return;
       }
       const described = describeChatError(error);
       setTurns((prev) =>
-        updateAssistantTurnInList(prev, assistantId, (turn) => ({
-          ...turn,
-          kind: 'error',
-          errorMessage: described.message,
-          errorCode: described.code,
-          errorRequestId: described.requestId,
-          errorActionHref: described.actionHref,
-          errorActionLabel: described.actionLabel,
-          canRetry: described.canRetry,
-        })),
+        updateAssistantTurnInList(prev, assistantId, (turn) =>
+          applyErrorToAssistantTurn(turn, described),
+        ),
       );
     } finally {
       if (!controller.signal.aborted) {
@@ -129,9 +130,11 @@ export default function Page() {
 
   const helperText = isBusy
     ? 'Đang xử lý lượt hiện tại.'
-    : hasActiveError
+    : hasRetryableError
       ? 'Bạn có thể thử lại lượt vừa gửi.'
-      : 'Chỉ chia sẻ thông tin cần thiết cho câu hỏi.';
+      : hasBlockingError
+        ? 'Vui lòng hoàn tất yêu cầu trên để tiếp tục trò chuyện.'
+        : 'Chỉ chia sẻ thông tin cần thiết cho câu hỏi.';
 
   return (
     <div className="chat-page">

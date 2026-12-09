@@ -64,6 +64,7 @@ export interface ChatAssistantTurn {
   sources: SourceReference[];
   specialties: string[];
   missingFields: string[];
+  errorTitle?: string | undefined;
   errorMessage?: string | undefined;
   errorCode?: string | undefined;
   errorRequestId?: string | undefined;

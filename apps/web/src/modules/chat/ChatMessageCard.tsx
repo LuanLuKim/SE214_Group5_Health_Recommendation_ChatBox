@@ -148,7 +148,9 @@ export function ChatTurnItem({
         )}
 
         <article className="chat-card chat-card-danger" role="alert">
-          <div className="chat-danger-title">Dịch vụ AI đang tạm thời gián đoạn</div>
+          <div className="chat-danger-title">
+            {turn.errorTitle || 'Dịch vụ AI đang tạm thời gián đoạn'}
+          </div>
           <p className="chat-body-text">
             {turn.errorMessage && turn.errorMessage !== 'Dịch vụ AI đang tạm thời gián đoạn.'
               ? `${turn.errorMessage} `
