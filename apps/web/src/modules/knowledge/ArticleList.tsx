@@ -1,4 +1,5 @@
 import type { Dispatch } from 'react';
+import { ArticleDataLabel } from './ArticleDataLabel';
 import type { ArticleListAction, ArticleListState } from './article-list-state';
 import { articlePagination } from './article-list-state';
 import { articleHref } from './navigation';
@@ -87,10 +88,21 @@ export function ArticleList({ state, dispatch }: ArticleListProps) {
                   <BookIcon />
                   <div className="knowledge-article-info">
                     <h3>{article.title}</h3>
+                    <ArticleDataLabel
+                      title={article.title}
+                      status={state.meta?.status}
+                      isSynthetic={article.isSynthetic}
+                    />
                     <p className="knowledge-article-topic">{article.topic}</p>
                     <p className="knowledge-article-source">
                       Nguồn: {article.source.name} · Cập nhật{' '}
                       <time dateTime={article.updatedAt}>{articleDate(article.updatedAt)}</time>
+                    </p>
+                    <p className="knowledge-article-source">
+                      Ngày xác minh:{' '}
+                      <time dateTime={article.source.verifiedAt}>
+                        {articleDate(article.source.verifiedAt, 'Chưa có ngày xác minh')}
+                      </time>
                     </p>
                   </div>
                   <span className="knowledge-read-more">Đọc bài viết →</span>

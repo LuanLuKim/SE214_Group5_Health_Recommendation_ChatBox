@@ -9,6 +9,43 @@ import {
 } from '@health/contracts';
 
 const origin = (import.meta.env?.VITE_API_ORIGIN ?? '').replace(/\/$/, '');
+const accountsPath = '/api/v1/accounts';
+
+export interface RegistrationConsent {
+  termsAccepted: true;
+  healthDataProcessingAccepted: true;
+  nonDiagnosticAcknowledged: true;
+  adultConfirmed: true;
+  termsVersion: string;
+}
+
+export interface EmailRegistrationRequest {
+  email: string;
+  displayName: string;
+  password: string;
+  consent: RegistrationConsent;
+}
+
+export interface RegistrationInitiation {
+  email: string;
+  expiresAt: string;
+}
+
+export interface RegistrationResult {
+  id: string;
+  email: string;
+  displayName: string;
+  status: string;
+  createdAt: string;
+}
+
+export interface TermsDocument {
+  version: string;
+  effectiveDate: string;
+  title: string;
+  sections: Array<{ heading: string; content: string }>;
+  notice: string;
+}
 
 export class ApiError extends Error {
   constructor(
@@ -57,19 +94,13 @@ export async function getJson<T>(path: string, signal?: AbortSignal): Promise<Ap
   }
   return (await response.json()) as ApiSuccess<T>;
 }
-/**
- * Asks the backend for the current CSRF token. The XSRF-TOKEN cookie is scoped to /api/v1, so page
- * scripts cannot read it; the token is fetched for every write because signing in rotates it.
- */
 async function csrfToken(signal?: AbortSignal): Promise<string> {
   const { data } = await getJson<{ token: string }>('/api/v1/csrf', signal);
+  if (typeof data.token !== 'string' || data.token.trim().length === 0) {
+    throw new Error('CSRF token was missing from API response.');
+  }
   return data.token;
 }
-
-/**
- * Writes JSON with the CSRF header that every POST/PUT/PATCH/DELETE needs. Throws {@link ApiError}
- * when the server does not confirm the write, so callers only report success after a 2xx.
- */
 export async function sendJson<T>(
   method: 'POST' | 'PUT' | 'PATCH' | 'DELETE',
   path: string,
@@ -93,7 +124,7 @@ export async function sendJson<T>(
     throw new ApiError(
       response.status,
       error?.code,
-      error?.message || 'Không lưu được thay đổi. Vui lòng thử lại.',
+      error?.message || 'Không thể gửi yêu cầu. Vui lòng thử lại.',
       error?.requestId ?? response.headers.get('X-Request-ID') ?? undefined,
     );
   }
@@ -148,6 +179,18 @@ export async function postEventStream(
   }
   return response.body;
 }
+
+export const startEmailRegistration = (body: EmailRegistrationRequest) =>
+  sendJson<RegistrationInitiation>('POST', `${accountsPath}/register`, body);
+
+export const verifyEmailRegistration = (body: { email: string; code: string }) =>
+  sendJson<RegistrationResult>('POST', `${accountsPath}/register/verify`, body);
+
+export const resendRegistrationCode = (body: { email: string }) =>
+  sendJson<RegistrationInitiation>('POST', `${accountsPath}/register/resend`, body);
+
+export const getCurrentTerms = (signal?: AbortSignal) =>
+  getJson<TermsDocument>(`${accountsPath}/terms/current`, signal);
 
 export async function getModules(signal?: AbortSignal) {
   const payload = await getJson<unknown>('/api/v1/modules', signal);

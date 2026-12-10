@@ -50,7 +50,7 @@ public class JdbcKnowledgeSearch implements KnowledgeSearch {
             .query(Integer.class)
             .single();
     List<ArticleSummary> items = jdbc.sql(
-            "SELECT id, title, topic, source_name, source_url, verified_at, updated_at"
+            "SELECT id, title, topic, source_name, source_url, verified_at, updated_at, is_synthetic"
                 + " FROM knowledge.articles" + ARTICLE_FILTER + " ORDER BY title, id LIMIT ? OFFSET ?")
         .params(pattern, pattern, topic, topic, limit, offset)
         .query((rs, row) -> new ArticleSummary(
@@ -58,7 +58,8 @@ public class JdbcKnowledgeSearch implements KnowledgeSearch {
             rs.getString("title"),
             rs.getString("topic"),
             articleSource(rs),
-            Instants.iso(rs.getObject("updated_at", OffsetDateTime.class))))
+            Instants.iso(rs.getObject("updated_at", OffsetDateTime.class)),
+            rs.getBoolean("is_synthetic")))
         .list();
     return new ArticlePage(items, total);
   }
@@ -66,7 +67,7 @@ public class JdbcKnowledgeSearch implements KnowledgeSearch {
   @Override
   public Optional<ArticleDetail> article(UUID id) {
     return jdbc.sql(
-            "SELECT id, title, topic, content, source_name, source_url, verified_at, updated_at"
+            "SELECT id, title, topic, content, source_name, source_url, verified_at, updated_at, is_synthetic"
                 + " FROM knowledge.articles WHERE id = ? AND " + PUBLISHED)
         .param(id)
         .query((rs, row) -> new ArticleDetail(
@@ -75,7 +76,8 @@ public class JdbcKnowledgeSearch implements KnowledgeSearch {
             rs.getString("topic"),
             rs.getString("content"),
             articleSource(rs),
-            Instants.iso(rs.getObject("updated_at", OffsetDateTime.class))))
+            Instants.iso(rs.getObject("updated_at", OffsetDateTime.class)),
+            rs.getBoolean("is_synthetic")))
         .optional();
   }
 
