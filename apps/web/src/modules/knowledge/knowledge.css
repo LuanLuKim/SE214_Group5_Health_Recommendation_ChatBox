@@ -439,6 +439,13 @@
   font-size: 12px;
 }
 
+.knowledge-data-label {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 18px;
+}
+
 .knowledge-sr-only {
   position: absolute;
   width: 1px;
