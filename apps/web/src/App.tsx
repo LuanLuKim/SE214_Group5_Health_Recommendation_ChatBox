@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
-import { moduleIdSchema, modules, type ModuleId } from '@health/contracts';
+import { modules } from '@health/contracts';
 import { getModules } from './lib/api';
 import { modulePages } from './modules';
+import RegistrationPage from './modules/accounts/RegistrationPage';
+import CustomerShellPage from './modules/customer/CustomerShellPage';
+import { resolveView, type View } from './routes';
 
-type View = ModuleId | 'overview';
 function currentView(): View {
-  const parsed = moduleIdSchema.safeParse(window.location.hash.slice(1).split('?')[0]);
-  return parsed.success ? parsed.data : 'overview';
+  return resolveView(window.location.hash);
 }
 
 export function App() {
@@ -19,6 +20,7 @@ export function App() {
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
   useEffect(() => {
+    if (view === 'home' || view === 'register' || view === 'login') return;
     const controller = new AbortController();
     setConnection('loading');
     void getModules(controller.signal)
@@ -30,12 +32,43 @@ export function App() {
         if (!controller.signal.aborted) setConnection('offline');
       });
     return () => controller.abort();
-  }, [refresh]);
+  }, [refresh, view]);
   useEffect(() => {
-    document.title = `${view === 'overview' ? 'Tổng quan' : modules.find((item) => item.id === view)?.title} · Trợ lý Sức khỏe AI`;
+    const title =
+      view === 'overview'
+        ? 'Tổng quan'
+        : view === 'home'
+          ? 'Trang chủ'
+          : view === 'facilities'
+            ? 'Cơ sở y tế'
+            : view === 'register'
+              ? 'Tạo tài khoản'
+              : view === 'login'
+                ? 'Đăng nhập'
+                : modules.find((item) => item.id === view)?.title;
+    document.title = `${title} · Trợ lý Sức khỏe AI`;
   }, [view]);
-  const Page = view === 'overview' ? null : modulePages[view];
-  if (view === 'knowledge' && Page) {
+  if (view === 'register') {
+    return (
+      <>
+        <a
+          className="skip-link"
+          href="#registration-content"
+          onClick={(event) => {
+            event.preventDefault();
+            document.getElementById('registration-content')?.focus();
+          }}
+        >
+          Đến nội dung chính
+        </a>
+        <RegistrationPage />
+      </>
+    );
+  }
+  if (view === 'home' || view === 'login') return <CustomerShellPage active="home" />;
+  const Page =
+    view === 'overview' ? null : modulePages[view === 'facilities' ? 'knowledge' : view];
+  if ((view === 'knowledge' || view === 'facilities') && Page) {
     return (
       <>
         <a
@@ -141,13 +174,30 @@ export function App() {
                 <span>19 use case</span>
                 <span>React + TypeScript</span>
               </div>
+              <section className="customer-entry" aria-labelledby="customer-entry-title">
+                <div>
+                  <div className="eyebrow">TRẢI NGHIỆM DÀNH CHO KHÁCH HÀNG</div>
+                  <h2 id="customer-entry-title">Trang khách hàng</h2>
+                  <p>
+                    Mở giao diện khách hàng để xem khung trang và tiếp tục tới phần đăng ký đang
+                    triển khai.
+                  </p>
+                </div>
+                <a className="customer-entry-link" href="#home">
+                  Mở trang khách hàng <span aria-hidden="true">→</span>
+                </a>
+              </section>
               <div className="section-heading">
                 <h2>Các module của dự án</h2>
                 <span>Chọn module để bắt đầu</span>
               </div>
               <div className="module-grid">
                 {modules.map((module) => (
-                  <a className="module-card" key={module.id} href={`#${module.id}`}>
+                  <a
+                    className="module-card"
+                    key={module.id}
+                    href={`#${module.id}`}
+                  >
                     <div className="card-top">
                       <span className="module-number">
                         {String(module.number).padStart(2, '0')}

@@ -1,7 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { type ArticleDetail, type ApiSuccess } from '@health/contracts';
-import { ApiError, getArticle, getArticles } from '../../../apps/web/src/lib/api';
+import {
+  ApiError,
+  getCurrentTerms,
+  getArticle,
+  getArticles,
+  resendRegistrationCode,
+  startEmailRegistration,
+  verifyEmailRegistration,
+} from '../../../apps/web/src/lib/api';
 
 type FetchInput = Parameters<typeof fetch>[0];
 
@@ -19,6 +27,26 @@ const article: ArticleDetail = {
   },
   updatedAt: '2026-11-02T00:00:00Z',
 };
+
+test('current terms are loaded from the public accounts API', async (t) => {
+  const terms = {
+    version: 'v2',
+    effectiveDate: '2026-12-01',
+    title: 'Điều khoản mới',
+    sections: [{ heading: 'Dịch vụ', content: 'Nội dung điều khoản.' }],
+    notice: 'Bản cập nhật.',
+  };
+  t.mock.method(globalThis, 'fetch', async (input: FetchInput, init?: RequestInit) => {
+    const url = new URL(String(input), 'http://localhost');
+    assert.equal(url.pathname, '/api/v1/accounts/terms/current');
+    assert.equal(init?.method, undefined);
+    assert.equal(init?.credentials, 'include');
+    assert.equal(new Headers(init?.headers).get('Accept'), 'application/json');
+    return Response.json({ data: terms });
+  });
+
+  assert.deepEqual(await getCurrentTerms(), { data: terms });
+});
 
 test('keyword search remains compatible and preserves request settings', async (t) => {
   const query = 'kiểm thử & % + ? #';
@@ -221,4 +249,117 @@ test('cancelling while reading an HTTP error body remains a cancellation', async
     assert.equal(error.name, 'AbortError');
     return true;
   });
+});
+
+test('registration writes request CSRF tokens and use the backend registration endpoints', async (t) => {
+  const calls: Array<{
+    path: string;
+    method: string;
+    body: string | undefined;
+    csrf: string | null;
+  }> = [];
+  t.mock.method(globalThis, 'fetch', async (input: FetchInput, init?: RequestInit) => {
+    const url = new URL(String(input), 'http://localhost');
+    const headers = new Headers(init?.headers);
+    calls.push({
+      path: url.pathname,
+      method: init?.method ?? 'GET',
+      body: typeof init?.body === 'string' ? init.body : undefined,
+      csrf: headers.get('X-XSRF-TOKEN'),
+    });
+    if (url.pathname === '/api/v1/csrf') {
+      return Response.json({ data: { token: `csrf-${calls.length}` } });
+    }
+    if (url.pathname.endsWith('/register')) {
+      return Response.json(
+        { data: { email: 'user@example.com', expiresAt: '2026-12-09T01:00:00Z' } },
+        { status: 202 },
+      );
+    }
+    if (url.pathname.endsWith('/register/verify')) {
+      return Response.json(
+        {
+          data: {
+            id: '00000000-0000-4000-8000-000000000010',
+            email: 'user@example.com',
+            displayName: 'Nguyễn Văn A',
+            status: 'ACTIVE',
+            createdAt: '2026-12-09T00:50:00Z',
+          },
+        },
+        { status: 201 },
+      );
+    }
+    return Response.json(
+      { data: { email: 'user@example.com', expiresAt: '2026-12-09T01:10:00Z' } },
+      { status: 202 },
+    );
+  });
+
+  const consent = {
+    termsAccepted: true,
+    healthDataProcessingAccepted: true,
+    nonDiagnosticAcknowledged: true,
+    adultConfirmed: true,
+    termsVersion: 'v1',
+  } as const;
+  const initial = await startEmailRegistration({
+    email: 'user@example.com',
+    displayName: 'Nguyễn Văn A',
+    password: 'strong-pass-123',
+    consent,
+  });
+  const verified = await verifyEmailRegistration({ email: 'user@example.com', code: '123456' });
+  await resendRegistrationCode({ email: 'user@example.com' });
+
+  assert.equal(initial.data.email, 'user@example.com');
+  assert.equal(verified.data.status, 'ACTIVE');
+  assert.deepEqual(
+    calls.map(({ path, method }) => `${method} ${path}`),
+    [
+      'GET /api/v1/csrf',
+      'POST /api/v1/accounts/register',
+      'GET /api/v1/csrf',
+      'POST /api/v1/accounts/register/verify',
+      'GET /api/v1/csrf',
+      'POST /api/v1/accounts/register/resend',
+    ],
+  );
+  const writeCalls = calls.filter((call) => call.method === 'POST');
+  assert.ok(writeCalls.every((call) => call.csrf?.startsWith('csrf-')));
+  const registerCall = writeCalls[0];
+  const verifyCall = writeCalls[1];
+  assert.ok(registerCall);
+  assert.ok(verifyCall);
+  assert.deepEqual(JSON.parse(registerCall.body ?? '{}').consent, consent);
+  assert.deepEqual(JSON.parse(verifyCall.body ?? '{}'), {
+    email: 'user@example.com',
+    code: '123456',
+  });
+});
+
+test('registration stops when the CSRF endpoint returns an empty token', async (t) => {
+  const paths: string[] = [];
+  t.mock.method(globalThis, 'fetch', async (input: FetchInput) => {
+    const url = new URL(String(input), 'http://localhost');
+    paths.push(url.pathname);
+    return Response.json({ data: { token: '  ' } });
+  });
+
+  await assert.rejects(
+    startEmailRegistration({
+      email: 'user@example.com',
+      displayName: 'Nguyễn Văn A',
+      password: 'strong-pass-123',
+      consent: {
+        termsAccepted: true,
+        healthDataProcessingAccepted: true,
+        nonDiagnosticAcknowledged: true,
+        adultConfirmed: true,
+        termsVersion: 'v1',
+      },
+    }),
+    /CSRF token was missing/,
+  );
+  assert.deepEqual(paths, ['/api/v1/csrf']);
 });

@@ -29,7 +29,7 @@ export function ArticleDetailView({
       </a>
       <div className="knowledge-title">
         <p className="knowledge-breadcrumb">
-          <a href="#overview">Trang chủ</a> / <a href="#knowledge">Kiến thức</a>
+          <a href="#home">Trang chủ</a> / <a href="#knowledge">Kiến thức</a>
         </p>
         <div className="knowledge-title-row">
           <BookIcon />
