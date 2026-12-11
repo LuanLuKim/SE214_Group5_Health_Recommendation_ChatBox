@@ -35,7 +35,7 @@ docker compose -f deploy/compose.yaml up -d --wait
 | `IMAGE_PREFIX`                                                          | Có       | Tiền tố tên image do CD đẩy lên, đã điền sẵn trong file mẫu. Chỉ sửa khi repo đổi chủ hoặc dùng registry khác |
 | `IMAGE_TAG`                                                             |          | `latest` hoặc mã commit đầy đủ trên `main`. Dùng mã commit để cố định phiên bản                               |
 | `DATABASE_USER`, `DATABASE_PASSWORD`                                    | Có       | Tài khoản PostgreSQL. Không dùng lại `local_dev_only`                                                         |
-| `WEB_ORIGIN`                                                            | Có       | Địa chỉ frontend được phép gọi API (CORS), ví dụ `https://demo.example.vn`, không có `/` ở cuối               |
+| `WEB_ORIGIN`                                                            | Có       | Các origin frontend được phép gọi API (CORS), phân cách bằng dấu phẩy; ví dụ `https://demo.example.vn`, không có `/` ở cuối |
 | `AI_SERVICE_KEY`, `STATS_SERVICE_KEY`                                   | Có       | Khóa giữa backend và từng dịch vụ Python. Chuỗi ngẫu nhiên, mỗi khóa một giá trị                              |
 | `DJANGO_SECRET_KEY`                                                     | Có       | Khóa bí mật của Django                                                                                        |
 | `AUTH_TOKEN_SECRET`, `EMAIL_OTP_HASH_SECRET`                            | Có       | Khóa ký access token và khóa băm mã OTP (M5). Mỗi khóa một chuỗi ngẫu nhiên, ít nhất 32 byte                  |
@@ -107,7 +107,7 @@ docker compose -f deploy/compose.yaml logs --tail 100 backend
 
 - Lỗi 500 hoặc 503 trả cho người dùng có `requestId`; tìm dòng log backend có cùng `requestId` để biết lớp ngoại lệ và vị trí trong code.
 - Backend khởi động lại liên tục: xem log. Thường do sai mật khẩu database, Flyway báo checksum khác (đã sửa một migration cũ), hoặc `SEED_SYNTHETIC=true` cùng `APP_ENV=production`.
-- Frontend báo lỗi CORS: `WEB_ORIGIN` chưa khớp chính xác địa chỉ frontend (giao thức, tên miền, cổng).
+- Frontend báo lỗi CORS: `WEB_ORIGIN` chưa khớp chính xác địa chỉ frontend (giao thức, tên miền, cổng); có thể khai báo nhiều origin cách nhau bằng dấu phẩy.
 - Mọi người dùng cùng bị 429: có reverse proxy nhưng `FORWARD_HEADERS` chưa là `native`.
 
 ## Kiểm tra tự động

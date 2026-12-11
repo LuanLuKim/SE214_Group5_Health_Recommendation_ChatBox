@@ -1,5 +1,6 @@
 package shared.web;
 
+import java.util.Arrays;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
@@ -17,7 +18,11 @@ public class WebConfig implements WebMvcConfigurer {
   public void addCorsMappings(CorsRegistry registry) {
     registry
         .addMapping("/**")
-        .allowedOrigins(properties.webOrigin())
+        .allowedOrigins(
+            Arrays.stream(properties.webOrigin().split(","))
+                .map(String::trim)
+                .filter(origin -> !origin.isEmpty())
+                .toArray(String[]::new))
         .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE")
         .allowCredentials(true);
   }

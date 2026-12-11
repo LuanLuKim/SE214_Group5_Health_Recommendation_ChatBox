@@ -29,7 +29,7 @@ services:
       DATABASE_URL: jdbc:postgresql://db:5432/health_assistant
       DATABASE_USER: ${DATABASE_USER:-health_dev}
       DATABASE_PASSWORD: ${DATABASE_PASSWORD:-local_dev_only}
-      WEB_ORIGIN: http://127.0.0.1:5173
+      WEB_ORIGIN: http://127.0.0.1:5173,http://localhost:5173
       AI_SERVICE_URL: http://ai:8001
       AI_SERVICE_KEY: ${AI_SERVICE_KEY:-local_dev_only_key}
       STATS_SERVICE_URL: http://stats:8002

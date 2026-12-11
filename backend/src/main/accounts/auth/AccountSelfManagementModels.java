@@ -1,5 +1,6 @@
 package accounts.auth;
 
+import java.util.List;
 import java.util.UUID;
 
 public final class AccountSelfManagementModels {
@@ -7,6 +8,14 @@ public final class AccountSelfManagementModels {
 
   public record AccountProfile(
       UUID id, String email, String displayName, String phoneNumber, String avatarUrl) {}
+
+  public record AccountSession(
+      UUID id,
+      String email,
+      String displayName,
+      List<String> roles,
+      String currentTermsVersion,
+      boolean currentTermsAccepted) {}
 
   public record ProfileUpdateRequest(String displayName, String phoneNumber, String avatarUrl) {}
 

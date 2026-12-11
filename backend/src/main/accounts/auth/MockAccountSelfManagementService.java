@@ -5,6 +5,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import accounts.auth.AccountSelfManagementModels.ChangePasswordRequest;
 import accounts.auth.AccountSelfManagementModels.AccountProfile;
+import accounts.auth.AccountSelfManagementModels.AccountSession;
 import accounts.auth.AccountSelfManagementModels.ProfileUpdateRequest;
 import shared.web.ApiException;
 
@@ -13,6 +14,11 @@ import shared.web.ApiException;
 public class MockAccountSelfManagementService implements AccountSelfManagementUseCase {
   @Override
   public AccountProfile profile(UUID userId) {
+    throw ApiException.authenticationUnavailable();
+  }
+
+  @Override
+  public AccountSession session(UUID userId) {
     throw ApiException.authenticationUnavailable();
   }
 

@@ -47,6 +47,35 @@ export interface TermsDocument {
   notice: string;
 }
 
+export interface AccountSession {
+  id: string;
+  email: string;
+  displayName: string;
+  roles: string[];
+  currentTermsVersion: string | null;
+  currentTermsAccepted: boolean;
+}
+
+export interface AccountLoginResult {
+  userId: string;
+  email: string;
+  displayName: string;
+  refreshExpiresAt: string;
+}
+
+export interface OAuthClientConfiguration {
+  googleClientId: string;
+  facebookAppId: string;
+}
+
+export type OAuthProvider = 'GOOGLE' | 'FACEBOOK';
+
+export interface OAuthSignInRequest {
+  provider: OAuthProvider;
+  token: string;
+  consent?: RegistrationConsent;
+}
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -142,6 +171,39 @@ export const resendRegistrationCode = (body: { email: string }) =>
 
 export const getCurrentTerms = (signal?: AbortSignal) =>
   getJson<TermsDocument>(`${accountsPath}/terms/current`, signal);
+
+export const login = (body: { email: string; password: string }) =>
+  sendJson<AccountLoginResult>('POST', `${accountsPath}/login`, body);
+
+export const getOAuthClientConfiguration = (signal?: AbortSignal) =>
+  getJson<OAuthClientConfiguration>(`${accountsPath}/oauth/config`, signal);
+
+export const oauthSignIn = (body: OAuthSignInRequest) =>
+  sendJson<AccountLoginResult>('POST', `${accountsPath}/oauth`, body);
+
+export const requestPasswordRecovery = (body: { email: string }) =>
+  sendJson<{ message: string }>('POST', `${accountsPath}/forgot-password`, body);
+
+export const resetPassword = (body: { email: string; code: string; newPassword: string }) =>
+  sendJson<void>('POST', `${accountsPath}/reset-password`, body);
+
+export async function getAccountSession(signal?: AbortSignal) {
+  try {
+    return await getJson<AccountSession>(`${accountsPath}/me/session`, signal);
+  } catch (error) {
+    if (!(error instanceof ApiError) || error.status !== 401) throw error;
+    await refreshAccountSession(signal);
+    return getJson<AccountSession>(`${accountsPath}/me/session`, signal);
+  }
+}
+
+export const acceptCurrentTerms = (consent: RegistrationConsent) =>
+  sendJson<void>('POST', `${accountsPath}/me/consent`, consent);
+
+export const logout = () => sendJson<void>('POST', `${accountsPath}/logout`);
+
+export const refreshAccountSession = (signal?: AbortSignal) =>
+  sendJson<AccountLoginResult>('POST', `${accountsPath}/refresh`, undefined, signal);
 
 export async function getModules(signal?: AbortSignal) {
   const payload = await getJson<unknown>('/api/v1/modules', signal);

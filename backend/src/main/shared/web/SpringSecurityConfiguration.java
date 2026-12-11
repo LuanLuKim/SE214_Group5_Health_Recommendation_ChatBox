@@ -52,6 +52,7 @@ public class SpringSecurityConfiguration {
           "/api/v1/knowledge/articles",
           "/api/v1/knowledge/facilities",
           "/api/v1/accounts/terms/current",
+          "/api/v1/accounts/oauth/config",
           "/api/v1/csrf");
   private static final Set<String> PUBLIC_POST_ROUTES =
       Set.of(

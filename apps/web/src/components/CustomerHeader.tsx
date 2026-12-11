@@ -1,9 +1,8 @@
-import { useEffect, useState } from 'react';
-import { getJson } from '../lib/api';
+import { useState } from 'react';
+import { CustomerAccountMenu, useCustomerAccount } from './CustomerAccountMenu';
 
 const brandIcon = new URL('../assets/customer/logo-plus.svg', import.meta.url).href;
 const mobileBrandIcon = new URL('../assets/customer/logo-plus-mobile.svg', import.meta.url).href;
-const accountAvatar = new URL('../assets/customer/avatar.png', import.meta.url).href;
 const menuIcon = new URL('../assets/customer/menu.svg', import.meta.url).href;
 
 export type CustomerSection = 'home' | 'articles' | 'facilities' | 'health' | 'chat' | 'lifestyle';
@@ -15,32 +14,13 @@ const navigation: { label: string; href: string; section: CustomerSection }[] = 
 ];
 
 export function CustomerHeader({ active }: { active: CustomerSection }) {
-  const [viewer, setViewer] = useState<{ displayName: string } | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    void getJson<{ displayName: string }>('/api/v1/accounts/me', controller.signal)
-      .then(({ data }) => {
-        if (!controller.signal.aborted && data) {
-          setViewer({
-            displayName:
-              typeof data.displayName === 'string' && data.displayName.trim()
-                ? data.displayName
-                : 'Tài khoản',
-          });
-        }
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setViewer(null);
-      });
-    return () => controller.abort();
-  }, []);
+  const account = useCustomerAccount();
 
   const closeMenu = () => setMenuOpen(false);
 
   return (
-    <header className={`knowledge-header${viewer ? ' knowledge-header-signed-in' : ''}`}>
+    <header className={`knowledge-header${account.session ? ' knowledge-header-signed-in' : ''}`}>
       <a className="knowledge-brand" href="#home" aria-label="Sức khỏe AI · Trang chủ">
         <span className="knowledge-brand-mark">
           <picture>
@@ -75,13 +55,9 @@ export function CustomerHeader({ active }: { active: CustomerSection }) {
             {item.label}
           </a>
         ))}
-        {viewer && (
+        {account.session && (
           <>
-            <a
-              href="#health"
-              aria-current={active === 'health' ? 'page' : undefined}
-              onClick={closeMenu}
-            >
+            <a href="#health" aria-current={active === 'health' ? 'page' : undefined} onClick={closeMenu}>
               Sức khỏe
             </a>
             <a
@@ -93,7 +69,7 @@ export function CustomerHeader({ active }: { active: CustomerSection }) {
             </a>
           </>
         )}
-        {!viewer && (
+        {!account.session && (
           <div className="knowledge-mobile-auth">
             <a
               href="#login"
@@ -108,18 +84,13 @@ export function CustomerHeader({ active }: { active: CustomerSection }) {
           </div>
         )}
       </nav>
-      {viewer ? (
-        <div className="knowledge-viewer">
-          <span className="knowledge-avatar">
-            <img
-              src={accountAvatar}
-              alt={`Ảnh đại diện của ${viewer.displayName}`}
-              width={38}
-              height={38}
-            />
-          </span>
-          <span>{viewer.displayName}</span>
-        </div>
+      {account.session ? (
+        <CustomerAccountMenu
+          session={account.session}
+          error={account.error}
+          logoutPending={account.logoutPending}
+          onLogout={() => void account.handleLogout()}
+        />
       ) : (
         <div className="knowledge-account-links">
           <a href="#login" className="knowledge-button knowledge-button-secondary">
