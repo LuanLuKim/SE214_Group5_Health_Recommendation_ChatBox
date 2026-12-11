@@ -60,24 +60,36 @@ export interface DescribedChatError {
   canRetry: boolean;
 }
 
+const GENERIC_API_FALLBACK_MESSAGE = 'Dịch vụ AI đang tạm thời gián đoạn.';
+
+function specificApiMessage(error: ApiError, fallback: string): string {
+  const trimmed = error.message.trim();
+  if (!trimmed || (!error.code && trimmed === GENERIC_API_FALLBACK_MESSAGE)) {
+    return fallback;
+  }
+  return trimmed;
+}
+
 export function describeChatError(error: unknown): DescribedChatError {
   if (error instanceof ApiError) {
     if (error.status === 401 || error.code === 'UNAUTHORIZED' || error.code === 'SESSION_INVALID') {
       return {
         title: 'Cần đăng nhập',
-        message: error.message || 'Bạn cần đăng nhập để trò chuyện với trợ lý AI.',
+        message: specificApiMessage(error, 'Bạn cần đăng nhập để trò chuyện với trợ lý AI.'),
         code: error.code,
         requestId: error.requestId,
-        actionHref: '#accounts',
+        actionHref: '#login',
         actionLabel: 'Đăng nhập',
         canRetry: false,
       };
     }
-    if (error.status === 403 || error.code === 'CONSENT_REQUIRED' || error.code === 'FORBIDDEN') {
+    if (error.code === 'HEALTH_CONSENT_REQUIRED' || error.code === 'CONSENT_REQUIRED') {
       return {
         title: 'Cần đồng ý xử lý dữ liệu',
-        message:
-          error.message || 'Bạn cần đồng ý xử lý dữ liệu trước khi sử dụng tính năng trò chuyện.',
+        message: specificApiMessage(
+          error,
+          'Bạn cần đồng ý cho phép xử lý dữ liệu sức khỏe trước khi sử dụng tính năng trò chuyện.',
+        ),
         code: error.code,
         requestId: error.requestId,
         actionHref: '#accounts',
@@ -85,9 +97,30 @@ export function describeChatError(error: unknown): DescribedChatError {
         canRetry: false,
       };
     }
+    if (error.code === 'CSRF_INVALID') {
+      return {
+        title: 'Phiên bảo mật không hợp lệ',
+        message: specificApiMessage(error, 'Yêu cầu bảo mật không hợp lệ hoặc đã hết hạn.'),
+        code: error.code,
+        requestId: error.requestId,
+        canRetry: true,
+      };
+    }
+    if (error.status === 403 || error.code === 'ACCESS_DENIED' || error.code === 'FORBIDDEN') {
+      return {
+        title: 'Không có quyền truy cập',
+        message: specificApiMessage(
+          error,
+          'Yêu cầu bị từ chối bởi máy chủ. Vui lòng kiểm tra quyền tài khoản hoặc địa chỉ truy cập.',
+        ),
+        code: error.code,
+        requestId: error.requestId,
+        canRetry: false,
+      };
+    }
     return {
       title: 'Dịch vụ AI đang tạm thời gián đoạn',
-      message: error.message || 'Dịch vụ AI đang tạm thời gián đoạn.',
+      message: error.message || GENERIC_API_FALLBACK_MESSAGE,
       code: error.code,
       requestId: error.requestId,
       canRetry: true,
@@ -214,6 +247,19 @@ export function finalizeInterruptedStream(turn: ChatAssistantTurn): ChatAssistan
     };
   }
   return turn;
+}
+
+/** Extracts the server-assigned chat session ID from the initial `safety` SSE event. */
+export function extractSessionIdFromEvent(event: ChatSseEvent): string | null {
+  if (event.type !== 'safety') {
+    return null;
+  }
+  const raw = event.data?.sessionId;
+  if (typeof raw !== 'string') {
+    return null;
+  }
+  const trimmed = raw.trim();
+  return trimmed.length > 0 ? trimmed : null;
 }
 
 export function applySseEventToAssistantTurn(

@@ -6,6 +6,7 @@ import type {
 } from '@health/contracts';
 
 export interface ChatSafetyPayload extends SafetyDecision {
+  sessionId?: string | undefined;
   facilities?: FacilitySummary[];
 }
 

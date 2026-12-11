@@ -66,8 +66,7 @@ export function App() {
     );
   }
   if (view === 'home' || view === 'login') return <CustomerShellPage active="home" />;
-  const Page =
-    view === 'overview' ? null : modulePages[view === 'facilities' ? 'knowledge' : view];
+  const Page = view === 'overview' ? null : modulePages[view === 'facilities' ? 'knowledge' : view];
   if ((view === 'knowledge' || view === 'facilities' || view === 'chat') && Page) {
     return (
       <>
@@ -193,11 +192,7 @@ export function App() {
               </div>
               <div className="module-grid">
                 {modules.map((module) => (
-                  <a
-                    className="module-card"
-                    key={module.id}
-                    href={`#${module.id}`}
-                  >
+                  <a className="module-card" key={module.id} href={`#${module.id}`}>
                     <div className="card-top">
                       <span className="module-number">
                         {String(module.number).padStart(2, '0')}

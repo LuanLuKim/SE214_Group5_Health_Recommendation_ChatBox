@@ -151,14 +151,19 @@ export function ChatTurnItem({
           <div className="chat-danger-title">
             {turn.errorTitle || 'Dịch vụ AI đang tạm thời gián đoạn'}
           </div>
-          <p className="chat-body-text">
-            {turn.errorMessage && turn.errorMessage !== 'Dịch vụ AI đang tạm thời gián đoạn.'
-              ? `${turn.errorMessage} `
-              : ''}
-            {turn.canRetry !== false
+          {(() => {
+            const canRetry = turn.canRetry !== false;
+            const retryHint = canRetry
               ? 'Tin nhắn của bạn vẫn hiển thị. Chọn Thử lại để tiếp tục.'
-              : ''}
-          </p>
+              : '';
+            const detail =
+              turn.errorMessage &&
+              (!canRetry || turn.errorMessage !== 'Dịch vụ AI đang tạm thời gián đoạn.')
+                ? turn.errorMessage
+                : '';
+            const bodyText = [detail, retryHint].filter(Boolean).join(' ');
+            return bodyText ? <p className="chat-body-text">{bodyText}</p> : null;
+          })()}
           {(turn.errorCode || turn.errorRequestId) && (
             <div className="chat-source-meta">
               {[

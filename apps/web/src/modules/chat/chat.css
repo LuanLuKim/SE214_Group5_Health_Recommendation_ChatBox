@@ -417,6 +417,13 @@
 .chat-composer-input:disabled {
   background: #f3f6f4;
   color: var(--chat-muted);
+  cursor: not-allowed;
+  caret-color: transparent;
+  user-select: none;
+}
+
+.chat-composer-input:disabled::placeholder {
+  user-select: none;
 }
 
 .chat-send-button {

@@ -7,6 +7,7 @@ import {
   applySseEventToAssistantTurn,
   createTurnPair,
   describeChatError,
+  extractSessionIdFromEvent,
   finalizeInterruptedStream,
   updateAssistantTurnInList,
 } from './chat-state';
@@ -15,9 +16,11 @@ import type { ChatTurn } from './chat-types';
 export default function Page() {
   const [turns, setTurns] = useState<ChatTurn[]>([]);
   const [draft, setDraft] = useState('');
-  const [sessionId] = useState<string | null>(null);
+  const [sessionId, setSessionId] = useState<string | null>(null);
+  const sessionIdRef = useRef<string | null>(null);
   const [phase, setPhase] = useState<'idle' | 'sending' | 'streaming'>('idle');
   const abortRef = useRef<AbortController | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     return () => {
@@ -31,6 +34,13 @@ export default function Page() {
   const hasRetryableError = hasActiveError && lastTurn.canRetry !== false;
   const hasBlockingError = hasActiveError && lastTurn.canRetry === false;
   const isBusy = phase !== 'idle';
+  const isComposerDisabled = isBusy || hasActiveError;
+
+  useEffect(() => {
+    if (isComposerDisabled) {
+      inputRef.current?.blur();
+    }
+  }, [isComposerDisabled]);
 
   async function submitMessage(text: string, existingPair?: { assistantId: string }) {
     const trimmed = text.trim();
@@ -76,9 +86,14 @@ export default function Page() {
     try {
       await streamChatMessage({
         message: trimmed,
-        sessionId,
+        sessionId: sessionIdRef.current ?? sessionId,
         signal: controller.signal,
         onEvent: (event) => {
+          const incomingSessionId = extractSessionIdFromEvent(event);
+          if (incomingSessionId && sessionIdRef.current !== incomingSessionId) {
+            sessionIdRef.current = incomingSessionId;
+            setSessionId(incomingSessionId);
+          }
           if (event.type === 'safety' || event.type === 'token') {
             setPhase('streaming');
           }
@@ -182,6 +197,7 @@ export default function Page() {
               </label>
               <div className="chat-composer-row">
                 <input
+                  ref={inputRef}
                   id="chat-message-input"
                   className="chat-composer-input"
                   type="text"
@@ -190,7 +206,19 @@ export default function Page() {
                   placeholder={
                     phase === 'sending' ? 'Đang gửi tin nhắn...' : 'Nhập câu hỏi của bạn...'
                   }
-                  disabled={isBusy || hasActiveError}
+                  disabled={isComposerDisabled}
+                  aria-disabled={isComposerDisabled}
+                  {...(isComposerDisabled ? { tabIndex: -1 } : {})}
+                  onMouseDown={(event) => {
+                    if (isComposerDisabled) {
+                      event.preventDefault();
+                    }
+                  }}
+                  onFocus={(event) => {
+                    if (isComposerDisabled) {
+                      event.currentTarget.blur();
+                    }
+                  }}
                   maxLength={4000}
                 />
                 <button
@@ -198,7 +226,7 @@ export default function Page() {
                   className={`chat-send-button${
                     phase === 'sending' ? ' chat-send-button-sending' : ''
                   }`}
-                  disabled={isBusy || hasActiveError || !draft.trim()}
+                  disabled={isComposerDisabled || !draft.trim()}
                 >
                   {phase === 'sending' ? 'Đang gửi...' : 'Gửi'}
                 </button>
