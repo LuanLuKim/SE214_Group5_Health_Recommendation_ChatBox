@@ -6,6 +6,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createServer } from 'vite';
 import react from '@vitejs/plugin-react';
+import { runFlows } from './flows.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const require = createRequire(import.meta.url);
@@ -13,7 +14,10 @@ const { chromium } = require(
   process.env.PLAYWRIGHT_CORE_PATH ||
     path.join(root, 'tests/results/uc143-runtime/node_modules/playwright-core'),
 );
-const output = path.join(root, 'tests/results/uc143-phase1');
+const output = path.join(
+  root,
+  process.argv.includes('--full') ? 'tests/results/uc143-phase2' : 'tests/results/uc143-phase1',
+);
 const web = 'http://127.0.0.1:5175';
 const id = '14300000-0000-4000-8000-000000000001';
 await mkdir(output, { recursive: true });
@@ -83,6 +87,8 @@ try {
     ).includes(article.content),
   );
   await page.screenshot({ path: path.join(output, 'edge-detail.png'), fullPage: true });
+  assert.deepEqual(errors, []);
+  if (process.argv.includes('--full')) report.flows = await runFlows(page, { root, web, output });
   assert.deepEqual(errors, []);
   report.status = 'PASS';
   report.checks = [
