@@ -7,6 +7,7 @@ import type {
 
 export interface ChatSafetyPayload extends SafetyDecision {
   sessionId?: string | undefined;
+  userMessageId?: string | undefined;
   facilities?: FacilitySummary[];
 }
 
@@ -61,6 +62,7 @@ export interface ChatAssistantTurn {
   kind: AssistantTurnKind;
   timestamp: string;
   text: string;
+  userMessageId?: string | undefined;
   safety?: ChatSafetyPayload;
   sources: SourceReference[];
   specialties: string[];

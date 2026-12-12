@@ -25,6 +25,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.http.HttpStatus;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -240,17 +241,27 @@ class ChatServiceTest {
     public SseEmitter streamTurn(
         @RequestParam UUID userId,
         @RequestParam(required = false) UUID sessionId,
-        @RequestParam String message) {
-      return service.send(userId, new SendMessageRequest(sessionId, message, List.of()));
+        @RequestParam String message,
+        @RequestParam(required = false) UUID retryMessageId) {
+      return service.send(
+          userId, new SendMessageRequest(sessionId, message, List.of(), retryMessageId));
     }
   }
 
   private List<com.fasterxml.jackson.databind.JsonNode> streamTurnEvents(
       UUID userId, UUID sessionId, String message) throws Exception {
+    return streamTurnEvents(userId, sessionId, message, null);
+  }
+
+  private List<com.fasterxml.jackson.databind.JsonNode> streamTurnEvents(
+      UUID userId, UUID sessionId, String message, UUID retryMessageId) throws Exception {
     var mvc = MockMvcBuilders.standaloneSetup(new StreamFixture(chatService)).build();
     var req = get("/test/chat-stream-turn").param("userId", userId.toString()).param("message", message);
     if (sessionId != null) {
       req = req.param("sessionId", sessionId.toString());
+    }
+    if (retryMessageId != null) {
+      req = req.param("retryMessageId", retryMessageId.toString());
     }
     MvcResult result = mvc.perform(req).andReturn();
     String body = mvc.perform(asyncDispatch(result)).andReturn().getResponse().getContentAsString();
@@ -747,5 +758,135 @@ class ChatServiceTest {
     assertThat(messages.get(3).role()).isEqualTo("assistant");
     assertThat(messages.get(3).content())
         .isEqualTo("Bạn nên theo dõi thêm và đi khám Nội tổng quát.");
+  }
+
+  @Test
+  void retryAfterPostSafetyAiFailureReusesUserMessageAndAllowsSeparateIdenticalTurn()
+      throws Exception {
+    UUID userId = UUID.randomUUID();
+    when(aiClient.configured()).thenReturn(true);
+
+    SafetyDecision consultDecision =
+        new SafetyDecision(
+            SafetyDecision.Status.EVALUATED,
+            CareLevel.ROUTINE_CONSULT,
+            List.of("rule-consult"),
+            List.of(),
+            List.of("general_internal"),
+            List.of());
+    when(safetyEvaluator.evaluateFacts(any(), any())).thenReturn(consultDecision);
+
+    AtomicInteger turnCall = new AtomicInteger(0);
+    doAnswer(
+            invocation -> {
+              int call = turnCall.incrementAndGet();
+              if (call == 1) {
+                throw new RuntimeException("AI timeout");
+              }
+              PythonServiceClient.StreamConsumer consumer = invocation.getArgument(2);
+              if (call == 2) {
+                consumer.onLine("data: {\"type\":\"token\",\"data\":\"Bạn nên nghỉ ngơi và theo dõi.\"}");
+              } else {
+                consumer.onLine("data: {\"type\":\"token\",\"data\":\"Nếu triệu chứng tăng hãy đi khám.\"}");
+              }
+              consumer.onLine("data: {\"type\":\"done\",\"data\":{\"status\":\"COMPLETED\"}}");
+              return null;
+            })
+        .when(aiClient)
+        .postStream(eq("/v1/chat/answer"), any(), any());
+
+    List<com.fasterxml.jackson.databind.JsonNode> firstAttempt =
+        streamTurnEvents(userId, null, "Tôi bị sốt nhẹ từ sáng nay");
+    UUID sessionId = UUID.fromString(firstAttempt.getFirst().path("data").path("sessionId").asText());
+    UUID userMessageId =
+        UUID.fromString(firstAttempt.getFirst().path("data").path("userMessageId").asText());
+    assertThat(firstAttempt.get(1).path("type").asText()).isEqualTo("error");
+    assertThat(firstAttempt.get(2).path("data").path("status").asText()).isEqualTo("FAILED");
+    assertThat(chatService.getMessages(sessionId, userId)).hasSize(1);
+
+    List<com.fasterxml.jackson.databind.JsonNode> retryAttempt =
+        streamTurnEvents(userId, sessionId, "Tôi bị sốt nhẹ từ sáng nay", userMessageId);
+    assertThat(retryAttempt.getFirst().path("data").path("sessionId").asText())
+        .isEqualTo(sessionId.toString());
+    assertThat(retryAttempt.getFirst().path("data").path("userMessageId").asText())
+        .isEqualTo(userMessageId.toString());
+    assertThat(retryAttempt.getLast().path("type").asText()).isEqualTo("done");
+
+    List<ChatMessage> afterRetry = chatService.getMessages(sessionId, userId);
+    assertThat(afterRetry).hasSize(2);
+    assertThat(afterRetry.get(0).id()).isEqualTo(userMessageId);
+    assertThat(afterRetry.get(0).role()).isEqualTo("user");
+    assertThat(afterRetry.get(0).content()).isEqualTo("Tôi bị sốt nhẹ từ sáng nay");
+    assertThat(afterRetry.get(1).role()).isEqualTo("assistant");
+    assertThat(afterRetry.get(1).content()).isEqualTo("Bạn nên nghỉ ngơi và theo dõi.");
+
+    List<com.fasterxml.jackson.databind.JsonNode> secondTurn =
+        streamTurnEvents(userId, sessionId, "Tôi bị sốt nhẹ từ sáng nay");
+    UUID secondUserMessageId =
+        UUID.fromString(secondTurn.getFirst().path("data").path("userMessageId").asText());
+    assertThat(secondUserMessageId).isNotEqualTo(userMessageId);
+
+    List<ChatMessage> afterSecondTurn = chatService.getMessages(sessionId, userId);
+    assertThat(afterSecondTurn).hasSize(4);
+    assertThat(afterSecondTurn.get(0).id()).isEqualTo(userMessageId);
+    assertThat(afterSecondTurn.get(2).id()).isEqualTo(secondUserMessageId);
+    assertThat(afterSecondTurn.get(2).role()).isEqualTo("user");
+    assertThat(afterSecondTurn.get(2).content()).isEqualTo("Tôi bị sốt nhẹ từ sáng nay");
+    assertThat(afterSecondTurn.get(3).role()).isEqualTo("assistant");
+  }
+
+  @Test
+  void retryMessageIdValidationRejectsInvalidStates() {
+    UUID userId = UUID.randomUUID();
+    ChatSession session = repository.createSession(userId);
+    ChatMessage userMsg = repository.addMessage(session.id(), "user", "Câu hỏi gốc");
+
+    assertThatThrownBy(
+            () ->
+                chatService.send(
+                    userId, new SendMessageRequest(null, "Câu hỏi gốc", List.of(), userMsg.id())))
+        .isInstanceOf(ApiException.class)
+        .satisfies(
+            ex -> {
+              ApiException apiEx = (ApiException) ex;
+              assertThat(apiEx.status()).isEqualTo(HttpStatus.BAD_REQUEST);
+              assertThat(apiEx.code()).isEqualTo("INVALID_REQUEST");
+            });
+
+    assertThatThrownBy(
+            () ->
+                chatService.send(
+                    userId,
+                    new SendMessageRequest(session.id(), "Câu hỏi khác", List.of(), userMsg.id())))
+        .isInstanceOf(ApiException.class)
+        .satisfies(
+            ex -> {
+              ApiException apiEx = (ApiException) ex;
+              assertThat(apiEx.status()).isEqualTo(HttpStatus.BAD_REQUEST);
+              assertThat(apiEx.code()).isEqualTo("INVALID_REQUEST");
+            });
+
+    UUID otherUser = UUID.randomUUID();
+    assertThatThrownBy(
+            () ->
+                chatService.send(
+                    otherUser,
+                    new SendMessageRequest(session.id(), "Câu hỏi gốc", List.of(), userMsg.id())))
+        .isInstanceOf(ApiException.class)
+        .satisfies(ex -> assertThat(((ApiException) ex).status()).isEqualTo(HttpStatus.NOT_FOUND));
+
+    repository.addMessage(session.id(), "assistant", "Câu trả lời đã lưu");
+    assertThatThrownBy(
+            () ->
+                chatService.send(
+                    userId,
+                    new SendMessageRequest(session.id(), "Câu hỏi gốc", List.of(), userMsg.id())))
+        .isInstanceOf(ApiException.class)
+        .satisfies(
+            ex -> {
+              ApiException apiEx = (ApiException) ex;
+              assertThat(apiEx.status()).isEqualTo(HttpStatus.BAD_REQUEST);
+              assertThat(apiEx.code()).isEqualTo("INVALID_REQUEST");
+            });
   }
 }

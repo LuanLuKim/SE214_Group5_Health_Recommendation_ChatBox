@@ -42,7 +42,10 @@ export default function Page() {
     }
   }, [isComposerDisabled]);
 
-  async function submitMessage(text: string, existingPair?: { assistantId: string }) {
+  async function submitMessage(
+    text: string,
+    existingPair?: { assistantId: string; retryMessageId?: string | undefined },
+  ) {
     const trimmed = text.trim();
     if (!trimmed || isBusy) {
       return;
@@ -87,6 +90,7 @@ export default function Page() {
       await streamChatMessage({
         message: trimmed,
         sessionId: sessionIdRef.current ?? sessionId,
+        retryMessageId: existingPair?.retryMessageId,
         signal: controller.signal,
         onEvent: (event) => {
           const incomingSessionId = extractSessionIdFromEvent(event);
@@ -140,7 +144,10 @@ export default function Page() {
       .reverse()
       .find((item) => item.role === 'user');
     if (!previousUserTurn || previousUserTurn.role !== 'user') return;
-    void submitMessage(previousUserTurn.text, { assistantId: assistantTurn.id });
+    void submitMessage(previousUserTurn.text, {
+      assistantId: assistantTurn.id,
+      retryMessageId: assistantTurn.userMessageId,
+    });
   }
 
   const helperText = isBusy

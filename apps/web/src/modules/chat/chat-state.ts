@@ -249,17 +249,29 @@ export function finalizeInterruptedStream(turn: ChatAssistantTurn): ChatAssistan
   return turn;
 }
 
-/** Extracts the server-assigned chat session ID from the initial `safety` SSE event. */
-export function extractSessionIdFromEvent(event: ChatSseEvent): string | null {
+function extractSafetyStringField(
+  event: ChatSseEvent,
+  field: 'sessionId' | 'userMessageId',
+): string | null {
   if (event.type !== 'safety') {
     return null;
   }
-  const raw = event.data?.sessionId;
+  const raw = event.data?.[field];
   if (typeof raw !== 'string') {
     return null;
   }
   const trimmed = raw.trim();
   return trimmed.length > 0 ? trimmed : null;
+}
+
+/** Extracts the server-assigned chat session ID from the initial `safety` SSE event. */
+export function extractSessionIdFromEvent(event: ChatSseEvent): string | null {
+  return extractSafetyStringField(event, 'sessionId');
+}
+
+/** Extracts the persisted user message ID from the initial `safety` SSE event for deduplicated retries. */
+export function extractUserMessageIdFromEvent(event: ChatSseEvent): string | null {
+  return extractSafetyStringField(event, 'userMessageId');
 }
 
 export function applySseEventToAssistantTurn(
@@ -271,6 +283,7 @@ export function applySseEventToAssistantTurn(
       const specialtyIds = Array.isArray(event.data.specialtyIds) ? event.data.specialtyIds : [];
       const missingFields = Array.isArray(event.data.missingFields) ? event.data.missingFields : [];
       const sources = Array.isArray(event.data.sources) ? event.data.sources : [];
+      const incomingUserMessageId = extractUserMessageIdFromEvent(event);
       const nextKind: AssistantTurnKind =
         event.data.status === 'EVALUATED' && event.data.careLevel === 'EMERGENCY_NOW'
           ? 'emergency'
@@ -280,6 +293,7 @@ export function applySseEventToAssistantTurn(
       return {
         ...turn,
         kind: nextKind,
+        userMessageId: incomingUserMessageId ?? turn.userMessageId,
         safety: {
           ...event.data,
           specialtyIds,
