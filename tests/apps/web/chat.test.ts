@@ -679,3 +679,65 @@ test('multi-turn session persists sessionId across clarification request and fol
     globalThis.fetch = originalFetch;
   }
 });
+
+test('OUT_OF_SCOPE overrides safety INSUFFICIENT_INFO while CLARIFICATION_NEEDED still prompts for missing fields', () => {
+  const outOfScopeBase = createTurnPair('Hãy kê đơn thuốc cho tôi', '20:20').assistantTurn;
+  let outOfScopeTurn = applySseEventToAssistantTurn(outOfScopeBase, {
+    type: 'safety',
+    data: {
+      status: 'EVALUATED',
+      careLevel: 'INSUFFICIENT_INFO',
+      matchedRuleIds: [],
+      missingFields: ['onset', 'duration'],
+      specialtyIds: [],
+      sources: [],
+    },
+  });
+  outOfScopeTurn = applySseEventToAssistantTurn(outOfScopeTurn, {
+    type: 'token',
+    data: 'Trợ lý AI không được phép kê đơn thuốc, đề xuất liều dùng hoặc đưa ra kết luận chẩn đoán y khoa.',
+  });
+  outOfScopeTurn = applySseEventToAssistantTurn(outOfScopeTurn, {
+    type: 'done',
+    data: { status: 'OUT_OF_SCOPE', missingFields: ['onset', 'duration'] },
+  });
+
+  assert.equal(outOfScopeTurn.kind, 'blocked');
+  assert.deepEqual(outOfScopeTurn.missingFields, []);
+  const outOfScopeHtml = renderToStaticMarkup(
+    createElement(ChatTurnItem, { turn: outOfScopeTurn }),
+  );
+  assert.ok(outOfScopeHtml.includes('Câu trả lời đã bị chặn'));
+  assert.ok(!outOfScopeHtml.includes('Cần thêm thông tin'));
+  assert.ok(!outOfScopeHtml.includes('Thời điểm bắt đầu'));
+  assert.ok(!outOfScopeHtml.includes('Chưa biết'));
+
+  const clarifyBase = createTurnPair('Tôi thấy mệt', '20:21').assistantTurn;
+  let clarifyTurn = applySseEventToAssistantTurn(clarifyBase, {
+    type: 'safety',
+    data: {
+      status: 'EVALUATED',
+      careLevel: 'INSUFFICIENT_INFO',
+      matchedRuleIds: [],
+      missingFields: ['onset'],
+      specialtyIds: [],
+      sources: [],
+    },
+  });
+  clarifyTurn = applySseEventToAssistantTurn(clarifyTurn, {
+    type: 'token',
+    data: 'Bạn bị từ khi nào?',
+  });
+  clarifyTurn = applySseEventToAssistantTurn(clarifyTurn, {
+    type: 'done',
+    data: { status: 'CLARIFICATION_NEEDED', missingFields: ['onset'] },
+  });
+
+  assert.equal(clarifyTurn.kind, 'clarify');
+  assert.deepEqual(clarifyTurn.missingFields, ['onset']);
+  const clarifyHtml = renderToStaticMarkup(createElement(ChatTurnItem, { turn: clarifyTurn }));
+  assert.ok(clarifyHtml.includes('Cần thêm thông tin'));
+  assert.ok(clarifyHtml.includes('Bạn bị từ khi nào?'));
+  assert.ok(clarifyHtml.includes('Thời điểm bắt đầu · Chưa biết'));
+  assert.ok(!clarifyHtml.includes('Câu trả lời đã bị chặn'));
+});

@@ -183,11 +183,11 @@ function classifyCompletedKind(turn: ChatAssistantTurn, doneStatus?: string): As
   if (doneStatus === 'EMERGENCY_HANDLED' || turn.safety?.careLevel === 'EMERGENCY_NOW') {
     return 'emergency';
   }
-  if (doneStatus === 'CLARIFICATION_NEEDED' || turn.safety?.careLevel === 'INSUFFICIENT_INFO') {
-    return 'clarify';
-  }
   if (doneStatus === 'OUT_OF_SCOPE') {
     return 'blocked';
+  }
+  if (doneStatus === 'CLARIFICATION_NEEDED') {
+    return 'clarify';
   }
   const lowerText = turn.text.toLowerCase();
   if (
@@ -197,6 +197,9 @@ function classifyCompletedKind(turn: ChatAssistantTurn, doneStatus?: string): As
     lowerText.includes('nội dung phản hồi không đạt kiểm tra an toàn')
   ) {
     return 'blocked';
+  }
+  if (turn.safety?.careLevel === 'INSUFFICIENT_INFO') {
+    return 'clarify';
   }
   if (
     turn.sources.length === 0 &&
@@ -355,9 +358,11 @@ export function applySseEventToAssistantTurn(
         missingFields: doneMissingFields.length > 0 ? doneMissingFields : turn.missingFields,
         timestamp: formatTime24h(),
       };
+      const kind = classifyCompletedKind(merged, event.data.status);
       return {
         ...merged,
-        kind: classifyCompletedKind(merged, event.data.status),
+        kind,
+        missingFields: kind === 'blocked' ? [] : merged.missingFields,
       };
     }
   }
