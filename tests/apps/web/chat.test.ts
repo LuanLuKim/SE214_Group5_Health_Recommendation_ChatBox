@@ -679,3 +679,115 @@ test('multi-turn session persists sessionId across clarification request and fol
     globalThis.fetch = originalFetch;
   }
 });
+
+test('retains SEEK_CARE_SOON guidance and specialties on AI error or interrupted stream while preserving EMERGENCY_NOW', () => {
+  // 1. AI error + FALLBACK_SAFETY_RETAINED after safety SEEK_CARE_SOON
+  let seekCareTurn = createTurnPair('Tôi bị đau ngực âm ỉ từ tối qua', '21:30').assistantTurn;
+  seekCareTurn = applySseEventToAssistantTurn(seekCareTurn, {
+    type: 'safety',
+    data: {
+      status: 'EVALUATED',
+      careLevel: 'SEEK_CARE_SOON',
+      matchedRuleIds: ['R-SOON'],
+      missingFields: [],
+      specialtyIds: ['cardiology', 'general_internal'],
+      sources: [],
+      facilities: [
+        {
+          id: 'fac-1',
+          name: '[TEST] Bệnh viện Tim mạch mẫu',
+          specialties: ['cardiology'],
+          province: 'TP.HCM',
+          address: 'Quận 1',
+          officialUrl: 'https://example.invalid/fac-1',
+          source: {
+            id: 'src-fac-1',
+            name: '[TEST] Danh mục cơ sở mẫu',
+            url: 'https://example.invalid/src-fac-1',
+            verifiedAt: '2026-12-01T00:00:00Z',
+          },
+        },
+      ],
+    },
+  });
+  seekCareTurn = applySseEventToAssistantTurn(seekCareTurn, {
+    type: 'error',
+    data: {
+      code: 'LLM_SERVICE_UNAVAILABLE',
+      message: 'Dịch vụ AI tạm thời gián đoạn.',
+      canRetry: true,
+    },
+  });
+  seekCareTurn = applySseEventToAssistantTurn(seekCareTurn, {
+    type: 'done',
+    data: { status: 'FALLBACK_SAFETY_RETAINED' },
+  });
+
+  assert.equal(seekCareTurn.kind, 'error');
+  const seekCareHtml = renderToStaticMarkup(
+    createElement(ChatTurnItem, { turn: seekCareTurn, onRetry: () => {} }),
+  );
+  assert.ok(seekCareHtml.includes('Hướng dẫn từ Safety Gate · Cần đi khám sớm'));
+  assert.ok(seekCareHtml.includes('thăm khám sớm'));
+  assert.ok(seekCareHtml.includes('Gợi ý chuyên khoa:'));
+  assert.ok(seekCareHtml.includes('Tim mạch, Nội tổng quát'));
+  assert.ok(seekCareHtml.includes('[TEST] Bệnh viện Tim mạch mẫu'));
+  assert.ok(seekCareHtml.includes('Thử lại'));
+
+  // 2. Interrupted SSE stream after safety SEEK_CARE_SOON
+  let interruptedTurn = createTurnPair('Tôi khó thở nhẹ khi leo cầu thang', '21:31').assistantTurn;
+  interruptedTurn = applySseEventToAssistantTurn(interruptedTurn, {
+    type: 'safety',
+    data: {
+      status: 'EVALUATED',
+      careLevel: 'SEEK_CARE_SOON',
+      matchedRuleIds: ['R-RESP'],
+      missingFields: [],
+      specialtyIds: ['respiratory'],
+      sources: [],
+    },
+  });
+  interruptedTurn = finalizeInterruptedStream(interruptedTurn);
+
+  assert.equal(interruptedTurn.kind, 'error');
+  assert.equal(interruptedTurn.errorCode, 'STREAM_INTERRUPTED');
+  const interruptedHtml = renderToStaticMarkup(
+    createElement(ChatTurnItem, { turn: interruptedTurn, onRetry: () => {} }),
+  );
+  assert.ok(interruptedHtml.includes('Cần đi khám sớm'));
+  assert.ok(interruptedHtml.includes('Hô hấp'));
+  assert.ok(interruptedHtml.includes('STREAM_INTERRUPTED'));
+  assert.ok(interruptedHtml.includes('Thử lại'));
+
+  // 3. EMERGENCY_NOW remains 'emergency' even when AI fails afterwards
+  let emergencyTurn = createTurnPair('Tôi đau thắt ngực dữ dội', '21:32').assistantTurn;
+  emergencyTurn = applySseEventToAssistantTurn(emergencyTurn, {
+    type: 'safety',
+    data: {
+      status: 'EVALUATED',
+      careLevel: 'EMERGENCY_NOW',
+      matchedRuleIds: ['R-EMG'],
+      missingFields: [],
+      specialtyIds: ['emergency'],
+      sources: [],
+    },
+  });
+  emergencyTurn = applySseEventToAssistantTurn(emergencyTurn, {
+    type: 'error',
+    data: { code: 'LLM_SERVICE_UNAVAILABLE', message: 'Lỗi AI', canRetry: true },
+  });
+  emergencyTurn = applySseEventToAssistantTurn(emergencyTurn, {
+    type: 'done',
+    data: { status: 'FAILED' },
+  });
+  emergencyTurn = finalizeInterruptedStream(emergencyTurn);
+
+  assert.equal(emergencyTurn.kind, 'emergency');
+  const emergencyHtml = renderToStaticMarkup(
+    createElement(ChatTurnItem, { turn: emergencyTurn, onRetry: () => {} }),
+  );
+  assert.ok(emergencyHtml.includes('Cấp cứu ngay'));
+  assert.ok(emergencyHtml.includes('Gọi 115'));
+  assert.ok(emergencyHtml.includes('Lượt tư vấn đã kết thúc.'));
+  assert.ok(!emergencyHtml.includes('Thử lại'));
+});

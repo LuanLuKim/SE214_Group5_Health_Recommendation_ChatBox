@@ -1,5 +1,10 @@
 import type { SourceReference } from '@health/contracts';
-import { formatDateDdMmYyyy, formatMissingFieldLabel, formatSpecialtyLabel } from './chat-state';
+import {
+  describeSafetyFallbackGuidance,
+  formatDateDdMmYyyy,
+  formatMissingFieldLabel,
+  formatSpecialtyLabel,
+} from './chat-state';
 import type { ChatAssistantTurn, ChatTurn } from './chat-types';
 
 function isSafeExternalUrl(url: string | undefined): boolean {
@@ -135,17 +140,33 @@ export function ChatTurnItem({
   if (turn.kind === 'error') {
     return (
       <div className="chat-assistant-stack">
-        {turn.safety && (
-          <section className="chat-card chat-card-mint" aria-label="Hướng dẫn từ Safety Gate">
-            <div className="chat-card-title">Hướng dẫn từ Safety Gate</div>
-            <p className="chat-body-text">
-              {turn.safety.status === 'UNAVAILABLE'
-                ? 'Chưa đánh giá được mức độ rủi ro lâm sàng. Bạn có thể xem cơ sở y tế trong danh mục để tìm hỗ trợ phù hợp.'
-                : 'Có thể xem cơ sở y tế trong danh mục để tìm hỗ trợ phù hợp.'}
-            </p>
-            <SafetyFacilitiesList turn={turn} />
-          </section>
-        )}
+        {turn.safety &&
+          (() => {
+            const safetyGuidance = describeSafetyFallbackGuidance(turn.safety);
+            const safetySpecialties =
+              turn.specialties.length > 0 ? turn.specialties : (turn.safety.specialtyIds ?? []);
+            const cardTone =
+              turn.safety.status === 'EVALUATED' && turn.safety.careLevel === 'SEEK_CARE_SOON'
+                ? 'chat-card-warning'
+                : 'chat-card-mint';
+            return (
+              <section className={`chat-card ${cardTone}`} aria-label="Hướng dẫn từ Safety Gate">
+                <div className="chat-card-title">
+                  {safetyGuidance.label
+                    ? `Hướng dẫn từ Safety Gate · ${safetyGuidance.label}`
+                    : 'Hướng dẫn từ Safety Gate'}
+                </div>
+                <p className="chat-body-text">{safetyGuidance.guidance}</p>
+                {safetySpecialties.length > 0 && (
+                  <p className="chat-body-text">
+                    <strong>Gợi ý chuyên khoa:</strong>{' '}
+                    {safetySpecialties.map(formatSpecialtyLabel).join(', ')}
+                  </p>
+                )}
+                <SafetyFacilitiesList turn={turn} />
+              </section>
+            );
+          })()}
 
         <article className="chat-card chat-card-danger" role="alert">
           <div className="chat-danger-title">

@@ -2,6 +2,7 @@ import { ApiError } from '../../lib/api';
 import type {
   AssistantTurnKind,
   ChatAssistantTurn,
+  ChatSafetyPayload,
   ChatSseEvent,
   ChatTurn,
   ChatUserTurn,
@@ -145,6 +146,48 @@ export function formatSpecialtyLabel(id: string): string {
 export function formatMissingFieldLabel(field: string): string {
   const key = field.trim().toLowerCase();
   return FIELD_LABELS[key] ?? field.replace(/[_-]+/g, ' ').trim();
+}
+
+export function describeSafetyFallbackGuidance(safety: ChatSafetyPayload): {
+  label: string | null;
+  guidance: string;
+} {
+  if (safety.status !== 'EVALUATED' || !safety.careLevel) {
+    return {
+      label: null,
+      guidance:
+        'Chưa đánh giá được mức độ rủi ro lâm sàng. Bạn có thể xem cơ sở y tế trong danh mục để tìm hỗ trợ phù hợp.',
+    };
+  }
+  switch (safety.careLevel) {
+    case 'EMERGENCY_NOW':
+      return {
+        label: 'Cấp cứu ngay',
+        guidance: 'Gọi 115 hoặc đến cơ sở y tế gần nhất ngay.',
+      };
+    case 'SEEK_CARE_SOON':
+      return {
+        label: 'Cần đi khám sớm',
+        guidance: 'Bạn nên liên hệ hoặc đến cơ sở y tế để được thăm khám sớm.',
+      };
+    case 'ROUTINE_CONSULT':
+      return {
+        label: 'Nên khám định kỳ',
+        guidance:
+          'Bạn nên sắp xếp lịch khám để được bác sĩ kiểm tra khi triệu chứng kéo dài hoặc tái phát.',
+      };
+    case 'GENERAL_SELF_CARE_INFO':
+      return {
+        label: 'Thông tin tự chăm sóc',
+        guidance: 'Theo dõi tình trạng sức khỏe và đi khám nếu xuất hiện dấu hiệu bất thường.',
+      };
+    case 'INSUFFICIENT_INFO':
+      return {
+        label: 'Cần thêm thông tin',
+        guidance:
+          'Chưa đủ thông tin để đánh giá đầy đủ mức độ rủi ro. Bạn có thể cung cấp thêm triệu chứng hoặc xem cơ sở y tế phù hợp.',
+      };
+  }
 }
 
 export function createTurnPair(
@@ -329,9 +372,11 @@ export function applySseEventToAssistantTurn(
         };
       }
       if (turn.kind === 'error' || event.data.status === 'FALLBACK_SAFETY_RETAINED') {
+        const doneSpecialties = Array.isArray(event.data.specialties) ? event.data.specialties : [];
         return {
           ...turn,
           kind: 'error',
+          specialties: doneSpecialties.length > 0 ? doneSpecialties : turn.specialties,
           errorTitle: turn.errorTitle || 'Dịch vụ AI đang tạm thời gián đoạn',
           canRetry: turn.canRetry ?? true,
         };
