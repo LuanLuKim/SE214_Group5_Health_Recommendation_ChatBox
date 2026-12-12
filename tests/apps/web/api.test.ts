@@ -505,6 +505,85 @@ test('session lookup rotates a valid refresh cookie after an expired access toke
   ]);
 });
 
+test('accepting current terms refreshes an expired access token and retries once', async (t) => {
+  const calls: string[] = [];
+  let consentRequests = 0;
+  t.mock.method(globalThis, 'fetch', async (input: FetchInput, init?: RequestInit) => {
+    const url = new URL(String(input), 'http://localhost');
+    const method = init?.method ?? 'GET';
+    calls.push(`${method} ${url.pathname}`);
+    if (url.pathname === '/api/v1/csrf') {
+      return Response.json({ data: { token: 'csrf-consent' } });
+    }
+    if (url.pathname === '/api/v1/accounts/me/consent') {
+      consentRequests += 1;
+      if (consentRequests === 1) {
+        return Response.json(
+          { error: { code: 'SESSION_INVALID', message: 'Phiên hết hạn.', requestId: 'req-1' } },
+          { status: 401 },
+        );
+      }
+      return Response.json({ data: null });
+    }
+    assert.equal(url.pathname, '/api/v1/accounts/refresh');
+    return Response.json({ data: { userId: 'session-user' } });
+  });
+
+  await acceptCurrentTerms({
+    termsAccepted: true,
+    healthDataProcessingAccepted: true,
+    nonDiagnosticAcknowledged: true,
+    adultConfirmed: true,
+    termsVersion: 'v2',
+  });
+
+  assert.equal(consentRequests, 2);
+  assert.deepEqual(calls, [
+    'GET /api/v1/csrf',
+    'POST /api/v1/accounts/me/consent',
+    'GET /api/v1/csrf',
+    'POST /api/v1/accounts/refresh',
+    'GET /api/v1/csrf',
+    'POST /api/v1/accounts/me/consent',
+  ]);
+});
+
+test('a failed refresh stops the original request retry', async (t) => {
+  let consentRequests = 0;
+  let refreshRequests = 0;
+  t.mock.method(globalThis, 'fetch', async (input: FetchInput) => {
+    const url = new URL(String(input), 'http://localhost');
+    if (url.pathname === '/api/v1/csrf') {
+      return Response.json({ data: { token: 'csrf-expired' } });
+    }
+    if (url.pathname === '/api/v1/accounts/me/consent') {
+      consentRequests += 1;
+      return Response.json(
+        { error: { code: 'SESSION_INVALID', message: 'Phiên hết hạn.', requestId: 'req-2' } },
+        { status: 401 },
+      );
+    }
+    refreshRequests += 1;
+    return Response.json(
+      { error: { code: 'REFRESH_TOKEN_INVALID', message: 'Phiên hết hạn.', requestId: 'req-3' } },
+      { status: 401 },
+    );
+  });
+
+  await assert.rejects(
+    acceptCurrentTerms({
+      termsAccepted: true,
+      healthDataProcessingAccepted: true,
+      nonDiagnosticAcknowledged: true,
+      adultConfirmed: true,
+      termsVersion: 'v2',
+    }),
+    (error: unknown) => error instanceof ApiError && error.status === 401,
+  );
+  assert.equal(consentRequests, 1);
+  assert.equal(refreshRequests, 1);
+});
+
 test('OAuth client configuration exposes provider identifiers without server secrets', async (t) => {
   const config = { googleClientId: 'google-client-id', facebookAppId: 'facebook-app-id' };
   t.mock.method(globalThis, 'fetch', async (input: FetchInput, init?: RequestInit) => {
