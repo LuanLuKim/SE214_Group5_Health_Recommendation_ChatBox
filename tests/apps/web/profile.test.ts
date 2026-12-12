@@ -13,7 +13,7 @@ import {
   rememberDraft,
 } from '../../../apps/web/src/modules/health/profile-draft';
 import {
-  ACCOUNTS_LINK,
+  ACCOUNT_ROUTES,
   EMPTY_DRAFT,
   SAVE_UNSURE_MESSAGE,
   draftFromProfile,
@@ -26,6 +26,7 @@ import {
   parseNumber,
   profileErrors,
   profileProblem,
+  recoveryFor,
   sameProfile,
   saveFailedText,
   sexLabel,
@@ -289,7 +290,6 @@ test('every 401/403 the API can send maps to its own next step', () => {
     kind: 'denied',
     message: 'Không có quyền',
   });
-  assert.equal(ACCOUNTS_LINK, '#accounts?next=health');
 });
 
 test('after 401/403 the notice says the typed values are kept; other errors do not claim it', () => {
@@ -455,4 +455,31 @@ test('unsaved values are kept in memory only, never in browser storage', () => {
   delete (globalThis as Record<string, unknown>).localStorage;
   delete (globalThis as Record<string, unknown>).sessionStorage;
   assert.deepEqual(touched, []);
+});
+
+test('401 and a missing consent get two different recoveries, and neither points at a placeholder', () => {
+  // #accounts is still a placeholder, so no route is configured until #228 ships the screens.
+  assert.deepEqual(ACCOUNT_ROUTES, { login: null, consent: null });
+  const login = recoveryFor('login');
+  const consent = recoveryFor('consent');
+  assert.equal(login.href, null);
+  assert.equal(consent.href, null);
+  assert.match(login.guidance, /đăng nhập chưa có/);
+  assert.match(consent.guidance, /xác nhận đồng ý chưa có/);
+  assert.notEqual(login.guidance, consent.guidance);
+  for (const text of [login.guidance, consent.guidance]) assert.match(text, /“Thử lại”/);
+});
+
+test('once #228 sets the routes each kind links to its own screen', () => {
+  const routes = { login: '#accounts?view=login', consent: '#accounts?view=consent' };
+  const login = recoveryFor('login', routes);
+  const consent = recoveryFor('consent', routes);
+  assert.equal(login.href, '#accounts?view=login');
+  assert.equal(login.linkLabel, 'Đăng nhập lại');
+  assert.equal(consent.href, '#accounts?view=consent');
+  assert.equal(consent.linkLabel, 'Xác nhận đồng ý');
+  assert.match(login.guidance, /Đăng nhập lại rồi quay về/);
+  assert.match(consent.guidance, /Xác nhận đồng ý/);
+  // Only one of the two being ready does not leak into the other.
+  assert.equal(recoveryFor('consent', { login: '#x', consent: null }).href, null);
 });
