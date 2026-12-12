@@ -1,17 +1,33 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ApiError } from '../../../apps/web/src/lib/api';
-import { getProfile, saveProfile } from '../../../apps/web/src/modules/health/health-api';
 import {
+  getProfile,
+  saveProfile,
+  saveProfileSafely,
+} from '../../../apps/web/src/modules/health/health-api';
+import {
+  DRAFT_TTL_MS,
+  clearUnsavedProfileDraft,
+  recallDraft,
+  rememberDraft,
+} from '../../../apps/web/src/modules/health/profile-draft';
+import {
+  ACCOUNTS_LINK,
   EMPTY_DRAFT,
+  SAVE_UNSURE_MESSAGE,
   draftFromProfile,
   formatBmi,
   formatDate,
   formatMeasure,
   hasProfile,
+  isDirty,
+  isTimeout,
   parseNumber,
   profileErrors,
   profileProblem,
+  sameProfile,
+  saveFailedText,
   sexLabel,
   splitAllergies,
   toInput,
@@ -235,4 +251,208 @@ test('loading reads the profile of the signed-in user', async (t) => {
   const { data } = await getProfile();
   assert.deepEqual(urls, ['/api/v1/health/profile']);
   assert.equal(data.bmi, null);
+});
+
+// ---- Slow PUT, 401/403 and unsaved values (review of #114) ----
+
+const timeoutError = () => new DOMException('The operation timed out.', 'TimeoutError');
+const input = toInput(valid)!;
+const stored = {
+  ...emptyProfile,
+  heightCm: 170,
+  weightKg: 65,
+  age: 30,
+  sex: 'FEMALE' as const,
+  bmi: 22.49,
+};
+
+test('a browser timeout is told apart from a network failure', () => {
+  assert.equal(isTimeout(timeoutError()), true);
+  assert.equal(isTimeout(new DOMException('aborted', 'AbortError')), true);
+  assert.equal(isTimeout(new TypeError('Failed to fetch')), false);
+  assert.equal(isTimeout(new ApiError(500, 'X', 'y', 'r')), false);
+  assert.equal(profileProblem(timeoutError()).kind, 'timeout');
+  assert.equal(profileProblem(new TypeError('Failed to fetch')).kind, 'error');
+});
+
+test('every 401/403 the API can send maps to its own next step', () => {
+  const cases: [ApiError, string][] = [
+    [new ApiError(401, 'SESSION_INVALID', 'Phiên hết hạn', 'r'), 'login'],
+    [new ApiError(401, undefined, 'x', undefined), 'login'],
+    [new ApiError(403, 'CSRF_INVALID', 'Yêu cầu bảo mật hết hạn', 'r'), 'login'],
+    [new ApiError(403, 'HEALTH_CONSENT_REQUIRED', 'Cần đồng ý', 'r'), 'consent'],
+    [new ApiError(403, 'ACCESS_DENIED', 'Không có quyền', 'r'), 'denied'],
+  ];
+  for (const [error, kind] of cases)
+    assert.equal(profileProblem(error).kind, kind, String(error.code));
+  assert.deepEqual(profileProblem(new ApiError(403, 'ACCESS_DENIED', 'Không có quyền', 'r')), {
+    kind: 'denied',
+    message: 'Không có quyền',
+  });
+  assert.equal(ACCOUNTS_LINK, '#accounts?next=health');
+});
+
+test('after 401/403 the notice says the typed values are kept; other errors do not claim it', () => {
+  const login = saveFailedText(profileProblem(new ApiError(401, undefined, 'x', undefined)));
+  assert.match(login, /^Chưa lưu được\./);
+  assert.match(login, /nhập vẫn được giữ/);
+  assert.match(saveFailedText({ kind: 'consent', message: 'Cần đồng ý' }), /nhập vẫn được giữ/);
+  assert.doesNotMatch(saveFailedText({ kind: 'error', message: 'Lỗi' }), /giữ/);
+  assert.doesNotMatch(saveFailedText({ kind: 'denied', message: 'Không có quyền' }), /giữ/);
+});
+
+test('a slow save that the browser gave up on is confirmed by reading the profile back', async () => {
+  let reads = 0;
+  const outcome = await saveProfileSafely(
+    input,
+    async () => {
+      throw timeoutError();
+    },
+    async () => {
+      reads += 1;
+      return { data: stored };
+    },
+  );
+  assert.deepEqual(outcome, { kind: 'saved', profile: stored });
+  assert.equal(reads, 1);
+});
+
+test('a timed-out save the server never applied is reported as not sure, not as saved', async () => {
+  const outcome = await saveProfileSafely(
+    input,
+    async () => {
+      throw timeoutError();
+    },
+    async () => ({ data: { ...stored, heightCm: 160 } }),
+  );
+  assert.deepEqual(outcome, { kind: 'unsure' });
+  assert.match(SAVE_UNSURE_MESSAGE, /chưa biết hồ sơ đã được lưu hay chưa/);
+});
+
+test('if the read after a timeout also fails the outcome is still not sure', async () => {
+  const outcome = await saveProfileSafely(
+    input,
+    async () => {
+      throw timeoutError();
+    },
+    async () => {
+      throw timeoutError();
+    },
+  );
+  assert.deepEqual(outcome, { kind: 'unsure' });
+});
+
+test('401, 403 and server errors fail without reading the profile back', async () => {
+  for (const error of [
+    new ApiError(401, 'SESSION_INVALID', 'Hết phiên', 'r'),
+    new ApiError(403, 'CSRF_INVALID', 'Token hết hạn', 'r'),
+    new ApiError(403, 'HEALTH_CONSENT_REQUIRED', 'Cần đồng ý', 'r'),
+    new ApiError(400, 'HEALTH_PROFILE_INVALID', 'Sai giá trị', 'r'),
+  ]) {
+    let reads = 0;
+    const outcome = await saveProfileSafely(
+      input,
+      async () => {
+        throw error;
+      },
+      async () => {
+        reads += 1;
+        return { data: stored };
+      },
+    );
+    assert.equal(outcome.kind, 'failed', String(error.code));
+    assert.equal(reads, 0, String(error.code));
+  }
+});
+
+test('a confirmed save returns the stored profile', async () => {
+  const outcome = await saveProfileSafely(
+    input,
+    async () => ({ data: stored }),
+    async () => {
+      throw new Error('must not read');
+    },
+  );
+  assert.deepEqual(outcome, { kind: 'saved', profile: stored });
+});
+
+test('the real client turns a hung PUT, a 401 and a 403 into the same outcomes', async (t) => {
+  let mode: 'timeout' | '401' | '403' = 'timeout';
+  t.mock.method(globalThis, 'fetch', async (url: FetchInput) => {
+    if (String(url) === '/api/v1/csrf') return json(200, { data: { token: 't' } });
+    if (mode === 'timeout') throw timeoutError();
+    if (mode === '401')
+      return json(401, {
+        error: { code: 'SESSION_INVALID', message: 'Hết phiên', requestId: 'r' },
+      });
+    return json(403, { error: { code: 'CSRF_INVALID', message: 'Token hết hạn', requestId: 'r' } });
+  });
+  const failing = async () => {
+    throw new TypeError('read failed');
+  };
+  assert.deepEqual(await saveProfileSafely(input, saveProfile, failing), { kind: 'unsure' });
+  mode = '401';
+  assert.equal(
+    ((await saveProfileSafely(input, saveProfile, failing)) as { problem: { kind: string } })
+      .problem.kind,
+    'login',
+  );
+  mode = '403';
+  assert.equal(
+    ((await saveProfileSafely(input, saveProfile, failing)) as { problem: { kind: string } })
+      .problem.kind,
+    'login',
+  );
+});
+
+test('the server profile equals what was sent regardless of allergy order or case', () => {
+  const sent = { ...input, foodAllergies: ['Tôm', 'sữa'] };
+  assert.equal(sameProfile({ ...stored, foodAllergies: ['SỮA', 'tôm'] }, sent), true);
+  assert.equal(sameProfile({ ...stored, foodAllergies: ['sữa'] }, sent), false);
+  assert.equal(sameProfile({ ...stored, weightKg: 66 }, input), false);
+  assert.equal(sameProfile({ ...stored, sex: 'MALE' }, input), false);
+  assert.equal(sameProfile(emptyProfile, input), false);
+});
+
+test('the form is "dirty" only when it differs from the saved profile', () => {
+  assert.equal(isDirty(draftFromProfile(stored), stored), false);
+  assert.equal(isDirty({ ...draftFromProfile(stored), age: '31' }, stored), true);
+  assert.equal(isDirty(EMPTY_DRAFT, emptyProfile), false);
+  assert.equal(isDirty({ ...EMPTY_DRAFT, heightCm: '1' }, emptyProfile), true);
+});
+
+test('unsaved values are handed back only to the profile they were typed against', () => {
+  clearUnsavedProfileDraft();
+  const typed = { ...draftFromProfile(stored), weightKg: '70' };
+  assert.equal(recallDraft(stored), null);
+  rememberDraft(typed, stored, 1_000);
+  assert.deepEqual(recallDraft(stored, 2_000), typed);
+  // Still there for another remount until saved or cancelled.
+  assert.deepEqual(recallDraft(stored, 3_000), typed);
+  // Someone else signs in on the same tab: a different saved profile means no draft for them.
+  assert.equal(recallDraft({ ...stored, heightCm: 180 }, 4_000), null);
+  assert.equal(recallDraft(stored, 5_000), null, 'dropped after a mismatch');
+});
+
+test('unsaved values expire, and saving or cancelling clears them', () => {
+  const typed = { ...draftFromProfile(stored), weightKg: '70' };
+  rememberDraft(typed, stored, 0);
+  assert.deepEqual(recallDraft(stored, DRAFT_TTL_MS), typed);
+  rememberDraft(typed, stored, 0);
+  assert.equal(recallDraft(stored, DRAFT_TTL_MS + 1), null);
+  rememberDraft(typed, stored, 0);
+  clearUnsavedProfileDraft();
+  assert.equal(recallDraft(stored, 1), null);
+});
+
+test('unsaved values are kept in memory only, never in browser storage', () => {
+  const touched: string[] = [];
+  const trap = { getItem: () => (touched.push('get'), null), setItem: () => touched.push('set') };
+  Object.assign(globalThis, { localStorage: trap, sessionStorage: trap });
+  rememberDraft(draftFromProfile(stored), stored);
+  recallDraft(stored);
+  clearUnsavedProfileDraft();
+  delete (globalThis as Record<string, unknown>).localStorage;
+  delete (globalThis as Record<string, unknown>).sessionStorage;
+  assert.deepEqual(touched, []);
 });
