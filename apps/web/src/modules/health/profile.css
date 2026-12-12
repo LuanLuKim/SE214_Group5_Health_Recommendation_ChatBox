@@ -1,0 +1,174 @@
+/* UC-04 health profile (M3). Reuses .primary-button and .secondary-button from styles.css;
+   everything here is prefixed hp-. */
+
+.hp-card {
+  margin-top: 28px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 26px;
+  display: grid;
+  gap: 20px;
+}
+.hp-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+.hp-head h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.hp-muted,
+.hp-hint {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 0;
+}
+.hp-label {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.hp-bmi {
+  display: grid;
+  gap: 4px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f9fcf8;
+}
+.hp-bmi-value {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.hp-bmi-value strong {
+  color: var(--green);
+  font-size: 32px;
+  line-height: 1.2;
+}
+.hp-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
+  margin: 0;
+}
+.hp-facts dt {
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.hp-facts dd {
+  margin: 2px 0 0;
+  font-size: 14px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.hp-facts small {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+.hp-form {
+  display: grid;
+  gap: 16px;
+  max-width: 560px;
+}
+.hp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.hp-field {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.hp-field label {
+  font-size: 13px;
+  font-weight: 500;
+}
+.hp-field input,
+.hp-field select {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #cad9cc;
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: #fff;
+  font: inherit;
+}
+.hp-field input[aria-invalid='true'],
+.hp-field select[aria-invalid='true'] {
+  border-color: #b3261e;
+}
+.hp-field-error,
+.hp-error {
+  color: #b3261e;
+}
+.hp-field-error {
+  font-size: 12px;
+}
+.hp-notice {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 13px;
+}
+.hp-notice p {
+  margin: 0;
+}
+.hp-notice a {
+  color: var(--green);
+  text-decoration: underline;
+  font-size: 12px;
+}
+.hp-ok {
+  color: #22663e;
+}
+.hp-ok p::before {
+  content: '✓ ';
+}
+.hp-error p::before {
+  content: '⚠ ';
+}
+.hp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.hp-actions button:disabled {
+  opacity: 0.6;
+}
+.hp-problem {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  margin-top: 28px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+.hp-problem p {
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  .hp-card {
+    padding: 18px;
+  }
+  .hp-grid,
+  .hp-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.hp-more {
+  margin-top: 20px;
+}
