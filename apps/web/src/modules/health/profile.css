@@ -79,6 +79,14 @@
   gap: 16px;
   max-width: 560px;
 }
+.hp-fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  display: grid;
+  gap: 16px;
+}
 .hp-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

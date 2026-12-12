@@ -148,16 +148,65 @@ export function formatDate(value: string): string {
   return match ? `${match[3]}/${match[2]}/${match[1]}` : value;
 }
 
-export type ProfileProblemKind = 'login' | 'consent' | 'invalid' | 'error';
+export type ProfileProblemKind = 'login' | 'consent' | 'denied' | 'invalid' | 'timeout' | 'error';
+
+/** Where "sign in again" sends the user. `next=health` asks the sign-in screen (#228) to return here. */
+export const ACCOUNTS_LINK = '#accounts?next=health';
+
+/** The browser gave up waiting (`AbortSignal.timeout` in lib/api.ts): the server may still have answered. */
+export const isTimeout = (error: unknown) =>
+  error instanceof DOMException && (error.name === 'TimeoutError' || error.name === 'AbortError');
 
 /** Classifies a failed request so the screen offers the right next step instead of a raw error. */
 export function profileProblem(error: unknown): { kind: ProfileProblemKind; message: string } {
-  if (error instanceof ApiError && error.status === 401)
-    return { kind: 'login', message: 'Bạn cần đăng nhập để xem và cập nhật hồ sơ sức khỏe.' };
-  if (error instanceof ApiError && error.code === 'HEALTH_CONSENT_REQUIRED')
-    return { kind: 'consent', message: error.message };
-  if (error instanceof ApiError && error.code === 'HEALTH_PROFILE_INVALID')
-    return { kind: 'invalid', message: error.message };
-  if (error instanceof ApiError) return { kind: 'error', message: error.message };
+  if (error instanceof ApiError) {
+    // 401 = no session or an expired one; CSRF_INVALID = the security token expired with it.
+    if (error.status === 401 || error.code === 'CSRF_INVALID')
+      return {
+        kind: 'login',
+        message: 'Phiên đăng nhập đã hết hạn hoặc bạn chưa đăng nhập.',
+      };
+    if (error.code === 'HEALTH_CONSENT_REQUIRED')
+      return { kind: 'consent', message: error.message };
+    if (error.code === 'ACCESS_DENIED') return { kind: 'denied', message: error.message };
+    if (error.code === 'HEALTH_PROFILE_INVALID') return { kind: 'invalid', message: error.message };
+    return { kind: 'error', message: error.message };
+  }
+  if (isTimeout(error))
+    return { kind: 'timeout', message: 'Máy chủ phản hồi quá chậm. Vui lòng thử lại.' };
   return { kind: 'error', message: 'Không kết nối được máy chủ. Vui lòng thử lại.' };
 }
+
+/** Shown when a save timed out and a follow-up read could not confirm it either way. */
+export const SAVE_UNSURE_MESSAGE =
+  'Máy chủ phản hồi quá chậm nên chưa biết hồ sơ đã được lưu hay chưa. Các giá trị bạn nhập vẫn được giữ; bấm “Lưu hồ sơ” để gửi lại (gửi lại không bị trùng).';
+
+/** Text of the notice after a failed save. When the session is gone the typed values stay on screen. */
+export function saveFailedText(problem: { kind: ProfileProblemKind; message: string }): string {
+  const keep =
+    problem.kind === 'login' || problem.kind === 'consent'
+      ? ' Các giá trị bạn nhập vẫn được giữ trên màn hình.'
+      : '';
+  return `Chưa lưu được. ${problem.message}${keep}`;
+}
+
+const sameList = (a: string[], b: string[]) => {
+  const key = (items: string[]) =>
+    items
+      .map((item) => item.toLowerCase())
+      .sort()
+      .join('\u0000');
+  return a.length === b.length && key(a) === key(b);
+};
+
+/** True when the server's profile already holds exactly what was sent: a save whose answer got lost. */
+export const sameProfile = (profile: HealthProfile, input: HealthProfileInput) =>
+  profile.heightCm === input.heightCm &&
+  profile.weightKg === input.weightKg &&
+  profile.age === input.age &&
+  profile.sex === input.sex &&
+  sameList(profile.foodAllergies, input.foodAllergies ?? []);
+
+/** True when the form holds something that is not saved yet. */
+export const isDirty = (draft: ProfileDraft, profile: HealthProfile) =>
+  JSON.stringify(draft) !== JSON.stringify(draftFromProfile(profile));
