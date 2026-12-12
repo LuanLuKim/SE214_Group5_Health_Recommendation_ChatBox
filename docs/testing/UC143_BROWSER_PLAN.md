@@ -74,6 +74,31 @@ docker compose -p uc143-phase1 -f tests/browser/uc143/compose.yaml stop
 
 ## Điều kiện nghiệm thu
 
+### Chạy phase 3
+
+Dùng Node 24/npm 11; có thể đặt đường dẫn Node portable vào PATH của cửa sổ
+PowerShell hiện tại. Bộ chạy Selenium dùng Chrome for Testing Stable, Firefox
+Stable do Selenium Manager tải vào `tests/results/uc143-runtime/selenium-cache`,
+và Edge đã cài trên máy. Không dùng Chromium hoặc Firefox đã sửa của Playwright
+để thay thế kết quả các bản phát hành này. Lần đầu cần Internet để lấy browser/driver.
+
+```powershell
+node --version
+npm --version
+npm install --prefix tests/results/uc143-runtime --no-save --package-lock=false selenium-webdriver@4.51.0 playwright-core@1.57.0
+npm run check
+powershell -NoProfile -File tests/browser/uc143/prepare.ps1
+node tests/browser/uc143/matrix.mjs
+docker compose -p uc143-phase1 -f tests/browser/uc143/compose.yaml stop
+```
+
+Chạy tuần tự vì các ca chủ động dừng/khởi động cùng backend. Kết quả nằm ở
+`tests/results/uc143-phase3/results.json`, ảnh từng ca có browser và chiều rộng
+trong tên file; lỗi có stack và ảnh tại thời điểm thất bại. Báo cáo ghi innerWidth
+thực tế, không suy ra viewport từ kích thước cửa sổ. Không có session đăng nhập.
+
+### Tiêu chí
+
 Phase 1: ma trận và dữ liệu sẵn sàng, nạp lại không nhân đôi, Edge tìm và mở
 đúng bài qua API Docker, bằng chứng ghi kết quả thực tế. Phase 2 mới triển khai
 đầy đủ các luồng còn lại. Phase 3 mới nghiệm thu ba trình duyệt và hai viewport;
