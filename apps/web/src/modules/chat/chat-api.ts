@@ -5,6 +5,7 @@ export interface StreamChatOptions {
   message: string;
   sessionId?: string | null;
   facts?: string[];
+  retryMessageId?: string | undefined;
   signal?: AbortSignal;
   onEvent: (event: ChatSseEvent) => void;
 }
@@ -81,17 +82,20 @@ export async function streamChatMessage({
   message,
   sessionId,
   facts,
+  retryMessageId,
   signal,
   onEvent,
 }: StreamChatOptions): Promise<void> {
-  const body = await postEventStream(
-    '/api/v1/chat/messages',
-    {
-      sessionId: sessionId ?? null,
-      message,
-      facts: facts && facts.length > 0 ? facts : undefined,
-    },
-    signal,
-  );
+  const requestBody: Record<string, unknown> = {
+    sessionId: sessionId ?? null,
+    message,
+  };
+  if (facts && facts.length > 0) {
+    requestBody.facts = facts;
+  }
+  if (retryMessageId) {
+    requestBody.retryMessageId = retryMessageId;
+  }
+  const body = await postEventStream('/api/v1/chat/messages', requestBody, signal);
   await consumeSseStream(body, onEvent, signal);
 }

@@ -16,6 +16,7 @@ import {
   createTurnPair,
   describeChatError,
   extractSessionIdFromEvent,
+  extractUserMessageIdFromEvent,
   finalizeInterruptedStream,
   formatDateDdMmYyyy,
   formatSpecialtyLabel,
@@ -675,6 +676,197 @@ test('multi-turn session persists sessionId across clarification request and fol
       sessionId: 'sess-1111',
       message: 'Tôi bị sốt nhẹ từ sáng nay.',
     });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('retry after post-safety error sends retryMessageId while pre-safety retry and proactive identical turns omit it', async () => {
+  assert.equal(extractUserMessageIdFromEvent({ type: 'token', data: 'abc' }), null);
+  assert.equal(
+    extractUserMessageIdFromEvent({
+      type: 'safety',
+      data: {
+        status: 'EVALUATED',
+        careLevel: 'ROUTINE_CONSULT',
+        matchedRuleIds: [],
+        missingFields: [],
+        specialtyIds: [],
+        sources: [],
+        userMessageId: '  msg-trimmed  ',
+      },
+    }),
+    'msg-trimmed',
+  );
+
+  const originalFetch = globalThis.fetch;
+  const postedBodies: Array<{
+    sessionId: string | null;
+    message: string;
+    retryMessageId?: string;
+  }> = [];
+  const encoder = new TextEncoder();
+  let chatCallCount = 0;
+
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = typeof input === 'string' ? input : input.toString();
+    if (url.endsWith('/api/v1/csrf')) {
+      return new Response(JSON.stringify({ data: { token: 'csrf-retry-flow' } }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    chatCallCount += 1;
+    if (typeof init?.body === 'string') {
+      postedBodies.push(
+        JSON.parse(init.body) as {
+          sessionId: string | null;
+          message: string;
+          retryMessageId?: string;
+        },
+      );
+    }
+    const callNum = chatCallCount;
+    if (callNum === 4) {
+      return new Response(
+        JSON.stringify({
+          error: {
+            code: 'AI_SERVICE_UNAVAILABLE',
+            message: 'Dịch vụ AI tạm thời không phản hồi.',
+            requestId: 'req-pre-safety',
+          },
+        }),
+        { status: 503, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
+
+    const stream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        if (callNum === 1) {
+          controller.enqueue(
+            encoder.encode(
+              'data: {"type":"safety","data":{"sessionId":"sess-retry-1","userMessageId":"msg-u1","status":"EVALUATED","careLevel":"ROUTINE_CONSULT","matchedRuleIds":[],"missingFields":[],"specialtyIds":["general_internal"],"sources":[]}}\n\n',
+            ),
+          );
+          controller.enqueue(
+            encoder.encode(
+              'data: {"type":"error","data":{"code":"AI_SERVICE_ERROR","message":"Lỗi AI tạm thời","canRetry":true}}\n\n',
+            ),
+          );
+          controller.enqueue(
+            encoder.encode('data: {"type":"done","data":{"status":"FAILED"}}\n\n'),
+          );
+        } else {
+          const userMsgId = callNum === 2 ? 'msg-u1' : callNum === 3 ? 'msg-u2' : 'msg-u3';
+          controller.enqueue(
+            encoder.encode(
+              `data: {"type":"safety","data":{"sessionId":"sess-retry-1","userMessageId":"${userMsgId}","status":"EVALUATED","careLevel":"ROUTINE_CONSULT","matchedRuleIds":[],"missingFields":[],"specialtyIds":["general_internal"],"sources":[]}}\n\n`,
+            ),
+          );
+          controller.enqueue(
+            encoder.encode('data: {"type":"token","data":"Bạn nên theo dõi thêm."}\n\n'),
+          );
+          controller.enqueue(
+            encoder.encode('data: {"type":"done","data":{"status":"COMPLETED"}}\n\n'),
+          );
+        }
+        controller.close();
+      },
+    });
+    return new Response(stream, {
+      status: 200,
+      headers: { 'Content-Type': 'text/event-stream' },
+    });
+  }) as typeof fetch;
+
+  try {
+    let activeSessionId: string | null = null;
+    let turn1 = createTurnPair('Tôi bị sốt nhẹ', '19:15').assistantTurn;
+    await streamChatMessage({
+      message: 'Tôi bị sốt nhẹ',
+      sessionId: activeSessionId,
+      onEvent: (event) => {
+        const extracted = extractSessionIdFromEvent(event);
+        if (extracted) activeSessionId = extracted;
+        turn1 = applySseEventToAssistantTurn(turn1, event);
+      },
+    });
+
+    assert.equal(activeSessionId, 'sess-retry-1');
+    assert.equal(turn1.kind, 'error');
+    assert.equal(turn1.userMessageId, 'msg-u1');
+
+    // Retry post-safety failure: sends retryMessageId
+    turn1 = { ...turn1, kind: 'sending', text: '' };
+    await streamChatMessage({
+      message: 'Tôi bị sốt nhẹ',
+      sessionId: activeSessionId,
+      retryMessageId: turn1.userMessageId,
+      onEvent: (event) => {
+        turn1 = applySseEventToAssistantTurn(turn1, event);
+      },
+    });
+    assert.equal(turn1.kind, 'completed');
+
+    // Proactive identical turn: omits retryMessageId
+    let turn2 = createTurnPair('Tôi bị sốt nhẹ', '19:16').assistantTurn;
+    await streamChatMessage({
+      message: 'Tôi bị sốt nhẹ',
+      sessionId: activeSessionId,
+      onEvent: (event) => {
+        turn2 = applySseEventToAssistantTurn(turn2, event);
+      },
+    });
+    assert.equal(turn2.kind, 'completed');
+
+    // Pre-safety HTTP 503 failure keeps userMessageId undefined; retry omits retryMessageId
+    let turn3 = createTurnPair('Tôi bị ho khan', '19:17').assistantTurn;
+    try {
+      await streamChatMessage({
+        message: 'Tôi bị ho khan',
+        sessionId: activeSessionId,
+        onEvent: (event) => {
+          turn3 = applySseEventToAssistantTurn(turn3, event);
+        },
+      });
+      assert.fail('Expected HTTP 503 ApiError');
+    } catch (err) {
+      turn3 = applyErrorToAssistantTurn(turn3, describeChatError(err));
+    }
+    assert.equal(turn3.kind, 'error');
+    assert.equal(turn3.userMessageId, undefined);
+
+    turn3 = { ...turn3, kind: 'sending', text: '' };
+    await streamChatMessage({
+      message: 'Tôi bị ho khan',
+      sessionId: activeSessionId,
+      retryMessageId: turn3.userMessageId,
+      onEvent: (event) => {
+        turn3 = applySseEventToAssistantTurn(turn3, event);
+      },
+    });
+    assert.equal(turn3.kind, 'completed');
+
+    assert.deepEqual(postedBodies[0], {
+      sessionId: null,
+      message: 'Tôi bị sốt nhẹ',
+    });
+    assert.equal('retryMessageId' in postedBodies[0]!, false);
+    assert.deepEqual(postedBodies[1], {
+      sessionId: 'sess-retry-1',
+      message: 'Tôi bị sốt nhẹ',
+      retryMessageId: 'msg-u1',
+    });
+    assert.deepEqual(postedBodies[2], {
+      sessionId: 'sess-retry-1',
+      message: 'Tôi bị sốt nhẹ',
+    });
+    assert.equal('retryMessageId' in postedBodies[2]!, false);
+    assert.deepEqual(postedBodies[4], {
+      sessionId: 'sess-retry-1',
+      message: 'Tôi bị ho khan',
+    });
+    assert.equal('retryMessageId' in postedBodies[4]!, false);
   } finally {
     globalThis.fetch = originalFetch;
   }
