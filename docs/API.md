@@ -50,6 +50,10 @@ Khi tìm bài viết, `topic` khớp toàn bộ tên chủ đề và không phâ
 
 Giao diện UC-10 hiển thị trường `content` theo Markdown cơ bản (tiêu đề, đoạn văn, danh sách, nhấn mạnh và liên kết). Văn bản thuần vẫn hiển thị được và giữ xuống dòng; JSON API tiếp tục dùng chuỗi `content`, không đổi schema. HTML thô trong nội dung được bỏ qua, không thực thi. Tiêu đề Markdown cấp 1 được hiển thị ở cấp 2 để tiêu đề trang là `h1` duy nhất. Nguồn, ngày cập nhật và ngày xác minh lấy từ các trường API tương ứng, không suy ra từ nội dung Markdown.
 
+API danh sách và chi tiết UC-10 luôn trả `isSynthetic: boolean` trên mỗi bài (`ArticleSummary`/`ArticleDetail`), ánh xạ trực tiếp từ `knowledge.articles.is_synthetic`; chế độ mock trả `true`. Cờ này độc lập với tiêu đề và `meta.status`.
+
+Trên danh sách và chi tiết UC-10, `isSynthetic=true`, `meta.status=SYNTHETIC_DATA` hoặc tiêu đề chứa `[TEST]` đều hiển thị nhãn “Dữ liệu thử nghiệm tổng hợp · [TEST]”. Với `DATABASE_RESULTS`, chỉ bài có `isSynthetic=false` và không có `[TEST]` hiển thị nhãn “Bài viết đã duyệt”; không dùng chế độ database để bỏ nhãn thử nghiệm. Khi thiếu hoặc chưa nhận diện được `meta.status`, vẫn giữ nhãn thử nghiệm theo cờ hoặc tiêu đề, nhưng không tự gắn nhãn đã duyệt cho bài khác. Cả hai màn hình hiển thị nguồn, ngày cập nhật và ngày xác minh từ API; ngày xác minh không hợp lệ hiển thị “Chưa có ngày xác minh”, không lấy ngày cập nhật thay thế. Điều kiện công bố bài ở backend giữ nguyên.
+
 ### Tra cứu cơ sở y tế (UC-11)
 
 `GET /api/v1/knowledge/facilities` nhận ba tham số tùy chọn:

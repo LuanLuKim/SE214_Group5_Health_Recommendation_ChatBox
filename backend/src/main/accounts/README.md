@@ -24,6 +24,7 @@ Interface trong package `accounts.api`, hiện có bản đọc tạm trong `acc
 - `POST /api/v1/accounts/register`: bắt đầu đăng ký email/mật khẩu; gửi OTP 6 số qua SMTP, trả 202 và thời hạn xác nhận. Chưa tạo account ở bước này.
 - `POST /api/v1/accounts/register/verify`: xác nhận `{ "email": "...", "code": "..." }`; OTP hợp lệ mới tạo account, role và consent trong cùng transaction.
 - `POST /api/v1/accounts/register/resend`: gửi lại `{ "email": "..." }`; có cooldown 60 giây.
+- `GET /api/v1/accounts/terms/current`: trả tài liệu điều khoản công khai hiện hành (phiên bản, ngày hiệu lực, nội dung và lưu ý). Tài liệu được chọn theo `TERMS_VERSION` và phải tồn tại trong `backend/src/resources/terms/`.
 - Cả hai yêu cầu `termsAccepted`, `healthDataProcessingAccepted`, `nonDiagnosticAcknowledged`, `adultConfirmed` đều phải là `true`, và `termsVersion` phải khớp cấu hình `TERMS_VERSION` (mặc định local là `v1`).
 - Email được trim, chuyển chữ thường và kiểm tra định dạng. Mật khẩu được băm BCrypt; role mới luôn `USER`. Account và consent được lưu cùng một transaction.
 - OTP email/password có hiệu lực 10 phút, tối đa 5 lần nhập sai; mã không lưu dạng rõ và challenge hết hạn được dọn định kỳ. Cấu hình `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_AUTH`, `SMTP_STARTTLS`, `MAIL_FROM` và `EMAIL_OTP_HASH_SECRET` trong backend environment. Secret HMAC phải có ít nhất 32 byte; không dùng giá trị mẫu ở môi trường thật.

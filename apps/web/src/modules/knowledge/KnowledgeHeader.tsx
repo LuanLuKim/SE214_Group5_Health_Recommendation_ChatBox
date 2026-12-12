@@ -10,7 +10,6 @@ export function KnowledgeHeader({ active }: { active: 'articles' | 'facilities' 
 
   useEffect(() => {
     const controller = new AbortController();
-    // Public knowledge remains available even when there is no account session.
     void getJson<{ displayName: string }>('/api/v1/accounts/me', controller.signal)
       .then(({ data }) => {
         if (!controller.signal.aborted && data) {
@@ -68,10 +67,10 @@ export function KnowledgeHeader({ active }: { active: 'articles' | 'facilities' 
         </a>
       ) : (
         <div className="knowledge-account-links">
-          <a href="#accounts" className="knowledge-button knowledge-button-secondary">
+          <a href="#login" className="knowledge-button knowledge-button-secondary">
             Đăng nhập
           </a>
-          <a href="#accounts" className="knowledge-button">
+          <a href="#register" className="knowledge-button">
             Đăng ký
           </a>
         </div>

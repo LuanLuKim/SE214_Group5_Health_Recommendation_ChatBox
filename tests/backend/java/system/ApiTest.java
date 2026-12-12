@@ -157,6 +157,7 @@ class ApiTest {
     mvc.perform(get(path + "00000000-0000-4000-8000-000000000010"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.data.content").isNotEmpty())
+        .andExpect(jsonPath("$.data.isSynthetic").value(true))
         .andExpect(jsonPath("$.data.source.url").value("https://example.invalid/articles/sleep"))
         .andExpect(jsonPath("$.meta.status").value("SYNTHETIC_DATA"));
     mvc.perform(get(path + "1-1-1-1-1"))

@@ -4,7 +4,8 @@ spring:
   application:
     name: health-assistant-backend
   config:
-    import: optional:file:../.env[.properties],optional:file:./.env[.properties]
+    # Load paths for both Maven run modes: backend/ or the repo root.
+    import: optional:file:../.env[.properties],optional:file:.env[.properties],optional:file:./backend/.env[.properties]
   profiles:
     active: ${DATA_MODE:mock}
   # Chế độ mock không có cơ sở dữ liệu: tắt tự cấu hình DataSource và Flyway.
@@ -40,6 +41,10 @@ springdoc:
   swagger-ui:
     enabled: ${SWAGGER_ENABLED:true}
     path: /swagger-ui.html
+    csrf:
+      enabled: true
+      cookie-name: XSRF-TOKEN
+      header-name: X-XSRF-TOKEN
 
 server:
   address: ${HOST:127.0.0.1}
@@ -57,7 +62,7 @@ server:
 
 app:
   data-mode: ${DATA_MODE:mock}
-  web-origin: ${WEB_ORIGIN:http://localhost:5173}
+  web-origin: ${WEB_ORIGIN:http://127.0.0.1:5173}
   max-body-bytes: 32768
   rate-limit-per-minute: 120
   accounts:

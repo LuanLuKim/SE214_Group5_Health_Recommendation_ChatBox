@@ -125,11 +125,12 @@ class KnowledgeIngestRepository {
     UUID id = UUID.nameUUIDFromBytes(("scrum148:" + d.chunkId() + ":" + d.decision() + ":" + d.recordedAt())
         .getBytes(StandardCharsets.UTF_8));
     return jdbc.sql("""
-            INSERT INTO knowledge.review_events (id, subject_type, subject_id, reviewer_id, decision, note, created_at)
-            VALUES (?, 'CHUNK', ?, ?, ?, ?, ?)
+            INSERT INTO knowledge.review_events
+                (id, subject_type, subject_id, reviewer_id, decision, note, created_at, reviewed_text_sha256)
+            VALUES (?, 'CHUNK', ?, ?, ?, ?, ?, ?)
             ON CONFLICT (id) DO NOTHING
             """)
-        .params(id, d.chunkId(), reviewer, d.decision(), d.note() == null ? "" : d.note(), d.recordedAt())
+        .params(id, d.chunkId(), reviewer, d.decision(), d.note() == null ? "" : d.note(), d.recordedAt(), d.textSha256())
         .update();
   }
 

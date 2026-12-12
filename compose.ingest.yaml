@@ -1,0 +1,19 @@
+services:
+  backend:
+    environment:
+      KNOWLEDGE_INGEST_ENABLED: ${KNOWLEDGE_INGEST_ENABLED:-false}
+      KNOWLEDGE_INGEST_NORMALIZED_DIR: /ingest/normalized
+      KNOWLEDGE_INGEST_TRANSLATED_DIR: /ingest/translated
+    volumes:
+      - type: bind
+        source: ${M7_NORMALIZED_DIR:?Set M7_NORMALIZED_DIR to the normalized M7 directory}
+        target: /ingest/normalized
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${M7_TRANSLATED_DIR:?Set M7_TRANSLATED_DIR to the translated M7 directory}
+        target: /ingest/translated
+        read_only: true
+        bind:
+          create_host_path: false
