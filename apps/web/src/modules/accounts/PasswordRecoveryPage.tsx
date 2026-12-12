@@ -16,6 +16,7 @@ function countdown(seconds: number) {
 
 export default function PasswordRecoveryPage() {
   const [email, setEmail] = useState('');
+  const [requestedEmail, setRequestedEmail] = useState<string | null>(null);
   const [code, setCode] = useState('');
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
@@ -44,12 +45,15 @@ export default function PasswordRecoveryPage() {
 
   async function requestCode(event?: FormEvent<HTMLFormElement>) {
     event?.preventDefault();
+    const requestEmail = email.trim();
     setError('');
     setNotice('');
     setBusy(true);
     try {
-      const { data } = await requestPasswordRecovery({ email: email.trim() });
+      const { data } = await requestPasswordRecovery({ email: requestEmail });
       const now = Date.now();
+      setRequestedEmail(requestEmail);
+      setEmail(requestEmail);
       setStage('reset');
       setCode('');
       setExpiresAt(now + 10 * 60_000);
@@ -82,7 +86,11 @@ export default function PasswordRecoveryPage() {
     }
     setBusy(true);
     try {
-      await resetPassword({ email: email.trim(), code, newPassword: password });
+      await resetPassword({
+        email: requestedEmail ?? email.trim(),
+        code,
+        newPassword: password,
+      });
       setCompleted(true);
       setNotice('Mật khẩu đã được cập nhật. Bạn có thể đăng nhập bằng mật khẩu mới.');
       setPassword('');
@@ -126,6 +134,7 @@ export default function PasswordRecoveryPage() {
                       maxLength={254}
                       required
                       value={email}
+                      disabled={busy}
                       onChange={(event) => setEmail(event.currentTarget.value)}
                       placeholder="email@vidu.com"
                     />
@@ -155,7 +164,7 @@ export default function PasswordRecoveryPage() {
               <p className="recovery-recipient">
                 Nếu email thuộc tài khoản dùng mật khẩu, mã xác thực sẽ được gửi tới
               </p>
-              <p className="recovery-email">{email}</p>
+              <p className="recovery-email">{requestedEmail ?? email}</p>
               <p className="recovery-provider-note">
                 Tài khoản Google hoặc Facebook không dùng mã đặt lại mật khẩu.{' '}
                 <a href="#login">Quay lại đăng nhập</a> bằng nhà cung cấp bạn đã đăng ký.
