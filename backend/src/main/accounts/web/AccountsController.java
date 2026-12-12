@@ -14,11 +14,14 @@ import accounts.auth.IssuedAuthTokens;
 import accounts.auth.AccountSelfManagementModels.ChangePasswordRequest;
 import accounts.auth.AccountSelfManagementModels.DeletionConfirmRequest;
 import accounts.auth.AccountSelfManagementModels.AccountProfile;
+import accounts.auth.AccountSelfManagementModels.AccountSession;
 import accounts.auth.AccountSelfManagementModels.ProfileUpdateRequest;
 import accounts.auth.AccountSelfManagementUseCase;
 import accounts.auth.PasswordRecoveryAccepted;
 import accounts.auth.PasswordRecoveryRequest;
 import accounts.auth.PasswordResetRequest;
+import accounts.config.AccountsProperties;
+import accounts.oauth.OAuthClientConfiguration;
 import accounts.oauth.OAuthSignInRequest;
 import accounts.registration.AccountRegistrationUseCase;
 import accounts.registration.EmailOtpResendRequest;
@@ -29,6 +32,7 @@ import accounts.registration.RegistrationResult;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -51,16 +55,22 @@ public class AccountsController {
   private final AccountAuthenticationUseCase authentication;
   private final AccountConsentUseCase consent;
   private final AccountSelfManagementUseCase selfManagement;
+  private final AccountsProperties accountsProperties;
+  private final String dataMode;
 
   public AccountsController(
       AccountRegistrationUseCase registration,
       AccountAuthenticationUseCase authentication,
       AccountSelfManagementUseCase selfManagement,
-      AccountConsentUseCase consent) {
+      AccountConsentUseCase consent,
+      AccountsProperties accountsProperties,
+      @Value("${app.data-mode:mock}") String dataMode) {
     this.registration = registration;
     this.authentication = authentication;
     this.selfManagement = selfManagement;
     this.consent = consent;
+    this.accountsProperties = accountsProperties;
+    this.dataMode = dataMode;
   }
 
   @GetMapping
@@ -99,6 +109,22 @@ public class AccountsController {
   public ResponseEntity<ApiResponse.Success<AccountLoginResult>> oauthSignIn(
       @RequestBody OAuthSignInRequest body, HttpServletRequest request) {
     return tokenResponse(authentication.oauthSignIn(body), request);
+  }
+
+  @GetMapping("/oauth/config")
+  public ApiResponse.Success<OAuthClientConfiguration> oauthConfiguration() {
+    boolean oauthEnabled = "postgres".equalsIgnoreCase(dataMode);
+    String googleClientId =
+        oauthEnabled && hasText(accountsProperties.googleClientId())
+            ? accountsProperties.googleClientId()
+            : "";
+    String facebookAppId =
+        oauthEnabled
+                && hasText(accountsProperties.facebookAppId())
+                && hasText(accountsProperties.facebookAppSecret())
+            ? accountsProperties.facebookAppId()
+            : "";
+    return ApiResponse.of(new OAuthClientConfiguration(googleClientId, facebookAppId));
   }
 
   @PostMapping("/refresh")
@@ -151,6 +177,11 @@ public class AccountsController {
   @GetMapping("/me")
   public ApiResponse.Success<AccountProfile> me(@AuthenticationPrincipal Jwt principal) {
     return ApiResponse.of(selfManagement.profile(CurrentUser.id(principal)));
+  }
+
+  @GetMapping("/me/session")
+  public ApiResponse.Success<AccountSession> session(@AuthenticationPrincipal Jwt principal) {
+    return ApiResponse.of(selfManagement.session(CurrentUser.id(principal)));
   }
 
   @PutMapping("/me")
@@ -235,5 +266,9 @@ public class AccountsController {
       if (name.equals(cookie.getName())) return cookie.getValue();
     }
     return null;
+  }
+
+  private static boolean hasText(String value) {
+    return value != null && !value.isBlank();
   }
 }

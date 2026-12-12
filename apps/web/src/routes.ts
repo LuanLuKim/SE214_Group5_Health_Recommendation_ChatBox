@@ -1,13 +1,43 @@
 import { moduleIdSchema, type ModuleId } from '@health/contracts';
 
-export type View = ModuleId | 'home' | 'overview' | 'register' | 'login' | 'facilities';
+export type View =
+  | ModuleId
+  | 'home'
+  | 'overview'
+  | 'register'
+  | 'login'
+  | 'forgot-password'
+  | 'facilities'
+  | 'admin'
+  | 'admin-users'
+  | 'admin-statistics'
+  | 'admin-audit'
+  | 'expert'
+  | 'expert-content'
+  | 'expert-rules';
 
 export function resolveView(hash: string): View {
   const route = hash.slice(1).split('?')[0];
-  if (route === 'register') return 'register';
-  if (route === 'login') return 'login';
-  if (route === 'overview') return 'overview';
-  if (route === 'home') return 'home';
+  switch (route) {
+    case 'register':
+    case 'login':
+    case 'forgot-password':
+    case 'overview':
+    case 'home':
+    case 'admin':
+    case 'admin/users':
+      return route === 'admin/users' ? 'admin-users' : route;
+    case 'admin/statistics':
+      return 'admin-statistics';
+    case 'admin/audit':
+      return 'admin-audit';
+    case 'expert':
+      return route;
+    case 'expert/content':
+      return 'expert-content';
+    case 'expert/rules':
+      return 'expert-rules';
+  }
   if (
     route === 'knowledge' &&
     new URLSearchParams(hash.split('?')[1] ?? '').get('tab') === 'facilities'
@@ -16,4 +46,44 @@ export function resolveView(hash: string): View {
   }
   const parsed = moduleIdSchema.safeParse(route);
   return parsed.success ? parsed.data : 'overview';
+}
+
+export function isCustomerView(view: View): boolean {
+  return (
+    view === 'home' ||
+    view === 'knowledge' ||
+    view === 'facilities' ||
+    view === 'health' ||
+    view === 'chat' ||
+    view === 'lifestyle'
+  );
+}
+
+export function requiresCustomerSession(view: View): boolean {
+  return view === 'home' || view === 'health' || view === 'chat' || view === 'lifestyle';
+}
+
+export function canAccessCustomerView(view: View, hasSession: boolean): boolean {
+  return !requiresCustomerSession(view) || hasSession;
+}
+
+export function requiredBackOfficeRole(view: View): 'ADMIN' | 'CONTENT_EXPERT' | null {
+  if (
+    view === 'admin' ||
+    view === 'admin-users' ||
+    view === 'admin-statistics' ||
+    view === 'admin-audit'
+  ) {
+    return 'ADMIN';
+  }
+  if (view === 'expert' || view === 'expert-content' || view === 'expert-rules') {
+    return 'CONTENT_EXPERT';
+  }
+  return null;
+}
+
+export function roleLandingView(roles: readonly string[]): 'admin' | 'expert' | 'home' {
+  if (roles.includes('ADMIN')) return 'admin';
+  if (roles.includes('CONTENT_EXPERT')) return 'expert';
+  return 'home';
 }

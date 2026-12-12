@@ -4,8 +4,13 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import accounts.config.AccountsProperties;
 import com.fasterxml.jackson.databind.JsonNode;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
@@ -13,14 +18,21 @@ import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.util.UriComponentsBuilder;
 import shared.web.ApiException;
+import shared.web.RequestIds;
 
 @Component
 @Profile("postgres")
 public class OAuthProviderClient implements OAuthProviderVerifier {
+  private static final Logger log = LoggerFactory.getLogger(OAuthProviderClient.class);
   private static final String GOOGLE_TOKEN_INFO = "https://oauth2.googleapis.com/tokeninfo";
   private static final String FACEBOOK_GRAPH = "https://graph.facebook.com";
+  private static final int MAX_PROVIDER_ATTEMPTS = 2;
+  private static final Duration RETRY_DELAY = Duration.ofMillis(300);
+  private static final Duration MAX_RETRY_AFTER = Duration.ofSeconds(2);
 
   private final RestClient http;
   private final AccountsProperties properties;
@@ -46,7 +58,10 @@ public class OAuthProviderClient implements OAuthProviderVerifier {
   }
 
   private VerifiedOAuthIdentity verifyGoogle(String token) {
-    if (isBlank(properties.googleClientId())) throw ApiException.oauthProviderUnavailable();
+    if (isBlank(properties.googleClientId())) {
+      log.warn("OAuth provider not configured requestId={} provider=GOOGLE", requestId());
+      throw ApiException.oauthProviderUnavailable();
+    }
     URI uri =
         UriComponentsBuilder.fromUriString(GOOGLE_TOKEN_INFO)
             .queryParam("id_token", token)
@@ -72,8 +87,10 @@ public class OAuthProviderClient implements OAuthProviderVerifier {
   }
 
   private VerifiedOAuthIdentity verifyFacebook(String token) {
-    if (isBlank(properties.facebookAppId()) || isBlank(properties.facebookAppSecret()))
+    if (isBlank(properties.facebookAppId()) || isBlank(properties.facebookAppSecret())) {
+      log.warn("OAuth provider not configured requestId={} provider=FACEBOOK", requestId());
       throw ApiException.oauthProviderUnavailable();
+    }
     String appAccessToken = properties.facebookAppId() + "|" + properties.facebookAppSecret();
     URI debugUri =
         UriComponentsBuilder.fromUriString(FACEBOOK_GRAPH + "/debug_token")
@@ -111,18 +128,124 @@ public class OAuthProviderClient implements OAuthProviderVerifier {
   }
 
   private JsonNode get(URI uri) {
-    try {
-      JsonNode response = http.get().uri(uri).retrieve().body(JsonNode.class);
-      if (response == null) throw ApiException.oauthVerificationFailed();
-      return response;
-    } catch (RestClientResponseException e) {
-      if (e.getStatusCode().is4xxClientError()) throw ApiException.oauthVerificationFailed();
-      throw ApiException.oauthProviderUnavailable();
-    } catch (ResourceAccessException e) {
-      throw ApiException.oauthProviderUnavailable();
-    } catch (RestClientException e) {
-      throw ApiException.oauthProviderUnavailable();
+    for (int attempt = 1; attempt <= MAX_PROVIDER_ATTEMPTS; attempt++) {
+      try {
+        JsonNode response = executeProviderRequest(uri);
+        if (response == null) throw ApiException.oauthVerificationFailed();
+        return response;
+      } catch (RestClientResponseException e) {
+        int status = e.getStatusCode().value();
+        if (e.getStatusCode().is4xxClientError() && status != 408 && status != 429)
+          throw ApiException.oauthVerificationFailed();
+        if (isRetryableStatus(status) && attempt < MAX_PROVIDER_ATTEMPTS) {
+          Duration delay = retryDelay(e);
+          if (delay != null && waitBeforeRetry(delay)) {
+            log.info(
+                "Retrying OAuth provider request attempt={} requestId={} endpoint={} status={}",
+                attempt + 1,
+                requestId(),
+                endpoint(uri),
+                status);
+            continue;
+          }
+        }
+        log.warn(
+            "OAuth provider returned HTTP status={} requestId={} endpoint={}",
+            status,
+            requestId(),
+            endpoint(uri));
+        throw ApiException.oauthProviderUnavailable();
+      } catch (ResourceAccessException e) {
+        if (attempt < MAX_PROVIDER_ATTEMPTS && waitBeforeRetry(RETRY_DELAY)) {
+          log.info(
+              "Retrying OAuth provider request attempt={} requestId={} endpoint={} reason=network",
+              attempt + 1,
+              requestId(),
+              endpoint(uri));
+          continue;
+        }
+        log.warn(
+            "OAuth provider request failed requestId={} endpoint={} causes={}",
+            requestId(),
+            endpoint(uri),
+            exceptionTypes(e));
+        throw ApiException.oauthProviderUnavailable();
+      } catch (RestClientException e) {
+        log.warn(
+            "OAuth provider request failed requestId={} endpoint={} causes={}",
+            requestId(),
+            endpoint(uri),
+            exceptionTypes(e));
+        throw ApiException.oauthProviderUnavailable();
+      }
     }
+    throw ApiException.oauthProviderUnavailable();
+  }
+
+  JsonNode executeProviderRequest(URI uri) {
+    return http.get().uri(uri).retrieve().body(JsonNode.class);
+  }
+
+  private static boolean isRetryableStatus(int status) {
+    return status == 408 || status == 429 || (status >= 500 && status < 600);
+  }
+
+  private static Duration retryDelay(RestClientResponseException exception) {
+    var headers = exception.getResponseHeaders();
+    String retryAfter = headers == null ? null : headers.getFirst("Retry-After");
+    if (retryAfter == null || retryAfter.isBlank()) return RETRY_DELAY;
+
+    Duration delay;
+    try {
+      long seconds = Long.parseLong(retryAfter.trim());
+      delay = seconds < 0 ? RETRY_DELAY : Duration.ofSeconds(seconds);
+    } catch (NumberFormatException e) {
+      try {
+        delay =
+            Duration.between(
+                Instant.now(),
+                ZonedDateTime.parse(retryAfter, DateTimeFormatter.RFC_1123_DATE_TIME).toInstant());
+      } catch (DateTimeParseException invalidDate) {
+        return RETRY_DELAY;
+      }
+    }
+
+    if (delay.isNegative()) return Duration.ZERO;
+    return delay.compareTo(MAX_RETRY_AFTER) <= 0 ? delay : null;
+  }
+
+  private static boolean waitBeforeRetry(Duration delay) {
+    if (Thread.currentThread().isInterrupted()) return false;
+    try {
+      long millis = delay.toMillis();
+      int nanos = (int) delay.minusMillis(millis).toNanos();
+      Thread.sleep(millis, nanos);
+      return true;
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      return false;
+    }
+  }
+
+  private static String requestId() {
+    if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attributes) {
+      String requestId = RequestIds.get(attributes.getRequest());
+      return requestId.isBlank() ? "none" : requestId;
+    }
+    return "none";
+  }
+
+  private static String endpoint(URI uri) {
+    return uri.getHost() + uri.getPath();
+  }
+
+  private static String exceptionTypes(Throwable exception) {
+    var types = new StringBuilder();
+    for (Throwable cause = exception; cause != null; cause = cause.getCause()) {
+      if (!types.isEmpty()) types.append(" <- ");
+      types.append(cause.getClass().getName());
+    }
+    return types.toString();
   }
 
   private static String textClaim(JsonNode node, String name) {

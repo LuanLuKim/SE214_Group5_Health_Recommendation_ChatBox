@@ -76,11 +76,17 @@ Safety Gate (M1) dùng cùng giao diện Java `knowledge.api.KnowledgeSearch`: `
 
 `POST /accounts/login` chỉ nhận email/password local. `POST /accounts/oauth` nhận provider/token OAuth; identity đã tồn tại thì đăng nhập, còn identity mới phải kèm consent hợp lệ, được tạo thành tài khoản OAuth riêng và đăng nhập ngay. OAuth và local là hai phương thức độc lập, không có API liên kết tài khoản. Nếu email của OAuth đã thuộc local account, trả 409 `EMAIL_ALREADY_REGISTERED`, không tự liên kết.
 
+Lời gọi xác minh OAuth retry tối đa một lần cho lỗi mạng hoặc HTTP 408/429/5xx; `Retry-After` được tôn trọng tối đa 2 giây. Token không hợp lệ và các lỗi 4xx khác không được retry.
+
+`GET /accounts/oauth/config` công khai hai giá trị client được phép dùng ở trình duyệt (`googleClientId`, `facebookAppId`); chỉ trả client đã cấu hình trong `DATA_MODE=postgres`, và Facebook chỉ khả dụng khi cả app ID lẫn app secret phía máy chủ được đặt. Không bao giờ trả Facebook app secret.
+
 Đăng nhập thành công đặt access JWT (tối đa 15 phút) và refresh token (tối đa 8 giờ) vào cookie HttpOnly; `POST /accounts/refresh` xoay refresh token. Thời hạn refresh token là 8 giờ tuyệt đối; access JWT không sống quá refresh token. `POST /accounts/logout` thu hồi refresh token và xóa cookie, nhưng access JWT đã cấp còn hiệu lực đến khi hết hạn (tối đa 15 phút). Cần `AUTH_TOKEN_SECRET` tối thiểu 32 byte. Cấu hình OAuth qua `GOOGLE_CLIENT_ID`, `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET`; nếu thiếu, provider tương ứng không khả dụng.
 
 Authentication dùng Spring Security stateless Resource Server: access JWT được xác minh từ cookie `HA_ACCESS`; ở `DATA_MODE=postgres`, mỗi request riêng tư kiểm tra tài khoản đang hoạt động và nạp quyền hiện hành từ database. Do trình duyệt tự gửi cookie, trước các request thay đổi dữ liệu hãy gọi `GET /api/v1/csrf`, rồi gửi giá trị `data.token` trong header `X-XSRF-TOKEN`; server cũng đặt cookie `XSRF-TOKEN`. Quy tắc này áp dụng cả đăng nhập, đăng ký, refresh và logout. Trong `DATA_MODE=mock`, route cần đăng nhập trả 503 `AUTH_NOT_CONFIGURED`.
 
 `POST /accounts/forgot-password` trả cùng thông báo dù email không tồn tại, là tài khoản OAuth-only hay tài khoản local; chỉ local account có mật khẩu mới được gửi mã khôi phục. `POST /accounts/reset-password` nhận email, code và newPassword; mã 6 số hết hạn sau 10 phút, tối đa 5 lần thử, chỉ dùng một lần. Login local sai 5 lần trong 15 phút tạm khóa tài khoản 15 phút.
+
+`GET /accounts/me/session` yêu cầu đăng nhập và trả role hiện tại cùng phiên bản điều khoản đang cấu hình và trạng thái chấp nhận của chính tài khoản. Frontend dùng trạng thái này để điều hướng theo role và yêu cầu chấp nhận lại khi phiên bản điều khoản thay đổi.
 
 ### UC-03 – Quản lý tài khoản cá nhân
 
