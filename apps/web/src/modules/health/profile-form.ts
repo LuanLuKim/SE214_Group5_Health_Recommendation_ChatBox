@@ -150,8 +150,45 @@ export function formatDate(value: string): string {
 
 export type ProfileProblemKind = 'login' | 'consent' | 'denied' | 'invalid' | 'timeout' | 'error';
 
-/** Where "sign in again" sends the user. `next=health` asks the sign-in screen (#228) to return here. */
-export const ACCOUNTS_LINK = '#accounts?next=health';
+/**
+ * Where each recovery step lives. Both stay null until #228 ships the screens: `#accounts` is still a
+ * placeholder (modules/accounts/Page.tsx), so linking there would send people to a dead end. When
+ * #228 lands, set the two routes here (they may differ); nothing else in this module has to change.
+ */
+export const ACCOUNT_ROUTES: { login: string | null; consent: string | null } = {
+  login: null,
+  consent: null,
+};
+
+export interface Recovery {
+  /** What the user can do now, written for what exists today. */
+  guidance: string;
+  /** Screen to open, or null while that screen does not exist yet. */
+  href: string | null;
+  linkLabel: string;
+}
+
+/** The next step for a 401 (sign in again) or a missing-consent 403 (confirm consent): two different roads. */
+export function recoveryFor(
+  kind: 'login' | 'consent',
+  routes: { login: string | null; consent: string | null } = ACCOUNT_ROUTES,
+): Recovery {
+  if (kind === 'login')
+    return {
+      href: routes.login,
+      linkLabel: 'Đăng nhập lại',
+      guidance: routes.login
+        ? 'Đăng nhập lại rồi quay về đây và bấm “Thử lại”.'
+        : 'Màn hình đăng nhập chưa có trong bản này. Khi phiên đăng nhập đã được khôi phục, bấm “Thử lại”.',
+    };
+  return {
+    href: routes.consent,
+    linkLabel: 'Xác nhận đồng ý',
+    guidance: routes.consent
+      ? 'Xác nhận đồng ý xử lý dữ liệu sức khỏe rồi quay về đây và bấm “Thử lại”.'
+      : 'Màn hình xác nhận đồng ý chưa có trong bản này. Khi bạn đã đồng ý, bấm “Thử lại”.',
+  };
+}
 
 /** The browser gave up waiting (`AbortSignal.timeout` in lib/api.ts): the server may still have answered. */
 export const isTimeout = (error: unknown) =>

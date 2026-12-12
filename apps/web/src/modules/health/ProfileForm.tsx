@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import type { HealthProfile } from '@health/contracts';
 import { getProfile, saveProfileSafely } from './health-api';
 import { clearUnsavedProfileDraft, recallDraft, rememberDraft } from './profile-draft';
+import { Recovery } from './Recovery';
 import {
-  ACCOUNTS_LINK,
   BMI_FALLBACK_NOTE,
   EMPTY_DRAFT,
   FIELD_ORDER,
@@ -114,8 +114,7 @@ export function ProfileForm() {
     return () => window.clearTimeout(timer);
   }, [saving]);
 
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
+  const save = async () => {
     if (saving) return;
     const found = profileErrors(draft);
     setErrors(found);
@@ -150,6 +149,11 @@ export function ProfileForm() {
     }
   };
 
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    void save();
+  };
+
   if (state.status === 'loading')
     return (
       <p className="hp-muted" role="status">
@@ -162,9 +166,7 @@ export function ProfileForm() {
       <div className="hp-problem" role="alert">
         <p>{state.problem.message}</p>
         {(state.problem.kind === 'login' || state.problem.kind === 'consent') && (
-          <a className="secondary-button" href={ACCOUNTS_LINK}>
-            Mở trang tài khoản
-          </a>
+          <Recovery kind={state.problem.kind} onRetry={() => setReload((value) => value + 1)} />
         )}
         {(state.problem.kind === 'error' || state.problem.kind === 'timeout') && (
           <button
@@ -198,7 +200,7 @@ export function ProfileForm() {
         >
           <p>{notice.text}</p>
           {(notice.kind === 'login' || notice.kind === 'consent') && (
-            <a href={ACCOUNTS_LINK}>Mở trang tài khoản</a>
+            <Recovery kind={notice.kind} onRetry={() => void save()} disabled={saving} />
           )}
         </div>
       )}
