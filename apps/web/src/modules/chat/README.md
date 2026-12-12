@@ -17,7 +17,7 @@ Calls M1 before any generative AI; retrieves approved evidence from M2. M5 suppl
 ### Safety Gate events (UC-07)
 
 For an accepted `POST /api/v1/chat/messages`, the first SSE data event has
-`type: "safety"`. Its `data` contains M1's `status`, `careLevel`, `matchedRuleIds`,
+`type: "safety"`. Its `data` contains `sessionId` plus M1's `status`, `careLevel`, `matchedRuleIds`,
 `missingFields`, `specialtyIds`, `sources`, and `facilities`. Keep this result
 visible if a later `error` event reports that answer generation failed. Do not
 infer or replace the care level from streamed answer text. `UNAVAILABLE` means
