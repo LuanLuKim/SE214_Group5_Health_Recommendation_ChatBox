@@ -149,6 +149,7 @@ public class ChatService {
     List<FacilitySummary> facilities = resolveFacilities(safetyDecision);
     try {
       ObjectNode data = json.valueToTree(safetyDecision);
+      data.put("sessionId", session.id().toString());
       data.set("facilities", json.valueToTree(facilities));
       ObjectNode event = json.createObjectNode().put("type", "safety");
       event.set("data", data);
