@@ -1,0 +1,873 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { ApiError } from '../../../apps/web/src/lib/api';
+import ChatPage from '../../../apps/web/src/modules/chat/Page';
+import { ChatTurnItem } from '../../../apps/web/src/modules/chat/ChatMessageCard';
+import {
+  consumeSseStream,
+  parseSseDataLine,
+  streamChatMessage,
+} from '../../../apps/web/src/modules/chat/chat-api';
+import {
+  applyErrorToAssistantTurn,
+  applySseEventToAssistantTurn,
+  createTurnPair,
+  describeChatError,
+  extractSessionIdFromEvent,
+  extractUserMessageIdFromEvent,
+  finalizeInterruptedStream,
+  formatDateDdMmYyyy,
+  formatSpecialtyLabel,
+  formatTime24h,
+} from '../../../apps/web/src/modules/chat/chat-state';
+
+test('parseSseDataLine parses valid SSE JSON events and ignores comments/empty lines', () => {
+  assert.equal(parseSseDataLine(''), null);
+  assert.equal(parseSseDataLine(': keepalive'), null);
+  assert.equal(parseSseDataLine('data: {"type":"token","data":"Xin chào"}')?.type, 'token');
+  assert.equal(parseSseDataLine('data: not-json'), null);
+});
+
+test('consumeSseStream emits all events across chunk boundaries', async () => {
+  const encoder = new TextEncoder();
+  const stream = new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(
+        encoder.encode(
+          'data: {"type":"safety","data":{"status":"EVALUATED","careLevel":"ROUTINE_CONSULT","matchedRuleIds":[],"missingFields":[],"specialtyIds":["general_internal"],"sources":[]}}\n\ndata: {"type":"tok',
+        ),
+      );
+      controller.enqueue(
+        encoder.encode(
+          'en","data":"Bạn nên ghi lại triệu chứng."}\n\ndata: {"type":"done","data":{"status":"COMPLETED"}}\n\n',
+        ),
+      );
+      controller.close();
+    },
+  });
+
+  const events: string[] = [];
+  await consumeSseStream(stream, (ev) => {
+    events.push(ev.type);
+  });
+  assert.deepEqual(events, ['safety', 'token', 'done']);
+});
+
+test('NFR-22 formatting uses dd/mm/yyyy and 24-hour HH:mm', () => {
+  assert.equal(formatDateDdMmYyyy('2026-03-05T14:30:00Z'), '05/03/2026');
+  assert.equal(formatDateDdMmYyyy('invalid-date'), null);
+  assert.equal(formatDateDdMmYyyy(undefined), null);
+  assert.equal(formatTime24h(new Date(2026, 2, 5, 9, 5)), '09:05');
+  assert.equal(formatTime24h(new Date(2026, 2, 5, 21, 40)), '21:40');
+});
+
+test('describeChatError distinguishes auth, 403 variants, transient server errors, and network failures', () => {
+  const unauth = describeChatError(
+    new ApiError(401, 'SESSION_INVALID', 'Phiên đăng nhập không hợp lệ', 'req-1'),
+  );
+  assert.equal(unauth.title, 'Cần đăng nhập');
+  assert.equal(unauth.message, 'Phiên đăng nhập không hợp lệ');
+  assert.equal(unauth.canRetry, false);
+  assert.equal(unauth.actionHref, '#login');
+  assert.equal(unauth.actionLabel, 'Đăng nhập');
+  assert.equal(unauth.requestId, 'req-1');
+
+  const unauthPlain = describeChatError(
+    new ApiError(401, undefined, 'Dịch vụ AI đang tạm thời gián đoạn.', 'req-1b'),
+  );
+  assert.equal(unauthPlain.title, 'Cần đăng nhập');
+  assert.equal(unauthPlain.message, 'Bạn cần đăng nhập để trò chuyện với trợ lý AI.');
+  assert.equal(unauthPlain.canRetry, false);
+  assert.equal(unauthPlain.actionHref, '#login');
+
+  const healthConsent = describeChatError(
+    new ApiError(
+      403,
+      'HEALTH_CONSENT_REQUIRED',
+      'Bạn cần đồng ý cho phép xử lý dữ liệu sức khỏe để sử dụng chức năng này.',
+      'req-2a',
+    ),
+  );
+  assert.equal(healthConsent.title, 'Cần đồng ý xử lý dữ liệu');
+  assert.equal(
+    healthConsent.message,
+    'Bạn cần đồng ý cho phép xử lý dữ liệu sức khỏe để sử dụng chức năng này.',
+  );
+  assert.equal(healthConsent.canRetry, false);
+  assert.equal(healthConsent.actionHref, '#accounts');
+  assert.equal(healthConsent.actionLabel, 'Quản lý tài khoản');
+
+  const consent = describeChatError(
+    new ApiError(403, 'CONSENT_REQUIRED', 'Chưa đồng ý xử lý dữ liệu', 'req-2b'),
+  );
+  assert.equal(consent.title, 'Cần đồng ý xử lý dữ liệu');
+  assert.equal(consent.canRetry, false);
+  assert.equal(consent.actionHref, '#accounts');
+  assert.equal(consent.actionLabel, 'Quản lý tài khoản');
+
+  const csrfInvalid = describeChatError(
+    new ApiError(403, 'CSRF_INVALID', 'Yêu cầu bảo mật không hợp lệ hoặc đã hết hạn.', 'req-csrf'),
+  );
+  assert.equal(csrfInvalid.title, 'Phiên bảo mật không hợp lệ');
+  assert.equal(csrfInvalid.message, 'Yêu cầu bảo mật không hợp lệ hoặc đã hết hạn.');
+  assert.equal(csrfInvalid.canRetry, true);
+  assert.equal(csrfInvalid.actionHref, undefined);
+  assert.equal(csrfInvalid.actionLabel, undefined);
+
+  const accessDenied = describeChatError(
+    new ApiError(403, 'ACCESS_DENIED', 'Bạn không có quyền thực hiện yêu cầu này.', 'req-rbac'),
+  );
+  assert.equal(accessDenied.title, 'Không có quyền truy cập');
+  assert.equal(accessDenied.message, 'Bạn không có quyền thực hiện yêu cầu này.');
+  assert.equal(accessDenied.canRetry, false);
+  assert.equal(accessDenied.actionHref, undefined);
+  assert.equal(accessDenied.actionLabel, undefined);
+
+  const corsForbidden = describeChatError(
+    new ApiError(403, undefined, 'Dịch vụ AI đang tạm thời gián đoạn.', 'req-cors'),
+  );
+  assert.equal(corsForbidden.title, 'Không có quyền truy cập');
+  assert.notEqual(corsForbidden.message, 'Dịch vụ AI đang tạm thời gián đoạn.');
+  assert.match(corsForbidden.message, /từ chối/i);
+  assert.equal(corsForbidden.canRetry, false);
+  assert.equal(corsForbidden.actionHref, undefined);
+  assert.equal(corsForbidden.requestId, 'req-cors');
+
+  const outage = describeChatError(
+    new ApiError(503, 'AI_SERVICE_UNAVAILABLE', 'AI tạm gián đoạn', 'req-3'),
+  );
+  assert.equal(outage.title, 'Dịch vụ AI đang tạm thời gián đoạn');
+  assert.equal(outage.canRetry, true);
+  assert.equal(outage.code, 'AI_SERVICE_UNAVAILABLE');
+  assert.equal(outage.requestId, 'req-3');
+
+  const network = describeChatError(new TypeError('Failed to fetch'));
+  assert.equal(network.title, 'Dịch vụ AI đang tạm thời gián đoạn');
+  assert.equal(network.canRetry, true);
+  assert.match(network.message, /kết nối/i);
+});
+
+test('streamChatMessage fetches CSRF token, sends X-XSRF-TOKEN, and streams SSE events', async () => {
+  const originalFetch = globalThis.fetch;
+  const calls: Array<{ url: string; init: RequestInit | undefined }> = [];
+  const encoder = new TextEncoder();
+
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = typeof input === 'string' ? input : input.toString();
+    calls.push({ url, init });
+    if (url.endsWith('/api/v1/csrf')) {
+      return new Response(JSON.stringify({ data: { token: 'csrf-chat-123' } }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    const stream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(encoder.encode('data: {"type":"token","data":"Xin chào"}\n\n'));
+        controller.enqueue(
+          encoder.encode('data: {"type":"done","data":{"status":"COMPLETED"}}\n\n'),
+        );
+        controller.close();
+      },
+    });
+    return new Response(stream, {
+      status: 200,
+      headers: { 'Content-Type': 'text/event-stream' },
+    });
+  }) as typeof fetch;
+
+  try {
+    const events: string[] = [];
+    await streamChatMessage({
+      message: 'Tôi bị sốt nhẹ',
+      onEvent: (ev) => events.push(ev.type),
+    });
+
+    assert.equal(calls.length, 2);
+    assert.ok(calls[0]?.url.endsWith('/api/v1/csrf'));
+    assert.ok(calls[1]?.url.endsWith('/api/v1/chat/messages'));
+    const postInit = calls[1]?.init;
+    assert.equal(postInit?.method, 'POST');
+    assert.equal(postInit?.credentials, 'include');
+    const headers = postInit?.headers as Record<string, string>;
+    assert.equal(headers['X-XSRF-TOKEN'], 'csrf-chat-123');
+    assert.equal(headers['Accept'], 'text/event-stream');
+    assert.deepEqual(events, ['token', 'done']);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('streamChatMessage throws ApiError with envelope metadata on HTTP 503 failure', async () => {
+  const originalFetch = globalThis.fetch;
+
+  globalThis.fetch = (async (input: RequestInfo | URL) => {
+    const url = typeof input === 'string' ? input : input.toString();
+    if (url.endsWith('/api/v1/csrf')) {
+      return new Response(JSON.stringify({ data: { token: 'csrf-chat-503' } }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    return new Response(
+      JSON.stringify({
+        error: {
+          code: 'AI_SERVICE_UNAVAILABLE',
+          message: 'Dịch vụ AI tạm quá tải.',
+          requestId: 'req-503-xyz',
+        },
+      }),
+      {
+        status: 503,
+        headers: { 'Content-Type': 'application/json' },
+      },
+    );
+  }) as typeof fetch;
+
+  try {
+    await assert.rejects(
+      () =>
+        streamChatMessage({
+          message: 'Test outage',
+          onEvent: () => {},
+        }),
+      (err: unknown) => {
+        assert.ok(err instanceof ApiError);
+        assert.equal(err.status, 503);
+        assert.equal(err.code, 'AI_SERVICE_UNAVAILABLE');
+        assert.equal(err.message, 'Dịch vụ AI tạm quá tải.');
+        assert.equal(err.requestId, 'req-503-xyz');
+        return true;
+      },
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('applySseEventToAssistantTurn transitions through UC-06 normal completion flow', () => {
+  const { assistantTurn } = createTurnPair(
+    'Tôi cần chuẩn bị thông tin gì trước khi đi khám?',
+    '09:41',
+  );
+  assert.equal(assistantTurn.kind, 'sending');
+
+  let turn = applySseEventToAssistantTurn(assistantTurn, {
+    type: 'safety',
+    data: {
+      status: 'EVALUATED',
+      careLevel: 'ROUTINE_CONSULT',
+      matchedRuleIds: ['R-1'],
+      missingFields: [],
+      specialtyIds: ['general_internal'],
+      sources: [],
+    },
+  });
+  assert.equal(turn.kind, 'streaming_pending');
+
+  turn = applySseEventToAssistantTurn(turn, {
+    type: 'token',
+    data: 'Bạn có thể ghi lại thời điểm bắt đầu.',
+  });
+  assert.equal(turn.kind, 'streaming_checked');
+
+  turn = applySseEventToAssistantTurn(turn, {
+    type: 'sources',
+    data: [
+      {
+        id: 'src-1',
+        name: 'Chuẩn bị thông tin khi đi khám',
+        url: 'https://example.org/guide',
+        verifiedAt: '2026-11-28T00:00:00Z',
+      },
+    ],
+  });
+  turn = applySseEventToAssistantTurn(turn, {
+    type: 'done',
+    data: { status: 'COMPLETED', specialties: ['general_internal'] },
+  });
+
+  assert.equal(turn.kind, 'completed');
+  assert.equal(turn.sources.length, 1);
+  assert.equal(formatSpecialtyLabel(turn.specialties[0] ?? ''), 'Nội tổng quát');
+});
+
+test('applySseEventToAssistantTurn handles emergency, clarify, blocked, no_source, and error states', () => {
+  const base = createTurnPair('Test', '09:41').assistantTurn;
+
+  // Emergency
+  const emergency = applySseEventToAssistantTurn(base, {
+    type: 'safety',
+    data: {
+      status: 'EVALUATED',
+      careLevel: 'EMERGENCY_NOW',
+      matchedRuleIds: ['R-EMG'],
+      missingFields: [],
+      specialtyIds: ['emergency'],
+      sources: [],
+    },
+  });
+  assert.equal(emergency.kind, 'emergency');
+
+  // Clarify
+  let clarify = applySseEventToAssistantTurn(base, {
+    type: 'safety',
+    data: {
+      status: 'EVALUATED',
+      careLevel: 'INSUFFICIENT_INFO',
+      matchedRuleIds: [],
+      missingFields: ['onset'],
+      specialtyIds: [],
+      sources: [],
+    },
+  });
+  clarify = applySseEventToAssistantTurn(clarify, {
+    type: 'token',
+    data: 'Bạn nhận thấy triệu chứng gì?',
+  });
+  clarify = applySseEventToAssistantTurn(clarify, {
+    type: 'done',
+    data: { status: 'CLARIFICATION_NEEDED' },
+  });
+  assert.equal(clarify.kind, 'clarify');
+
+  // Blocked
+  const blocked = applySseEventToAssistantTurn(
+    applySseEventToAssistantTurn(base, { type: 'token', data: 'Refusal' }),
+    { type: 'done', data: { status: 'OUT_OF_SCOPE' } },
+  );
+  assert.equal(blocked.kind, 'blocked');
+
+  // No source
+  const noSource = applySseEventToAssistantTurn(
+    applySseEventToAssistantTurn(base, {
+      type: 'token',
+      data: 'Hiện tại hệ thống chưa tìm thấy tài liệu phù hợp.',
+    }),
+    { type: 'done', data: { status: 'COMPLETED' } },
+  );
+  assert.equal(noSource.kind, 'no_source');
+
+  // Error retains safety gate
+  const withSafety = applySseEventToAssistantTurn(base, {
+    type: 'safety',
+    data: {
+      status: 'EVALUATED',
+      careLevel: 'SEEK_CARE_SOON',
+      matchedRuleIds: ['R-2'],
+      missingFields: [],
+      specialtyIds: [],
+      sources: [],
+    },
+  });
+  const errored = applySseEventToAssistantTurn(withSafety, {
+    type: 'error',
+    data: { code: 'LLM_SERVICE_UNAVAILABLE', message: 'Tạm gián đoạn', canRetry: true },
+  });
+  assert.equal(errored.kind, 'error');
+  assert.equal(errored.errorCode, 'LLM_SERVICE_UNAVAILABLE');
+  assert.equal(errored.safety?.careLevel, 'SEEK_CARE_SOON');
+  assert.equal(errored.canRetry, true);
+});
+
+test('ChatPage renders initial welcome state and composer in Vietnamese', () => {
+  const html = renderToStaticMarkup(createElement(ChatPage));
+  assert.ok(html.includes('heading-chat'));
+  assert.ok(html.includes('Bạn muốn hỏi gì về sức khỏe?'));
+  assert.ok(html.includes('Nhập câu hỏi của bạn...'));
+  assert.ok(html.includes('Chỉ chia sẻ thông tin cần thiết cho câu hỏi.'));
+});
+
+test('ChatTurnItem renders emergency, retry, and error envelope details accurately', () => {
+  const emergencyHtml = renderToStaticMarkup(
+    createElement(ChatTurnItem, {
+      turn: {
+        ...createTurnPair('Test', '09:41').assistantTurn,
+        kind: 'emergency',
+      },
+    }),
+  );
+  assert.ok(emergencyHtml.includes('Cấp cứu ngay'));
+  assert.ok(emergencyHtml.includes('Gọi 115 hoặc đến cơ sở y tế gần nhất ngay.'));
+  assert.ok(emergencyHtml.includes('Lượt tư vấn đã kết thúc.'));
+
+  const errorHtml = renderToStaticMarkup(
+    createElement(ChatTurnItem, {
+      turn: {
+        ...createTurnPair('Test', '09:41').assistantTurn,
+        kind: 'error',
+        errorCode: 'AI_SERVICE_UNAVAILABLE',
+        errorRequestId: 'req-999',
+        safety: {
+          status: 'EVALUATED',
+          careLevel: 'SEEK_CARE_SOON',
+          matchedRuleIds: [],
+          missingFields: [],
+          specialtyIds: [],
+          sources: [],
+        },
+      },
+      onRetry: () => {},
+    }),
+  );
+  assert.ok(errorHtml.includes('Hướng dẫn từ Safety Gate'));
+  assert.ok(errorHtml.includes('Dịch vụ AI đang tạm thời gián đoạn'));
+  assert.ok(errorHtml.includes('AI_SERVICE_UNAVAILABLE'));
+  assert.ok(errorHtml.includes('req-999'));
+  assert.ok(errorHtml.includes('Thử lại'));
+
+  const authErrorHtml = renderToStaticMarkup(
+    createElement(ChatTurnItem, {
+      turn: {
+        ...createTurnPair('Test', '09:41').assistantTurn,
+        kind: 'error',
+        errorTitle: 'Cần đăng nhập',
+        errorMessage: 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn.',
+        errorCode: 'SESSION_INVALID',
+        errorActionHref: '#login',
+        errorActionLabel: 'Đăng nhập',
+        canRetry: false,
+      },
+    }),
+  );
+  assert.ok(authErrorHtml.includes('Cần đăng nhập'));
+  assert.ok(!authErrorHtml.includes('Dịch vụ AI đang tạm thời gián đoạn'));
+  assert.ok(authErrorHtml.includes('href="#login"'));
+  assert.ok(authErrorHtml.includes('Đăng nhập'));
+  assert.ok(!authErrorHtml.includes('Thử lại'));
+
+  const healthConsentTurn = applyErrorToAssistantTurn(
+    createTurnPair('Test', '09:41').assistantTurn,
+    describeChatError(
+      new ApiError(
+        403,
+        'HEALTH_CONSENT_REQUIRED',
+        'Bạn cần đồng ý cho phép xử lý dữ liệu sức khỏe để sử dụng chức năng này.',
+        'req-consent',
+      ),
+    ),
+  );
+  const healthConsentHtml = renderToStaticMarkup(
+    createElement(ChatTurnItem, { turn: healthConsentTurn }),
+  );
+  assert.ok(healthConsentHtml.includes('Cần đồng ý xử lý dữ liệu'));
+  assert.ok(
+    healthConsentHtml.includes(
+      'Bạn cần đồng ý cho phép xử lý dữ liệu sức khỏe để sử dụng chức năng này.',
+    ),
+  );
+  assert.ok(healthConsentHtml.includes('HEALTH_CONSENT_REQUIRED'));
+  assert.ok(healthConsentHtml.includes('href="#accounts"'));
+  assert.ok(healthConsentHtml.includes('Quản lý tài khoản'));
+  assert.ok(!healthConsentHtml.includes('Thử lại'));
+
+  const csrfTurn = applyErrorToAssistantTurn(
+    createTurnPair('Test', '09:41').assistantTurn,
+    describeChatError(
+      new ApiError(
+        403,
+        'CSRF_INVALID',
+        'Yêu cầu bảo mật không hợp lệ hoặc đã hết hạn.',
+        'req-csrf',
+      ),
+    ),
+  );
+  const csrfHtml = renderToStaticMarkup(
+    createElement(ChatTurnItem, { turn: csrfTurn, onRetry: () => {} }),
+  );
+  assert.ok(csrfHtml.includes('Phiên bảo mật không hợp lệ'));
+  assert.ok(csrfHtml.includes('Yêu cầu bảo mật không hợp lệ hoặc đã hết hạn.'));
+  assert.ok(csrfHtml.includes('Tin nhắn của bạn vẫn hiển thị. Chọn Thử lại để tiếp tục.'));
+  assert.ok(csrfHtml.includes('CSRF_INVALID'));
+  assert.ok(csrfHtml.includes('Thử lại'));
+
+  const corsTurn = applyErrorToAssistantTurn(
+    createTurnPair('Test', '09:41').assistantTurn,
+    describeChatError(
+      new ApiError(403, undefined, 'Dịch vụ AI đang tạm thời gián đoạn.', 'req-cors'),
+    ),
+  );
+  const corsHtml = renderToStaticMarkup(
+    createElement(ChatTurnItem, { turn: corsTurn, onRetry: () => {} }),
+  );
+  assert.ok(corsHtml.includes('Không có quyền truy cập'));
+  assert.ok(corsHtml.includes('<p class="chat-body-text">Yêu cầu bị từ chối bởi máy chủ.'));
+  assert.ok(corsHtml.includes('Mã yêu cầu: req-cors'));
+  assert.ok(!corsHtml.includes('Cần đồng ý xử lý dữ liệu'));
+  assert.ok(!corsHtml.includes('Quản lý tài khoản'));
+  assert.ok(!corsHtml.includes('Mã lỗi:'));
+  assert.ok(!corsHtml.includes('Thử lại'));
+});
+
+test('SSE edge cases: SAFE_FALLBACK_VIOLATION, EMERGENCY_NOW preservation, interrupted streams, and null-safe arrays', () => {
+  const base = createTurnPair('Test edge cases', '19:57').assistantTurn;
+
+  // 1. Exact Output Checker SAFE_FALLBACK_VIOLATION string with done.status === 'COMPLETED'
+  const blockedViolation = applySseEventToAssistantTurn(
+    applySseEventToAssistantTurn(base, {
+      type: 'token',
+      data: 'Nội dung trả lời đã bị chặn vì phát hiện thông tin không được phép (chẩn đoán bệnh, hướng dẫn dùng thuốc hoặc điều trị y khoa).',
+    }),
+    { type: 'done', data: { status: 'COMPLETED' } },
+  );
+  assert.equal(blockedViolation.kind, 'blocked');
+
+  // 2. EMERGENCY_NOW must stay 'emergency' even if downstream AI emits error + FAILED
+  let emg = applySseEventToAssistantTurn(base, {
+    type: 'safety',
+    data: {
+      status: 'EVALUATED',
+      careLevel: 'EMERGENCY_NOW',
+      matchedRuleIds: ['R-EMG'],
+      missingFields: [],
+      specialtyIds: ['emergency'],
+      sources: [],
+    },
+  });
+  emg = applySseEventToAssistantTurn(emg, {
+    type: 'error',
+    data: { code: 'AI_SERVICE_UNAVAILABLE', message: 'AI chưa cấu hình', canRetry: true },
+  });
+  emg = applySseEventToAssistantTurn(emg, {
+    type: 'done',
+    data: { status: 'FAILED' },
+  });
+  emg = applyErrorToAssistantTurn(emg, describeChatError(new Error('network')));
+  emg = finalizeInterruptedStream(emg);
+  assert.equal(emg.kind, 'emergency');
+
+  // 3. Stream closing silently while pending/streaming transitions to retryable error with Safety Gate preserved
+  const pendingSafety = applySseEventToAssistantTurn(base, {
+    type: 'safety',
+    data: {
+      status: 'EVALUATED',
+      careLevel: 'SEEK_CARE_SOON',
+      matchedRuleIds: [],
+      missingFields: [],
+      specialtyIds: [],
+      sources: [],
+    },
+  });
+  const interrupted = finalizeInterruptedStream(pendingSafety);
+  assert.equal(interrupted.kind, 'error');
+  assert.equal(interrupted.errorCode, 'STREAM_INTERRUPTED');
+  assert.equal(interrupted.canRetry, true);
+  assert.equal(interrupted.safety?.careLevel, 'SEEK_CARE_SOON');
+
+  const alreadyCompleted = applySseEventToAssistantTurn(pendingSafety, {
+    type: 'done',
+    data: { status: 'COMPLETED' },
+  });
+  assert.equal(finalizeInterruptedStream(alreadyCompleted).kind, 'completed');
+
+  // 4. Null/undefined arrays in safety event do not crash
+  const malformedSafety = applySseEventToAssistantTurn(base, {
+    type: 'safety',
+    data: {
+      status: 'UNAVAILABLE',
+      careLevel: null,
+      matchedRuleIds: [],
+      missingFields: undefined as unknown as string[],
+      specialtyIds: null as unknown as string[],
+      sources: undefined as unknown as [],
+    },
+  });
+  assert.equal(malformedSafety.kind, 'streaming_pending');
+  assert.deepEqual(malformedSafety.specialties, []);
+});
+
+test('multi-turn session persists sessionId across clarification request and follow-up answer', async () => {
+  const originalFetch = globalThis.fetch;
+  const postedBodies: Array<{ sessionId: string | null; message: string }> = [];
+  const encoder = new TextEncoder();
+  let chatCallCount = 0;
+
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = typeof input === 'string' ? input : input.toString();
+    if (url.endsWith('/api/v1/csrf')) {
+      return new Response(JSON.stringify({ data: { token: 'csrf-multi-turn' } }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    chatCallCount += 1;
+    if (typeof init?.body === 'string') {
+      postedBodies.push(JSON.parse(init.body) as { sessionId: string | null; message: string });
+    }
+    const callNum = chatCallCount;
+    const stream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        if (callNum === 1) {
+          controller.enqueue(
+            encoder.encode(
+              'data: {"type":"safety","data":{"sessionId":"sess-1111","status":"EVALUATED","careLevel":"INSUFFICIENT_INFO","matchedRuleIds":[],"missingFields":["onset"],"specialtyIds":[],"sources":[]}}\n\n',
+            ),
+          );
+          controller.enqueue(
+            encoder.encode('data: {"type":"token","data":"Bạn bị từ khi nào?"}\n\n'),
+          );
+          controller.enqueue(
+            encoder.encode(
+              'data: {"type":"done","data":{"status":"CLARIFICATION_NEEDED","missingFields":["onset"]}}\n\n',
+            ),
+          );
+        } else {
+          controller.enqueue(
+            encoder.encode(
+              'data: {"type":"safety","data":{"sessionId":"sess-1111","status":"EVALUATED","careLevel":"ROUTINE_CONSULT","matchedRuleIds":[],"missingFields":[],"specialtyIds":["general_internal"],"sources":[]}}\n\n',
+            ),
+          );
+          controller.enqueue(
+            encoder.encode(
+              'data: {"type":"token","data":"Bạn nên đi khám Nội tổng quát để được kiểm tra."}\n\n',
+            ),
+          );
+          controller.enqueue(
+            encoder.encode(
+              'data: {"type":"done","data":{"status":"COMPLETED","specialties":["general_internal"]}}\n\n',
+            ),
+          );
+        }
+        controller.close();
+      },
+    });
+    return new Response(stream, {
+      status: 200,
+      headers: { 'Content-Type': 'text/event-stream' },
+    });
+  }) as typeof fetch;
+
+  try {
+    let activeSessionId: string | null = null;
+    let turn1 = createTurnPair('Tôi thấy không khỏe mấy hôm nay.', '22:00').assistantTurn;
+    await streamChatMessage({
+      message: 'Tôi thấy không khỏe mấy hôm nay.',
+      sessionId: activeSessionId,
+      onEvent: (event) => {
+        const extracted = extractSessionIdFromEvent(event);
+        if (extracted) activeSessionId = extracted;
+        turn1 = applySseEventToAssistantTurn(turn1, event);
+      },
+    });
+
+    assert.equal(activeSessionId, 'sess-1111');
+    assert.equal(turn1.kind, 'clarify');
+
+    let turn2 = createTurnPair('Tôi bị sốt nhẹ từ sáng nay.', '22:01').assistantTurn;
+    await streamChatMessage({
+      message: 'Tôi bị sốt nhẹ từ sáng nay.',
+      sessionId: activeSessionId,
+      onEvent: (event) => {
+        const extracted = extractSessionIdFromEvent(event);
+        if (extracted) activeSessionId = extracted;
+        turn2 = applySseEventToAssistantTurn(turn2, event);
+      },
+    });
+
+    assert.equal(turn2.kind, 'completed');
+    assert.equal(postedBodies.length, 2);
+    assert.deepEqual(postedBodies[0], {
+      sessionId: null,
+      message: 'Tôi thấy không khỏe mấy hôm nay.',
+    });
+    assert.deepEqual(postedBodies[1], {
+      sessionId: 'sess-1111',
+      message: 'Tôi bị sốt nhẹ từ sáng nay.',
+    });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('retry after post-safety error sends retryMessageId while pre-safety retry and proactive identical turns omit it', async () => {
+  assert.equal(extractUserMessageIdFromEvent({ type: 'token', data: 'abc' }), null);
+  assert.equal(
+    extractUserMessageIdFromEvent({
+      type: 'safety',
+      data: {
+        status: 'EVALUATED',
+        careLevel: 'ROUTINE_CONSULT',
+        matchedRuleIds: [],
+        missingFields: [],
+        specialtyIds: [],
+        sources: [],
+        userMessageId: '  msg-trimmed  ',
+      },
+    }),
+    'msg-trimmed',
+  );
+
+  const originalFetch = globalThis.fetch;
+  const postedBodies: Array<{
+    sessionId: string | null;
+    message: string;
+    retryMessageId?: string;
+  }> = [];
+  const encoder = new TextEncoder();
+  let chatCallCount = 0;
+
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = typeof input === 'string' ? input : input.toString();
+    if (url.endsWith('/api/v1/csrf')) {
+      return new Response(JSON.stringify({ data: { token: 'csrf-retry-flow' } }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    chatCallCount += 1;
+    if (typeof init?.body === 'string') {
+      postedBodies.push(
+        JSON.parse(init.body) as {
+          sessionId: string | null;
+          message: string;
+          retryMessageId?: string;
+        },
+      );
+    }
+    const callNum = chatCallCount;
+    if (callNum === 4) {
+      return new Response(
+        JSON.stringify({
+          error: {
+            code: 'AI_SERVICE_UNAVAILABLE',
+            message: 'Dịch vụ AI tạm thời không phản hồi.',
+            requestId: 'req-pre-safety',
+          },
+        }),
+        { status: 503, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
+
+    const stream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        if (callNum === 1) {
+          controller.enqueue(
+            encoder.encode(
+              'data: {"type":"safety","data":{"sessionId":"sess-retry-1","userMessageId":"msg-u1","status":"EVALUATED","careLevel":"ROUTINE_CONSULT","matchedRuleIds":[],"missingFields":[],"specialtyIds":["general_internal"],"sources":[]}}\n\n',
+            ),
+          );
+          controller.enqueue(
+            encoder.encode(
+              'data: {"type":"error","data":{"code":"AI_SERVICE_ERROR","message":"Lỗi AI tạm thời","canRetry":true}}\n\n',
+            ),
+          );
+          controller.enqueue(
+            encoder.encode('data: {"type":"done","data":{"status":"FAILED"}}\n\n'),
+          );
+        } else {
+          const userMsgId = callNum === 2 ? 'msg-u1' : callNum === 3 ? 'msg-u2' : 'msg-u3';
+          controller.enqueue(
+            encoder.encode(
+              `data: {"type":"safety","data":{"sessionId":"sess-retry-1","userMessageId":"${userMsgId}","status":"EVALUATED","careLevel":"ROUTINE_CONSULT","matchedRuleIds":[],"missingFields":[],"specialtyIds":["general_internal"],"sources":[]}}\n\n`,
+            ),
+          );
+          controller.enqueue(
+            encoder.encode('data: {"type":"token","data":"Bạn nên theo dõi thêm."}\n\n'),
+          );
+          controller.enqueue(
+            encoder.encode('data: {"type":"done","data":{"status":"COMPLETED"}}\n\n'),
+          );
+        }
+        controller.close();
+      },
+    });
+    return new Response(stream, {
+      status: 200,
+      headers: { 'Content-Type': 'text/event-stream' },
+    });
+  }) as typeof fetch;
+
+  try {
+    let activeSessionId: string | null = null;
+    let turn1 = createTurnPair('Tôi bị sốt nhẹ', '19:15').assistantTurn;
+    await streamChatMessage({
+      message: 'Tôi bị sốt nhẹ',
+      sessionId: activeSessionId,
+      onEvent: (event) => {
+        const extracted = extractSessionIdFromEvent(event);
+        if (extracted) activeSessionId = extracted;
+        turn1 = applySseEventToAssistantTurn(turn1, event);
+      },
+    });
+
+    assert.equal(activeSessionId, 'sess-retry-1');
+    assert.equal(turn1.kind, 'error');
+    assert.equal(turn1.userMessageId, 'msg-u1');
+
+    // Retry post-safety failure: sends retryMessageId
+    turn1 = { ...turn1, kind: 'sending', text: '' };
+    await streamChatMessage({
+      message: 'Tôi bị sốt nhẹ',
+      sessionId: activeSessionId,
+      retryMessageId: turn1.userMessageId,
+      onEvent: (event) => {
+        turn1 = applySseEventToAssistantTurn(turn1, event);
+      },
+    });
+    assert.equal(turn1.kind, 'completed');
+
+    // Proactive identical turn: omits retryMessageId
+    let turn2 = createTurnPair('Tôi bị sốt nhẹ', '19:16').assistantTurn;
+    await streamChatMessage({
+      message: 'Tôi bị sốt nhẹ',
+      sessionId: activeSessionId,
+      onEvent: (event) => {
+        turn2 = applySseEventToAssistantTurn(turn2, event);
+      },
+    });
+    assert.equal(turn2.kind, 'completed');
+
+    // Pre-safety HTTP 503 failure keeps userMessageId undefined; retry omits retryMessageId
+    let turn3 = createTurnPair('Tôi bị ho khan', '19:17').assistantTurn;
+    try {
+      await streamChatMessage({
+        message: 'Tôi bị ho khan',
+        sessionId: activeSessionId,
+        onEvent: (event) => {
+          turn3 = applySseEventToAssistantTurn(turn3, event);
+        },
+      });
+      assert.fail('Expected HTTP 503 ApiError');
+    } catch (err) {
+      turn3 = applyErrorToAssistantTurn(turn3, describeChatError(err));
+    }
+    assert.equal(turn3.kind, 'error');
+    assert.equal(turn3.userMessageId, undefined);
+
+    turn3 = { ...turn3, kind: 'sending', text: '' };
+    await streamChatMessage({
+      message: 'Tôi bị ho khan',
+      sessionId: activeSessionId,
+      retryMessageId: turn3.userMessageId,
+      onEvent: (event) => {
+        turn3 = applySseEventToAssistantTurn(turn3, event);
+      },
+    });
+    assert.equal(turn3.kind, 'completed');
+
+    assert.deepEqual(postedBodies[0], {
+      sessionId: null,
+      message: 'Tôi bị sốt nhẹ',
+    });
+    assert.equal('retryMessageId' in postedBodies[0]!, false);
+    assert.deepEqual(postedBodies[1], {
+      sessionId: 'sess-retry-1',
+      message: 'Tôi bị sốt nhẹ',
+      retryMessageId: 'msg-u1',
+    });
+    assert.deepEqual(postedBodies[2], {
+      sessionId: 'sess-retry-1',
+      message: 'Tôi bị sốt nhẹ',
+    });
+    assert.equal('retryMessageId' in postedBodies[2]!, false);
+    assert.deepEqual(postedBodies[4], {
+      sessionId: 'sess-retry-1',
+      message: 'Tôi bị ho khan',
+    });
+    assert.equal('retryMessageId' in postedBodies[4]!, false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
