@@ -60,6 +60,9 @@ export function CustomerHeader({ active }: { active: CustomerSection }) {
             <a href="#health" aria-current={active === 'health' ? 'page' : undefined} onClick={closeMenu}>
               Sức khỏe
             </a>
+            <a href="#chat" aria-current={active === 'chat' ? 'page' : undefined} onClick={closeMenu}>
+              Trò chuyện
+            </a>
             <a
               href="#lifestyle"
               aria-current={active === 'lifestyle' ? 'page' : undefined}

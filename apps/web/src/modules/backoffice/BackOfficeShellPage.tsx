@@ -1,6 +1,8 @@
 import { useState, type MouseEvent } from 'react';
 import type { AccountSession } from '../../lib/api';
 import type { View } from '../../routes';
+import { SystemStatistics } from '../health/SystemStatistics';
+import { RulesWorkspace } from '../safety/RulesWorkspace';
 import './backoffice.css';
 
 type BackOfficeRole = 'ADMIN' | 'CONTENT_EXPERT';
@@ -191,13 +193,19 @@ export default function BackOfficeShellPage({
               {actionError}
             </p>
           )}
-          <section className="backoffice-placeholder">
-            <h2>{titles[view]}</h2>
-            <p>
-              Chức năng này chưa được triển khai. Nội dung sẽ xuất hiện tại đây khi nghiệp vụ tương
-              ứng sẵn sàng.
-            </p>
-          </section>
+          {view === 'admin-statistics' ? (
+            <SystemStatistics />
+          ) : view === 'expert-rules' ? (
+            <RulesWorkspace />
+          ) : (
+            <section className="backoffice-placeholder">
+              <h2>{titles[view]}</h2>
+              <p>
+                Chức năng này chưa được triển khai. Nội dung sẽ xuất hiện tại đây khi nghiệp vụ
+                tương ứng sẵn sàng.
+              </p>
+            </section>
+          )}
         </main>
       </div>
     </div>
