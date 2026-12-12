@@ -1,0 +1,77 @@
+import type {
+  CareLevel,
+  FacilitySummary,
+  SafetyDecision,
+  SourceReference,
+} from '@health/contracts';
+
+export interface ChatSafetyPayload extends SafetyDecision {
+  sessionId?: string | undefined;
+  facilities?: FacilitySummary[];
+}
+
+export interface ChatErrorPayload {
+  code?: string;
+  message?: string;
+  canRetry?: boolean;
+}
+
+export interface ChatDonePayload {
+  status?:
+    | 'COMPLETED'
+    | 'EMERGENCY_HANDLED'
+    | 'CLARIFICATION_NEEDED'
+    | 'OUT_OF_SCOPE'
+    | 'FALLBACK_SAFETY_RETAINED'
+    | 'FAILED'
+    | string;
+  careLevel?: CareLevel | null;
+  specialties?: string[];
+  missingFields?: string[];
+}
+
+export type ChatSseEvent =
+  | { type: 'safety'; data: ChatSafetyPayload }
+  | { type: 'token'; data: string }
+  | { type: 'sources'; data: SourceReference[] }
+  | { type: 'error'; data: ChatErrorPayload }
+  | { type: 'done'; data: ChatDonePayload };
+
+export type AssistantTurnKind =
+  | 'sending'
+  | 'streaming_pending'
+  | 'streaming_checked'
+  | 'completed'
+  | 'clarify'
+  | 'no_source'
+  | 'blocked'
+  | 'error'
+  | 'emergency';
+
+export interface ChatUserTurn {
+  id: string;
+  role: 'user';
+  text: string;
+  timestamp: string;
+}
+
+export interface ChatAssistantTurn {
+  id: string;
+  role: 'assistant';
+  kind: AssistantTurnKind;
+  timestamp: string;
+  text: string;
+  safety?: ChatSafetyPayload;
+  sources: SourceReference[];
+  specialties: string[];
+  missingFields: string[];
+  errorTitle?: string | undefined;
+  errorMessage?: string | undefined;
+  errorCode?: string | undefined;
+  errorRequestId?: string | undefined;
+  errorActionHref?: string | undefined;
+  errorActionLabel?: string | undefined;
+  canRetry?: boolean | undefined;
+}
+
+export type ChatTurn = ChatUserTurn | ChatAssistantTurn;
