@@ -1,0 +1,133 @@
+.customer-page {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  background: #fafcfb;
+  color: #213c38;
+  font-family: 'Inter Variable', Inter, 'Segoe UI', Arial, sans-serif;
+}
+
+.customer-page > main {
+  flex: 1;
+}
+
+.customer-shell-main {
+  min-height: 1px;
+  outline: none;
+}
+
+.customer-footer {
+  position: relative;
+  display: grid;
+  height: 170px;
+  flex: 0 0 170px;
+  grid-template-columns: 402px 1fr;
+  grid-template-rows: 53px 1fr;
+  align-items: start;
+  padding: 31px 48px 0;
+  background: #226657;
+  color: #d8e9e1;
+}
+
+.customer-footer-brand-block {
+  display: contents;
+}
+
+.customer-footer-brand {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: white;
+}
+
+.customer-footer-mark {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 8px;
+}
+
+.customer-footer-mark img {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+.customer-footer-brand > span:last-child {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.customer-footer nav {
+  display: none;
+}
+
+.customer-footer > p {
+  margin: 0;
+  color: #d8e9e1;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.customer-footer > p:first-of-type {
+  grid-column: 2;
+  grid-row: 1;
+  padding-top: 6px;
+}
+
+.customer-footer > p:last-of-type {
+  grid-column: 2;
+  grid-row: 2;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.customer-footer-brand-block > p {
+  grid-column: 1;
+  grid-row: 2;
+  margin: 0;
+  color: #d8e9e1;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+@media (max-width: 900px) {
+  .customer-footer {
+    height: 213px;
+    flex-basis: 213px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 48px 28px 62px 1fr;
+    padding: 24px 20px 0;
+  }
+
+  .customer-footer-brand {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .customer-footer-brand-block > p {
+    grid-column: 1;
+    grid-row: 2;
+    padding-top: 4px;
+  }
+
+  .customer-footer > p:first-of-type {
+    grid-column: 1;
+    grid-row: 3;
+    width: 100%;
+    padding-top: 5px;
+    font-size: 11px;
+  }
+
+  .customer-footer > p:last-of-type {
+    grid-column: 1;
+    grid-row: 4;
+    padding-top: 10px;
+    font-size: 10px;
+  }
+}

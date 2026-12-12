@@ -605,6 +605,32 @@ class ChatServiceTest {
   }
 
   @Test
+  void submitFeedbackRejectsAReasonOrNoteOverTheLimit() {
+    UUID userId = UUID.randomUUID();
+    ChatSession session = repository.createSession(userId);
+    ChatMessage assistantMsg = repository.addMessage(session.id(), "assistant", "Câu trả lời.");
+
+    assertThatThrownBy(() -> chatService.submitFeedback(
+            assistantMsg.id(), userId, new ChatFeedbackRequest("a".repeat(201), "", false)))
+        .isInstanceOf(ApiException.class)
+        .hasMessageContaining("Lý do");
+    assertThatThrownBy(() -> chatService.submitFeedback(
+            assistantMsg.id(), userId, new ChatFeedbackRequest("OTHER", "a".repeat(3001), false)))
+        .isInstanceOf(ApiException.class)
+        .hasMessageContaining("Ghi chú");
+  }
+
+  @Test
+  void redactingALongTextWithoutAContactStaysFast() {
+    String longText = "a".repeat(200_000);
+
+    String redacted = org.junit.jupiter.api.Assertions.assertTimeoutPreemptively(
+        java.time.Duration.ofSeconds(5), () -> PiiRedactor.redact(longText));
+
+    assertThat(redacted).isEqualTo(longText);
+  }
+
+  @Test
   void submitFeedbackSanitizesEmailAndPhoneNumber() {
     UUID userId = UUID.randomUUID();
     ChatSession session = repository.createSession(userId);

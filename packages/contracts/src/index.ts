@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+export * from './knowledge-review.js';
+
 export const careLevelSchema = z.enum([
   'EMERGENCY_NOW',
   'SEEK_CARE_SOON',
@@ -121,6 +123,7 @@ export interface ArticleSummary {
   topic: string;
   source: SourceReference;
   updatedAt: string;
+  isSynthetic: boolean;
 }
 
 // UC-15 authoring (backend: knowledge.authoring). Server-managed fields are read-only.
@@ -215,12 +218,14 @@ export const ruleDraftInputSchema = z.strictObject({
     .url()
     .max(2000)
     .refine((value) => {
-      const url = new URL(value);
-      return (
-        (url.protocol === 'https:' || url.protocol === 'http:') &&
-        !url.username &&
-        !url.password
-      );
+      try {
+        const url = new URL(value);
+        return (
+          (url.protocol === 'https:' || url.protocol === 'http:') && !url.username && !url.password
+        );
+      } catch {
+        return false;
+      }
     }),
 });
 export type RuleDraftInput = z.infer<typeof ruleDraftInputSchema>;

@@ -12,7 +12,8 @@ import java.util.UUID;
  * phone numbers in the note, question and answer are masked before they leave this module.
  *
  * <p>Marking feedback {@code RESOLVED} and recording the action in {@code knowledge.review_events}
- * ({@code subject_type = 'FEEDBACK'}) belong to the review queue (M2), not to this interface. Registered only
+ * ({@code subject_type = 'FEEDBACK'}) belong to the review queue (M2), using the separate
+ * {@link AnonymousFeedbackResolution} write bridge, not this read-only interface. Registered only
  * with {@code DATA_MODE=postgres}.
  */
 public interface AnonymousFeedbackQuery {

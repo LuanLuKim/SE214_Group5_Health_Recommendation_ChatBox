@@ -97,12 +97,45 @@ class PostgresModeTest {
   }
 
   @Test
+  @Transactional
+  void publicArticlesExposeSyntheticFlagsIndependentlyOfTheirTitles() throws Exception {
+    // Both rows are test fixtures. The false flag exercises the real-data branch without real content.
+    String title = "Bài kiểm tra cờ tổng hợp";
+    String[] ids = {"00000000-0000-4000-8000-000000000090", "00000000-0000-4000-8000-000000000091"};
+    for (int i = 0; i < ids.length; i++) {
+      jdbc.update("""
+          INSERT INTO knowledge.articles
+            (id, title, topic, content, source_name, source_url, verified_at, review_status, is_synthetic)
+          VALUES (?, ?, 'Kiểm thử', 'Nội dung giả lập.', 'Synthetic fixture',
+                  'https://example.invalid/synthetic-flag', '2026-11-01T00:00:00Z', 'APPROVED', ?)
+          """, UUID.fromString(ids[i]), title, i == 0);
+    }
+    mvc.perform(get("/api/v1/knowledge/articles").param("q", title))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.meta.status").value("DATABASE_RESULTS"))
+        .andExpect(jsonPath("$.data.length()").value(2))
+        .andExpect(jsonPath("$.data[0].title").value(title))
+        .andExpect(jsonPath("$.data[1].title").value(title))
+        .andExpect(jsonPath("$.data[0].isSynthetic").value(true))
+        .andExpect(jsonPath("$.data[1].isSynthetic").value(false));
+    for (int i = 0; i < ids.length; i++) {
+      mvc.perform(get("/api/v1/knowledge/articles/" + ids[i]))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.meta.status").value("DATABASE_RESULTS"))
+          .andExpect(jsonPath("$.data.title").value(title))
+          .andExpect(jsonPath("$.data.isSynthetic").value(i == 0))
+          .andExpect(jsonPath("$.data.source.verifiedAt").value("2026-11-01T00:00:00.000Z"));
+    }
+  }
+
+  @Test
   void searchReadsSeededDatabaseAndHidesDrafts() throws Exception {
     mvc.perform(get("/api/v1/knowledge/articles"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.meta.status").value("DATABASE_RESULTS"))
         .andExpect(jsonPath("$.data.length()").value(1))
         .andExpect(jsonPath("$.data[0].id").value("00000000-0000-4000-8000-000000000010"))
+        .andExpect(jsonPath("$.data[0].isSynthetic").value(true))
         .andExpect(jsonPath("$.data[0].source.verifiedAt").value("2026-10-29T00:00:00.000Z"));
     mvc.perform(get("/api/v1/knowledge/articles").param("q", "Bản nháp"))
         .andExpect(jsonPath("$.data.length()").value(0));

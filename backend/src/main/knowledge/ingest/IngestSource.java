@@ -59,8 +59,9 @@ final class IngestSource {
       String translationModel,
       TranslationStatus translationStatus) {}
 
-  /** One expert decision on a chunk, with the time it was recorded (no time: not recorded as an event). */
-  record ReviewDecision(UUID chunkId, String decision, String note, OffsetDateTime recordedAt) {}
+  /** One expert decision on a specific version of a chunk. */
+  record ReviewDecision(UUID chunkId, String decision, String note, OffsetDateTime recordedAt,
+      String textSha256) {}
 
   record Batch(
       List<ArticleRow> articles, List<ChunkRow> chunks, int skippedOutsideRag, List<ReviewDecision> decisions) {}
@@ -114,8 +115,9 @@ final class IngestSource {
       if (normalized == null) throw new IngestException("chunk " + id + " is missing from chunks.jsonl");
       JsonNode meta = row.path("translation_metadata");
       String vietnamese = required(row, "text_vi");
+      String textSha256 = sha256(vietnamese);
       TranslationStatus status =
-          TranslationStatus.of(meta, sha256(vietnamese), decisions.approvedTexts().getOrDefault(id, Set.of()));
+          TranslationStatus.of(meta, textSha256, decisions.approvedTexts().getOrDefault(id, Set.of()));
       String english = text(row, "text_en");
       chunks.add(new ChunkRow(
           id,
@@ -127,7 +129,7 @@ final class IngestSource {
           status == null || english == null || english.isBlank() ? null : english,
           required(row, "language"),
           row.path("word_count_vi").asInt(),
-          sha256(vietnamese),
+          textSha256,
           strings(row.path("scope_tags")),
           strings(normalized.path("rule_tags")),
           required(row, "source_url"),
@@ -136,9 +138,11 @@ final class IngestSource {
           status == null ? null : translationModel,
           status));
     }
-    Set<UUID> loaded = new HashSet<>();
-    chunks.forEach(c -> loaded.add(c.id()));
-    List<ReviewDecision> timed = decisions.timed().stream().filter(d -> loaded.contains(d.chunkId())).toList();
+    Map<UUID, String> loadedHashes = new HashMap<>();
+    chunks.forEach(chunk -> loadedHashes.put(chunk.id(), chunk.textSha256()));
+    List<ReviewDecision> timed = decisions.timed().stream()
+        .filter(decision -> decision.textSha256().equals(loadedHashes.get(decision.chunkId())))
+        .toList();
     return new Batch(articles, chunks, skipped, timed);
   }
 
@@ -161,7 +165,9 @@ final class IngestSource {
           approved.computeIfAbsent(chunk, k -> new HashSet<>()).add(hash);
         OffsetDateTime at = time(d, "approval_recorded_at");
         String note = text(d, "notes");
-        if (at != null) timed.add(new ReviewDecision(chunk, decision, note == null ? text(d, "note") : note, at));
+        if (at != null && hash != null && !hash.isBlank()) {
+          timed.add(new ReviewDecision(chunk, decision, note == null ? text(d, "note") : note, at, hash));
+        }
       }
     }
     return new Decisions(approved, timed);

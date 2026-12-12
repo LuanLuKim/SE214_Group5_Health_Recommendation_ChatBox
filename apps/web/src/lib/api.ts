@@ -4,10 +4,48 @@ import {
   type ArticleDetail,
   type ArticleSummary,
   type ApiSuccess,
+  type FacilitySearchParams,
   type FacilitySummary,
 } from '@health/contracts';
 
 const origin = (import.meta.env?.VITE_API_ORIGIN ?? '').replace(/\/$/, '');
+const accountsPath = '/api/v1/accounts';
+
+export interface RegistrationConsent {
+  termsAccepted: true;
+  healthDataProcessingAccepted: true;
+  nonDiagnosticAcknowledged: true;
+  adultConfirmed: true;
+  termsVersion: string;
+}
+
+export interface EmailRegistrationRequest {
+  email: string;
+  displayName: string;
+  password: string;
+  consent: RegistrationConsent;
+}
+
+export interface RegistrationInitiation {
+  email: string;
+  expiresAt: string;
+}
+
+export interface RegistrationResult {
+  id: string;
+  email: string;
+  displayName: string;
+  status: string;
+  createdAt: string;
+}
+
+export interface TermsDocument {
+  version: string;
+  effectiveDate: string;
+  title: string;
+  sections: Array<{ heading: string; content: string }>;
+  notice: string;
+}
 
 export class ApiError extends Error {
   constructor(
@@ -56,6 +94,55 @@ export async function getJson<T>(path: string, signal?: AbortSignal): Promise<Ap
   }
   return (await response.json()) as ApiSuccess<T>;
 }
+async function csrfToken(signal?: AbortSignal): Promise<string> {
+  const { data } = await getJson<{ token: string }>('/api/v1/csrf', signal);
+  if (typeof data.token !== 'string' || data.token.trim().length === 0) {
+    throw new Error('CSRF token was missing from API response.');
+  }
+  return data.token;
+}
+export async function sendJson<T>(
+  method: 'POST' | 'PUT' | 'PATCH' | 'DELETE',
+  path: string,
+  body?: unknown,
+  signal?: AbortSignal,
+): Promise<ApiSuccess<T>> {
+  const timeout = AbortSignal.timeout(8000);
+  const requestSignal = signal ? AbortSignal.any([signal, timeout]) : timeout;
+  const token = await csrfToken(requestSignal);
+  const headers: Record<string, string> = { Accept: 'application/json', 'X-XSRF-TOKEN': token };
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  const init: RequestInit = { method, signal: requestSignal, headers, credentials: 'include' };
+  if (body !== undefined) init.body = JSON.stringify(body);
+  const response = await fetch(`${origin}${path}`, init);
+  const payload: unknown = await response.json().catch(() => {
+    requestSignal.throwIfAborted();
+    return undefined;
+  });
+  if (!response.ok) {
+    const error = apiFailure(payload);
+    throw new ApiError(
+      response.status,
+      error?.code,
+      error?.message || 'Không thể gửi yêu cầu. Vui lòng thử lại.',
+      error?.requestId ?? response.headers.get('X-Request-ID') ?? undefined,
+    );
+  }
+  return (payload ?? { data: undefined }) as ApiSuccess<T>;
+}
+
+export const startEmailRegistration = (body: EmailRegistrationRequest) =>
+  sendJson<RegistrationInitiation>('POST', `${accountsPath}/register`, body);
+
+export const verifyEmailRegistration = (body: { email: string; code: string }) =>
+  sendJson<RegistrationResult>('POST', `${accountsPath}/register/verify`, body);
+
+export const resendRegistrationCode = (body: { email: string }) =>
+  sendJson<RegistrationInitiation>('POST', `${accountsPath}/register/resend`, body);
+
+export const getCurrentTerms = (signal?: AbortSignal) =>
+  getJson<TermsDocument>(`${accountsPath}/terms/current`, signal);
+
 export async function getModules(signal?: AbortSignal) {
   const payload = await getJson<unknown>('/api/v1/modules', signal);
   return moduleListSchema.parse(payload.data);
@@ -79,5 +166,13 @@ export function getArticles(query: string | ArticleSearchParams = {}, signal?: A
 export const getArticle = (id: string, signal?: AbortSignal) =>
   getJson<ArticleDetail>(`/api/v1/knowledge/articles/${encodeURIComponent(id)}`, signal);
 
-export const getFacilities = (query: string, signal?: AbortSignal) =>
-  getJson<FacilitySummary[]>(`/api/v1/knowledge/facilities?q=${encodeURIComponent(query)}`, signal);
+export function getFacilities(query: string | FacilitySearchParams = {}, signal?: AbortSignal) {
+  const params = typeof query === 'string' ? { q: query } : query;
+  const search = new URLSearchParams({ q: params.q ?? '' });
+  if (params.province) search.set('province', params.province);
+  if (params.specialty) search.set('specialty', params.specialty);
+  return getJson<FacilitySummary[]>(`/api/v1/knowledge/facilities?${search}`, signal);
+}
+
+export const getFacility = (id: string, signal?: AbortSignal) =>
+  getJson<FacilitySummary>(`/api/v1/knowledge/facilities/${encodeURIComponent(id)}`, signal);

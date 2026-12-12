@@ -29,7 +29,7 @@ services:
       DATABASE_URL: jdbc:postgresql://db:5432/health_assistant
       DATABASE_USER: ${DATABASE_USER:-health_dev}
       DATABASE_PASSWORD: ${DATABASE_PASSWORD:-local_dev_only}
-      WEB_ORIGIN: http://localhost:5173
+      WEB_ORIGIN: http://127.0.0.1:5173
       AI_SERVICE_URL: http://ai:8001
       AI_SERVICE_KEY: ${AI_SERVICE_KEY:-local_dev_only_key}
       STATS_SERVICE_URL: http://stats:8002
@@ -40,6 +40,11 @@ services:
       ADMIN_BOOTSTRAP_ENABLED: ${ADMIN_BOOTSTRAP_ENABLED:-false}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      DEMO_ACCOUNTS_ENABLED: ${DEMO_ACCOUNTS_ENABLED:-false}
+      DEMO_USER_EMAIL: ${DEMO_USER_EMAIL:-}
+      DEMO_USER_PASSWORD: ${DEMO_USER_PASSWORD:-}
+      DEMO_EXPERT_EMAIL: ${DEMO_EXPERT_EMAIL:-}
+      DEMO_EXPERT_PASSWORD: ${DEMO_EXPERT_PASSWORD:-}
     ports:
       - '127.0.0.1:4000:4000'
     depends_on:

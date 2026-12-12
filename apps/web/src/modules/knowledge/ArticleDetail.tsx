@@ -1,4 +1,5 @@
 import Markdown from 'react-markdown';
+import { ArticleDataLabel } from './ArticleDataLabel';
 import { articleDate, BookIcon } from './ArticleList';
 import { useArticle, type ArticleDetailState } from './useArticle';
 
@@ -20,10 +21,6 @@ export function ArticleDetailView({
 }) {
   const article = state.status === 'ready' ? state.response.data : undefined;
   const source = article ? sourceHref(article.source.url) : undefined;
-  const isFixture =
-    article &&
-    ((state.status === 'ready' && state.response.meta?.status === 'SYNTHETIC_DATA') ||
-      article.title.includes('[TEST]'));
 
   return (
     <section className="knowledge-detail" aria-labelledby="heading-knowledge">
@@ -32,13 +29,19 @@ export function ArticleDetailView({
       </a>
       <div className="knowledge-title">
         <p className="knowledge-breadcrumb">
-          <a href="#overview">Trang chủ</a> / <a href="#knowledge">Kiến thức</a>
+          <a href="#home">Trang chủ</a> / <a href="#knowledge">Kiến thức</a>
         </p>
         <div className="knowledge-title-row">
           <BookIcon />
           <h1 id="heading-knowledge">{article?.title ?? 'Bài viết sức khỏe'}</h1>
         </div>
-        {isFixture && <p>Dữ liệu thử nghiệm tổng hợp · [TEST]</p>}
+        {state.status === 'ready' && article && (
+          <ArticleDataLabel
+            title={article.title}
+            status={state.response.meta?.status}
+            isSynthetic={article.isSynthetic}
+          />
+        )}
       </div>
       {state.status === 'ready' && article ? (
         <div className="knowledge-detail-columns">

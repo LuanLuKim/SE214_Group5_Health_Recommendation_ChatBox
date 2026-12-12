@@ -16,6 +16,8 @@ Consumes approved rule versions from M2 review. Exposes SafetyEvaluator to M4. A
 
 ## Extend this module
 
-Keep UI in `Page.tsx` and module-local components/hooks. Backend code lives in the module package (Controller, Service, Repository); see its README.md. Do not call SQL from UI or route handlers. Add tests beside the relevant workspace test suite. These are starter files, not completed use cases.
+The UC-16 workspace opens at `#safety`. It requires a session with `PERM_SAFETY_RULE_MANAGE` on the PostgreSQL backend. For local testing, sign in through `POST /api/v1/accounts/login` with a CSRF token in the same browser session. The workspace uses the shared API client for session cookies and CSRF. Rule conditions and clarification fields use IDs from `config/safety_facts.json`.
+
+Keep UI in `Page.tsx` and module-local components/hooks. Backend code lives in the module package (Controller, Service, Repository); see its README.md. Do not call SQL from UI or route handlers. Add tests under `tests/apps/web`.
 
 Use shared contracts for cross-module messages. Discuss contract/migration changes in a PR so the other owners can update their integration. Do not edit another module simply to avoid defining its interface.

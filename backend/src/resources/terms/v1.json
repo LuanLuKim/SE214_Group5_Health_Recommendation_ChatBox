@@ -1,0 +1,28 @@
+{
+  "version": "v1",
+  "effectiveDate": "2026-11-27",
+  "title": "Điều khoản và quyền riêng tư",
+  "sections": [
+    {
+      "heading": "01 Dịch vụ",
+      "content": "Thông tin giáo dục và gợi ý lối sống không thay thế chẩn đoán, điều trị hoặc dịch vụ khẩn cấp."
+    },
+    {
+      "heading": "02 Dữ liệu",
+      "content": "Gồm thông tin tài khoản, tuổi xác nhận, hồ sơ/chỉ số sức khỏe, thói quen và lựa chọn nhắc nhở do bạn cung cấp."
+    },
+    {
+      "heading": "03 Mục đích & quyền kiểm soát",
+      "content": "Dữ liệu được dùng để vận hành và cá nhân hóa gợi ý trong tài khoản. Bạn có thể xem, sửa hoặc yêu cầu xóa dữ liệu."
+    },
+    {
+      "heading": "04 Bảo vệ & chia sẻ",
+      "content": "Dữ liệu cần được bảo vệ, giới hạn quyền truy cập và không dùng cho quảng cáo. Việc chia sẻ phải có căn cứ và thông báo phù hợp."
+    },
+    {
+      "heading": "05 Chấp thuận",
+      "content": "Bạn có thể rút chấp thuận hoặc đóng tài khoản trong phần Quyền riêng tư. Prototype chỉ mô phỏng trạng thái đồng ý."
+    }
+  ],
+  "notice": "Lưu ý: nội dung minh họa giao diện, chưa thay thế văn bản pháp lý được phê duyệt; cần rà soát trước khi triển khai."
+}

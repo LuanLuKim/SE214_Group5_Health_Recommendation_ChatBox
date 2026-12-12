@@ -51,6 +51,7 @@ public class SpringSecurityConfiguration {
           "/api/v1/lifestyle",
           "/api/v1/knowledge/articles",
           "/api/v1/knowledge/facilities",
+          "/api/v1/accounts/terms/current",
           "/api/v1/csrf");
   private static final Set<String> PUBLIC_POST_ROUTES =
       Set.of(
@@ -154,7 +155,8 @@ public class SpringSecurityConfiguration {
                 .hasAuthority("PERM_CONTENT_MANAGE")
                 .requestMatchers(
                     HttpMethod.POST,
-                    "/api/v1/knowledge/reviews/*/decision")
+                    "/api/v1/knowledge/reviews/*/decision",
+                    "/api/v1/knowledge/agent-checks")
                 .hasAuthority("PERM_CONTENT_REVIEW")
                 .requestMatchers(
                     HttpMethod.PATCH,
@@ -163,7 +165,10 @@ public class SpringSecurityConfiguration {
                 .requestMatchers(
                     HttpMethod.GET,
                     "/api/v1/knowledge/reviews",
-                    "/api/v1/knowledge/feedback")
+                    "/api/v1/knowledge/reviews/*",
+                    "/api/v1/knowledge/feedback",
+                    "/api/v1/knowledge/agent-checks",
+                    "/api/v1/knowledge/agent-checks/*")
                 .hasAuthority("PERM_CONTENT_REVIEW")
                 .requestMatchers(HttpMethod.GET, "/api/v1/knowledge/authoring/**")
                 .hasAuthority("PERM_CONTENT_MANAGE")
@@ -235,7 +240,8 @@ public class SpringSecurityConfiguration {
   @Bean
   CookieCsrfTokenRepository csrfTokenRepository() {
     CookieCsrfTokenRepository csrfTokens = CookieCsrfTokenRepository.withHttpOnlyFalse();
-    csrfTokens.setCookiePath("/api/v1");
+    // Swagger UI reads this cookie from /swagger-ui before adding the request header.
+    csrfTokens.setCookiePath("/");
     csrfTokens.setCookieCustomizer(cookie -> cookie.sameSite("Lax"));
     return csrfTokens;
   }
