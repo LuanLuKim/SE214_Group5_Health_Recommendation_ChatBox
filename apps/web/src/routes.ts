@@ -59,8 +59,12 @@ export function isCustomerView(view: View): boolean {
   );
 }
 
+export function requiresCustomerSession(view: View): boolean {
+  return view === 'home' || view === 'health' || view === 'chat' || view === 'lifestyle';
+}
+
 export function canAccessCustomerView(view: View, hasSession: boolean): boolean {
-  return !isCustomerView(view) || hasSession;
+  return !requiresCustomerSession(view) || hasSession;
 }
 
 export function requiredBackOfficeRole(view: View): 'ADMIN' | 'CONTENT_EXPERT' | null {

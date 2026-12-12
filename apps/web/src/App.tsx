@@ -7,11 +7,14 @@ import ConsentGate from './modules/accounts/ConsentGate';
 import LoginPage from './modules/accounts/LoginPage';
 import PasswordRecoveryPage from './modules/accounts/PasswordRecoveryPage';
 import BackOfficeShellPage from './modules/backoffice/BackOfficeShellPage';
+import { CustomerLayout } from './modules/customer/CustomerLayout';
 import CustomerShellPage from './modules/customer/CustomerShellPage';
+import type { CustomerSection } from './components/CustomerHeader';
 import {
   canAccessCustomerView,
   isCustomerView,
   requiredBackOfficeRole,
+  requiresCustomerSession,
   resolveView,
   roleLandingView,
   type View,
@@ -43,11 +46,21 @@ export function App() {
       setAuthMessage('Bạn đã đăng xuất.');
       setActionError('');
     };
+    const onSessionExpired = () => {
+      setSession(null);
+      setAuthMessage('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
+      setActionError('');
+      window.location.hash = '#login';
+    };
     window.addEventListener('health-account-logout', onLogout);
-    return () => window.removeEventListener('health-account-logout', onLogout);
+    window.addEventListener('health-account-session-expired', onSessionExpired);
+    return () => {
+      window.removeEventListener('health-account-logout', onLogout);
+      window.removeEventListener('health-account-session-expired', onSessionExpired);
+    };
   }, []);
   useEffect(() => {
-    if (!isCustomerView(view) && !requiredBackOfficeRole(view)) {
+    if (!requiresCustomerSession(view) && !requiredBackOfficeRole(view)) {
       setSessionState('idle');
       setSessionCheckedFor(null);
       setSessionError('');
@@ -175,8 +188,10 @@ export function App() {
   const moduleId = modules.find((item) => item.id === view)?.id;
   const Page =
     view === 'facilities' ? modulePages.knowledge : moduleId ? modulePages[moduleId] : null;
+  const customerSection: CustomerSection | null =
+    view === 'health' || view === 'chat' || view === 'lifestyle' ? view : null;
   const staffRole = requiredBackOfficeRole(view);
-  if (isCustomerView(view) || staffRole) {
+  if (requiresCustomerSession(view) || staffRole) {
     if (sessionCheckedFor !== view || sessionState === 'loading') {
       return <SessionMessage message="Đang kiểm tra phiên đăng nhập…" />;
     }
@@ -193,7 +208,7 @@ export function App() {
       );
     }
   }
-  if (isCustomerView(view) && !canAccessCustomerView(view, Boolean(session))) {
+  if (requiresCustomerSession(view) && !canAccessCustomerView(view, Boolean(session))) {
     return <LoginPage initialMessage={authMessage} onAuthenticated={handleAuthenticated} />;
   }
   if (staffRole && session) {
@@ -228,7 +243,7 @@ export function App() {
   if (staffRole) {
     return <SessionMessage message={authMessage || 'Vui lòng đăng nhập để tiếp tục.'} />;
   }
-  if (isCustomerView(view) && session && !session.currentTermsAccepted) {
+  if (requiresCustomerSession(view) && session && !session.currentTermsAccepted) {
     return (
       <ConsentGate
         mode="session"
@@ -282,11 +297,15 @@ export function App() {
       </>
     );
   }
-  if (isCustomerView(view) && Page) {
+  if (customerSection && Page) {
     return (
       <>
         {sessionNotice}
-        <Page />
+        <CustomerLayout active={customerSection}>
+          <main id="main-content" className="customer-layout-main" tabIndex={-1}>
+            <Page />
+          </main>
+        </CustomerLayout>
       </>
     );
   }

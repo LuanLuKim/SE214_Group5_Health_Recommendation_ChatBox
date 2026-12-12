@@ -4,6 +4,7 @@ import {
   canAccessCustomerView,
   isCustomerView,
   requiredBackOfficeRole,
+  requiresCustomerSession,
   resolveView,
   roleLandingView,
 } from '../../../apps/web/src/routes';
@@ -42,7 +43,13 @@ describe('customer and workspace routes', () => {
     assert.equal(isCustomerView('home'), true);
     assert.equal(isCustomerView('admin-users'), false);
     assert.equal(canAccessCustomerView('home', false), false);
-    assert.equal(canAccessCustomerView('knowledge', false), false);
+    assert.equal(canAccessCustomerView('knowledge', false), true);
+    assert.equal(canAccessCustomerView('facilities', false), true);
+    assert.equal(requiresCustomerSession('knowledge'), false);
+    assert.equal(requiresCustomerSession('facilities'), false);
+    assert.equal(requiresCustomerSession('chat'), true);
+    assert.equal(requiresCustomerSession('health'), true);
+    assert.equal(requiresCustomerSession('lifestyle'), true);
     assert.equal(canAccessCustomerView('home', true), true);
     assert.equal(canAccessCustomerView('overview', false), true);
     assert.equal(roleLandingView(['USER']), 'home');
