@@ -96,16 +96,16 @@ test('describeChatError distinguishes auth, 403 variants, transient server error
     'Bạn cần đồng ý cho phép xử lý dữ liệu sức khỏe để sử dụng chức năng này.',
   );
   assert.equal(healthConsent.canRetry, false);
-  assert.equal(healthConsent.actionHref, '#accounts');
-  assert.equal(healthConsent.actionLabel, 'Quản lý tài khoản');
+  assert.equal(healthConsent.actionHref, '#home');
+  assert.equal(healthConsent.actionLabel, 'Xác nhận điều khoản');
 
   const consent = describeChatError(
     new ApiError(403, 'CONSENT_REQUIRED', 'Chưa đồng ý xử lý dữ liệu', 'req-2b'),
   );
   assert.equal(consent.title, 'Cần đồng ý xử lý dữ liệu');
   assert.equal(consent.canRetry, false);
-  assert.equal(consent.actionHref, '#accounts');
-  assert.equal(consent.actionLabel, 'Quản lý tài khoản');
+  assert.equal(consent.actionHref, '#home');
+  assert.equal(consent.actionLabel, 'Xác nhận điều khoản');
 
   const csrfInvalid = describeChatError(
     new ApiError(403, 'CSRF_INVALID', 'Yêu cầu bảo mật không hợp lệ hoặc đã hết hạn.', 'req-csrf'),
@@ -459,8 +459,8 @@ test('ChatTurnItem renders emergency, retry, and error envelope details accurate
     ),
   );
   assert.ok(healthConsentHtml.includes('HEALTH_CONSENT_REQUIRED'));
-  assert.ok(healthConsentHtml.includes('href="#accounts"'));
-  assert.ok(healthConsentHtml.includes('Quản lý tài khoản'));
+  assert.ok(healthConsentHtml.includes('href="#home"'));
+  assert.ok(healthConsentHtml.includes('Xác nhận điều khoản'));
   assert.ok(!healthConsentHtml.includes('Thử lại'));
 
   const csrfTurn = applyErrorToAssistantTurn(
@@ -496,7 +496,7 @@ test('ChatTurnItem renders emergency, retry, and error envelope details accurate
   assert.ok(corsHtml.includes('<p class="chat-body-text">Yêu cầu bị từ chối bởi máy chủ.'));
   assert.ok(corsHtml.includes('Mã yêu cầu: req-cors'));
   assert.ok(!corsHtml.includes('Cần đồng ý xử lý dữ liệu'));
-  assert.ok(!corsHtml.includes('Quản lý tài khoản'));
+  assert.ok(!corsHtml.includes('Xác nhận điều khoản'));
   assert.ok(!corsHtml.includes('Mã lỗi:'));
   assert.ok(!corsHtml.includes('Thử lại'));
 });

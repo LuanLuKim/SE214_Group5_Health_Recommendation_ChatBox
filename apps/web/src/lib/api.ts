@@ -115,9 +115,11 @@ function shouldRefreshSession(method: string, path: string): boolean {
     '/api/v1/accounts/reset-password',
     '/api/v1/knowledge/',
   ];
-  return !publicPaths.some((publicPath) =>
-    publicPath.endsWith('/') ? pathname.startsWith(publicPath) : pathname === publicPath,
-  ) && !(method === 'POST' && pathname === `${accountsPath}/refresh`);
+  return (
+    !publicPaths.some((publicPath) =>
+      publicPath.endsWith('/') ? pathname.startsWith(publicPath) : pathname === publicPath,
+    ) && !(method === 'POST' && pathname === `${accountsPath}/refresh`)
+  );
 }
 
 function notifySessionExpired() {
@@ -326,13 +328,7 @@ export const acceptCurrentTerms = (consent: RegistrationConsent) =>
 export const logout = () => sendJson<void>('POST', `${accountsPath}/logout`);
 
 export const refreshAccountSession = (signal?: AbortSignal) =>
-  sendJsonInternal<AccountLoginResult>(
-    'POST',
-    `${accountsPath}/refresh`,
-    undefined,
-    signal,
-    false,
-  );
+  sendJsonInternal<AccountLoginResult>('POST', `${accountsPath}/refresh`, undefined, signal, false);
 
 export async function getModules(signal?: AbortSignal) {
   const payload = await getJson<unknown>('/api/v1/modules', signal);

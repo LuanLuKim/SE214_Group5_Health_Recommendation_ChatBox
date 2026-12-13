@@ -93,8 +93,8 @@ export function describeChatError(error: unknown): DescribedChatError {
         ),
         code: error.code,
         requestId: error.requestId,
-        actionHref: '#accounts',
-        actionLabel: 'Quản lý tài khoản',
+        actionHref: '#home',
+        actionLabel: 'Xác nhận điều khoản',
         canRetry: false,
       };
     }
