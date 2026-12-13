@@ -7,17 +7,27 @@ import './review.css';
 import { EditorialReview } from './EditorialReview';
 import { editorialReviewHref, editorialReviewRoute, reviewQueueHref } from './review-navigation';
 import { FeedbackWorkspace } from './FeedbackWorkspace';
+import { AgentCheckWorkspace } from './AgentCheckWorkspace';
+type ReviewTab = 'queue' | 'feedback' | 'agent-checks';
+function currentTab(): ReviewTab {
+  const value = new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('tab');
+  return value === 'feedback' || value === 'agent-checks' ? value : 'queue';
+}
 
-function ReviewTabs({ feedback = false }: { feedback?: boolean }) {
+function ReviewTabs({ active = 'queue' }: { active?: ReviewTab }) {
   return (
     <div className="review-tabs" aria-label="Chức năng quản trị nội dung">
-      {feedback ? (
+      {active !== 'queue' ? (
         <a href={reviewQueueHref}>Hàng đợi duyệt</a>
       ) : (
         <span aria-current="page">Hàng đợi duyệt</span>
       )}
-      <button disabled>Kiểm định agent</button>
-      {feedback ? (
+      {active === 'agent-checks' ? (
+        <span aria-current="page">Kiểm định agent</span>
+      ) : (
+        <a href={`${reviewQueueHref}?tab=agent-checks`}>Kiểm định agent</a>
+      )}
+      {active === 'feedback' ? (
         <span aria-current="page">Phản hồi AI</span>
       ) : (
         <a href={`${reviewQueueHref}?tab=feedback`}>Phản hồi AI</a>
@@ -31,16 +41,12 @@ export function ReviewQueue() {
   const [offset, setOffset] = useState(0);
   const [retry, setRetry] = useState(0);
   const [route, setRoute] = useState(() => editorialReviewRoute(window.location.hash));
-  const [feedback, setFeedback] = useState(
-    () => new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('tab') === 'feedback',
-  );
+  const [tab, setTab] = useState<ReviewTab>(currentTab);
   const [notice, setNotice] = useState('');
   useEffect(() => {
     const navigate = () => {
       setRoute(editorialReviewRoute(window.location.hash));
-      setFeedback(
-        new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('tab') === 'feedback',
-      );
+      setTab(currentTab());
       setNotice('');
       setRetry((value) => value + 1);
       document.getElementById('main-content')?.focus();
@@ -51,7 +57,7 @@ export function ReviewQueue() {
   const [state, setState] = useState<QueueState>({ status: 'loading' });
   const limit = 20;
   useEffect(() => {
-    if (route || feedback) return;
+    if (route || tab !== 'queue') return;
     const controller = new AbortController();
     setState({ status: 'loading' });
     void getReviewQueue(
@@ -90,11 +96,18 @@ export function ReviewQueue() {
           });
       });
     return () => controller.abort();
-  }, [subjectType, offset, retry, route, feedback]);
-  if (feedback)
+  }, [subjectType, offset, retry, route, tab]);
+  if (tab === 'agent-checks')
     return (
       <div className="review-queue">
-        <ReviewTabs feedback />
+        <ReviewTabs active={tab} />
+        <AgentCheckWorkspace />
+      </div>
+    );
+  if (tab === 'feedback')
+    return (
+      <div className="review-queue">
+        <ReviewTabs active={tab} />
         <FeedbackWorkspace />
       </div>
     );

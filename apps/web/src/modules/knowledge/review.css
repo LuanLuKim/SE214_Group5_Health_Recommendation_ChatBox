@@ -241,6 +241,52 @@
   display: grid;
   gap: 16px;
 }
+.agent-check-form fieldset {
+  display: grid;
+  min-width: 0;
+  gap: 16px;
+  border: 0;
+  padding: 0;
+}
+.agent-check-form legend {
+  color: #687c76;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+.agent-check-form label {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  font-size: 13px;
+}
+.agent-check-form input {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid #dfe7e3;
+  border-radius: 12px;
+  padding: 8px;
+  font: inherit;
+}
+.agent-check-form fieldset > button {
+  justify-self: start;
+}
+.agent-source {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) auto;
+  align-items: end;
+  gap: 8px;
+}
+.agent-question-preview {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+@media (max-width: 760px) {
+  .agent-source {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .review-decision-form > .review-primary {
   justify-self: start;
 }
