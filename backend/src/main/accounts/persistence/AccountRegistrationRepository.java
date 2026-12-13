@@ -522,6 +522,25 @@ public class AccountRegistrationRepository {
         .update();
   }
 
+  public boolean hasCurrentTermsConsent(UUID userId, String termsVersion) {
+    return jdbc
+        .sql(
+            """
+            SELECT EXISTS (
+              SELECT 1 FROM accounts.consents
+              WHERE user_id = :userId
+                AND terms_version = :termsVersion
+                AND adult_confirmed
+                AND health_data_processing_accepted
+                AND non_diagnostic_acknowledged
+            )
+            """)
+        .param("userId", userId)
+        .param("termsVersion", termsVersion)
+        .query(Boolean.class)
+        .single();
+  }
+
   public void insertConsent(
       UUID userId,
       String termsVersion,

@@ -62,7 +62,7 @@ server:
 
 app:
   data-mode: ${DATA_MODE:mock}
-  web-origin: ${WEB_ORIGIN:http://127.0.0.1:5173}
+  web-origin: ${WEB_ORIGIN:http://127.0.0.1:5173,http://localhost:5173}
   max-body-bytes: 32768
   rate-limit-per-minute: 120
   accounts:

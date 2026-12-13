@@ -14,10 +14,13 @@ import org.springframework.transaction.support.TransactionTemplate;
 import accounts.AccountApiException;
 import accounts.auth.AccountSelfManagementModels.ChangePasswordRequest;
 import accounts.auth.AccountSelfManagementModels.AccountProfile;
+import accounts.auth.AccountSelfManagementModels.AccountSession;
 import accounts.auth.AccountSelfManagementModels.ProfileUpdateRequest;
+import accounts.config.AccountsProperties;
 import accounts.persistence.AccountRegistrationRepository;
 import accounts.persistence.AccountRegistrationRepository.AccountDeletionChallenge;
 import accounts.persistence.AccountRegistrationRepository.SelfManagementAccount;
+import accounts.rbac.AccountRbacRepository;
 import accounts.registration.EmailOtpSender;
 import accounts.registration.OtpCodeGenerator;
 import accounts.registration.OtpHasher;
@@ -33,6 +36,8 @@ public class AccountSelfManagementService implements AccountSelfManagementUseCas
   private static final int DELETION_ATTEMPT_LIMIT = 5;
 
   private final AccountRegistrationRepository repository;
+  private final AccountRbacRepository rbacRepository;
+  private final AccountsProperties accountsProperties;
   private final EmailOtpSender emailOtpSender;
   private final OtpCodeGenerator otpCodeGenerator;
   private final OtpHasher otpHasher;
@@ -41,12 +46,16 @@ public class AccountSelfManagementService implements AccountSelfManagementUseCas
 
   public AccountSelfManagementService(
       AccountRegistrationRepository repository,
+      AccountRbacRepository rbacRepository,
+      AccountsProperties accountsProperties,
       EmailOtpSender emailOtpSender,
       OtpCodeGenerator otpCodeGenerator,
       OtpHasher otpHasher,
       PasswordEncoder passwordEncoder,
       TransactionTemplate transaction) {
     this.repository = repository;
+    this.rbacRepository = rbacRepository;
+    this.accountsProperties = accountsProperties;
     this.emailOtpSender = emailOtpSender;
     this.otpCodeGenerator = otpCodeGenerator;
     this.otpHasher = otpHasher;
@@ -60,6 +69,25 @@ public class AccountSelfManagementService implements AccountSelfManagementUseCas
         repository.findSelfManagementAccount(userId).orElseThrow(ApiException::sessionInvalid);
     requireActive(account);
     return toProfile(account);
+  }
+
+  @Override
+  public AccountSession session(UUID userId) {
+    SelfManagementAccount account =
+        repository.findSelfManagementAccount(userId).orElseThrow(ApiException::sessionInvalid);
+    requireActive(account);
+    String termsVersion = accountsProperties.termsVersion();
+    boolean termsAccepted =
+        termsVersion != null
+            && !termsVersion.isBlank()
+            && repository.hasCurrentTermsConsent(userId, termsVersion);
+    return new AccountSession(
+        account.id(),
+        account.email(),
+        account.displayName(),
+        rbacRepository.findUserRoles(userId),
+        termsVersion,
+        termsAccepted);
   }
 
   @Override

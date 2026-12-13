@@ -722,54 +722,32 @@ main {
   font-weight: 600;
 }
 .registration-page {
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
   background: #f6f8f7;
   color: #213c38;
 }
-.registration-step {
-  height: 48px;
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 17px 32px 0;
-  color: #687c76;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.1px;
-}
 .registration-main {
   display: flex;
+  width: 100%;
+  max-width: none;
+  flex: 1;
   justify-content: center;
-  padding: 16px 20px 0;
+  align-items: flex-start;
+  margin: 0;
+  padding: 48px 20px 32px;
 }
 .registration-card {
   width: 440px;
-  min-height: 962px;
+  min-height: 0;
   padding: 26px 30px 32px;
   border: 1px solid #c5e2da;
   border-radius: 16px;
   background: #fff;
 }
-.registration-brand {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 11px;
-  min-height: 32px;
-  color: #213c38;
+.registration-card .auth-brand {
   font-size: 18px;
-  font-weight: 700;
-}
-.registration-brand-mark {
-  display: grid;
-  width: 32px;
-  height: 32px;
-  place-items: center;
-  border-radius: 9px;
-  background: #226657;
-}
-.registration-brand-mark img {
-  width: 20px;
-  height: 20px;
 }
 .registration-title {
   max-width: none;
@@ -1004,44 +982,6 @@ main {
   width: 16px;
   height: 16px;
 }
-.registration-footer {
-  min-height: 170px;
-  margin-top: 48px;
-  background: #226657;
-  color: #d8e9e1;
-}
-.registration-footer-inner {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 30px;
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 31px 48px;
-}
-.registration-footer .registration-brand {
-  justify-content: flex-start;
-  color: #fff;
-}
-.registration-footer .registration-brand-mark {
-  background: #1d5b4d;
-}
-.registration-footer-team {
-  margin-top: 20px;
-  color: #d8e9e1;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 1px;
-}
-.registration-footer-copy {
-  width: min(782px, 66%);
-  padding-top: 6px;
-  font-size: 12px;
-}
-.registration-footer-copy p + p {
-  margin-top: 32px;
-  font-size: 10px;
-}
 .registration-success {
   position: fixed;
   z-index: 4;
@@ -1261,15 +1201,12 @@ main {
   text-align: left;
 }
 @media (max-width: 760px) {
-  .registration-step {
-    padding-inline: 20px;
-  }
   .registration-main {
     padding: 0;
   }
   .registration-card {
     width: 100%;
-    min-height: 1008px;
+    min-height: 0;
     padding: 28px 20px 32px;
     border: 0;
     border-radius: 0;
@@ -1299,26 +1236,6 @@ main {
   }
   .registration-submit {
     margin-top: 17px;
-  }
-  .registration-footer {
-    min-height: 213px;
-    margin-top: 18px;
-  }
-  .registration-footer-inner {
-    display: block;
-    padding: 24px 20px;
-  }
-  .registration-footer-team {
-    margin-top: 18px;
-  }
-  .registration-footer-copy {
-    width: 100%;
-    padding-top: 10px;
-    font-size: 11px;
-  }
-  .registration-footer-copy p + p {
-    margin-top: 28px;
-    font-size: 10px;
   }
   .registration-otp-modal {
     width: 328px;
