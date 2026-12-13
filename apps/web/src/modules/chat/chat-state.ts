@@ -2,6 +2,8 @@ import { ApiError } from '../../lib/api';
 import type {
   AssistantTurnKind,
   ChatAssistantTurn,
+  ChatErrorActionType,
+  ChatSessionMessage,
   ChatSseEvent,
   ChatTurn,
   ChatUserTurn,
@@ -57,6 +59,8 @@ export interface DescribedChatError {
   requestId?: string | undefined;
   actionHref?: string | undefined;
   actionLabel?: string | undefined;
+  actionType?: ChatErrorActionType | undefined;
+  clearUserMessageId?: boolean | undefined;
   canRetry: boolean;
 }
 
@@ -70,7 +74,10 @@ function specificApiMessage(error: ApiError, fallback: string): string {
   return trimmed;
 }
 
-export function describeChatError(error: unknown): DescribedChatError {
+export function describeChatError(
+  error: unknown,
+  options?: { hasRetryMessageId?: boolean },
+): DescribedChatError {
   if (error instanceof ApiError) {
     if (error.status === 401 || error.code === 'UNAUTHORIZED' || error.code === 'SESSION_INVALID') {
       return {
@@ -116,6 +123,23 @@ export function describeChatError(error: unknown): DescribedChatError {
         code: error.code,
         requestId: error.requestId,
         canRetry: false,
+      };
+    }
+    if (
+      error.code === 'RETRY_MESSAGE_EXPIRED' ||
+      (error.status === 400 && options?.hasRetryMessageId === true)
+    ) {
+      return {
+        title: 'Lượt thử lại đã hết hiệu lực',
+        message: specificApiMessage(
+          error,
+          'Phản hồi trước đó có thể đã được lưu trên máy chủ hoặc lượt thử lại không còn hợp lệ. Vui lòng tải lại lịch sử phiên hoặc bắt đầu cuộc trò chuyện mới.',
+        ),
+        code: error.code,
+        requestId: error.requestId,
+        actionType: 'retry-expired',
+        canRetry: false,
+        clearUserMessageId: true,
       };
     }
     return {
@@ -218,14 +242,42 @@ export function applyErrorToAssistantTurn(
   return {
     ...turn,
     kind: 'error',
+    userMessageId: described.clearUserMessageId ? undefined : turn.userMessageId,
     errorTitle: described.title,
     errorMessage: described.message,
     errorCode: described.code,
     errorRequestId: described.requestId,
     errorActionHref: described.actionHref,
     errorActionLabel: described.actionLabel,
+    errorActionType: described.actionType,
     canRetry: described.canRetry,
   };
+}
+
+/** Converts persisted backend session messages into UI turns when recovering an interrupted session. */
+export function mapSessionMessagesToTurns(messages: ChatSessionMessage[]): ChatTurn[] {
+  return messages.map((msg) => {
+    const parsed = msg.createdAt ? new Date(msg.createdAt) : new Date();
+    const timestamp = Number.isNaN(parsed.getTime()) ? formatTime24h() : formatTime24h(parsed);
+    if (msg.role === 'user') {
+      return {
+        id: msg.id,
+        role: 'user',
+        text: msg.content,
+        timestamp,
+      };
+    }
+    return {
+      id: msg.id,
+      role: 'assistant',
+      kind: 'completed',
+      timestamp,
+      text: msg.content,
+      sources: [],
+      specialties: [],
+      missingFields: [],
+    };
+  });
 }
 
 export function finalizeInterruptedStream(turn: ChatAssistantTurn): ChatAssistantTurn {

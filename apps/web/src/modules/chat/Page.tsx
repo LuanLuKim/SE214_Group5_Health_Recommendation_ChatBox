@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ChatHeader } from './ChatHeader';
 import { ChatTurnItem, ChatWelcomeCard } from './ChatMessageCard';
-import { streamChatMessage } from './chat-api';
+import { fetchChatSessionMessages, streamChatMessage } from './chat-api';
 import {
   applyErrorToAssistantTurn,
   applySseEventToAssistantTurn,
@@ -9,6 +9,7 @@ import {
   describeChatError,
   extractSessionIdFromEvent,
   finalizeInterruptedStream,
+  mapSessionMessagesToTurns,
   updateAssistantTurnInList,
 } from './chat-state';
 import type { ChatTurn } from './chat-types';
@@ -69,6 +70,7 @@ export default function Page() {
             errorRequestId: _ignoredRequestId,
             errorActionHref: _ignoredHref,
             errorActionLabel: _ignoredLabel,
+            errorActionType: _ignoredActionType,
             ...rest
           }) => ({
             ...rest,
@@ -115,7 +117,9 @@ export default function Page() {
       if (controller.signal.aborted) {
         return;
       }
-      const described = describeChatError(error);
+      const described = describeChatError(error, {
+        hasRetryMessageId: Boolean(existingPair?.retryMessageId),
+      });
       setTurns((prev) =>
         updateAssistantTurnInList(prev, assistantId, (turn) =>
           applyErrorToAssistantTurn(turn, described),
@@ -149,6 +153,57 @@ export default function Page() {
       retryMessageId: assistantTurn.userMessageId,
     });
   }
+
+  async function handleReloadSession() {
+    const activeSessionId = sessionIdRef.current ?? sessionId;
+    if (!activeSessionId || isBusy) return;
+
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setPhase('sending');
+
+    try {
+      const messages = await fetchChatSessionMessages(activeSessionId, controller.signal);
+      if (!controller.signal.aborted) {
+        setTurns(mapSessionMessagesToTurns(messages));
+      }
+    } catch (error) {
+      if (controller.signal.aborted) {
+        return;
+      }
+      const described = describeChatError(error);
+      setTurns((prev) => {
+        const lastTurnItem = prev[prev.length - 1];
+        if (!lastTurnItem || lastTurnItem.role !== 'assistant') {
+          return prev;
+        }
+        return updateAssistantTurnInList(prev, lastTurnItem.id, (turn) =>
+          applyErrorToAssistantTurn(turn, {
+            ...described,
+            actionType: described.actionType ?? 'retry-expired',
+            canRetry: false,
+            clearUserMessageId: true,
+          }),
+        );
+      });
+    } finally {
+      if (!controller.signal.aborted) {
+        setPhase('idle');
+      }
+    }
+  }
+
+  function handleStartNewSession() {
+    abortRef.current?.abort();
+    sessionIdRef.current = null;
+    setSessionId(null);
+    setTurns([]);
+    setDraft('');
+    setPhase('idle');
+  }
+
+  const activeSessionId = sessionIdRef.current ?? sessionId;
 
   const helperText = isBusy
     ? 'Đang xử lý lượt hiện tại.'
@@ -190,6 +245,18 @@ export default function Page() {
                   onRetry={
                     turn.role === 'assistant' && turn.kind === 'error'
                       ? () => handleRetry(index)
+                      : undefined
+                  }
+                  onReloadSession={
+                    turn.role === 'assistant' && turn.kind === 'error' && activeSessionId
+                      ? () => {
+                          void handleReloadSession();
+                        }
+                      : undefined
+                  }
+                  onStartNewSession={
+                    turn.role === 'assistant' && turn.kind === 'error'
+                      ? handleStartNewSession
                       : undefined
                   }
                 />

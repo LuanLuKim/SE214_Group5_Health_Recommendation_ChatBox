@@ -1,5 +1,5 @@
-import { postEventStream } from '../../lib/api';
-import type { ChatSseEvent } from './chat-types';
+import { getJson, postEventStream } from '../../lib/api';
+import type { ChatSessionMessage, ChatSseEvent } from './chat-types';
 
 export interface StreamChatOptions {
   message: string;
@@ -98,4 +98,16 @@ export async function streamChatMessage({
   }
   const body = await postEventStream('/api/v1/chat/messages', requestBody, signal);
   await consumeSseStream(body, onEvent, signal);
+}
+
+/** Loads persisted messages in an existing chat session to recover from stale retry states. */
+export async function fetchChatSessionMessages(
+  sessionId: string,
+  signal?: AbortSignal,
+): Promise<ChatSessionMessage[]> {
+  const { data } = await getJson<ChatSessionMessage[]>(
+    `/api/v1/chat/sessions/${encodeURIComponent(sessionId)}/messages`,
+    signal,
+  );
+  return Array.isArray(data) ? data : [];
 }

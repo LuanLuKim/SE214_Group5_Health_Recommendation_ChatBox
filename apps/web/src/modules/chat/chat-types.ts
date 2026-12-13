@@ -49,6 +49,16 @@ export type AssistantTurnKind =
   | 'error'
   | 'emergency';
 
+export interface ChatSessionMessage {
+  id: string;
+  sessionId: string;
+  role: 'user' | 'assistant' | string;
+  content: string;
+  createdAt: string;
+}
+
+export type ChatErrorActionType = 'retry-expired';
+
 export interface ChatUserTurn {
   id: string;
   role: 'user';
@@ -73,6 +83,7 @@ export interface ChatAssistantTurn {
   errorRequestId?: string | undefined;
   errorActionHref?: string | undefined;
   errorActionLabel?: string | undefined;
+  errorActionType?: ChatErrorActionType | undefined;
   canRetry?: boolean | undefined;
 }
 

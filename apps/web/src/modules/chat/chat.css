@@ -377,6 +377,29 @@
   background: var(--chat-green-strong);
 }
 
+.chat-action-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.chat-secondary-button {
+  min-width: 110px;
+  min-height: 40px;
+  padding: 9px 18px;
+  border: 1px solid var(--chat-line);
+  border-radius: 10px;
+  background: var(--chat-surface);
+  color: var(--chat-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.chat-secondary-button:hover:not(:disabled) {
+  border-color: var(--chat-green);
+  color: var(--chat-green);
+}
+
 .chat-composer {
   margin-top: auto;
   background: var(--chat-surface);
