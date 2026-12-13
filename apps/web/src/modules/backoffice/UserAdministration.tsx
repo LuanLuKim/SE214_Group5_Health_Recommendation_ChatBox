@@ -474,18 +474,40 @@ export default function UserAdministration({
     <section className="user-admin" aria-label="Quản trị người dùng và phân quyền">
       <header className="user-admin-heading">
         <h1>
-          {activeTab === 'users'
-            ? 'Quản trị người dùng & Phân quyền'
-            : activeTab === 'roles'
-              ? 'Ma trận phân quyền (RBAC)'
-              : 'Nhật ký kiểm toán (Audit Logs)'}
+          {activeTab === 'users' ? (
+            <>
+              <span className="user-admin-desktop-label">Quản trị người dùng &amp; Phân quyền</span>
+              <span className="user-admin-mobile-label">Quản trị người dùng</span>
+            </>
+          ) : activeTab === 'roles' ? (
+            'Ma trận phân quyền (RBAC)'
+          ) : (
+            <>
+              <span className="user-admin-desktop-label">Nhật ký kiểm toán (Audit Logs)</span>
+              <span className="user-admin-mobile-label">Nhật ký kiểm toán</span>
+            </>
+          )}
         </h1>
         <p>
-          {activeTab === 'users'
-            ? 'Quản lý tài khoản, kiểm soát quyền và theo dõi thay đổi hệ thống.'
-            : activeTab === 'roles'
-              ? 'Các quyền được cấp theo vai trò hệ thống.'
-              : 'Chỉ ghi nhận thao tác quản trị và thay đổi quyền truy cập hệ thống.'}
+          {activeTab === 'users' ? (
+            <>
+              <span className="user-admin-desktop-label">
+                Quản lý tài khoản, kiểm soát quyền và theo dõi thay đổi hệ thống.
+              </span>
+              <span className="user-admin-mobile-label">Tài khoản và quyền</span>
+            </>
+          ) : activeTab === 'roles' ? (
+            'Quyền truy cập theo vai trò, được kiểm soát tập trung và minh bạch.'
+          ) : (
+            <>
+              <span className="user-admin-desktop-label">
+                Chỉ ghi nhận thao tác quản trị và thay đổi quyền truy cập hệ thống.
+              </span>
+              <span className="user-admin-mobile-label">
+                Chỉ ghi nhận thao tác quản trị và thay đổi quyền truy cập hệ thống.
+              </span>
+            </>
+          )}
         </p>
       </header>
       <div className="user-admin-tabs" role="tablist" aria-label="Nội dung quản trị">
@@ -999,7 +1021,7 @@ export default function UserAdministration({
           )}
         </div>
       ) : activeTab === 'roles' ? (
-        <div className="user-admin-panel">
+        <div className="user-admin-panel user-admin-rbac-panel">
           {catalogError && (
             <p className="user-admin-error" role="alert">
               {catalogError}
@@ -1011,13 +1033,7 @@ export default function UserAdministration({
             </p>
           ) : !catalogError ? (
             <>
-              <section className="user-admin-rbac-card" aria-labelledby="rbac-matrix-heading">
-                <div className="user-admin-section-heading">
-                  <div>
-                    <h2 id="rbac-matrix-heading">Ma trận quyền hệ thống</h2>
-                    <p>Quyền truy cập được tải từ danh mục vai trò và quyền.</p>
-                  </div>
-                </div>
+              <section className="user-admin-rbac-card" aria-label="Ma trận quyền hệ thống">
                 <div className="user-admin-rbac-table-wrap">
                   <table className="user-admin-rbac-table">
                     <thead>
@@ -1034,8 +1050,8 @@ export default function UserAdministration({
                       {permissions.map((permission) => (
                         <tr key={permission.key}>
                           <th scope="row">
-                            <strong>{permission.name}</strong>
-                            <small>{permission.key}</small>
+                            <strong>{permission.key}</strong>
+                            <small>{permission.name}</small>
                           </th>
                           {matrixRoles.map((role) => {
                             const granted = role.permissions.includes(permission.key);
@@ -1055,11 +1071,14 @@ export default function UserAdministration({
                     </tbody>
                   </table>
                 </div>
-                <p className="user-admin-rbac-legend">
-                  <span className="is-granted">✓ Được cấp</span>
-                  <span className="is-not-granted">— Chưa được cấp</span>
-                </p>
               </section>
+              <aside className="user-admin-rbac-legend">
+                <span>Dấu ✓: được cấp quyền</span>
+                <span aria-hidden="true">·</span>
+                <span>Dấu —: không được cấp quyền</span>
+                <span aria-hidden="true">·</span>
+                <span>Mặc định từ chối nếu chưa được cấp quyền.</span>
+              </aside>
               <details className="user-admin-manage-details">
                 <summary>Quản lý vai trò và quyền</summary>
                 <div className="user-admin-catalog-editor">
