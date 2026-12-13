@@ -339,7 +339,7 @@ class DraftServiceTest {
   }
 
   @Test
-  void pendingApprovedAndRetiredContentIsLocked() {
+  void lockedStatesKeepDeleteAndSubmitRestrictions() {
     checkLocked(articles, article(), "knowledge.articles");
     checkLocked(templates, template(), "lifestyle.templates");
   }
@@ -350,11 +350,124 @@ class DraftServiceTest {
       UUID id = UUID.fromString(item.id());
       setState(table, item.id(), status);
       D before = drafts.get(id);
-      assertError(() -> drafts.update(id, fields("{\"title\":\"Blocked\"}"), EXPERT), 409, "CONTENT_NOT_EDITABLE");
+      if (!table.equals("knowledge.articles") || !status.equals("APPROVED")) {
+        assertError(() -> drafts.update(id, fields("{\"title\":\"Blocked\"}"), EXPERT), 409, "CONTENT_NOT_EDITABLE");
+      }
       assertError(() -> drafts.delete(id), 409, "CONTENT_NOT_EDITABLE");
       assertError(() -> drafts.submit(id, null, EXPERT), 409, "CONTENT_NOT_SUBMITTABLE");
       assertThat(drafts.get(id)).isEqualTo(before);
     }
+  }
+
+  @Test
+  void savingApprovedArticleWithdrawsItAndRetiresItsChunksAtomically() {
+    ArticleDraft created = articles.create(article(), EXPERT);
+    UUID id = UUID.fromString(created.id());
+    jdbc.sql("""
+        UPDATE knowledge.articles SET review_status='APPROVED', verified_at=now(),
+          submitted_at=now(), submitted_by=?, revision=7 WHERE id=?
+        """).params(EXPERT, id).update();
+    UUID chunk = approvedChunk(id);
+    ArticleDraft before = articles.get(id);
+    assertThat(new JdbcKnowledgeSearch(jdbc).article(id)).isPresent();
+
+    ArticleDraft saved = articles.update(id, fields("{\"content\":\"[TEST] Nội dung mới\"}"), ADMIN);
+
+    assertThat(saved.id()).isEqualTo(before.id());
+    assertThat(saved.createdAt()).isEqualTo(before.createdAt());
+    assertThat(saved.createdBy()).isEqualTo(before.createdBy());
+    assertThat(saved.updatedBy()).isEqualTo(ADMIN.toString());
+    assertThat(saved.reviewStatus()).isEqualTo(ReviewStatus.DRAFT);
+    assertThat(saved.revision()).isEqualTo(8);
+    assertThat(saved.verifiedAt()).isNull();
+    assertThat(saved.submittedAt()).isNull();
+    assertThat(saved.submittedBy()).isNull();
+    assertThat(new JdbcKnowledgeSearch(jdbc).article(id)).isEmpty();
+    assertThat(jdbc.sql("SELECT review_status FROM knowledge.chunks WHERE id=?").param(chunk).query(String.class).single()).isEqualTo("RETIRED");
+    assertThat(jdbc.sql("SELECT rag_eligible FROM knowledge.chunks WHERE id=?").param(chunk).query(Boolean.class).single()).isFalse();
+  }
+
+  @Test
+  void readingAndInvalidApprovedEditKeepPublicationAndChunksUnchanged() {
+    ArticleDraft created = articles.create(article(), EXPERT);
+    UUID id = UUID.fromString(created.id());
+    jdbc.sql("UPDATE knowledge.articles SET review_status='APPROVED', verified_at=now() WHERE id=?").param(id).update();
+    UUID chunk = approvedChunk(id);
+    ArticleDraft before = articles.get(id);
+    assertError(() -> articles.update(id, fields("{\"sourceUrl\":\"\"}"), ADMIN), 400, "INVALID_INPUT");
+    assertThat(articles.get(id)).isEqualTo(before);
+    assertThat(new JdbcKnowledgeSearch(jdbc).article(id)).isPresent();
+    assertThat(jdbc.sql("SELECT rag_eligible FROM knowledge.chunks WHERE id=?").param(chunk).query(Boolean.class).single()).isTrue();
+  }
+
+  @Test
+  void chunkWriteFailureRollsBackTheArticleSaveWithoutAnOuterTransaction() {
+    ArticleDraft created = articles.create(article(), EXPERT);
+    UUID id = UUID.fromString(created.id());
+    jdbc.sql("UPDATE knowledge.articles SET review_status='APPROVED', verified_at=now() WHERE id=?").param(id).update();
+    UUID chunk = approvedChunk(id);
+    ArticleDraft before = articles.get(id);
+    jdbc.sql("""
+        CREATE FUNCTION knowledge.fail_chunk_update() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN RAISE EXCEPTION '[TEST] Chunk write failure'; END $$
+        """).update();
+    jdbc.sql("CREATE TRIGGER fail_chunk_update BEFORE UPDATE ON knowledge.chunks FOR EACH ROW EXECUTE FUNCTION knowledge.fail_chunk_update()").update();
+    assertThatThrownBy(() -> articles.update(id, fields("{\"title\":\"[TEST] Must roll back\"}"), ADMIN)).isInstanceOf(RuntimeException.class);
+    assertThat(articles.get(id)).isEqualTo(before);
+    assertThat(jdbc.sql("SELECT rag_eligible FROM knowledge.chunks WHERE id=?").param(chunk).query(Boolean.class).single()).isTrue();
+  }
+
+  UUID approvedChunk(UUID article) {
+    UUID id = UUID.randomUUID();
+    jdbc.sql("""
+        INSERT INTO knowledge.chunks(id, article_id, chunk_key, text, language, text_sha256,
+          review_status, rag_eligible, source_url, fetched_at)
+        VALUES (?, ?, ?, '[TEST] Old approved content', 'vi', ?, 'APPROVED', true, 'https://example.invalid/article', now())
+        """).params(id, article, id.toString(), "0".repeat(64)).update();
+    return id;
+  }
+
+  @Test
+  void staleApprovedUpdateReturnsConflictWithoutRetiringChunksOrWithdrawingTheArticle() {
+    ArticleDraft item = articles.create(article(), EXPERT);
+    UUID id = UUID.fromString(item.id());
+    jdbc.sql("UPDATE knowledge.articles SET review_status='APPROVED', verified_at=now() WHERE id=?").param(id).update();
+    UUID chunk = approvedChunk(id);
+    ArticleDraftRepository racing = new ArticleDraftRepository(jdbc) {
+      boolean changed;
+      @Override public Optional<ArticleDraft> get(UUID draftId) {
+        Optional<ArticleDraft> before = super.get(draftId);
+        if (!changed) {
+          changed = true;
+          // Another committed writer changes the revision after this reader's snapshot.
+          jdbc.sql("UPDATE knowledge.articles SET revision=revision+1 WHERE id=?").param(draftId).update();
+        }
+        return before;
+      }
+    };
+    assertError(() -> new ArticleDrafts(racing, JSON).update(id, fields("{\"content\":\"[TEST] Losing edit\"}"), ADMIN), 409, "CONTENT_CHANGED");
+    assertThat(articles.get(id).content()).isEqualTo(item.content());
+    assertThat(articles.get(id).reviewStatus()).isEqualTo(ReviewStatus.APPROVED);
+    assertThat(articles.get(id).revision()).isEqualTo(item.revision() + 1);
+    assertThat(new JdbcKnowledgeSearch(jdbc).article(id)).isPresent();
+    assertThat(jdbc.sql("SELECT rag_eligible FROM knowledge.chunks WHERE id=?").param(chunk).query(Boolean.class).single()).isTrue();
+  }
+
+  @Test
+  void unchangedSaveRetiresEveryOldChunkStateButDoesNotTouchAnotherArticle() {
+    ArticleDraft item = articles.create(article(), EXPERT);
+    UUID id = UUID.fromString(item.id());
+    jdbc.sql("UPDATE knowledge.articles SET review_status='APPROVED', verified_at=now() WHERE id=?").param(id).update();
+    for (String state : List.of("DRAFT", "PENDING_REVIEW", "RETURNED", "APPROVED", "RETIRED")) {
+      UUID chunk = approvedChunk(id);
+      jdbc.sql("UPDATE knowledge.chunks SET review_status=?,rag_eligible=false WHERE id=?").params(state, chunk).update();
+    }
+    ArticleDraft other = articles.create(article(), EXPERT);
+    UUID otherChunk = approvedChunk(UUID.fromString(other.id()));
+    articles.update(id, JSON.createObjectNode().put("title", item.title()), ADMIN);
+    assertThat(jdbc.sql("SELECT count(*) FROM knowledge.chunks WHERE article_id=? AND review_status='RETIRED' AND NOT rag_eligible")
+        .param(id).query(Integer.class).single()).isEqualTo(5);
+    assertThat(jdbc.sql("SELECT rag_eligible FROM knowledge.chunks WHERE id=?").param(otherChunk).query(Boolean.class).single()).isTrue();
   }
 
   @Test
