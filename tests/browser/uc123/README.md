@@ -43,6 +43,35 @@ node tests/browser/uc123/faults.mjs
 Không cần backend; dùng port **5179**. Bao gồm 400/401/403/404/409/503,
 lỗi mạng, khóa thao tác lặp, Escape/Hủy và dialog trên mobile.
 
+## Sửa bài đã duyệt — TC-15-05
+
+```powershell
+$env:UC123_BACKEND_IMAGE = 'uc123-approved-edit-backend'
+docker compose -p uc123-approved-edit -f tests/browser/uc123/compose.yaml up --build -d --wait
+npm.cmd run check
+node tests/browser/uc123/approved-edit.mjs
+docker compose -p uc123-approved-edit -f tests/browser/uc123/compose.yaml stop
+```
+
+Dùng Node 24 và backend **mã hiện tại đã có #252**, không dùng nguyên image
+backend cũ của phase 4. Compose project `uc123-approved-edit` có volume riêng;
+vẫn dùng port 4014/5178, không chạy cùng runner phase 4. Nếu port 4014 đang
+bận, dừng project kiểm thử dùng port đó trước. Không dừng môi trường demo khác.
+
+Runner đi qua menu chuyên gia, mở/hủy sửa, chặn lưu không đổi/khoảng trắng,
+kiểm tra dữ liệu bắt buộc, PATCH thật rồi gửi duyệt không PATCH dư, trả lại,
+gửi lại và duyệt lại. Đối chiếu row authoring và API công khai cùng ID.
+Thử mẫu APPROVED qua đường dẫn edit trực tiếp vẫn chỉ xem; kiểm tra mobile
+390×844 không tràn ngang. Chỉ hai PATCH lỗi **503/409** được chèn bằng
+Playwright; các thao tác còn lại đi qua backend/PostgreSQL thật. Các lỗi
+storage/revision thật đã được kiểm tra riêng trong backend #45.
+
+Runner tạo fixture `[TEST]` mới mỗi lượt, không xóa/chỉnh dữ liệu demo.
+Tài khoản expert dùng fixture trong Compose. Không gọi LLM hoặc ingest.
+Kết quả, request ghi và ảnh ở `tests/results/uc123-approved-edit-phase2/`.
+Báo cáo `results.json` ghi rõ commit, phiên bản Node/Edge và các lỗi được chèn.
+Mã thoát khác 0 nếu có assertion hoặc lỗi JavaScript trình duyệt.
+
 Runner mặc định tái sử dụng Playwright Core local ở
 `tests/results/uc143-runtime/node_modules/playwright-core`. Có thể trỏ tới
 bản cài khác bằng `PLAYWRIGHT_CORE_PATH` (đường dẫn tuyệt đối tới package).

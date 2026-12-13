@@ -166,8 +166,10 @@ Chạy qua giao diện chat (UC-06), sau khi Chuyên gia đã duyệt và kích 
 
 Backend sửa bài đã duyệt (TC-15-05) được kiểm tra riêng tại
 [báo cáo #45 phase 2](../reviews/uc45-approved-edit-phase2-2026-12-13.md).
-Kết quả backend không thay thế bước thao tác giao diện #123; chỉ điền KQ
-toàn ca sau khi nghiệm thu cả giao diện sửa/lưu/gửi duyệt lại.
+Giao diện sửa/lưu/gửi duyệt lại đã nghiệm thu trên Edge với backend/PostgreSQL
+thật tại [báo cáo #123 phase 2 bổ sung](../reviews/uc123-approved-edit-phase2-2026-12-13.md),
+ngày 13/12/2026. Lỗi 503/409 trong lượt trình duyệt được chèn có kiểm soát;
+backend rollback và RAG có bằng chứng riêng trong báo cáo #45.
 
 | Mã       | Vai trò | Bước và dữ liệu                                                          | Kết quả mong đợi                                   | Liên quan        | KQ  |
 | -------- | ------- | ------------------------------------------------------------------------ | -------------------------------------------------- | ---------------- | --- |
@@ -175,7 +177,7 @@ toàn ca sau khi nghiệm thu cả giao diện sửa/lưu/gửi duyệt lại.
 | TC-15-02 | CG      | Gửi duyệt bài viết                                                       | Trạng thái Chờ duyệt; vào hàng đợi UC-17           | A.6              |     |
 | TC-15-03 | CG      | Gửi duyệt khi thiếu nguồn                                                | Báo thiếu trường, không cho gửi                    | A1               |     |
 | TC-15-04 | CG      | Tạo mẫu kế hoạch có hoạt động, đối tượng không phù hợp, nguồn; gửi duyệt | Mẫu ở trạng thái Chờ duyệt                         | A                |     |
-| TC-15-05 | CG      | Sửa bài đã duyệt                                                         | Bản sửa không hiện công khai cho đến khi duyệt lại | B.5              |     |
+| TC-15-05 | CG      | Sửa bài đã duyệt                                                         | Bản sửa không hiện công khai cho đến khi duyệt lại | B.5              | Đạt |
 | TC-15-06 | CG      | Xóa một bản nháp                                                         | Xóa thành công; không xóa được bài đã duyệt        | C                |     |
 | TC-15-07 | ND      | Gọi API tạo bài viết bằng tài khoản Người dùng                           | 403, không tạo gì                                  | A2, NFR-06, M-10 |     |
 
