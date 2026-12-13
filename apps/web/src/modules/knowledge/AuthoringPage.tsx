@@ -1,10 +1,16 @@
 import { useEffect, useState } from 'react';
-import type { ArticleDraft } from '@health/contracts';
+import type { ArticleDraft, TemplateDraft } from '@health/contracts';
 import { getJson } from '../../lib/api';
 import { AuthoringList } from './AuthoringList';
 import { ArticleDraftForm } from './ArticleDraftForm';
 import { ArticleDraftWorkspace } from './ArticleDraftWorkspace';
-import { authoringArticleHref, authoringRoute } from './authoring-navigation';
+import {
+  authoringArticleHref,
+  authoringTemplateHref,
+  authoringRoute,
+} from './authoring-navigation';
+import { TemplateDraftForm } from './TemplateDraftForm';
+import { TemplateDraftWorkspace } from './TemplateDraftWorkspace';
 import { useAuthoring } from './useAuthoring';
 import './authoring.css';
 
@@ -36,11 +42,15 @@ export default function AuthoringPage() {
     window.addEventListener('hashchange', navigate);
     return () => window.removeEventListener('hashchange', navigate);
   }, [dispatch]);
-  const onSaved = (article: ArticleDraft) => {
+  const onSaved = (article: ArticleDraft | TemplateDraft, isTemplate = false) => {
     // Replace the edit/new history entry so Back cannot replay an already-saved form.
-    window.history.replaceState(null, '', authoringArticleHref(article.id));
-    setRoute({ mode: 'detail', id: article.id });
-    setSavedId(article.id);
+    window.history.replaceState(
+      null,
+      '',
+      isTemplate ? authoringTemplateHref(article.id) : authoringArticleHref(article.id),
+    );
+    setRoute({ mode: isTemplate ? 'template-detail' : 'detail', id: article.id });
+    setSavedId(`${isTemplate ? 'template' : 'article'}:${article.id}`);
     dispatch({ type: 'retry' });
     document.getElementById('main-content')?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
@@ -136,12 +146,22 @@ export default function AuthoringPage() {
           )}
         </header>
         <main id="main-content" className="authoring-main" tabIndex={-1}>
-          {route.mode === 'detail' || route.mode === 'edit' ? (
+          {route.mode === 'template-detail' || route.mode === 'template-edit' ? (
+            <TemplateDraftWorkspace
+              key={`${route.mode}:${route.id}`}
+              id={route.id}
+              edit={route.mode === 'template-edit'}
+              saved={savedId === `template:${route.id}`}
+              onSaved={(template) => onSaved(template, true)}
+            />
+          ) : route.mode === 'new-template' && state.status === 'ready' ? (
+            <TemplateDraftForm onSaved={(template) => onSaved(template, true)} />
+          ) : route.mode === 'detail' || route.mode === 'edit' ? (
             <ArticleDraftWorkspace
               key={`${route.mode}:${route.id}`}
               id={route.id}
               edit={route.mode === 'edit'}
-              saved={savedId === route.id}
+              saved={savedId === `article:${route.id}`}
               onSaved={onSaved}
             />
           ) : route.mode === 'new' && state.status === 'ready' ? (

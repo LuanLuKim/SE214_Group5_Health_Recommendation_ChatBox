@@ -36,6 +36,64 @@ export const getAuthoringArticles = (signal?: AbortSignal) =>
 export const getAuthoringTemplates = (signal?: AbortSignal) =>
   getJson<TemplateDraft[]>('/api/v1/knowledge/authoring/templates', signal);
 
+export type TemplateDraftInput = Omit<
+  TemplateDraft,
+  keyof import('@health/contracts').DraftMetadata
+> &
+  Pick<ArticleDraftInput, 'sourceName' | 'sourceUrl' | 'sourceUpdatedAt' | 'copyrightNotes'>;
+
+export const getAuthoringTemplate = (id: string, signal?: AbortSignal) =>
+  getJson<TemplateDraft>(`/api/v1/knowledge/authoring/templates/${encodeURIComponent(id)}`, signal);
+
+function templateBody(input: TemplateDraftInput): TemplateDraftInput {
+  const {
+    title,
+    goal,
+    summary,
+    durationDays,
+    requiresProfile,
+    applicability,
+    advisory,
+    sourceName,
+    sourceUrl,
+    sourceUpdatedAt,
+    copyrightNotes,
+  } = input;
+  return {
+    title,
+    goal,
+    summary,
+    durationDays,
+    requiresProfile,
+    applicability,
+    advisory,
+    sourceName,
+    sourceUrl,
+    sourceUpdatedAt,
+    copyrightNotes,
+    activities: input.activities.map(({ id, title, description }) => ({
+      id,
+      title,
+      ...(description ? { description } : {}),
+    })),
+    notSuitableFor: [...input.notSuitableFor],
+    excludedAllergens: [...input.excludedAllergens],
+  };
+}
+export const createAuthoringTemplate = (input: TemplateDraftInput, signal?: AbortSignal) =>
+  sendJson<TemplateDraft>('POST', '/api/v1/knowledge/templates', templateBody(input), signal);
+export const updateAuthoringTemplate = (
+  id: string,
+  input: TemplateDraftInput,
+  signal?: AbortSignal,
+) =>
+  sendJson<TemplateDraft>(
+    'PATCH',
+    `/api/v1/knowledge/templates/${encodeURIComponent(id)}`,
+    templateBody(input),
+    signal,
+  );
+
 export async function getAuthoringContent(signal?: AbortSignal) {
   const [articles, templates] = await Promise.all([
     getAuthoringArticles(signal),

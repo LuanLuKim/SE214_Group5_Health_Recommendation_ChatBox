@@ -1,5 +1,10 @@
 import type { Dispatch } from 'react';
-import { authoringArticleHref, newArticleHref } from './authoring-navigation';
+import {
+  authoringArticleHref,
+  authoringTemplateHref,
+  newArticleHref,
+  newTemplateHref,
+} from './authoring-navigation';
 import {
   authoringDate,
   authoringDescription,
@@ -37,9 +42,15 @@ export function AuthoringList({
             Tạo bài viết
           </button>
         )}
-        <button type="button" disabled title="Chức năng tạo mẫu kế hoạch chưa khả dụng">
-          Tạo mẫu kế hoạch
-        </button>
+        {ready ? (
+          <a className="authoring-action" href={newTemplateHref}>
+            Tạo mẫu kế hoạch
+          </a>
+        ) : (
+          <button type="button" disabled>
+            Tạo mẫu kế hoạch
+          </button>
+        )}
       </div>
       <div className="authoring-filters" role="group" aria-label="Lọc theo trạng thái">
         {filters.map((filter) => (
@@ -117,7 +128,7 @@ export function AuthoringList({
                       {item.kind === 'article' ? (
                         <a href={authoringArticleHref(item.content.id)}>{item.content.title}</a>
                       ) : (
-                        item.content.title
+                        <a href={authoringTemplateHref(item.content.id)}>{item.content.title}</a>
                       )}
                     </strong>
                     <small>{authoringDescription(item)}</small>
@@ -134,14 +145,9 @@ export function AuthoringList({
                         Xem chi tiết <span aria-hidden="true">→</span>
                       </a>
                     ) : (
-                      <button
-                        type="button"
-                        className="authoring-detail"
-                        disabled
-                        title="Chức năng xem chi tiết chưa khả dụng"
-                      >
+                      <a className="authoring-detail" href={authoringTemplateHref(item.content.id)}>
                         Xem chi tiết <span aria-hidden="true">→</span>
-                      </button>
+                      </a>
                     )}
                   </td>
                 </tr>

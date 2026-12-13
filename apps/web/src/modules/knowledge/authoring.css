@@ -291,6 +291,47 @@
 .article-draft-field textarea {
   resize: vertical;
 }
+.article-draft-field select {
+  font: inherit;
+  color: inherit;
+  background: #fafcfb;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px;
+  width: 100%;
+  min-width: 0;
+}
+.template-activities,
+.template-activity {
+  display: grid;
+  gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  min-width: 0;
+  margin: 0;
+}
+.template-activities legend,
+.template-activity legend {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 0 4px;
+}
+.template-activities button {
+  justify-self: start;
+}
+.template-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+.template-detail-activities {
+  padding-left: 20px;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
 .article-draft-field [aria-invalid='true'] {
   border-color: #a43333;
 }

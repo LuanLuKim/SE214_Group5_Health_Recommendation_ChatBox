@@ -54,7 +54,10 @@ export function safeSourceUrl(value: string) {
     return false;
   }
 }
-export function validateArticle(fields: ArticleFields, original?: ArticleDraft) {
+export function validateArticle(
+  fields: ArticleFields,
+  original?: Pick<ArticleDraft, 'sourceUpdatedAt'>,
+) {
   const errors: ArticleFieldErrors = {};
   const limits = {
     title: 300,
