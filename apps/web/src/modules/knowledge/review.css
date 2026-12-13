@@ -1,0 +1,240 @@
+.backoffice-page.review-page {
+  background: #fafcfb;
+}
+.review-queue .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.review-page .backoffice-sidebar {
+  width: 260px;
+  flex-basis: 260px;
+  padding: 26px 16px 0;
+  background: #f6f8f7;
+}
+.review-page .backoffice-brand {
+  font-size: 20px;
+  gap: 12px;
+  min-height: 68px;
+}
+.review-page .backoffice-brand-mark {
+  width: 40px;
+  height: 40px;
+  flex-basis: 40px;
+  border-radius: 11px;
+}
+.review-page .backoffice-brand-mark img {
+  width: 24px;
+  height: 24px;
+}
+.review-page .backoffice-nav-label {
+  font-size: 10px;
+  margin-top: 22px;
+}
+.review-page .backoffice-role-switch {
+  min-height: 54px;
+  font-size: 14px;
+}
+.review-page .backoffice-role-icon img {
+  width: 21px;
+  height: 21px;
+}
+.review-page .backoffice-role-switch > span:last-child img {
+  width: 18px;
+  height: 18px;
+}
+.review-page .backoffice-nav a {
+  min-height: 41px;
+  font-size: 12px;
+  background: white;
+}
+.review-page .backoffice-nav a.is-active {
+  background: #e8f3f0;
+}
+.review-page .backoffice-nav a[aria-current] .backoffice-nav-icon {
+  display: none;
+}
+.review-page .backoffice-nav-icon img,
+.review-page .backoffice-customer-link img {
+  width: 20px;
+  height: 20px;
+}
+.review-page .backoffice-disclaimer img {
+  width: 22px;
+  height: 22px;
+}
+.review-page .backoffice-disclaimer {
+  background: #f6f8f7;
+}
+.review-page .backoffice-topbar {
+  min-height: 77px;
+  padding-inline: 48px 36px;
+}
+.review-page .backoffice-topbar > p {
+  font-size: 13px;
+}
+.review-page .backoffice-content {
+  max-width: none;
+  padding: 26px 32px 40px;
+}
+.review-page .backoffice-content-heading {
+  margin-bottom: 16px;
+}
+.review-page .backoffice-content-heading h1 {
+  font-size: 26px;
+  line-height: 37px;
+}
+.review-page .backoffice-eyebrow,
+.review-page .backoffice-role-badge {
+  display: none;
+}
+.review-page .backoffice-description {
+  font-size: 14px;
+  margin-top: 4px;
+}
+.review-queue {
+  display: grid;
+  gap: 16px;
+}
+.review-tabs,
+.review-filters,
+.review-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.review-queue button,
+.review-tabs > span,
+.review-queue select {
+  border: 1px solid #dfe7e3;
+  border-radius: 12px;
+  padding: 8px 16px;
+  background: white;
+  color: #17473d;
+  font: inherit;
+  font-size: 14px;
+}
+.review-queue button {
+  cursor: pointer;
+}
+.review-queue button:disabled {
+  color: #687c76;
+  cursor: default;
+}
+.review-tabs > span {
+  background: #e8f3f0;
+  font-weight: 600;
+}
+.review-filters {
+  justify-content: space-between;
+}
+.review-filters label {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 13px;
+}
+.review-count {
+  margin: 0;
+  color: #687c76;
+  font-size: 13px;
+}
+.review-table-scroll {
+  overflow-x: auto;
+}
+.review-table {
+  width: 100%;
+  min-width: 850px;
+  border-spacing: 0 8px;
+  table-layout: fixed;
+  text-align: left;
+  font-size: 12px;
+}
+.review-table th {
+  padding: 8px 16px;
+  background: #e8f3f0;
+  color: #687c76;
+}
+.review-table th:first-child {
+  border-radius: 12px 0 0 12px;
+  width: 20%;
+}
+.review-table th:last-child {
+  border-radius: 0 12px 12px 0;
+}
+.review-table td {
+  height: 100px;
+  padding: 16px;
+  border-block: 1px solid #dfe7e3;
+  background: white;
+  overflow-wrap: anywhere;
+}
+.review-table td:first-child {
+  border-left: 1px solid #dfe7e3;
+  border-radius: 16px 0 0 16px;
+}
+.review-table td:last-child {
+  border-right: 1px solid #dfe7e3;
+  border-radius: 0 16px 16px 0;
+}
+.review-table small {
+  display: block;
+  margin-top: 4px;
+}
+.review-table button {
+  border: 0;
+  padding: 0;
+  font-size: 12px;
+  text-align: left;
+}
+.review-notice {
+  padding: 16px;
+  border: 1px solid #dfe7e3;
+  border-radius: 16px;
+  background: white;
+}
+.review-notice h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.review-notice p {
+  margin: 4px 0 12px;
+  color: #687c76;
+  font-size: 13px;
+}
+.review-m1 {
+  background: #e8f3f0;
+  font-size: 14px;
+}
+.review-pagination {
+  justify-content: flex-end;
+  font-size: 13px;
+}
+.review-queue :is(button, select, a):focus-visible {
+  outline: 2px solid #226657;
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .review-page .backoffice-sidebar {
+    width: 260px;
+  }
+  .review-page .backoffice-topbar {
+    padding-inline: 16px;
+  }
+  .review-page .backoffice-content {
+    padding: 20px 16px;
+  }
+  .review-tabs {
+    gap: 4px;
+  }
+  .review-tabs > span,
+  .review-tabs button {
+    padding: 8px;
+    font-size: 12px;
+  }
+}

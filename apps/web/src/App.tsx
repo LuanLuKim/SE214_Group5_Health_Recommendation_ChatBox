@@ -157,7 +157,7 @@ export function App() {
                       ? 'Không gian quản trị'
                       : 'Không gian chuyên gia'
                     : modules.find((item) => item.id === view)?.title;
-    document.title = `${title} · Trợ lý Sức khỏe AI`;
+    document.title = `${view === 'expert-review' ? 'Quản trị nội dung' : title} · Trợ lý Sức khỏe AI`;
   }, [view]);
   function handleAuthenticated(nextSession: AccountSession) {
     setSession(nextSession);
