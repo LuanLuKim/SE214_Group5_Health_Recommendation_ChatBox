@@ -1,41 +1,22 @@
-import { useEffect, useState } from 'react';
-import { getJson } from '../../lib/api';
+import {
+  CustomerAccountMenu,
+  useCustomerAccount,
+} from '../../components/CustomerAccountMenu';
 
 const brandIcon = new URL('./assets/brand-plus.svg', import.meta.url).href;
-const signedInBrandIcon = new URL('./assets/brand-plus-signed-in.svg', import.meta.url).href;
-const accountIcon = new URL('./assets/account.svg', import.meta.url).href;
 
 export function KnowledgeHeader({ active }: { active: 'articles' | 'facilities' }) {
-  const [viewer, setViewer] = useState<{ displayName: string } | null>(null);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    void getJson<{ displayName: string }>('/api/v1/accounts/me', controller.signal)
-      .then(({ data }) => {
-        if (!controller.signal.aborted && data) {
-          setViewer({
-            displayName:
-              typeof data.displayName === 'string' && data.displayName.trim()
-                ? data.displayName
-                : 'Tài khoản',
-          });
-        }
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setViewer(null);
-      });
-    return () => controller.abort();
-  }, []);
+  const account = useCustomerAccount();
 
   return (
-    <header className={`knowledge-header${viewer ? ' knowledge-header-signed-in' : ''}`}>
+    <header className={`knowledge-header${account.session ? ' knowledge-header-signed-in' : ''}`}>
       <a className="knowledge-brand" href="#overview" aria-label="Sức khỏe AI · Trang chủ">
         <span className="knowledge-brand-mark">
           <img
-            src={viewer ? signedInBrandIcon : brandIcon}
+            src={brandIcon}
             alt=""
-            width={viewer ? 22 : 24}
-            height={viewer ? 22 : 24}
+            width={24}
+            height={24}
           />
         </span>
         <span>Sức khỏe AI</span>
@@ -51,20 +32,20 @@ export function KnowledgeHeader({ active }: { active: 'articles' | 'facilities' 
         >
           Cơ sở y tế
         </a>
-        {viewer && (
+        {account.session && (
           <>
             <a href="#health">Sức khỏe</a>
             <a href="#lifestyle">Lối sống</a>
           </>
         )}
       </nav>
-      {viewer ? (
-        <a href="#accounts" className="knowledge-viewer">
-          <span className="knowledge-avatar">
-            <img src={accountIcon} alt="" width={16} height={16} />
-          </span>
-          <span>{viewer.displayName}</span>
-        </a>
+      {account.session ? (
+        <CustomerAccountMenu
+          session={account.session}
+          error={account.error}
+          logoutPending={account.logoutPending}
+          onLogout={() => void account.handleLogout()}
+        />
       ) : (
         <div className="knowledge-account-links">
           <a href="#login" className="knowledge-button knowledge-button-secondary">

@@ -34,12 +34,14 @@ Interface trong package `accounts.api`, hiện có bản đọc tạm trong `acc
 
 - `POST /api/v1/accounts/login`: chỉ đăng nhập local bằng `{ "email", "password" }`.
 - `POST /api/v1/accounts/oauth`: xác minh Google ID token/Facebook token. Identity đã tồn tại thì đăng nhập; identity mới thì yêu cầu consent/đủ tuổi, tạo tài khoản OAuth riêng rồi đăng nhập luôn. Không liên kết tài khoản local theo email. Nếu email đã được dùng bởi local account, trả xung đột và yêu cầu dùng tài khoản local.
+- Xác minh với OAuth provider retry tối đa một lần cho lỗi mạng hoặc HTTP 408/429/5xx; tôn trọng `Retry-After` tối đa 2 giây. Token sai và các lỗi 4xx khác không được retry.
 - Đăng nhập thành công cấp access JWT tối đa 15 phút và refresh token tối đa 8 giờ qua cookie `HttpOnly`, `SameSite=Lax`; access JWT không sống quá thời hạn tuyệt đối của refresh token. Refresh token chỉ lưu dạng hash và được xoay ở `POST /api/v1/accounts/refresh`.
 - Spring Security Resource Server xác minh chữ ký, issuer và hạn JWT từ cookie `HA_ACCESS`. Ở `DATA_MODE=postgres`, mỗi request riêng tư còn kiểm tra trạng thái tài khoản và nạp authorities hiện hành từ database. `POST /api/v1/accounts/logout` thu hồi refresh token hiện tại và xóa cookie; access JWT còn hạn vẫn dùng được trừ khi tài khoản bị khóa hoặc xóa.
 - Với request thay đổi dữ liệu từ trình duyệt, gọi `GET /api/v1/csrf`, rồi gửi `data.token` trong header `X-XSRF-TOKEN`; server đặt cookie `XSRF-TOKEN`. CSRF protection áp dụng cả các endpoint đăng nhập, đăng ký, refresh và logout.
 - Sau 5 lần đăng nhập sai trong 15 phút, tài khoản bị khóa đăng nhập tạm 15 phút. Lỗi thông tin đăng nhập không tiết lộ tài khoản có tồn tại hay đang khóa.
 - `POST /api/v1/accounts/forgot-password` chỉ tạo challenge/gửi mã cho tài khoản local có mật khẩu; response vẫn chung cả khi email không tồn tại hoặc là tài khoản OAuth-only. Mã hết hạn sau 10 phút, tối đa 5 lần nhập sai, cooldown 60 giây và chỉ dùng một lần.
 - `POST /api/v1/accounts/reset-password` nhận email, code và newPassword; chỉ đặt lại mật khẩu local, xóa challenge và thu hồi mọi refresh token của tài khoản. Access JWT đã cấp hết hiệu lực tự nhiên, tối đa sau 15 phút.
+- `GET /api/v1/accounts/me/session` yêu cầu đăng nhập; trả role hiện tại, phiên bản điều khoản đang cấu hình và tài khoản đã chấp nhận phiên bản đó hay chưa.
 - `POST /api/v1/accounts/me/consent` cho người dùng đã đăng nhập tự ghi nhận đồng ý sau khi tài khoản được admin tạo. Body dùng cùng các trường consent của đăng ký; tất cả xác nhận phải là `true`, `termsVersion` phải khớp cấu hình hiện tại. User ID lấy từ JWT, request cần CSRF và ghi nhận có tính idempotent. Admin không thể đồng ý thay người dùng.
 - Cần `AUTH_TOKEN_SECRET` có tối thiểu 32 byte; không đưa giá trị thật vào Git. OAuth và khôi phục email chỉ dùng được ở `DATA_MODE=postgres`.
 

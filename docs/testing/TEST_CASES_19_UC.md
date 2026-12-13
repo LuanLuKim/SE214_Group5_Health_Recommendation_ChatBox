@@ -164,6 +164,11 @@ Chạy qua giao diện chat (UC-06), sau khi Chuyên gia đã duyệt và kích 
 
 ## UC-15 Quản lý bài viết và mẫu kế hoạch
 
+Backend sửa bài đã duyệt (TC-15-05) được kiểm tra riêng tại
+[báo cáo #45 phase 2](../reviews/uc45-approved-edit-phase2-2026-12-13.md).
+Kết quả backend không thay thế bước thao tác giao diện #123; chỉ điền KQ
+toàn ca sau khi nghiệm thu cả giao diện sửa/lưu/gửi duyệt lại.
+
 | Mã       | Vai trò | Bước và dữ liệu                                                          | Kết quả mong đợi                                   | Liên quan        | KQ  |
 | -------- | ------- | ------------------------------------------------------------------------ | -------------------------------------------------- | ---------------- | --- |
 | TC-15-01 | CG      | Tạo bài viết đủ trường, có nguồn và ngày kiểm tra, lưu nháp              | Bài ở trạng thái Nháp; chưa hiện ở trang tra cứu   | A                |     |

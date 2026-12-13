@@ -18,6 +18,7 @@ public class ArticleDraftRepository implements DraftStore<ArticleDraftInput, Art
       verified_at, review_status, created_by, updated_by, created_at, updated_at,
       revision, submitted_at, submitted_by""";
   private static final String EDITABLE = "review_status IN ('DRAFT', 'RETURNED')";
+  private static final String UPDATABLE = "review_status IN ('DRAFT', 'RETURNED', 'APPROVED')";
 
   private final JdbcClient jdbc;
 
@@ -58,17 +59,28 @@ public class ArticleDraftRepository implements DraftStore<ArticleDraftInput, Art
         .optional();
   }
 
-  /** An edit always goes back to DRAFT and clears an earlier verification and submission. */
+  /**
+   * Save and retire the previous chunks in one SQL statement (atomic, including on failure).
+   * Lock order is article then chunks, matching UC-17. Retired chunks cannot be re-enabled merely
+   * by approving the edited article; new current chunks need their own ingestion/review.
+   */
   @Override
   public Optional<ArticleDraft> update(UUID id, ArticleDraftInput input, UUID actor, int revision) {
     return jdbc.sql(
             """
+            WITH edited AS (
             UPDATE knowledge.articles SET
               title = ?, topic = ?, content = ?, source_name = ?, source_url = ?, source_updated_at = ?,
               copyright_notes = ?, updated_by = ?, review_status = 'DRAFT', verified_at = NULL,
               updated_at = now(), revision = revision + 1, submitted_at = NULL, submitted_by = NULL
             WHERE id = ? AND revision = ?"""
-                + " AND " + EDITABLE + " RETURNING " + FIELDS)
+                + " AND " + UPDATABLE + " RETURNING " + FIELDS + """
+            ), retired AS (
+              UPDATE knowledge.chunks SET review_status = 'RETIRED', rag_eligible = false
+              WHERE article_id IN (SELECT id FROM edited)
+            )
+            SELECT * FROM edited
+            """)
         .params(input.title(), input.topic(), input.content(), input.sourceName(), input.sourceUrl(),
             DraftFields.timestamp(input.sourceUpdatedAt()), input.copyrightNotes(), actor, id, revision)
         .query(ArticleDraftRepository::map)
