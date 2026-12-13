@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import type { TemplateActivity, TemplateDraft } from '@health/contracts';
-import { createAuthoringTemplate, updateAuthoringTemplate } from './authoring-api';
+import {
+  createAuthoringTemplate,
+  updateAuthoringTemplate,
+  submitAuthoringTemplate,
+  type TemplateDraftInput,
+} from './authoring-api';
+import { DraftSaveSession } from './authoring-mutations';
 import { authoringListHref, authoringTemplateHref } from './authoring-navigation';
 import { authoringStatusLabels } from './authoring-state';
 import {
@@ -18,9 +24,11 @@ type TextField = Exclude<keyof TemplateFields, 'activities' | 'requiresProfile'>
 export function TemplateDraftForm({
   template,
   onSaved,
+  onSubmitted,
 }: {
   template?: TemplateDraft;
   onSaved: (template: TemplateDraft) => void;
+  onSubmitted?: (template: TemplateDraft) => void;
 }) {
   const [fields, setFields] = useState(() =>
     template ? templateFields(template) : emptyTemplateFields(),
@@ -28,6 +36,9 @@ export function TemplateDraftForm({
   const [errors, setErrors] = useState<TemplateErrors>({});
   const [failure, setFailure] = useState<ReturnType<typeof templateError> | null>(null);
   const [saving, setSaving] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitFailure, setSubmitFailure] = useState(false);
+  const session = useRef(new DraftSaveSession<TemplateDraft, TemplateDraftInput>(template?.id));
   const request = useRef<AbortController | null>(null);
   const form = useRef<HTMLFormElement>(null);
   useEffect(() => () => request.current?.abort(), []);
@@ -36,7 +47,8 @@ export function TemplateDraftForm({
     failure?.status === 404 ||
     failure?.code === 'ACCESS_DENIED' ||
     failure?.code === 'CONTENT_CHANGED' ||
-    failure?.code === 'CONTENT_NOT_EDITABLE';
+    failure?.code === 'CONTENT_NOT_EDITABLE' ||
+    failure?.code === 'CONTENT_NOT_SUBMITTABLE';
   function errorFor(key: string) {
     return (
       errors[key] && (
@@ -116,17 +128,31 @@ export function TemplateDraftForm({
             return;
           }
           const controller = new AbortController();
+          const submit =
+            (event.nativeEvent as SubmitEvent).submitter?.getAttribute('data-intent') === 'submit';
           request.current = controller;
           setSaving(true);
           setFailure(null);
           try {
-            const result = template
-              ? await updateAuthoringTemplate(template.id, validation.input, controller.signal)
-              : await createAuthoringTemplate(validation.input, controller.signal);
-            if (!result.data?.id) throw new Error('Missing saved template');
-            if (!controller.signal.aborted) onSaved(result.data);
+            const result = await session.current.run(
+              validation.input,
+              submit,
+              {
+                save: (id, input, signal) =>
+                  id
+                    ? updateAuthoringTemplate(id, input, signal)
+                    : createAuthoringTemplate(input, signal),
+                submit: submitAuthoringTemplate,
+              },
+              controller.signal,
+              (stage) => setSubmitting(stage === 'submit'),
+            );
+            if (!controller.signal.aborted) (submit && onSubmitted ? onSubmitted : onSaved)(result);
           } catch (error) {
-            if (!controller.signal.aborted) setFailure(templateError(error));
+            if (!controller.signal.aborted) {
+              setFailure(templateError(error));
+              setSubmitFailure(session.current.stage === 'submit');
+            }
           } finally {
             if (!controller.signal.aborted) {
               request.current = null;
@@ -267,29 +293,31 @@ export function TemplateDraftForm({
         )}
         {failure && (
           <div className="article-save-error" role="alert">
-            <strong>Chưa lưu được mẫu kế hoạch</strong>
+            <strong>
+              {submitFailure ? 'Chưa gửi được để duyệt' : 'Chưa lưu được mẫu kế hoạch'}
+            </strong>
+            {submitFailure && <p>Bản nháp đã được lưu. Nội dung bạn nhập vẫn được giữ.</p>}
             <p>{failure.message}</p>
             {failure.requestId && <p>Mã yêu cầu: {failure.requestId}</p>}
             {failure.status === 401 && <a href="#login">Đăng nhập lại</a>}
-            {template &&
-              (failure.code === 'CONTENT_CHANGED' || failure.code === 'CONTENT_NOT_EDITABLE') && (
-                <a className="article-back" href={authoringTemplateHref(template.id)}>
-                  Xem bản hiện tại
-                </a>
-              )}
+            {session.current.id && (
+              <a className="article-back" href={authoringTemplateHref(session.current.id)}>
+                Xem bản hiện tại
+              </a>
+            )}
           </div>
         )}
         <div className="article-draft-actions">
           <button type="submit" disabled={saving || blocked}>
-            {saving ? 'Đang lưu nháp…' : 'Lưu nháp'}
+            {saving && !submitting ? 'Đang lưu nháp…' : 'Lưu nháp'}
           </button>
           <button
             className="authoring-primary"
-            type="button"
-            disabled
-            title="Chức năng gửi duyệt sẽ được bổ sung ở phase 4"
+            type="submit"
+            data-intent="submit"
+            disabled={saving || blocked}
           >
-            Gửi duyệt
+            {saving && submitting ? 'Đang gửi duyệt…' : 'Gửi duyệt'}
           </button>
           {template && (
             <a className="article-back" href={authoringTemplateHref(template.id)}>
@@ -297,7 +325,13 @@ export function TemplateDraftForm({
             </a>
           )}
         </div>
-        {saving && <p role="status">Đang lưu nháp. Vui lòng chờ máy chủ xác nhận.</p>}
+        {saving && (
+          <p role="status">
+            {submitting
+              ? 'Đang gửi duyệt. Vui lòng chờ máy chủ xác nhận.'
+              : 'Đang lưu nháp. Vui lòng chờ máy chủ xác nhận.'}
+          </p>
+        )}
       </form>
     </>
   );

@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import type { ArticleDraft } from '@health/contracts';
-import { createAuthoringArticle, updateAuthoringArticle } from './authoring-api';
+import {
+  createAuthoringArticle,
+  updateAuthoringArticle,
+  submitAuthoringArticle,
+  type ArticleDraftInput,
+} from './authoring-api';
+import { DraftSaveSession } from './authoring-mutations';
 import {
   articleError,
   articleFields,
@@ -16,9 +22,11 @@ import { authoringStatusLabels } from './authoring-state';
 export function ArticleDraftForm({
   article,
   onSaved,
+  onSubmitted,
 }: {
   article?: ArticleDraft;
   onSaved: (article: ArticleDraft) => void;
+  onSubmitted?: (article: ArticleDraft) => void;
 }) {
   const [fields, setFields] = useState<ArticleFields>(() =>
     article ? articleFields(article) : { ...emptyArticleFields },
@@ -26,6 +34,9 @@ export function ArticleDraftForm({
   const [errors, setErrors] = useState<ArticleFieldErrors>({});
   const [failure, setFailure] = useState<ReturnType<typeof articleError> | null>(null);
   const [saving, setSaving] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitFailure, setSubmitFailure] = useState(false);
+  const session = useRef(new DraftSaveSession<ArticleDraft, ArticleDraftInput>(article?.id));
   const request = useRef<AbortController | null>(null);
   const form = useRef<HTMLFormElement>(null);
   useEffect(() => () => request.current?.abort(), []);
@@ -34,7 +45,8 @@ export function ArticleDraftForm({
     failure?.status === 404 ||
     failure?.code === 'ACCESS_DENIED' ||
     failure?.code === 'CONTENT_CHANGED' ||
-    failure?.code === 'CONTENT_NOT_EDITABLE';
+    failure?.code === 'CONTENT_NOT_EDITABLE' ||
+    failure?.code === 'CONTENT_NOT_SUBMITTABLE';
   function field(key: keyof ArticleFields, label: string, limit: number, multiline = false) {
     const id = `article-${key}`;
     const props = {
@@ -103,17 +115,31 @@ export function ArticleDraftForm({
             return;
           }
           const controller = new AbortController();
+          const submit =
+            (event.nativeEvent as SubmitEvent).submitter?.getAttribute('data-intent') === 'submit';
           request.current = controller;
           setSaving(true);
           setFailure(null);
           try {
-            const result = article
-              ? await updateAuthoringArticle(article.id, validation.input, controller.signal)
-              : await createAuthoringArticle(validation.input, controller.signal);
-            if (!result.data?.id) throw new Error('Missing saved article');
-            if (!controller.signal.aborted) onSaved(result.data);
+            const result = await session.current.run(
+              validation.input,
+              submit,
+              {
+                save: (id, input, signal) =>
+                  id
+                    ? updateAuthoringArticle(id, input, signal)
+                    : createAuthoringArticle(input, signal),
+                submit: submitAuthoringArticle,
+              },
+              controller.signal,
+              (stage) => setSubmitting(stage === 'submit'),
+            );
+            if (!controller.signal.aborted) (submit && onSubmitted ? onSubmitted : onSaved)(result);
           } catch (error) {
-            if (!controller.signal.aborted) setFailure(articleError(error));
+            if (!controller.signal.aborted) {
+              setFailure(articleError(error));
+              setSubmitFailure(session.current.stage === 'submit');
+            }
           } finally {
             if (!controller.signal.aborted) {
               request.current = null;
@@ -145,7 +171,8 @@ export function ArticleDraftForm({
         )}
         {failure && (
           <div className="article-save-error" role="alert">
-            <strong>Chưa lưu được bài viết</strong>
+            <strong>{submitFailure ? 'Chưa gửi được để duyệt' : 'Chưa lưu được bài viết'}</strong>
+            {submitFailure && <p>Bản nháp đã được lưu. Nội dung bạn nhập vẫn được giữ.</p>}
             <p>{failure.message}</p>
             {failure.requestId && <p>Mã yêu cầu: {failure.requestId}</p>}
             {failure.status === 401 && (
@@ -153,25 +180,24 @@ export function ArticleDraftForm({
                 Đăng nhập lại
               </a>
             )}
-            {article &&
-              (failure.code === 'CONTENT_CHANGED' || failure.code === 'CONTENT_NOT_EDITABLE') && (
-                <a className="article-back" href={authoringArticleHref(article.id)}>
-                  Xem bản hiện tại
-                </a>
-              )}
+            {session.current.id && (
+              <a className="article-back" href={authoringArticleHref(session.current.id)}>
+                Xem bản hiện tại
+              </a>
+            )}
           </div>
         )}
         <div className="article-draft-actions">
           <button type="submit" disabled={saving || blocked}>
-            {saving ? 'Đang lưu nháp…' : 'Lưu nháp'}
+            {saving && !submitting ? 'Đang lưu nháp…' : 'Lưu nháp'}
           </button>
           <button
             className="authoring-primary"
-            type="button"
-            disabled
-            title="Chức năng gửi duyệt sẽ được bổ sung ở phase 4"
+            type="submit"
+            data-intent="submit"
+            disabled={saving || blocked}
           >
-            Gửi duyệt
+            {saving && submitting ? 'Đang gửi duyệt…' : 'Gửi duyệt'}
           </button>
           {article && (
             <a className="article-back" href={authoringArticleHref(article.id)}>
@@ -179,7 +205,13 @@ export function ArticleDraftForm({
             </a>
           )}
         </div>
-        {saving && <p role="status">Đang lưu nháp. Vui lòng chờ máy chủ xác nhận.</p>}
+        {saving && (
+          <p role="status">
+            {submitting
+              ? 'Đang gửi duyệt. Vui lòng chờ máy chủ xác nhận.'
+              : 'Đang lưu nháp. Vui lòng chờ máy chủ xác nhận.'}
+          </p>
+        )}
       </form>
     </>
   );

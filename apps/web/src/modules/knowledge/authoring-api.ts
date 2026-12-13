@@ -1,6 +1,29 @@
 import type { ArticleDraft, TemplateDraft } from '@health/contracts';
 import { getJson, sendJson } from '../../lib/api';
 
+export type AuthoringKind = 'article' | 'template';
+export const submitAuthoringArticle = (id: string, signal?: AbortSignal) =>
+  sendJson<ArticleDraft>(
+    'POST',
+    `/api/v1/knowledge/articles/${encodeURIComponent(id)}/submit`,
+    {},
+    signal,
+  );
+export const submitAuthoringTemplate = (id: string, signal?: AbortSignal) =>
+  sendJson<TemplateDraft>(
+    'POST',
+    `/api/v1/knowledge/templates/${encodeURIComponent(id)}/submit`,
+    {},
+    signal,
+  );
+export const deleteAuthoringContent = (kind: AuthoringKind, id: string, signal?: AbortSignal) =>
+  sendJson<void>(
+    'DELETE',
+    `/api/v1/knowledge/${kind === 'article' ? 'articles' : 'templates'}/${encodeURIComponent(id)}`,
+    undefined,
+    signal,
+  );
+
 export type ArticleDraftInput = Pick<
   ArticleDraft,
   'title' | 'topic' | 'content' | 'sourceName' | 'sourceUrl' | 'sourceUpdatedAt' | 'copyrightNotes'

@@ -11,15 +11,22 @@ export function ArticleDraftWorkspace({
   edit,
   saved,
   onSaved,
+  submitted = false,
+  onSubmitted,
+  onDeleted,
 }: {
   id: string;
   edit: boolean;
   saved: boolean;
   onSaved: (article: ArticleDraft) => void;
+  submitted?: boolean;
+  onSubmitted?: (article: ArticleDraft) => void;
+  onDeleted?: () => void;
 }) {
   const [article, setArticle] = useState<ArticleDraft | null>(null);
   const [failure, setFailure] = useState<ReturnType<typeof articleError> | null>(null);
   const [retry, setRetry] = useState(0);
+  const [didSubmit, setDidSubmit] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
     setArticle(null);
@@ -71,7 +78,13 @@ export function ArticleDraftWorkspace({
       </div>
     );
   if (edit && canEditArticle(article.reviewStatus))
-    return <ArticleDraftForm article={article} onSaved={onSaved} />;
+    return (
+      <ArticleDraftForm
+        article={article}
+        onSaved={onSaved}
+        {...(onSubmitted ? { onSubmitted } : {})}
+      />
+    );
   return (
     <>
       {edit && (
@@ -79,7 +92,20 @@ export function ArticleDraftWorkspace({
           Bài viết không ở trạng thái được sửa.
         </p>
       )}
-      <ArticleDraftDetail article={article} saved={saved} />
+      <ArticleDraftDetail
+        article={article}
+        saved={saved}
+        submitted={submitted || didSubmit}
+        onSubmitted={() => {
+          setDidSubmit(true);
+          setRetry((value) => value + 1);
+        }}
+        {...(onDeleted ? { onDeleted } : {})}
+        onReload={() => {
+          setDidSubmit(false);
+          setRetry((value) => value + 1);
+        }}
+      />
     </>
   );
 }

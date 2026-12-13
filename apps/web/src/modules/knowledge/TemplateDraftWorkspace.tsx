@@ -12,15 +12,22 @@ export function TemplateDraftWorkspace({
   edit,
   saved,
   onSaved,
+  submitted = false,
+  onSubmitted,
+  onDeleted,
 }: {
   id: string;
   edit: boolean;
   saved: boolean;
   onSaved: (template: TemplateDraft) => void;
+  submitted?: boolean;
+  onSubmitted?: (template: TemplateDraft) => void;
+  onDeleted?: () => void;
 }) {
   const [template, setTemplate] = useState<TemplateDraft | null>(null);
   const [failure, setFailure] = useState<ReturnType<typeof templateError> | null>(null);
   const [retry, setRetry] = useState(0);
+  const [didSubmit, setDidSubmit] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
     setTemplate(null);
@@ -72,7 +79,13 @@ export function TemplateDraftWorkspace({
       </div>
     );
   if (edit && canEditArticle(template.reviewStatus))
-    return <TemplateDraftForm template={template} onSaved={onSaved} />;
+    return (
+      <TemplateDraftForm
+        template={template}
+        onSaved={onSaved}
+        {...(onSubmitted ? { onSubmitted } : {})}
+      />
+    );
   return (
     <>
       {edit && (
@@ -80,7 +93,20 @@ export function TemplateDraftWorkspace({
           Mẫu kế hoạch không ở trạng thái được sửa.
         </p>
       )}
-      <TemplateDraftDetail template={template} saved={saved} />
+      <TemplateDraftDetail
+        template={template}
+        saved={saved}
+        submitted={submitted || didSubmit}
+        onSubmitted={() => {
+          setDidSubmit(true);
+          setRetry((value) => value + 1);
+        }}
+        {...(onDeleted ? { onDeleted } : {})}
+        onReload={() => {
+          setDidSubmit(false);
+          setRetry((value) => value + 1);
+        }}
+      />
     </>
   );
 }

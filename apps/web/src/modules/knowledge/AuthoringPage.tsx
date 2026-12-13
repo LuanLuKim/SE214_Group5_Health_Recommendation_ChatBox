@@ -8,6 +8,7 @@ import {
   authoringArticleHref,
   authoringTemplateHref,
   authoringRoute,
+  authoringListHref,
 } from './authoring-navigation';
 import { TemplateDraftForm } from './TemplateDraftForm';
 import { TemplateDraftWorkspace } from './TemplateDraftWorkspace';
@@ -30,11 +31,15 @@ export default function AuthoringPage() {
     authoringRoute(typeof window === 'undefined' ? '' : window.location.hash),
   );
   const [savedId, setSavedId] = useState<string | null>(null);
+  const [submittedId, setSubmittedId] = useState<string | null>(null);
+  const [deletedNotice, setDeletedNotice] = useState(false);
   useEffect(() => {
     const navigate = () => {
       const next = authoringRoute(window.location.hash);
       setRoute(next);
       setSavedId(null);
+      setSubmittedId(null);
+      setDeletedNotice(false);
       if (next.mode === 'list') dispatch({ type: 'retry' });
       document.getElementById('main-content')?.focus({ preventScroll: true });
       window.scrollTo(0, 0);
@@ -42,7 +47,11 @@ export default function AuthoringPage() {
     window.addEventListener('hashchange', navigate);
     return () => window.removeEventListener('hashchange', navigate);
   }, [dispatch]);
-  const onSaved = (article: ArticleDraft | TemplateDraft, isTemplate = false) => {
+  const onSaved = (
+    article: ArticleDraft | TemplateDraft,
+    isTemplate = false,
+    submitted = false,
+  ) => {
     // Replace the edit/new history entry so Back cannot replay an already-saved form.
     window.history.replaceState(
       null,
@@ -51,6 +60,17 @@ export default function AuthoringPage() {
     );
     setRoute({ mode: isTemplate ? 'template-detail' : 'detail', id: article.id });
     setSavedId(`${isTemplate ? 'template' : 'article'}:${article.id}`);
+    setSubmittedId(submitted ? `${isTemplate ? 'template' : 'article'}:${article.id}` : null);
+    dispatch({ type: 'retry' });
+    document.getElementById('main-content')?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  };
+  const onDeleted = () => {
+    window.history.replaceState(null, '', authoringListHref);
+    setRoute({ mode: 'list' });
+    setSavedId(null);
+    setSubmittedId(null);
+    setDeletedNotice(true);
     dispatch({ type: 'retry' });
     document.getElementById('main-content')?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
@@ -146,6 +166,12 @@ export default function AuthoringPage() {
           )}
         </header>
         <main id="main-content" className="authoring-main" tabIndex={-1}>
+          {deletedNotice && (
+            <div className="authoring-note" role="status">
+              <strong>Đã xóa bản nháp</strong>
+              <p>Máy chủ đã xác nhận xóa nội dung.</p>
+            </div>
+          )}
           {route.mode === 'template-detail' || route.mode === 'template-edit' ? (
             <TemplateDraftWorkspace
               key={`${route.mode}:${route.id}`}
@@ -153,9 +179,15 @@ export default function AuthoringPage() {
               edit={route.mode === 'template-edit'}
               saved={savedId === `template:${route.id}`}
               onSaved={(template) => onSaved(template, true)}
+              submitted={submittedId === `template:${route.id}`}
+              onSubmitted={(template) => onSaved(template, true, true)}
+              onDeleted={onDeleted}
             />
           ) : route.mode === 'new-template' && state.status === 'ready' ? (
-            <TemplateDraftForm onSaved={(template) => onSaved(template, true)} />
+            <TemplateDraftForm
+              onSaved={(template) => onSaved(template, true)}
+              onSubmitted={(template) => onSaved(template, true, true)}
+            />
           ) : route.mode === 'detail' || route.mode === 'edit' ? (
             <ArticleDraftWorkspace
               key={`${route.mode}:${route.id}`}
@@ -163,9 +195,15 @@ export default function AuthoringPage() {
               edit={route.mode === 'edit'}
               saved={savedId === `article:${route.id}`}
               onSaved={onSaved}
+              submitted={submittedId === `article:${route.id}`}
+              onSubmitted={(article) => onSaved(article, false, true)}
+              onDeleted={onDeleted}
             />
           ) : route.mode === 'new' && state.status === 'ready' ? (
-            <ArticleDraftForm onSaved={onSaved} />
+            <ArticleDraftForm
+              onSaved={onSaved}
+              onSubmitted={(article) => onSaved(article, false, true)}
+            />
           ) : (
             <AuthoringList state={state} dispatch={dispatch} />
           )}

@@ -1,15 +1,24 @@
 import type { TemplateDraft } from '@health/contracts';
-import { canEditArticle, safeSourceUrl } from './article-editor';
-import { authoringListHref, authoringTemplateHref } from './authoring-navigation';
+import { safeSourceUrl } from './article-editor';
+import { authoringListHref } from './authoring-navigation';
 import { authoringDate, authoringStatusLabels } from './authoring-state';
 import { templateGoals } from './template-editor';
+import { DraftActions } from './DraftActions';
 
 export function TemplateDraftDetail({
   template,
   saved = false,
+  submitted = false,
+  onSubmitted,
+  onDeleted,
+  onReload,
 }: {
   template: TemplateDraft;
   saved?: boolean;
+  submitted?: boolean;
+  onSubmitted?: () => void;
+  onDeleted?: () => void;
+  onReload?: () => void;
 }) {
   function value(label: string, text: string) {
     return (
@@ -32,7 +41,13 @@ export function TemplateDraftDetail({
         <span className="article-status-badge">{authoringStatusLabels[template.reviewStatus]}</span>
         <p>Chỉ phiên bản đã đáp ứng điều kiện phê duyệt mới được công khai hoặc sử dụng.</p>
       </div>
-      {saved && (
+      {submitted && template.reviewStatus === 'PENDING_REVIEW' && (
+        <div className="authoring-note" role="status">
+          <strong>Đã gửi duyệt</strong>
+          <p>Máy chủ đã xác nhận trạng thái Chờ duyệt.</p>
+        </div>
+      )}
+      {saved && !submitted && template.reviewStatus === 'DRAFT' && (
         <div className="authoring-note" role="status">
           <strong>Đã lưu nháp</strong>
           <p>Máy chủ đã xác nhận lưu mẫu kế hoạch.</p>
@@ -98,19 +113,16 @@ export function TemplateDraftDetail({
           {value('Ghi chú bản quyền', template.copyrightNotes)}
         </dl>
       </article>
-      {canEditArticle(template.reviewStatus) && (
-        <div className="article-draft-actions">
-          <a
-            className="authoring-action authoring-primary"
-            href={authoringTemplateHref(template.id, true)}
-          >
-            Sửa nội dung
-          </a>
-          <button type="button" disabled title="Chức năng xóa sẽ được bổ sung ở phase 4">
-            Xóa bản nháp
-          </button>
-        </div>
-      )}
+      <DraftActions
+        key={`${template.id}:${template.revision}`}
+        kind="template"
+        id={template.id}
+        title={template.title}
+        status={template.reviewStatus}
+        {...(onSubmitted ? { onSubmitted } : {})}
+        {...(onDeleted ? { onDeleted } : {})}
+        {...(onReload ? { onReload } : {})}
+      />
     </>
   );
 }

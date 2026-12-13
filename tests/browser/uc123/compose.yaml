@@ -1,0 +1,43 @@
+name: uc123-phase4
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: uc123
+      POSTGRES_PASSWORD: uc123_local_test_only
+      POSTGRES_DB: uc123
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U uc123 -d uc123']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+  backend:
+    image: ${UC123_BACKEND_IMAGE:-uc123-phase4-backend}
+    build:
+      context: ../../..
+      dockerfile: backend/Dockerfile
+    environment:
+      DATA_MODE: postgres
+      DATABASE_URL: jdbc:postgresql://db:5432/uc123
+      DATABASE_USER: uc123
+      DATABASE_PASSWORD: uc123_local_test_only
+      SEED_SYNTHETIC: 'false'
+      ADMIN_BOOTSTRAP_ENABLED: 'false'
+      DEMO_ACCOUNTS_ENABLED: 'true'
+      DEMO_USER_EMAIL: user@uc123.test
+      DEMO_USER_PASSWORD: uc123_test_user_password
+      DEMO_EXPERT_EMAIL: expert@uc123.test
+      DEMO_EXPERT_PASSWORD: uc123_test_expert_password
+      KNOWLEDGE_INGEST_ENABLED: 'false'
+      AUTH_TOKEN_SECRET: uc123_local_test_only_auth_secret_32bytes
+      EMAIL_OTP_HASH_SECRET: uc123_local_test_only_otp_secret_32bytes
+      WEB_ORIGIN: http://127.0.0.1:5178
+    ports:
+      - '127.0.0.1:4014:4000'
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  data:

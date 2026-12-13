@@ -1,14 +1,23 @@
 import type { ArticleDraft } from '@health/contracts';
-import { authoringArticleHref, authoringListHref } from './authoring-navigation';
+import { authoringListHref } from './authoring-navigation';
 import { authoringDate, authoringStatusLabels } from './authoring-state';
-import { canEditArticle, safeSourceUrl } from './article-editor';
+import { safeSourceUrl } from './article-editor';
+import { DraftActions } from './DraftActions';
 
 export function ArticleDraftDetail({
   article,
   saved = false,
+  submitted = false,
+  onSubmitted,
+  onDeleted,
+  onReload,
 }: {
   article: ArticleDraft;
   saved?: boolean;
+  submitted?: boolean;
+  onSubmitted?: () => void;
+  onDeleted?: () => void;
+  onReload?: () => void;
 }) {
   return (
     <>
@@ -23,7 +32,13 @@ export function ArticleDraftDetail({
         <span className="article-status-badge">{authoringStatusLabels[article.reviewStatus]}</span>
         <p>Chỉ phiên bản đã đáp ứng điều kiện phê duyệt mới được công khai hoặc sử dụng.</p>
       </div>
-      {saved && (
+      {submitted && article.reviewStatus === 'PENDING_REVIEW' && (
+        <div className="authoring-note" role="status">
+          <strong>Đã gửi duyệt</strong>
+          <p>Máy chủ đã xác nhận trạng thái Chờ duyệt.</p>
+        </div>
+      )}
+      {saved && !submitted && article.reviewStatus === 'DRAFT' && (
         <div className="authoring-note" role="status">
           <strong>Đã lưu nháp</strong>
           <p>Máy chủ đã xác nhận lưu bài viết.</p>
@@ -85,19 +100,16 @@ export function ArticleDraftDetail({
           </div>
         </dl>
       </article>
-      {canEditArticle(article.reviewStatus) && (
-        <div className="article-draft-actions">
-          <a
-            className="authoring-action authoring-primary"
-            href={authoringArticleHref(article.id, true)}
-          >
-            Sửa nội dung
-          </a>
-          <button type="button" disabled title="Chức năng xóa sẽ được bổ sung ở phase 4">
-            Xóa bản nháp
-          </button>
-        </div>
-      )}
+      <DraftActions
+        key={`${article.id}:${article.revision}`}
+        kind="article"
+        id={article.id}
+        title={article.title}
+        status={article.reviewStatus}
+        {...(onSubmitted ? { onSubmitted } : {})}
+        {...(onDeleted ? { onDeleted } : {})}
+        {...(onReload ? { onReload } : {})}
+      />
     </>
   );
 }
