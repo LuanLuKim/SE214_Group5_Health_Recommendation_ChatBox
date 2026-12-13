@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import type { HealthProfile } from '@health/contracts';
-import { getProfile, saveProfileSafely } from './health-api';
-import { clearUnsavedProfileDraft, recallDraft, rememberDraft } from './profile-draft';
+import { getProfile, loadOwnerId, saveProfileSafely } from './health-api';
+import { clearUnsavedProfileDraft, draftEpoch, recallDraft, rememberDraft } from './profile-draft';
 import { Recovery } from './Recovery';
 import {
   BMI_FALLBACK_NOTE,
@@ -41,15 +41,20 @@ export function ProfileForm() {
   const [errors, setErrors] = useState<Partial<Record<ProfileField, string>>>({});
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
+  // Who is signed in (null = unknown) and which clear this form opened under; see profile-draft.ts.
+  const ownerRef = useRef<string | null>(null);
+  const epochRef = useRef(draftEpoch());
 
   useEffect(() => {
     const controller = new AbortController();
     setState({ status: 'loading' });
-    getProfile(controller.signal)
-      .then(({ data }) => {
+    Promise.all([getProfile(controller.signal), loadOwnerId(controller.signal)])
+      .then(([{ data }, owner]) => {
+        ownerRef.current = owner;
         setState({ status: 'ready', profile: data });
-        // Typed but never saved (the session ended mid-edit, or the user left): offer it back.
-        const unsaved = recallDraft(data);
+        // Typed but never saved (the session ended mid-edit, or the user left): offer it back,
+        // but only to the account that typed it.
+        const unsaved = recallDraft(data, owner);
         setDraft(unsaved ?? draftFromProfile(data));
         setEditing(unsaved !== null || !hasProfile(data));
         if (unsaved)
@@ -75,6 +80,7 @@ export function ProfileForm() {
   /** A5: leave without saving; the saved values stay exactly as they were. */
   const cancel = useCallback((profile: HealthProfile) => {
     clearUnsavedProfileDraft();
+    epochRef.current = draftEpoch();
     setDraft(draftFromProfile(profile));
     setErrors({});
     setNotice(null);
@@ -91,7 +97,8 @@ export function ProfileForm() {
   useEffect(
     () => () => {
       const { dirty: unsaved, draft: typed, profile } = latest.current;
-      if (unsaved && profile) rememberDraft(typed, profile);
+      if (unsaved && profile)
+        rememberDraft(typed, profile, ownerRef.current, { epoch: epochRef.current });
     },
     [],
   );
@@ -130,6 +137,7 @@ export function ProfileForm() {
     setNotice(null);
     const finish = (fresh: HealthProfile) => {
       clearUnsavedProfileDraft();
+      epochRef.current = draftEpoch();
       setState({ status: 'ready', profile: fresh });
       setDraft(draftFromProfile(fresh));
       setErrors({});

@@ -1,5 +1,5 @@
 import type { HealthProfile, HealthProfileInput } from '@health/contracts';
-import { getJson, sendJson } from '../../lib/api';
+import { getAccountSession, getJson, sendJson } from '../../lib/api';
 import { profileProblem, sameProfile, type ProfileProblemKind } from './profile-form';
 
 /** UC-04 health profile client (docs/API.md, "M3 – UC-04"). Both routes need a signed-in user with consent. */
@@ -10,6 +10,20 @@ export const getProfile = (signal?: AbortSignal) =>
 /** PUT replaces the whole profile and returns it read back from the database, BMI included. */
 export const saveProfile = (input: HealthProfileInput, signal?: AbortSignal) =>
   sendJson<HealthProfile>('PUT', '/api/v1/health/profile', input, signal);
+
+/**
+ * The signed-in account's id, read from the same `GET /accounts/me/session` the app uses to guard
+ * customer pages (`session.id`). It ties an unsaved draft to its owner. Null when it cannot be
+ * determined, and then no draft is kept or returned.
+ */
+export const loadOwnerId = (
+  signal?: AbortSignal,
+  read: typeof getAccountSession = getAccountSession,
+): Promise<string | null> =>
+  read(signal).then(
+    ({ data }) => (typeof data?.id === 'string' && data.id !== '' ? data.id : null),
+    () => null,
+  );
 
 export type SaveOutcome =
   | { kind: 'saved'; profile: HealthProfile }

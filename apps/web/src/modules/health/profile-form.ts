@@ -151,42 +151,33 @@ export function formatDate(value: string): string {
 export type ProfileProblemKind = 'login' | 'consent' | 'denied' | 'invalid' | 'timeout' | 'error';
 
 /**
- * Where each recovery step lives. Both stay null until #228 ships the screens: `#accounts` is still a
- * placeholder (modules/accounts/Page.tsx), so linking there would send people to a dead end. When
- * #228 lands, set the two routes here (they may differ); nothing else in this module has to change.
+ * Where each recovery step lives, as built in #228. Sign-in is the `#login` screen. There is no
+ * separate consent screen: the app shows `ConsentGate` on any customer page while the current terms
+ * are not accepted, so opening `#home` re-checks the session and shows it. After signing in the app
+ * lands on `#home`, so the guidance asks the user to reopen the page.
  */
-export const ACCOUNT_ROUTES: { login: string | null; consent: string | null } = {
-  login: null,
-  consent: null,
-};
+export const ACCOUNT_ROUTES = { login: '#login', consent: '#home' } as const;
 
 export interface Recovery {
-  /** What the user can do now, written for what exists today. */
+  /** What the user can do now. */
   guidance: string;
-  /** Screen to open, or null while that screen does not exist yet. */
-  href: string | null;
+  /** Screen to open. */
+  href: string;
   linkLabel: string;
 }
 
 /** The next step for a 401 (sign in again) or a missing-consent 403 (confirm consent): two different roads. */
-export function recoveryFor(
-  kind: 'login' | 'consent',
-  routes: { login: string | null; consent: string | null } = ACCOUNT_ROUTES,
-): Recovery {
+export function recoveryFor(kind: 'login' | 'consent'): Recovery {
   if (kind === 'login')
     return {
-      href: routes.login,
+      href: ACCOUNT_ROUTES.login,
       linkLabel: 'Đăng nhập lại',
-      guidance: routes.login
-        ? 'Đăng nhập lại rồi quay về đây và bấm “Thử lại”.'
-        : 'Màn hình đăng nhập chưa có trong bản này. Khi phiên đăng nhập đã được khôi phục, bấm “Thử lại”.',
+      guidance: 'Đăng nhập lại rồi mở lại trang này để tiếp tục.',
     };
   return {
-    href: routes.consent,
+    href: ACCOUNT_ROUTES.consent,
     linkLabel: 'Xác nhận đồng ý',
-    guidance: routes.consent
-      ? 'Xác nhận đồng ý xử lý dữ liệu sức khỏe rồi quay về đây và bấm “Thử lại”.'
-      : 'Màn hình xác nhận đồng ý chưa có trong bản này. Khi bạn đã đồng ý, bấm “Thử lại”.',
+    guidance: 'Xác nhận đồng ý xử lý dữ liệu sức khỏe rồi mở lại trang này để tiếp tục.',
   };
 }
 

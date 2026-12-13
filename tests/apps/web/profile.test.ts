@@ -3,14 +3,17 @@ import assert from 'node:assert/strict';
 import { ApiError } from '../../../apps/web/src/lib/api';
 import {
   getProfile,
+  loadOwnerId,
   saveProfile,
   saveProfileSafely,
 } from '../../../apps/web/src/modules/health/health-api';
 import {
   DRAFT_TTL_MS,
   clearUnsavedProfileDraft,
+  draftEpoch,
   recallDraft,
   rememberDraft,
+  watchSignOut,
 } from '../../../apps/web/src/modules/health/profile-draft';
 import {
   ACCOUNT_ROUTES,
@@ -421,65 +424,146 @@ test('the form is "dirty" only when it differs from the saved profile', () => {
   assert.equal(isDirty({ ...EMPTY_DRAFT, heightCm: '1' }, emptyProfile), true);
 });
 
-test('unsaved values are handed back only to the profile they were typed against', () => {
+const ALICE = '11111111-1111-4111-8111-111111111111';
+const BOB = '22222222-2222-4222-8222-222222222222';
+
+test('unsaved values come back to the same account that typed them (sign in again)', () => {
   clearUnsavedProfileDraft();
   const typed = { ...draftFromProfile(stored), weightKg: '70' };
-  assert.equal(recallDraft(stored), null);
-  rememberDraft(typed, stored, 1_000);
-  assert.deepEqual(recallDraft(stored, 2_000), typed);
+  assert.equal(recallDraft(stored, ALICE), null);
+  rememberDraft(typed, stored, ALICE, { now: 1_000 });
+  assert.deepEqual(recallDraft(stored, ALICE, 2_000), typed);
   // Still there for another remount until saved or cancelled.
-  assert.deepEqual(recallDraft(stored, 3_000), typed);
-  // Someone else signs in on the same tab: a different saved profile means no draft for them.
-  assert.equal(recallDraft({ ...stored, heightCm: 180 }, 4_000), null);
-  assert.equal(recallDraft(stored, 5_000), null, 'dropped after a mismatch');
+  assert.deepEqual(recallDraft(stored, ALICE, 3_000), typed);
+});
+
+test('a different account never receives the draft, even when both saved profiles are empty', () => {
+  clearUnsavedProfileDraft();
+  // Two new accounts: identical (empty) profiles, so comparing profile values could not tell them apart.
+  const typed = { ...EMPTY_DRAFT, heightCm: '170', weightKg: '65' };
+  rememberDraft(typed, emptyProfile, ALICE, { now: 1_000 });
+  assert.equal(recallDraft(emptyProfile, BOB, 2_000), null);
+  // And Alice does not get it back afterwards: it was dropped when someone else looked for it.
+  assert.equal(recallDraft(emptyProfile, ALICE, 3_000), null);
+});
+
+test('when the signed-in account is unknown nothing is kept and nothing is returned', () => {
+  clearUnsavedProfileDraft();
+  const typed = { ...draftFromProfile(stored), weightKg: '70' };
+  rememberDraft(typed, stored, ALICE, { now: 1_000 });
+  assert.equal(recallDraft(stored, null, 2_000), null, 'unknown owner gets nothing');
+  assert.equal(recallDraft(stored, ALICE, 3_000), null, 'and the draft was dropped');
+  rememberDraft(typed, stored, null);
+  rememberDraft(typed, stored, undefined);
+  rememberDraft(typed, stored, '');
+  assert.equal(recallDraft(stored, ALICE, 4_000), null);
+  assert.equal(recallDraft(stored, '', 4_000), null);
+});
+
+test('unsaved values belong to the profile they started from', () => {
+  clearUnsavedProfileDraft();
+  const typed = { ...draftFromProfile(stored), weightKg: '70' };
+  rememberDraft(typed, stored, ALICE, { now: 1_000 });
+  assert.equal(recallDraft({ ...stored, heightCm: 180 }, ALICE, 2_000), null);
+  assert.equal(recallDraft(stored, ALICE, 3_000), null, 'dropped after a mismatch');
 });
 
 test('unsaved values expire, and saving or cancelling clears them', () => {
   const typed = { ...draftFromProfile(stored), weightKg: '70' };
-  rememberDraft(typed, stored, 0);
-  assert.deepEqual(recallDraft(stored, DRAFT_TTL_MS), typed);
-  rememberDraft(typed, stored, 0);
-  assert.equal(recallDraft(stored, DRAFT_TTL_MS + 1), null);
-  rememberDraft(typed, stored, 0);
+  rememberDraft(typed, stored, ALICE, { now: 0 });
+  assert.deepEqual(recallDraft(stored, ALICE, DRAFT_TTL_MS), typed);
+  rememberDraft(typed, stored, ALICE, { now: 0 });
+  assert.equal(recallDraft(stored, ALICE, DRAFT_TTL_MS + 1), null);
+  rememberDraft(typed, stored, ALICE, { now: 0 });
   clearUnsavedProfileDraft();
-  assert.equal(recallDraft(stored, 1), null);
+  assert.equal(recallDraft(stored, ALICE, 1), null);
+});
+
+test('a form that is still open when sign-out clears the draft cannot write it back', () => {
+  clearUnsavedProfileDraft();
+  const typed = { ...draftFromProfile(stored), weightKg: '70' };
+  // The form opened under this epoch and keeps it in a ref.
+  const openedUnder = draftEpoch();
+  // Sign-out (#228) clears while the form is still mounted ...
+  clearUnsavedProfileDraft();
+  // ... then the form unmounts and its cleanup tries to remember what was typed.
+  rememberDraft(typed, stored, ALICE, { epoch: openedUnder, now: 1_000 });
+  assert.equal(recallDraft(stored, ALICE, 2_000), null);
+  // A form opened after the clear is allowed to remember.
+  rememberDraft(typed, stored, ALICE, { epoch: draftEpoch(), now: 3_000 });
+  assert.deepEqual(recallDraft(stored, ALICE, 4_000), typed);
+  clearUnsavedProfileDraft();
+});
+
+test('the account id is session.id from GET /accounts/me/session, and any failure means "unknown"', async (t) => {
+  const urls: string[] = [];
+  let mode: 'ok' | 'no-id' | '401' | 'offline' = 'ok';
+  t.mock.method(globalThis, 'fetch', async (url: FetchInput) => {
+    urls.push(String(url));
+    if (mode === 'offline') throw new TypeError('Failed to fetch');
+    if (mode === '401')
+      return json(401, {
+        error: { code: 'SESSION_INVALID', message: 'Hết phiên', requestId: 'r' },
+      });
+    return json(200, {
+      data: mode === 'ok' ? { id: ALICE, displayName: 'A' } : { displayName: 'A' },
+    });
+  });
+  assert.equal(await loadOwnerId(), ALICE);
+  assert.deepEqual(urls, ['/api/v1/accounts/me/session']);
+  mode = 'no-id';
+  assert.equal(await loadOwnerId(), null);
+  mode = '401';
+  assert.equal(await loadOwnerId(), null);
+  mode = 'offline';
+  assert.equal(await loadOwnerId(), null);
 });
 
 test('unsaved values are kept in memory only, never in browser storage', () => {
   const touched: string[] = [];
   const trap = { getItem: () => (touched.push('get'), null), setItem: () => touched.push('set') };
   Object.assign(globalThis, { localStorage: trap, sessionStorage: trap });
-  rememberDraft(draftFromProfile(stored), stored);
-  recallDraft(stored);
+  rememberDraft(draftFromProfile(stored), stored, ALICE);
+  recallDraft(stored, ALICE);
   clearUnsavedProfileDraft();
   delete (globalThis as Record<string, unknown>).localStorage;
   delete (globalThis as Record<string, unknown>).sessionStorage;
   assert.deepEqual(touched, []);
 });
 
-test('401 and a missing consent get two different recoveries, and neither points at a placeholder', () => {
-  // #accounts is still a placeholder, so no route is configured until #228 ships the screens.
-  assert.deepEqual(ACCOUNT_ROUTES, { login: null, consent: null });
+test('401 and a missing consent go to different places, as built in #228', () => {
+  assert.deepEqual(ACCOUNT_ROUTES, { login: '#login', consent: '#home' });
   const login = recoveryFor('login');
   const consent = recoveryFor('consent');
-  assert.equal(login.href, null);
-  assert.equal(consent.href, null);
-  assert.match(login.guidance, /đăng nhập chưa có/);
-  assert.match(consent.guidance, /xác nhận đồng ý chưa có/);
+  assert.equal(login.href, '#login');
+  assert.equal(login.linkLabel, 'Đăng nhập lại');
+  assert.equal(consent.href, '#home');
+  assert.equal(consent.linkLabel, 'Xác nhận đồng ý');
+  assert.match(login.guidance, /Đăng nhập lại rồi mở lại trang này/);
+  assert.match(consent.guidance, /Xác nhận đồng ý xử lý dữ liệu sức khỏe rồi mở lại trang này/);
   assert.notEqual(login.guidance, consent.guidance);
-  for (const text of [login.guidance, consent.guidance]) assert.match(text, /“Thử lại”/);
+  // Both screens exist now: no "not in this version yet" wording is left.
+  for (const text of [login.guidance, consent.guidance]) assert.doesNotMatch(text, /chưa có/);
 });
 
-test('once #228 sets the routes each kind links to its own screen', () => {
-  const routes = { login: '#accounts?view=login', consent: '#accounts?view=consent' };
-  const login = recoveryFor('login', routes);
-  const consent = recoveryFor('consent', routes);
-  assert.equal(login.href, '#accounts?view=login');
-  assert.equal(login.linkLabel, 'Đăng nhập lại');
-  assert.equal(consent.href, '#accounts?view=consent');
-  assert.equal(consent.linkLabel, 'Xác nhận đồng ý');
-  assert.match(login.guidance, /Đăng nhập lại rồi quay về/);
-  assert.match(consent.guidance, /Xác nhận đồng ý/);
-  // Only one of the two being ready does not leak into the other.
-  assert.equal(recoveryFor('consent', { login: '#x', consent: null }).href, null);
+test('signing out clears the draft; a session that only expires keeps it for the same account', () => {
+  clearUnsavedProfileDraft();
+  const typed = { ...draftFromProfile(stored), weightKg: '70' };
+  const events = new EventTarget();
+  const stop = watchSignOut(events);
+
+  rememberDraft(typed, stored, ALICE, { now: 1_000 });
+  events.dispatchEvent(new Event('health-account-session-expired'));
+  assert.deepEqual(recallDraft(stored, ALICE, 2_000), typed, 'expiry keeps it');
+
+  const before = draftEpoch();
+  events.dispatchEvent(new Event('health-account-logout'));
+  assert.equal(recallDraft(stored, ALICE, 3_000), null, 'sign-out clears it');
+  assert.equal(draftEpoch(), before + 1, 'and stops a still-open form from writing it back');
+
+  stop();
+  rememberDraft(typed, stored, ALICE, { now: 4_000 });
+  events.dispatchEvent(new Event('health-account-logout'));
+  assert.deepEqual(recallDraft(stored, ALICE, 5_000), typed, 'no longer listening after stop()');
+  clearUnsavedProfileDraft();
 });
