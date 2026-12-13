@@ -8,12 +8,14 @@ import {
   confirmAccountDeletion,
   getAccountProfile,
   requestAccountDeletion,
+  updateAccountProfile,
 } from '../../../apps/web/src/lib/api';
 import { AccountProfileSummary } from '../../../apps/web/src/modules/accounts/AccountProfileSummary';
 import {
   accountErrorMessage,
   formatAccountDateTime,
 } from '../../../apps/web/src/modules/accounts/account-display';
+import { CustomerAccountMenu } from '../../../apps/web/src/components/CustomerAccountMenu';
 
 type FetchInput = Parameters<typeof fetch>[0];
 
@@ -33,6 +35,28 @@ test('account profile display includes real fields and a useful empty phone valu
   assert.match(html, /Nguyễn Văn An/);
   assert.match(html, /account@example\.com/);
   assert.match(html, /Chưa cập nhật/);
+});
+
+test('customer account menu places profile settings beside sign out', () => {
+  const html = renderToStaticMarkup(
+    createElement(CustomerAccountMenu, {
+      session: {
+        id: '00000000-0000-4000-8000-000000000010',
+        email: 'account@example.com',
+        displayName: 'Nguyễn Văn An',
+        roles: [],
+        currentTermsVersion: 'v1',
+        currentTermsAccepted: true,
+      },
+      error: '',
+      logoutPending: false,
+      onLogout: () => undefined,
+    }),
+  );
+
+  assert.match(html, /href="#accounts"/);
+  assert.match(html, /Tài khoản cá nhân/);
+  assert.match(html, /Đăng xuất/);
 });
 
 test('account timestamps use dd/mm/yyyy and 24-hour time', () => {
@@ -79,6 +103,11 @@ test('account endpoints use the existing CSRF client and backend request contrac
   });
 
   assert.equal((await getAccountProfile()).data.email, 'account@example.com');
+  await updateAccountProfile({
+    displayName: 'Nguyễn Văn Bình',
+    phoneNumber: '+84912345678',
+    avatarUrl: null,
+  });
   await changeAccountPassword({ currentPassword: 'current-pass', newPassword: 'new-password' });
   await requestAccountDeletion();
   await confirmAccountDeletion({ code: '123456' });
@@ -87,6 +116,8 @@ test('account endpoints use the existing CSRF client and backend request contrac
     calls.map(({ method, path }) => `${method} ${path}`),
     [
       'GET /api/v1/accounts/me',
+      'GET /api/v1/csrf',
+      'PUT /api/v1/accounts/me',
       'GET /api/v1/csrf',
       'POST /api/v1/accounts/me/change-password',
       'GET /api/v1/csrf',
@@ -103,6 +134,13 @@ test('account endpoints use the existing CSRF client and backend request contrac
   });
   assert.equal(writes[1]?.body, undefined);
   assert.deepEqual(JSON.parse(writes[2]?.body ?? '{}'), { code: '123456' });
+  const profileUpdate = calls.find((call) => call.method === 'PUT');
+  assert.equal(profileUpdate?.csrf, 'csrf-112');
+  assert.deepEqual(JSON.parse(profileUpdate?.body ?? '{}'), {
+    displayName: 'Nguyễn Văn Bình',
+    phoneNumber: '+84912345678',
+    avatarUrl: null,
+  });
 });
 
 test('account deletion displays common API errors without swallowing their request ID', async (t) => {

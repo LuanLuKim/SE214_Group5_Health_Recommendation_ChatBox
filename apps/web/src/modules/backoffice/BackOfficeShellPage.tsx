@@ -158,6 +158,11 @@ export default function BackOfficeShellPage({
               </span>
             </summary>
             <div className="backoffice-user-menu-panel">
+              <p>TÀI KHOẢN</p>
+              <a href="#accounts" onClick={closeMenu}>
+                Tài khoản cá nhân
+              </a>
+              <div className="backoffice-user-menu-divider" aria-hidden="true" />
               <p>Chuyển không gian</p>
               {availableRoles.map((item) => (
                 <a key={item.role} href={item.href} onClick={closeMenu}>
@@ -167,7 +172,13 @@ export default function BackOfficeShellPage({
               <a href="#home" onClick={closeMenu}>
                 Trang khách hàng
               </a>
-              <button type="button" onClick={onLogout}>
+              <button
+                type="button"
+                onClick={(event) => {
+                  event.currentTarget.closest('details')?.removeAttribute('open');
+                  onLogout();
+                }}
+              >
                 Đăng xuất
               </button>
             </div>
