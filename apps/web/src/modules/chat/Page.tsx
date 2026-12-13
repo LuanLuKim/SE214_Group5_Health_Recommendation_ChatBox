@@ -10,6 +10,7 @@ import {
   extractSessionIdFromEvent,
   finalizeInterruptedStream,
   mapSessionMessagesToTurns,
+  requestAccountSessionRefresh,
   updateAssistantTurnInList,
 } from './chat-state';
 import type { ChatTurn } from './chat-types';
@@ -245,6 +246,11 @@ export default function Page() {
                   onRetry={
                     turn.role === 'assistant' && turn.kind === 'error'
                       ? () => handleRetry(index)
+                      : undefined
+                  }
+                  onRecheckConsent={
+                    turn.role === 'assistant' && turn.kind === 'error'
+                      ? requestAccountSessionRefresh
                       : undefined
                   }
                   onReloadSession={

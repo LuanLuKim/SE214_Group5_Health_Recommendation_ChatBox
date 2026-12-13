@@ -12,6 +12,7 @@ import {
   streamChatMessage,
 } from '../../../apps/web/src/modules/chat/chat-api';
 import {
+  ACCOUNT_SESSION_REFRESH_EVENT,
   applyErrorToAssistantTurn,
   applySseEventToAssistantTurn,
   createTurnPair,
@@ -23,6 +24,7 @@ import {
   formatSpecialtyLabel,
   formatTime24h,
   mapSessionMessagesToTurns,
+  requestAccountSessionRefresh,
 } from '../../../apps/web/src/modules/chat/chat-state';
 
 test('parseSseDataLine parses valid SSE JSON events and ignores comments/empty lines', () => {
@@ -98,15 +100,48 @@ test('describeChatError distinguishes auth, 403 variants, transient server error
     'Bạn cần đồng ý cho phép xử lý dữ liệu sức khỏe để sử dụng chức năng này.',
   );
   assert.equal(healthConsent.canRetry, false);
-  assert.equal(healthConsent.actionHref, '#home');
+  assert.equal(healthConsent.actionHref, undefined);
+  assert.equal(healthConsent.actionType, 'recheck-consent');
   assert.equal(healthConsent.actionLabel, 'Xác nhận điều khoản');
+
+  const consentTurn = applyErrorToAssistantTurn(
+    createTurnPair('Tôi bị đau đầu', '17:00').assistantTurn,
+    healthConsent,
+  );
+  const consentHtml = renderToStaticMarkup(
+    createElement(ChatTurnItem, { turn: consentTurn, onRecheckConsent: () => {} }),
+  );
+  assert.ok(consentHtml.includes('<button'));
+  assert.ok(consentHtml.includes('Xác nhận điều khoản'));
+  assert.ok(!consentHtml.includes('#accounts'));
+  assert.ok(!consentHtml.includes('#home'));
+
+  const dispatchedEvents: string[] = [];
+  const originalWindow = (globalThis as { window?: unknown }).window;
+  (globalThis as { window?: unknown }).window = {
+    dispatchEvent: (ev: Event) => {
+      dispatchedEvents.push(ev.type);
+      return true;
+    },
+  };
+  try {
+    requestAccountSessionRefresh();
+    assert.deepEqual(dispatchedEvents, [ACCOUNT_SESSION_REFRESH_EVENT]);
+  } finally {
+    if (originalWindow === undefined) {
+      delete (globalThis as { window?: unknown }).window;
+    } else {
+      (globalThis as { window?: unknown }).window = originalWindow;
+    }
+  }
 
   const consent = describeChatError(
     new ApiError(403, 'CONSENT_REQUIRED', 'Chưa đồng ý xử lý dữ liệu', 'req-2b'),
   );
   assert.equal(consent.title, 'Cần đồng ý xử lý dữ liệu');
   assert.equal(consent.canRetry, false);
-  assert.equal(consent.actionHref, '#home');
+  assert.equal(consent.actionHref, undefined);
+  assert.equal(consent.actionType, 'recheck-consent');
   assert.equal(consent.actionLabel, 'Xác nhận điều khoản');
 
   const csrfInvalid = describeChatError(
@@ -452,7 +487,7 @@ test('ChatTurnItem renders emergency, retry, and error envelope details accurate
     ),
   );
   const healthConsentHtml = renderToStaticMarkup(
-    createElement(ChatTurnItem, { turn: healthConsentTurn }),
+    createElement(ChatTurnItem, { turn: healthConsentTurn, onRecheckConsent: () => {} }),
   );
   assert.ok(healthConsentHtml.includes('Cần đồng ý xử lý dữ liệu'));
   assert.ok(
@@ -461,7 +496,9 @@ test('ChatTurnItem renders emergency, retry, and error envelope details accurate
     ),
   );
   assert.ok(healthConsentHtml.includes('HEALTH_CONSENT_REQUIRED'));
-  assert.ok(healthConsentHtml.includes('href="#home"'));
+  assert.ok(healthConsentHtml.includes('<button'));
+  assert.ok(!healthConsentHtml.includes('href="#home"'));
+  assert.ok(!healthConsentHtml.includes('href="#accounts"'));
   assert.ok(healthConsentHtml.includes('Xác nhận điều khoản'));
   assert.ok(!healthConsentHtml.includes('Thử lại'));
 
@@ -874,7 +911,6 @@ test('retry after post-safety error sends retryMessageId while pre-safety retry 
   }
 });
 
-<<<<<<< HEAD
 test('OUT_OF_SCOPE overrides safety INSUFFICIENT_INFO while CLARIFICATION_NEEDED still prompts for missing fields', () => {
   const outOfScopeBase = createTurnPair('Hãy kê đơn thuốc cho tôi', '20:20').assistantTurn;
   let outOfScopeTurn = applySseEventToAssistantTurn(outOfScopeBase, {

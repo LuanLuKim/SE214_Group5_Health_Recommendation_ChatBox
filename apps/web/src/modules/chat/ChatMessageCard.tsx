@@ -76,11 +76,13 @@ export function ChatWelcomeCard() {
 export function ChatTurnItem({
   turn,
   onRetry,
+  onRecheckConsent,
   onReloadSession,
   onStartNewSession,
 }: {
   turn: ChatTurn;
   onRetry?: (() => void) | undefined;
+  onRecheckConsent?: (() => void) | undefined;
   onReloadSession?: (() => void) | undefined;
   onStartNewSession?: (() => void) | undefined;
 }) {
@@ -199,7 +201,13 @@ export function ChatTurnItem({
                 .join(' · ')}
             </div>
           )}
-          {turn.errorActionType === 'retry-expired' ? (
+          {turn.errorActionType === 'recheck-consent' ? (
+            <div className="chat-retry-wrap">
+              <button type="button" className="chat-primary-button" onClick={onRecheckConsent}>
+                {turn.errorActionLabel || 'Xác nhận điều khoản'}
+              </button>
+            </div>
+          ) : turn.errorActionType === 'retry-expired' ? (
             (onReloadSession || onStartNewSession) && (
               <div className="chat-retry-wrap chat-action-group">
                 {onReloadSession && (

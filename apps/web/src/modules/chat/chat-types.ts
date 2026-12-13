@@ -57,7 +57,7 @@ export interface ChatSessionMessage {
   createdAt: string;
 }
 
-export type ChatErrorActionType = 'retry-expired';
+export type ChatErrorActionType = 'recheck-consent' | 'retry-expired';
 
 export interface ChatUserTurn {
   id: string;

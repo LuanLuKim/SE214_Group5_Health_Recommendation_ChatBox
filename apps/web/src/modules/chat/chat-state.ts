@@ -53,6 +53,15 @@ export function formatDateDdMmYyyy(isoDate: string | undefined): string | null {
   return `${pad2(parsed.getDate())}/${pad2(parsed.getMonth() + 1)}/${parsed.getFullYear()}`;
 }
 
+export const ACCOUNT_SESSION_REFRESH_EVENT = 'health-account-session-refresh';
+
+/** Requests App to re-check the active session so ConsentGate opens in place on #chat. */
+export function requestAccountSessionRefresh(): void {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event(ACCOUNT_SESSION_REFRESH_EVENT));
+  }
+}
+
 export interface DescribedChatError {
   title: string;
   message: string;
@@ -100,7 +109,7 @@ export function describeChatError(
         ),
         code: error.code,
         requestId: error.requestId,
-        actionHref: '#home',
+        actionType: 'recheck-consent',
         actionLabel: 'Xác nhận điều khoản',
         canRetry: false,
       };
