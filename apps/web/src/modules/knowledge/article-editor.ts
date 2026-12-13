@@ -21,7 +21,15 @@ export const emptyArticleFields: ArticleFields = {
   sourceUpdatedAt: '',
   copyrightNotes: '',
 };
-export const canEditArticle = (status: ReviewStatus) => status === 'DRAFT' || status === 'RETURNED';
+export const canManageDraft = (status: ReviewStatus) => status === 'DRAFT' || status === 'RETURNED';
+export const canEditArticle = (status: ReviewStatus) =>
+  canManageDraft(status) || status === 'APPROVED';
+
+export function articleHasChanges(fields: ArticleFields, article: ArticleDraft) {
+  const current = validateArticle(fields, article).input;
+  const original = validateArticle(articleFields(article), article).input;
+  return JSON.stringify(current) !== JSON.stringify(original);
+}
 
 export function sourceDateField(value: string | null) {
   const date = value?.slice(0, 10);

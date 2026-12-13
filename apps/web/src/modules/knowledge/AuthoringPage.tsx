@@ -106,7 +106,7 @@ export default function AuthoringPage() {
         Đến nội dung chính
       </a>
       <aside className="authoring-sidebar">
-        <a className="authoring-brand" href="#overview">
+        <a className="authoring-brand" href="#expert">
           <span className="authoring-brand-mark">
             <img src={icons.plus} alt="" />
           </span>
@@ -124,7 +124,7 @@ export default function AuthoringPage() {
           <img src={icons.chev} alt="" />
         </div>
         <nav aria-label="Điều hướng biên tập nội dung">
-          <a href="#overview">
+          <a href="#expert">
             <img src={icons.home} alt="" />
             Tổng quan
           </a>
@@ -132,7 +132,7 @@ export default function AuthoringPage() {
             <img src={icons.chat} alt="" />
             Bài viết &amp; mẫu kế hoạch
           </a>
-          <a href="#safety">
+          <a href="#expert/rules">
             <img src={icons.heart} alt="" />
             Quy tắc cảnh báo
           </a>

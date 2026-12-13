@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { TemplateDraft } from '@health/contracts';
 import { getAuthoringTemplate } from './authoring-api';
-import { canEditArticle } from './article-editor';
+import { canManageDraft } from './article-editor';
 import { templateError } from './template-editor';
 import { TemplateDraftDetail } from './TemplateDraftDetail';
 import { TemplateDraftForm } from './TemplateDraftForm';
@@ -78,7 +78,7 @@ export function TemplateDraftWorkspace({
         <h2>Đang tải mẫu kế hoạch…</h2>
       </div>
     );
-  if (edit && canEditArticle(template.reviewStatus))
+  if (edit && canManageDraft(template.reviewStatus))
     return (
       <TemplateDraftForm
         template={template}

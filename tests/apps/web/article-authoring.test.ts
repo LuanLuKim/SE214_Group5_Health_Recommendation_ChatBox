@@ -11,6 +11,7 @@ import {
 } from '../../../apps/web/src/modules/knowledge/authoring-api';
 import {
   articleError,
+  articleHasChanges,
   articleFields,
   canEditArticle,
   emptyArticleFields,
@@ -44,6 +45,13 @@ const article: ArticleDraft = {
   submittedBy: null,
 };
 const fields = articleFields(article);
+
+test('unchanged normalized article values do not require a save', () => {
+  assert.equal(articleHasChanges(fields, article), false);
+  assert.equal(articleHasChanges({ ...fields, title: `  ${fields.title}  ` }, article), false);
+  assert.equal(articleHasChanges({ ...fields, content: `${fields.content}\nnew` }, article), true);
+  assert.equal(articleHasChanges({ ...fields, sourceUpdatedAt: '02/12/2026' }, article), true);
+});
 
 test('editor routes preserve encoded ids and separate create/edit/detail from public articles', () => {
   const id = 'test?x=1&action=new/#';
@@ -178,7 +186,7 @@ test('save errors retain backend codes for conflict handling and do not imply su
   assert.equal(articleError(new ApiError(404, 'NOT_FOUND', '', 'test')).status, 404);
 });
 
-test('only draft and returned articles expose editing, and detail is safe plain text', () => {
+test('approved articles expose editing without submit or delete, and detail is safe plain text', () => {
   for (const reviewStatus of [
     'DRAFT',
     'RETURNED',
@@ -190,7 +198,12 @@ test('only draft and returned articles expose editing, and detail is safe plain 
       createElement(ArticleDraftDetail, { article: { ...article, reviewStatus } }),
     );
     assert.equal(html.includes('Sửa nội dung'), canEditArticle(reviewStatus));
-    assert.equal(canEditArticle(reviewStatus), ['DRAFT', 'RETURNED'].includes(reviewStatus));
+    assert.equal(
+      canEditArticle(reviewStatus),
+      ['DRAFT', 'RETURNED', 'APPROVED'].includes(reviewStatus),
+    );
+    assert.equal(html.includes('Gửi duyệt'), ['DRAFT', 'RETURNED'].includes(reviewStatus));
+    assert.equal(html.includes('Xóa bản nháp'), ['DRAFT', 'RETURNED'].includes(reviewStatus));
     assert.ok(!html.includes('<script>'));
     assert.ok(html.includes('&lt;script&gt;'));
     assert.ok(html.includes('Chưa xác minh'));

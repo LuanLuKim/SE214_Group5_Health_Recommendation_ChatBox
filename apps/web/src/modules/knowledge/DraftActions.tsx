@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReviewStatus } from '@health/contracts';
-import { canEditArticle } from './article-editor';
+import { canEditArticle, canManageDraft } from './article-editor';
 import {
   deleteAuthoringContent,
   submitAuthoringArticle,
@@ -43,7 +43,8 @@ export function DraftActions({
   }, [deleteOpen]);
   const detailHref = kind === 'article' ? authoringArticleHref(id) : authoringTemplateHref(id);
   async function run(action: 'submit' | 'delete') {
-    if (request.current || failure?.blocked || submitted || deleted) return;
+    if (!canManageDraft(status) || request.current || failure?.blocked || submitted || deleted)
+      return;
     const controller = new AbortController();
     request.current = controller;
     setBusy(action);
@@ -79,7 +80,7 @@ export function DraftActions({
       }
     }
   }
-  if (!canEditArticle(status)) return null;
+  if (!(kind === 'article' ? canEditArticle(status) : canManageDraft(status))) return null;
   function errorMessage() {
     return (
       failure && (
@@ -131,66 +132,73 @@ export function DraftActions({
             Sửa nội dung
           </a>
         )}
-        <button
-          className="authoring-primary"
-          type="button"
-          disabled={!!busy || !!failure?.blocked || submitted || deleted}
-          onClick={() => void run('submit')}
-        >
-          {busy === 'submit' ? 'Đang gửi duyệt…' : 'Gửi duyệt'}
-        </button>
-        <button
-          type="button"
-          disabled={!!busy || !!failure?.blocked || submitted || deleted}
-          onClick={() => {
+        {canManageDraft(status) && (
+          <>
+            <button
+              className="authoring-primary"
+              type="button"
+              disabled={!!busy || !!failure?.blocked || submitted || deleted}
+              onClick={() => void run('submit')}
+            >
+              {busy === 'submit' ? 'Đang gửi duyệt…' : 'Gửi duyệt'}
+            </button>
+            <button
+              type="button"
+              disabled={!!busy || !!failure?.blocked || submitted || deleted}
+              onClick={() => {
+                setFailure(null);
+                setDeleteOpen(true);
+              }}
+            >
+              Xóa bản nháp
+            </button>
+          </>
+        )}
+      </div>
+      {canManageDraft(status) && (
+        <dialog
+          ref={dialog}
+          className="authoring-delete-dialog"
+          aria-labelledby="delete-draft-title"
+          aria-describedby="delete-draft-description"
+          onClose={() => {
+            setDeleteOpen(false);
             setFailure(null);
-            setDeleteOpen(true);
+          }}
+          onCancel={(event) => {
+            if (busy) event.preventDefault();
           }}
         >
-          Xóa bản nháp
-        </button>
-      </div>
-      <dialog
-        ref={dialog}
-        className="authoring-delete-dialog"
-        aria-labelledby="delete-draft-title"
-        aria-describedby="delete-draft-description"
-        onClose={() => {
-          setDeleteOpen(false);
-          setFailure(null);
-        }}
-        onCancel={(event) => {
-          if (busy) event.preventDefault();
-        }}
-      >
-        <h2 id="delete-draft-title">Xóa bản nháp này?</h2>
-        <strong>{title}</strong>
-        <p id="delete-draft-description">
-          Chỉ bản nháp đủ điều kiện mới có thể xóa. Bạn sẽ không thể khôi phục bản nháp sau khi xóa.
-        </p>
-        {deleteOpen && errorMessage()}
-        <div className="article-draft-actions">
-          <button
-            type="button"
-            autoFocus
-            disabled={!!busy}
-            onClick={() => {
-              dialog.current?.close();
-              setFailure(null);
-            }}
-          >
-            Hủy
-          </button>
-          <button
-            className="authoring-danger"
-            type="button"
-            disabled={!!busy || !!failure?.blocked}
-            onClick={() => void run('delete')}
-          >
-            {busy === 'delete' ? 'Đang xóa…' : 'Xác nhận xóa'}
-          </button>
-        </div>
-      </dialog>
+          <h2 id="delete-draft-title">Xóa bản nháp này?</h2>
+          <strong>{title}</strong>
+          <p id="delete-draft-description">
+            Chỉ bản nháp đủ điều kiện mới có thể xóa. Bạn sẽ không thể khôi phục bản nháp sau khi
+            xóa.
+          </p>
+          {deleteOpen && errorMessage()}
+          <div className="article-draft-actions">
+            <button
+              type="button"
+              autoFocus
+              disabled={!!busy}
+              onClick={() => {
+                dialog.current?.close();
+                setFailure(null);
+              }}
+            >
+              Hủy
+            </button>
+            <button
+              className="authoring-danger"
+              type="button"
+              disabled={!!busy || !!failure?.blocked}
+              onClick={() => void run('delete')}
+            >
+              {busy === 'delete' ? 'Đang xóa…' : 'Xác nhận xóa'}
+            </button>
+          </div>
+        </dialog>
+      )}
     </>
   );
 }

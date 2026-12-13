@@ -217,6 +217,7 @@ export function App() {
     if (!session.roles.includes(staffRole)) {
       return <SessionMessage message="Đang chuyển đến không gian phù hợp với vai trò của bạn…" />;
     }
+    if (view === 'expert-content') return <AuthoringPage />;
     return (
       <BackOfficeShellPage
         role={staffRole}

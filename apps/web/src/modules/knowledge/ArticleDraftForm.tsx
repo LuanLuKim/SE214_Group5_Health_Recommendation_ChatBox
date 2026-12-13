@@ -10,6 +10,8 @@ import {
 import { DraftSaveSession } from './authoring-mutations';
 import {
   articleError,
+  articleHasChanges,
+  canManageDraft,
   articleFields,
   emptyArticleFields,
   validateArticle,
@@ -47,6 +49,8 @@ export function ArticleDraftForm({
     failure?.code === 'CONTENT_CHANGED' ||
     failure?.code === 'CONTENT_NOT_EDITABLE' ||
     failure?.code === 'CONTENT_NOT_SUBMITTABLE';
+  const changed = !article || articleHasChanges(fields, article);
+  const canSubmit = !article || canManageDraft(article.reviewStatus);
   function field(key: keyof ArticleFields, label: string, limit: number, multiline = false) {
     const id = `article-${key}`;
     const props = {
@@ -98,6 +102,14 @@ export function ArticleDraftForm({
         </span>
         <p>Chỉ phiên bản đã đáp ứng điều kiện phê duyệt mới được công khai hoặc sử dụng.</p>
       </div>
+      {article?.reviewStatus === 'APPROVED' && (
+        <p className="authoring-note" role="status">
+          Bài vẫn được công khai khi mở hoặc hủy chỉnh sửa. Lưu thành công sẽ chuyển bài về Nháp,
+          tạm ẩn khỏi tra cứu cho đến khi được duyệt lại và ngừng dùng nội dung cũ làm nguồn
+          trả lời. Bạn cần gửi duyệt sau khi lưu.
+        </p>
+      )}
+      {article && !changed && <p role="status">Chưa có thay đổi để lưu.</p>}
       <form
         ref={form}
         className="article-draft-form"
@@ -114,9 +126,10 @@ export function ArticleDraftForm({
             );
             return;
           }
-          const controller = new AbortController();
           const submit =
             (event.nativeEvent as SubmitEvent).submitter?.getAttribute('data-intent') === 'submit';
+          if ((!submit && !changed) || (submit && !canSubmit)) return;
+          const controller = new AbortController();
           request.current = controller;
           setSaving(true);
           setFailure(null);
@@ -126,9 +139,11 @@ export function ArticleDraftForm({
               submit,
               {
                 save: (id, input, signal) =>
-                  id
-                    ? updateAuthoringArticle(id, input, signal)
-                    : createAuthoringArticle(input, signal),
+                  article && !articleHasChanges(fields, article) && !session.current.saved
+                    ? Promise.resolve({ data: article })
+                    : id
+                      ? updateAuthoringArticle(id, input, signal)
+                      : createAuthoringArticle(input, signal),
                 submit: submitAuthoringArticle,
               },
               controller.signal,
@@ -188,17 +203,19 @@ export function ArticleDraftForm({
           </div>
         )}
         <div className="article-draft-actions">
-          <button type="submit" disabled={saving || blocked}>
+          <button type="submit" disabled={saving || blocked || !changed}>
             {saving && !submitting ? 'Đang lưu nháp…' : 'Lưu nháp'}
           </button>
-          <button
-            className="authoring-primary"
-            type="submit"
-            data-intent="submit"
-            disabled={saving || blocked}
-          >
-            {saving && submitting ? 'Đang gửi duyệt…' : 'Gửi duyệt'}
-          </button>
+          {canSubmit && (
+            <button
+              className="authoring-primary"
+              type="submit"
+              data-intent="submit"
+              disabled={saving || blocked}
+            >
+              {saving && submitting ? 'Đang gửi duyệt…' : 'Gửi duyệt'}
+            </button>
+          )}
           {article && (
             <a className="article-back" href={authoringArticleHref(article.id)}>
               Hủy chỉnh sửa
