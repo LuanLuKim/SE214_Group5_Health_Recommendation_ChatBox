@@ -37,6 +37,9 @@ import shared.web.ApiException;
 
 @Service
 public class ChatService {
+  // Same limits as the UC-17 queue filter (reason) and action note.
+  private static final int MAX_FEEDBACK_REASON = 200;
+  private static final int MAX_FEEDBACK_NOTE = 3000;
   private static final Logger log = LoggerFactory.getLogger(ChatService.class);
   private static final int MAX_MESSAGE_LENGTH = 4000;
   private static final long SSE_TIMEOUT_MS = 60_000L;
@@ -410,6 +413,12 @@ public class ChatService {
       UUID messageId, UUID userId, ChatFeedbackRequest request) {
     if (request == null || request.reason() == null || request.reason().trim().isEmpty()) {
       throw ApiException.invalidRequest("Lý do đánh giá không được để trống.");
+    }
+    if (request.reason().trim().length() > MAX_FEEDBACK_REASON) {
+      throw ApiException.invalidRequest("Lý do đánh giá quá dài.");
+    }
+    if (request.note() != null && request.note().trim().length() > MAX_FEEDBACK_NOTE) {
+      throw ApiException.invalidRequest("Ghi chú đánh giá quá dài.");
     }
 
     ChatMessage message =

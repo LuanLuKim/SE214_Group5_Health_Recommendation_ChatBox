@@ -1,0 +1,38 @@
+name: uc143-phase1
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: uc143
+      POSTGRES_PASSWORD: uc143_local_test_only
+      POSTGRES_DB: uc143
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U uc143 -d uc143']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+  backend:
+    build:
+      context: ../../..
+      dockerfile: backend/Dockerfile
+    environment:
+      DATA_MODE: postgres
+      DATABASE_URL: jdbc:postgresql://db:5432/uc143
+      DATABASE_USER: uc143
+      DATABASE_PASSWORD: uc143_local_test_only
+      SEED_SYNTHETIC: 'false'
+      ADMIN_BOOTSTRAP_ENABLED: 'false'
+      DEMO_ACCOUNTS_ENABLED: 'false'
+      KNOWLEDGE_INGEST_ENABLED: 'false'
+      AUTH_TOKEN_SECRET: uc143_local_test_only_auth_secret_32bytes
+      EMAIL_OTP_HASH_SECRET: uc143_local_test_only_otp_secret_32bytes
+      WEB_ORIGIN: http://127.0.0.1:5175
+    ports:
+      - '127.0.0.1:4013:4000'
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  data:

@@ -149,8 +149,8 @@ public class TemplateDraftRepository implements DraftStore<TemplateDraftInput, T
   private List<Activity> activities(String value) {
     try {
       List<Activity> parsed = value == null ? null : json.readValue(value, ACTIVITIES);
-      return parsed == null ? List.of() : List.copyOf(parsed.stream().filter(a -> a != null).toList());
-    } catch (JsonProcessingException | IllegalArgumentException e) {
+      return parsed == null ? List.of() : List.copyOf(parsed);
+    } catch (JsonProcessingException | IllegalArgumentException | NullPointerException e) {
       return List.of();
     }
   }

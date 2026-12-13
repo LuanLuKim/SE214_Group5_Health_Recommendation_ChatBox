@@ -19,16 +19,14 @@ import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import org.springframework.transaction.support.TransactionTemplate;
 import knowledge.ingest.KnowledgeIngestRepository.Outcome;
 import support.TestDatabase;
 
 /**
- * SCRUM-48 loader on the real migrations plus the proposed knowledge.chunks table, with small [TEST]
+ * SCRUM-48 loader on the real migrations, including V025 knowledge.chunks, with small [TEST]
  * files shaped like the M7 output (normalizer + tools/translate).
  */
 class KnowledgeIngestTest {
@@ -57,9 +55,6 @@ class KnowledgeIngestTest {
   @BeforeEach
   void setUp() throws IOException {
     dataSource = TestDatabase.fresh();
-    var schema = new ResourceDatabasePopulator(new ClassPathResource("knowledge-ingest/proposed_knowledge_chunks.sql"));
-    schema.setSqlScriptEncoding("UTF-8");
-    schema.execute(dataSource);
     jdbc = JdbcClient.create(dataSource);
     ingest = ingestWith(MODEL);
     normalized = Files.createDirectories(dir.resolve("normalized/articles")).getParent();
@@ -101,6 +96,19 @@ class KnowledgeIngestTest {
         .query(OffsetDateTime.class).single()).isEqualTo(OffsetDateTime.parse(FETCHED_NATIVE));
     assertThat(jdbc.sql("SELECT fetched_at FROM knowledge.chunks WHERE id = ?").param(VERIFIED)
         .query(OffsetDateTime.class).single()).isEqualTo(OffsetDateTime.parse(FETCHED));
+  }
+
+  @Test
+  void retrievalAfterIngestStillExcludesTheExpertReferenceCorpus() throws IOException {
+    run();
+    // Simulate publication in this isolated database; the loader itself never approves anything.
+    jdbc.sql("UPDATE knowledge.articles SET review_status = 'APPROVED', verified_at = now()").update();
+    jdbc.sql("UPDATE knowledge.chunks SET review_status = 'APPROVED', rag_eligible = true").update();
+    var retriever = new knowledge.JdbcKnowledgeRetriever(jdbc, "", 2);
+    assertThat(retriever.retrieve("Bôi kem dưỡng ẩm", 20)).extracting(chunk -> chunk.id())
+        .containsExactly(VERIFIED.toString());
+    assertThat(retriever.retrieve("Liều thuốc", 20)).isEmpty();
+    assertThat(count("SELECT count(*) FROM knowledge.chunks WHERE id = ?", REFERENCE_CHUNK)).isZero();
   }
 
   @Test
@@ -188,6 +196,53 @@ class KnowledgeIngestTest {
         .isEqualTo("CHUNK/APPROVED/true/true");
     // a recorded decision never switches a chunk on: only approving the article (UC-17) does
     assertThat(count("SELECT count(*) FROM knowledge.chunks WHERE rag_eligible")).isZero();
+  }
+
+  @Test
+  void recordsOnlyDecisionsForTheVersionBeingLoaded() throws IOException {
+    UUID expert = user("CONTENT_EXPERT", "ACTIVE");
+    String recordedAt = "2026-11-15T15:39:06Z";
+    ObjectNode withoutHash =
+        decision(NATIVE, "APPROVED", chunks.get(3).path("text_vi").asText(), "2026-11-15T15:37:06Z");
+    withoutHash.remove("corrected_text_vi_sha256");
+    ObjectNode returned = decision(FLAGGED, "RETURNED", chunks.get(1).path("text_vi").asText(), recordedAt);
+    returned.set("reviewed_text_vi_sha256", returned.remove("corrected_text_vi_sha256"));
+    Path file = decisions(
+        decision(CORRECTED, "APPROVED", "[TEST] Earlier translation.", "2026-11-15T15:37:06Z"),
+        withoutHash,
+        decision(FLAGGED, "RETURNED", "[TEST] Earlier translation.", "2026-11-15T15:38:06Z"),
+        returned);
+
+    assertThat(run(List.of(file), expert).recordedDecisions()).isEqualTo(1);
+    assertThat(run(List.of(file), expert).recordedDecisions()).isZero();
+    assertThat(count("SELECT count(*) FROM knowledge.review_events")).isEqualTo(1);
+    assertThat(jdbc.sql("""
+        SELECT reviewed_text_sha256 FROM knowledge.review_events
+        WHERE subject_id = ? AND decision = 'RETURNED' AND created_at = ? AND subject_version IS NULL
+        """).params(FLAGGED, OffsetDateTime.parse(recordedAt)).query(String.class).list())
+        .containsExactly(returned.path("reviewed_text_vi_sha256").asText());
+  }
+
+  @Test
+  void replayPreservesAnExistingEventWithUnknownTextHash() throws IOException {
+    UUID expert = user("CONTENT_EXPERT", "ACTIVE");
+    String at = "2026-11-15T15:39:06Z";
+    Path file = decisions(decision(FLAGGED, "RETURNED", chunks.get(1).path("text_vi").asText(), at));
+    run();
+    // An event recorded by the pre-migration loader, with its original deterministic ID.
+    UUID legacyId = UUID.nameUUIDFromBytes(("scrum148:" + FLAGGED + ":RETURNED:" + OffsetDateTime.parse(at))
+        .getBytes(StandardCharsets.UTF_8));
+    jdbc.sql("""
+        INSERT INTO knowledge.review_events (id, subject_type, subject_id, reviewer_id, decision, note, created_at)
+        VALUES (?, 'CHUNK', ?, ?, 'RETURNED', '[TEST] Legacy decision', ?)
+        """).params(legacyId, FLAGGED, expert, OffsetDateTime.parse(at)).update();
+
+    assertThat(run(List.of(file), expert).recordedDecisions()).isZero();
+    assertThat(count("SELECT count(*) FROM knowledge.review_events")).isEqualTo(1);
+    assertThat(jdbc.sql("""
+        SELECT reviewed_text_sha256 IS NULL AND subject_version IS NULL
+        FROM knowledge.review_events WHERE id = ?
+        """).param(legacyId).query(Boolean.class).single()).isTrue();
   }
 
   @Test

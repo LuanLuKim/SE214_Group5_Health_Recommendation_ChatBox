@@ -1,0 +1,279 @@
+/* M6 screens (UC-12, UC-13, UC-14). Reuses .feature, .status, .segmented, .primary-button,
+   .secondary-button and .empty-state from styles.css; everything here is prefixed ls-. */
+
+.ls-tabs {
+  display: flex;
+  gap: 4px;
+  margin-top: 28px;
+  border-bottom: 1px solid var(--line);
+}
+.ls-tabs button {
+  border: 0;
+  background: none;
+  padding: 10px 16px;
+  font-size: 13px;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.ls-tabs button[aria-selected='true'] {
+  color: var(--green);
+  font-weight: 600;
+  border-bottom-color: var(--green);
+}
+.ls-panel {
+  padding-top: 24px;
+}
+.ls-stack {
+  display: grid;
+  gap: 18px;
+}
+.ls-stack h2 {
+  margin: 8px 0;
+  font-size: 20px;
+}
+.ls-stack h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+.ls-muted {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 0;
+}
+.ls-label {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.ls-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.ls-summary > div {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  display: grid;
+  gap: 4px;
+}
+.ls-summary strong {
+  font-size: 16px;
+}
+.ls-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.ls-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.ls-list li.ls-done {
+  background: #f1f7f2;
+}
+.ls-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+.ls-check input {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  accent-color: var(--green);
+}
+.ls-done .ls-check span {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.ls-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+.ls-cards .feature {
+  padding: 20px;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.ls-cards .feature p {
+  margin: 0;
+}
+.ls-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.ls-actions a {
+  color: var(--green);
+  text-decoration: underline;
+  font-size: 12px;
+}
+.ls-link {
+  justify-self: start;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--green);
+  font-size: 13px;
+}
+.ls-activities {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+}
+.ls-activities p {
+  margin: 2px 0 0;
+  color: var(--muted);
+}
+.ls-note,
+.ls-current {
+  background: #fdf8ec;
+  border: 1px solid #f0e2bd;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin: 0;
+  font-size: 13px;
+}
+.ls-current {
+  background: #f1f7f2;
+  border-color: #d3e6d8;
+}
+.ls-note a,
+.ls-current a {
+  color: var(--green);
+  text-decoration: underline;
+}
+.ls-ok,
+.ls-error {
+  margin: 0;
+  font-size: 13px;
+}
+.ls-ok {
+  color: #22663e;
+}
+.ls-ok::before {
+  content: '✓ ';
+}
+.ls-error,
+.ls-field-error {
+  color: #b3261e;
+}
+.ls-error::before {
+  content: '⚠ ';
+}
+.ls-problem {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+.ls-problem p {
+  margin: 0;
+}
+.ls-gap {
+  margin-top: 16px;
+}
+.ls-table-wrap {
+  overflow-x: auto;
+}
+.ls-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  background: #fff;
+}
+.ls-table th,
+.ls-table td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.ls-form {
+  display: grid;
+  gap: 16px;
+  max-width: 520px;
+}
+.ls-form h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.ls-form label,
+.ls-form legend {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.ls-form input:not([type='checkbox']),
+.ls-form select {
+  border: 1px solid #cad9cc;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font: inherit;
+  background: #fff;
+}
+.ls-form input[aria-invalid='true'] {
+  border-color: #b3261e;
+}
+.ls-form fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.ls-field-error {
+  font-size: 12px;
+  font-weight: 400;
+}
+.ls-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+.ls-form .ls-day {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: #fff;
+  font-weight: 400;
+}
+
+@media (max-width: 760px) {
+  .ls-summary {
+    grid-template-columns: 1fr;
+  }
+  .ls-tabs {
+    overflow-x: auto;
+  }
+  .ls-tabs button {
+    white-space: nowrap;
+  }
+}

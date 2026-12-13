@@ -1,7 +1,5 @@
--- Chỉ dùng cho test của loader SCRUM-48, KHÔNG phải migration.
--- Bản sao bảng knowledge.chunks đã đề xuất trên #50 (thêm translation_status, câu 2 gửi M2).
--- Migration thật do M2 viết (V025). Khi V025 lên main: xóa file này và bỏ bước nạp nó trong
--- KnowledgeIngestTest, test sẽ chạy trên migration thật.
+-- UC-17 / #209: the M7 loader and CHUNK review handler now use this shared production schema.
+-- New chunks stay outside RAG until UC-17 approves them; the retriever applies source/tag filters.
 CREATE TABLE knowledge.chunks (
   id uuid PRIMARY KEY,
   article_id uuid NOT NULL REFERENCES knowledge.articles(id) ON DELETE CASCADE,
@@ -25,10 +23,12 @@ CREATE TABLE knowledge.chunks (
   translation_status text
     CHECK (translation_status IN ('pending','auto_verified','flagged','reviewer_corrected')),
   search tsvector GENERATED ALWAYS AS (to_tsvector('simple', coalesce(heading, '') || ' ' || text)) STORED,
-  CHECK (NOT rag_eligible OR review_status = 'APPROVED')
+  CONSTRAINT chunks_rag_requires_approval CHECK (NOT rag_eligible OR review_status = 'APPROVED')
 );
+
 CREATE INDEX chunks_search_idx ON knowledge.chunks USING gin (search);
--- Loại CHUNK trong hàng đợi duyệt chung (M2 thêm trong V025).
+
+-- Preserve the existing subject types and audit rows while enabling CHUNK decisions.
 ALTER TABLE knowledge.review_events DROP CONSTRAINT review_events_subject_type_check;
 ALTER TABLE knowledge.review_events ADD CONSTRAINT review_events_subject_type_check
   CHECK (subject_type IN ('ARTICLE','TEMPLATE','RULE','FEEDBACK','CHUNK'));

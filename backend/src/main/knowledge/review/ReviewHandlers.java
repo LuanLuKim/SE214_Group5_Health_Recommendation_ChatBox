@@ -41,8 +41,8 @@ public class ReviewHandlers {
   }
 
   /**
-   * Passes a stored decision to the owning module. A type nobody handles yet (a module that has not registered its handler,
-   * or CHUNK before V025) is refused, so the queue rolls back its review event instead of recording a decision that
+   * Passes a stored decision to the owning module. A type nobody handles yet is refused,
+   * so the queue rolls back its review event instead of recording a decision that
    * changed nothing.
    */
   public void apply(ReviewDecision decision) {

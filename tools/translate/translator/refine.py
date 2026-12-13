@@ -28,7 +28,7 @@ from urllib.request import Request, urlopen
 from .glossary import Rules
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from project_config import read_env  # noqa: E402
+from project_config import read_m7_llm_env  # noqa: E402
 
 PROMPT_VERSION = "fusion-5"
 DIRECT_PROMPT_VERSION = "direct-4"
@@ -49,7 +49,7 @@ class LLMClient:
     @classmethod
     def from_env(cls, settings: dict[str, Any] | None = None, env: dict[str, str] | None = None) -> "LLMClient | None":
         """Client from TRANSLATE_LLM_* variables, or None when not configured."""
-        env = read_env() if env is None else env
+        env = read_m7_llm_env("TRANSLATE") if env is None else env
         settings = settings or {}
         base, model, key = env.get("TRANSLATE_LLM_BASE_URL", ""), env.get("TRANSLATE_LLM_MODEL", ""), env.get("TRANSLATE_LLM_API_KEY", "")
         if not (base and model and key):
@@ -62,7 +62,7 @@ class LLMClient:
 
     @staticmethod
     def missing_env(env: dict[str, str] | None = None) -> list[str]:
-        env = read_env() if env is None else env
+        env = read_m7_llm_env("TRANSLATE") if env is None else env
         return [name for name in ("TRANSLATE_LLM_BASE_URL", "TRANSLATE_LLM_MODEL", "TRANSLATE_LLM_API_KEY") if not env.get(name)]
 
     def chat(self, system: str, user: str) -> str:

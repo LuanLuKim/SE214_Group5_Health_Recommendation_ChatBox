@@ -1,11 +1,13 @@
 package system;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import org.junit.jupiter.api.Test;
+import org.springdoc.core.properties.SwaggerUiConfigProperties;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -15,6 +17,24 @@ import org.springframework.test.web.servlet.MockMvc;
 @AutoConfigureMockMvc
 class SwaggerEnabledTest {
   @Autowired MockMvc mvc;
+  @Autowired SwaggerUiConfigProperties swaggerUiConfig;
+
+  @Test
+  void swaggerUiUsesBackendCsrfCookieAndHeader() {
+    assertThat(swaggerUiConfig.getCsrf().isEnabled()).isTrue();
+    assertThat(swaggerUiConfig.getCsrf().getCookieName()).isEqualTo("XSRF-TOKEN");
+    assertThat(swaggerUiConfig.getCsrf().getHeaderName()).isEqualTo("X-XSRF-TOKEN");
+  }
+
+  @Test
+  void documentedFrontendOriginIsAllowedForApiRequests() throws Exception {
+    mvc.perform(
+            get("/api/v1/modules")
+                .header("Origin", "http://127.0.0.1:5173"))
+        .andExpect(status().isOk())
+        .andExpect(header().string("Access-Control-Allow-Origin", "http://127.0.0.1:5173"))
+        .andExpect(header().string("Access-Control-Allow-Credentials", "true"));
+  }
 
   @Test
   void swaggerUiAndOpenApiAreAvailableWhenExplicitlyEnabled() throws Exception {
