@@ -50,6 +50,9 @@ describe('customer and workspace routes', () => {
     assert.equal(requiresCustomerSession('chat'), true);
     assert.equal(requiresCustomerSession('health'), true);
     assert.equal(requiresCustomerSession('lifestyle'), true);
+    assert.equal(isCustomerView('accounts'), true);
+    assert.equal(requiresCustomerSession('accounts'), true);
+    assert.equal(canAccessCustomerView('accounts', false), false);
     assert.equal(canAccessCustomerView('home', true), true);
     assert.equal(canAccessCustomerView('overview', false), true);
     assert.equal(roleLandingView(['USER']), 'home');
