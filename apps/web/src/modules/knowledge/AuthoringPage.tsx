@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
+import type { ArticleDraft } from '@health/contracts';
 import { getJson } from '../../lib/api';
 import { AuthoringList } from './AuthoringList';
+import { ArticleDraftForm } from './ArticleDraftForm';
+import { ArticleDraftWorkspace } from './ArticleDraftWorkspace';
+import { authoringArticleHref, authoringRoute } from './authoring-navigation';
 import { useAuthoring } from './useAuthoring';
 import './authoring.css';
 
@@ -16,6 +20,31 @@ const icons = {
 
 export default function AuthoringPage() {
   const { state, dispatch } = useAuthoring();
+  const [route, setRoute] = useState(() =>
+    authoringRoute(typeof window === 'undefined' ? '' : window.location.hash),
+  );
+  const [savedId, setSavedId] = useState<string | null>(null);
+  useEffect(() => {
+    const navigate = () => {
+      const next = authoringRoute(window.location.hash);
+      setRoute(next);
+      setSavedId(null);
+      if (next.mode === 'list') dispatch({ type: 'retry' });
+      document.getElementById('main-content')?.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    };
+    window.addEventListener('hashchange', navigate);
+    return () => window.removeEventListener('hashchange', navigate);
+  }, [dispatch]);
+  const onSaved = (article: ArticleDraft) => {
+    // Replace the edit/new history entry so Back cannot replay an already-saved form.
+    window.history.replaceState(null, '', authoringArticleHref(article.id));
+    setRoute({ mode: 'detail', id: article.id });
+    setSavedId(article.id);
+    dispatch({ type: 'retry' });
+    document.getElementById('main-content')?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  };
   const [displayName, setDisplayName] = useState('Tài khoản');
   useEffect(() => {
     const controller = new AbortController();
@@ -107,7 +136,19 @@ export default function AuthoringPage() {
           )}
         </header>
         <main id="main-content" className="authoring-main" tabIndex={-1}>
-          <AuthoringList state={state} dispatch={dispatch} />
+          {route.mode === 'detail' || route.mode === 'edit' ? (
+            <ArticleDraftWorkspace
+              key={`${route.mode}:${route.id}`}
+              id={route.id}
+              edit={route.mode === 'edit'}
+              saved={savedId === route.id}
+              onSaved={onSaved}
+            />
+          ) : route.mode === 'new' && state.status === 'ready' ? (
+            <ArticleDraftForm onSaved={onSaved} />
+          ) : (
+            <AuthoringList state={state} dispatch={dispatch} />
+          )}
         </main>
       </div>
     </div>

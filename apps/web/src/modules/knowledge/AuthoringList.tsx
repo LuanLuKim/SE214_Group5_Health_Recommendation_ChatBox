@@ -1,4 +1,5 @@
 import type { Dispatch } from 'react';
+import { authoringArticleHref, newArticleHref } from './authoring-navigation';
 import {
   authoringDate,
   authoringDescription,
@@ -27,14 +28,15 @@ export function AuthoringList({
         <p>Quản lý nội dung trong không gian Chuyên gia nội dung.</p>
       </div>
       <div className="authoring-create" aria-label="Tạo nội dung">
-        <button
-          type="button"
-          className="authoring-primary"
-          disabled
-          title="Chức năng tạo bài viết chưa khả dụng"
-        >
-          Tạo bài viết
-        </button>
+        {ready ? (
+          <a className="authoring-action authoring-primary" href={newArticleHref}>
+            Tạo bài viết
+          </a>
+        ) : (
+          <button type="button" className="authoring-primary" disabled>
+            Tạo bài viết
+          </button>
+        )}
         <button type="button" disabled title="Chức năng tạo mẫu kế hoạch chưa khả dụng">
           Tạo mẫu kế hoạch
         </button>
@@ -111,7 +113,13 @@ export function AuthoringList({
               {items.map((item) => (
                 <tr key={`${item.kind}:${item.content.id}`}>
                   <td>
-                    <strong>{item.content.title}</strong>
+                    <strong>
+                      {item.kind === 'article' ? (
+                        <a href={authoringArticleHref(item.content.id)}>{item.content.title}</a>
+                      ) : (
+                        item.content.title
+                      )}
+                    </strong>
                     <small>{authoringDescription(item)}</small>
                   </td>
                   <td>{authoringStatusLabels[item.content.reviewStatus] ?? 'Chưa xác định'}</td>
@@ -121,14 +129,20 @@ export function AuthoringList({
                     </time>
                   </td>
                   <td>
-                    <button
-                      type="button"
-                      className="authoring-detail"
-                      disabled
-                      title="Chức năng xem chi tiết chưa khả dụng"
-                    >
-                      Xem chi tiết <span aria-hidden="true">→</span>
-                    </button>
+                    {item.kind === 'article' ? (
+                      <a className="authoring-detail" href={authoringArticleHref(item.content.id)}>
+                        Xem chi tiết <span aria-hidden="true">→</span>
+                      </a>
+                    ) : (
+                      <button
+                        type="button"
+                        className="authoring-detail"
+                        disabled
+                        title="Chức năng xem chi tiết chưa khả dụng"
+                      >
+                        Xem chi tiết <span aria-hidden="true">→</span>
+                      </button>
+                    )}
                   </td>
                 </tr>
               ))}
