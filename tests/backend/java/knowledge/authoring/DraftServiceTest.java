@@ -428,6 +428,49 @@ class DraftServiceTest {
   }
 
   @Test
+  void staleApprovedUpdateReturnsConflictWithoutRetiringChunksOrWithdrawingTheArticle() {
+    ArticleDraft item = articles.create(article(), EXPERT);
+    UUID id = UUID.fromString(item.id());
+    jdbc.sql("UPDATE knowledge.articles SET review_status='APPROVED', verified_at=now() WHERE id=?").param(id).update();
+    UUID chunk = approvedChunk(id);
+    ArticleDraftRepository racing = new ArticleDraftRepository(jdbc) {
+      boolean changed;
+      @Override public Optional<ArticleDraft> get(UUID draftId) {
+        Optional<ArticleDraft> before = super.get(draftId);
+        if (!changed) {
+          changed = true;
+          // Another committed writer changes the revision after this reader's snapshot.
+          jdbc.sql("UPDATE knowledge.articles SET revision=revision+1 WHERE id=?").param(draftId).update();
+        }
+        return before;
+      }
+    };
+    assertError(() -> new ArticleDrafts(racing, JSON).update(id, fields("{\"content\":\"[TEST] Losing edit\"}"), ADMIN), 409, "CONTENT_CHANGED");
+    assertThat(articles.get(id).content()).isEqualTo(item.content());
+    assertThat(articles.get(id).reviewStatus()).isEqualTo(ReviewStatus.APPROVED);
+    assertThat(articles.get(id).revision()).isEqualTo(item.revision() + 1);
+    assertThat(new JdbcKnowledgeSearch(jdbc).article(id)).isPresent();
+    assertThat(jdbc.sql("SELECT rag_eligible FROM knowledge.chunks WHERE id=?").param(chunk).query(Boolean.class).single()).isTrue();
+  }
+
+  @Test
+  void unchangedSaveRetiresEveryOldChunkStateButDoesNotTouchAnotherArticle() {
+    ArticleDraft item = articles.create(article(), EXPERT);
+    UUID id = UUID.fromString(item.id());
+    jdbc.sql("UPDATE knowledge.articles SET review_status='APPROVED', verified_at=now() WHERE id=?").param(id).update();
+    for (String state : List.of("DRAFT", "PENDING_REVIEW", "RETURNED", "APPROVED", "RETIRED")) {
+      UUID chunk = approvedChunk(id);
+      jdbc.sql("UPDATE knowledge.chunks SET review_status=?,rag_eligible=false WHERE id=?").params(state, chunk).update();
+    }
+    ArticleDraft other = articles.create(article(), EXPERT);
+    UUID otherChunk = approvedChunk(UUID.fromString(other.id()));
+    articles.update(id, JSON.createObjectNode().put("title", item.title()), ADMIN);
+    assertThat(jdbc.sql("SELECT count(*) FROM knowledge.chunks WHERE article_id=? AND review_status='RETIRED' AND NOT rag_eligible")
+        .param(id).query(Integer.class).single()).isEqualTo(5);
+    assertThat(jdbc.sql("SELECT rag_eligible FROM knowledge.chunks WHERE id=?").param(otherChunk).query(Boolean.class).single()).isTrue();
+  }
+
+  @Test
   void submissionChecksTheStoredSourceAndRefusesAConcurrentEdit() {
     ArticleDraft invalid = articles.create(article(), EXPERT);
     jdbc.sql("UPDATE knowledge.articles SET source_url = 'ftp://example.invalid/source' WHERE id = ?")
