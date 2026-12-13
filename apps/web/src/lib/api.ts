@@ -104,6 +104,16 @@ export interface AdminPermission {
   updatedAt: string;
 }
 
+export interface AdminAuditLog {
+  id: string;
+  actorUserId: string;
+  action: string;
+  targetType: string;
+  targetId: string;
+  details: Record<string, unknown>;
+  createdAt: string;
+}
+
 export interface ApiPage<T> {
   items: T[];
   page: number;
@@ -115,6 +125,14 @@ export interface AdminUsersQuery {
   q?: string;
   status?: string;
   role?: string;
+  page?: number;
+  size?: number;
+}
+
+export interface AdminAuditLogsQuery {
+  action?: string;
+  targetType?: string;
+  targetId?: string;
   page?: number;
   size?: number;
 }
@@ -337,6 +355,17 @@ export function getAdminUsers(query: AdminUsersQuery = {}, signal?: AbortSignal)
   if (query.size !== undefined) search.set('size', String(query.size));
   const suffix = search.size ? `?${search}` : '';
   return getJson<ApiPage<AdminUser>>(`${accountsPath}/users${suffix}`, signal);
+}
+
+export function getAdminAuditLogs(query: AdminAuditLogsQuery = {}, signal?: AbortSignal) {
+  const search = new URLSearchParams();
+  if (query.action?.trim()) search.set('action', query.action.trim());
+  if (query.targetType?.trim()) search.set('targetType', query.targetType.trim());
+  if (query.targetId?.trim()) search.set('targetId', query.targetId.trim());
+  if (query.page !== undefined) search.set('page', String(query.page));
+  if (query.size !== undefined) search.set('size', String(query.size));
+  const suffix = search.size ? `?${search}` : '';
+  return getJson<ApiPage<AdminAuditLog>>(`${accountsPath}/audit-logs${suffix}`, signal);
 }
 
 export const createAdminUser = (body: {

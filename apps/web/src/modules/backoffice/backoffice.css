@@ -286,6 +286,15 @@
   outline: none;
 }
 
+.backoffice-content.is-user-admin {
+  padding-right: 32px;
+  padding-left: 32px;
+}
+
+.backoffice-content.is-user-admin > .backoffice-content-heading {
+  display: none;
+}
+
 .backoffice-content-heading {
   display: flex;
   align-items: flex-start;

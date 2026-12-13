@@ -3,10 +3,12 @@ import { describe, it } from 'node:test';
 import {
   ApiError,
   createAdminRole,
+  getAdminAuditLogs,
   getAdminUsers,
 } from '../../../apps/web/src/lib/api';
 import {
   adminErrorMessage,
+  formatAdminDate,
   formatAdminDateTime,
 } from '../../../apps/web/src/modules/backoffice/user-admin-format';
 
@@ -19,6 +21,8 @@ describe('user administration display helpers', () => {
     const time = formatted.slice(-5);
     assert.ok(Number(time.slice(0, 2)) < 24);
     assert.equal(formatAdminDateTime('invalid timestamp'), 'invalid timestamp');
+    assert.equal(formatAdminDate('2026-12-01T18:00:00Z'), '02/12/2026');
+    assert.equal(formatAdminDate('invalid timestamp'), 'invalid timestamp');
   });
 
   it('shows the common API error message instead of a generic success or raw error', () => {
@@ -65,6 +69,51 @@ it('searches users using the existing paginated accounts contract', async (t) =>
       role: 'USER',
       page: 1,
       size: 20,
+    }),
+    { data: expected },
+  );
+});
+
+it('loads filtered audit logs using the paginated accounts contract', async (t) => {
+  const expected = {
+    items: [
+      {
+        id: 'audit-1',
+        actorUserId: 'admin-1',
+        action: 'USER_STATUS_CHANGED',
+        targetType: 'USER',
+        targetId: 'user-2',
+        details: { from: 'ACTIVE', to: 'LOCKED' },
+        createdAt: '2026-12-01T04:05:00Z',
+      },
+    ],
+    page: 0,
+    size: 4,
+    total: 1,
+  };
+  t.mock.method(globalThis, 'fetch', async (input: FetchInput) => {
+    const url = new URL(String(input), 'http://localhost');
+    assert.equal(url.pathname, '/api/v1/accounts/audit-logs');
+    assert.deepEqual(
+      [...url.searchParams],
+      [
+        ['action', 'USER_STATUS_CHANGED'],
+        ['targetType', 'USER'],
+        ['targetId', 'user-2'],
+        ['page', '0'],
+        ['size', '4'],
+      ],
+    );
+    return Response.json({ data: expected });
+  });
+
+  assert.deepEqual(
+    await getAdminAuditLogs({
+      action: ' USER_STATUS_CHANGED ',
+      targetType: 'USER',
+      targetId: 'user-2',
+      page: 0,
+      size: 4,
     }),
     { data: expected },
   );

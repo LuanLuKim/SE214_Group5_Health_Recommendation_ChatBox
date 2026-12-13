@@ -1,4 +1,4 @@
-import { useState, type MouseEvent } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
 import type { AccountSession } from '../../lib/api';
 import type { View } from '../../routes';
 import { SystemStatistics } from '../health/SystemStatistics';
@@ -7,12 +7,13 @@ import UserAdministration from './UserAdministration';
 import './backoffice.css';
 
 type BackOfficeRole = 'ADMIN' | 'CONTENT_EXPERT';
+type UserAdminTab = 'users' | 'roles' | 'audit';
 
 const adminNavigation: { label: string; href: string; view: View; icon: string }[] = [
   { label: 'Tổng quan', href: '#admin', view: 'admin', icon: '⌂' },
   { label: 'Quản lý người dùng', href: '#admin/users', view: 'admin-users', icon: '♙' },
   { label: 'Thống kê hệ thống', href: '#admin/statistics', view: 'admin-statistics', icon: '▥' },
-  { label: 'Nhật ký hoạt động', href: '#admin/audit', view: 'admin-audit', icon: '▤' },
+  { label: 'Nhật ký kiểm toán', href: '#admin/audit', view: 'admin-audit', icon: '▤' },
 ];
 
 const expertNavigation: { label: string; href: string; view: View; icon: string }[] = [
@@ -49,8 +50,15 @@ export default function BackOfficeShellPage({
   actionError?: string;
 }) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [userAdminTab, setUserAdminTab] = useState<UserAdminTab>('users');
   const navigation = role === 'ADMIN' ? adminNavigation : expertNavigation;
   const roleLabel = role === 'ADMIN' ? 'QUẢN TRỊ VIÊN' : 'CHUYÊN GIA';
+  const isUserAdminPage = view === 'admin-users' || view === 'admin-audit';
+  const pageTitle = isUserAdminPage
+    ? userAdminTab === 'audit'
+      ? 'Nhật ký kiểm toán'
+      : 'Người dùng & Phân quyền'
+    : titles[view];
   const availableRoles = [
     ...(session.roles.includes('ADMIN')
       ? [{ role: 'ADMIN' as const, label: 'Quản trị viên', href: '#admin' }]
@@ -59,6 +67,10 @@ export default function BackOfficeShellPage({
       ? [{ role: 'CONTENT_EXPERT' as const, label: 'Chuyên gia', href: '#expert' }]
       : []),
   ];
+
+  useEffect(() => {
+    if (view !== 'admin-users' && view !== 'admin-audit') setUserAdminTab('users');
+  }, [view]);
 
   function closeMenu(event: MouseEvent<HTMLAnchorElement>) {
     setMobileNavOpen(false);
@@ -143,7 +155,7 @@ export default function BackOfficeShellPage({
           <p>
             {role === 'ADMIN' ? 'Quản trị' : 'Chuyên gia'}
             <span aria-hidden="true"> / </span>
-            {titles[view]}
+            {pageTitle}
           </p>
           <details className="backoffice-user-menu">
             <summary>
@@ -174,7 +186,11 @@ export default function BackOfficeShellPage({
             </div>
           </details>
         </header>
-        <main className="backoffice-content" id="main-content" tabIndex={-1}>
+        <main
+          className={`backoffice-content${isUserAdminPage ? ' is-user-admin' : ''}`}
+          id="main-content"
+          tabIndex={-1}
+        >
           <div className="backoffice-content-heading">
             <div>
               <p className="backoffice-eyebrow">{roleLabel}</p>
@@ -194,8 +210,13 @@ export default function BackOfficeShellPage({
               {actionError}
             </p>
           )}
-          {view === 'admin-users' ? (
-            <UserAdministration />
+          {isUserAdminPage ? (
+            <UserAdministration
+              key={view}
+              currentUserId={session.id}
+              onTabChange={setUserAdminTab}
+              initialTab={view === 'admin-audit' ? 'audit' : 'users'}
+            />
           ) : view === 'admin-statistics' ? (
             <SystemStatistics />
           ) : view === 'expert-rules' ? (
