@@ -22,6 +22,7 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import accounts.api.ConsentQuery;
@@ -205,13 +206,19 @@ public class ChatService {
     }
     List<ChatMessage> history = repository.listMessages(session.id(), userId);
     if (history.isEmpty()) {
-      throw ApiException.invalidRequest("Không tìm thấy tin nhắn gốc để thử lại.");
+      throw new ApiException(
+          HttpStatus.BAD_REQUEST,
+          "RETRY_MESSAGE_EXPIRED",
+          "Lượt thử lại này đã hết hiệu lực. Vui lòng tải lại lịch sử phiên hoặc bắt đầu cuộc trò chuyện mới.");
     }
     ChatMessage lastMessage = history.get(history.size() - 1);
     if (!lastMessage.id().equals(retryMessageId)
         || !"user".equals(lastMessage.role())
         || !text.equals(lastMessage.content())) {
-      throw ApiException.invalidRequest("Không thể thử lại tin nhắn này.");
+      throw new ApiException(
+          HttpStatus.BAD_REQUEST,
+          "RETRY_MESSAGE_EXPIRED",
+          "Lượt thử lại này đã hết hiệu lực. Vui lòng tải lại lịch sử phiên hoặc bắt đầu cuộc trò chuyện mới.");
     }
     return lastMessage;
   }

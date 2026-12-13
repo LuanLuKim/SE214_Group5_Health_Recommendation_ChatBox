@@ -863,7 +863,7 @@ class ChatServiceTest {
             ex -> {
               ApiException apiEx = (ApiException) ex;
               assertThat(apiEx.status()).isEqualTo(HttpStatus.BAD_REQUEST);
-              assertThat(apiEx.code()).isEqualTo("INVALID_REQUEST");
+              assertThat(apiEx.code()).isEqualTo("RETRY_MESSAGE_EXPIRED");
             });
 
     UUID otherUser = UUID.randomUUID();
@@ -886,7 +886,8 @@ class ChatServiceTest {
             ex -> {
               ApiException apiEx = (ApiException) ex;
               assertThat(apiEx.status()).isEqualTo(HttpStatus.BAD_REQUEST);
-              assertThat(apiEx.code()).isEqualTo("INVALID_REQUEST");
+              assertThat(apiEx.code()).isEqualTo("RETRY_MESSAGE_EXPIRED");
             });
+    assertThat(chatService.getMessages(session.id(), userId)).hasSize(2);
   }
 }

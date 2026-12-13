@@ -7,6 +7,7 @@ import ChatPage from '../../../apps/web/src/modules/chat/Page';
 import { ChatTurnItem } from '../../../apps/web/src/modules/chat/ChatMessageCard';
 import {
   consumeSseStream,
+  fetchChatSessionMessages,
   parseSseDataLine,
   streamChatMessage,
 } from '../../../apps/web/src/modules/chat/chat-api';
@@ -21,6 +22,7 @@ import {
   formatDateDdMmYyyy,
   formatSpecialtyLabel,
   formatTime24h,
+  mapSessionMessagesToTurns,
 } from '../../../apps/web/src/modules/chat/chat-state';
 
 test('parseSseDataLine parses valid SSE JSON events and ignores comments/empty lines', () => {
@@ -872,6 +874,7 @@ test('retry after post-safety error sends retryMessageId while pre-safety retry 
   }
 });
 
+<<<<<<< HEAD
 test('OUT_OF_SCOPE overrides safety INSUFFICIENT_INFO while CLARIFICATION_NEEDED still prompts for missing fields', () => {
   const outOfScopeBase = createTurnPair('Hãy kê đơn thuốc cho tôi', '20:20').assistantTurn;
   let outOfScopeTurn = applySseEventToAssistantTurn(outOfScopeBase, {
@@ -1044,4 +1047,180 @@ test('retains SEEK_CARE_SOON guidance and specialties on AI error or interrupted
   assert.ok(emergencyHtml.includes('Gọi 115'));
   assert.ok(emergencyHtml.includes('Lượt tư vấn đã kết thúc.'));
   assert.ok(!emergencyHtml.includes('Thử lại'));
+});
+
+test('stops retry loop when post-safety retry returns 400 and offers session recovery without creating duplicate messages', async () => {
+  const originalFetch = globalThis.fetch;
+  const encoder = new TextEncoder();
+  const postBodies: Array<{ sessionId: string | null; message: string; retryMessageId?: string }> =
+    [];
+  let chatPostCount = 0;
+
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = typeof input === 'string' ? input : input.toString();
+    if (url.endsWith('/api/v1/csrf')) {
+      return new Response(JSON.stringify({ data: { token: 'csrf-expired-retry' } }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    if (url.endsWith('/api/v1/chat/sessions/sess-expired/messages')) {
+      return new Response(
+        JSON.stringify({
+          data: [
+            {
+              id: 'msg-u1',
+              sessionId: 'sess-expired',
+              role: 'user',
+              content: 'Tôi bị sốt nhẹ từ hôm qua',
+              createdAt: '2026-12-13T10:00:00Z',
+            },
+            {
+              id: 'msg-a1',
+              sessionId: 'sess-expired',
+              role: 'assistant',
+              content: 'Máy chủ đã lưu sẵn câu trả lời cho câu hỏi này.',
+              createdAt: '2026-12-13T10:00:05Z',
+            },
+          ],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
+    if (url.endsWith('/api/v1/chat/messages')) {
+      chatPostCount += 1;
+      if (typeof init?.body === 'string') {
+        postBodies.push(
+          JSON.parse(init.body) as {
+            sessionId: string | null;
+            message: string;
+            retryMessageId?: string;
+          },
+        );
+      }
+      if (chatPostCount === 1) {
+        // 1. Emulate safety event followed by abrupt connection drop
+        const stream = new ReadableStream<Uint8Array>({
+          start(controller) {
+            controller.enqueue(
+              encoder.encode(
+                'data: {"type":"safety","data":{"sessionId":"sess-expired","userMessageId":"msg-u1","status":"EVALUATED","careLevel":"ROUTINE_CONSULT","matchedRuleIds":[],"missingFields":[],"specialtyIds":["general_internal"],"sources":[]}}\n\n',
+              ),
+            );
+            controller.close();
+          },
+        });
+        return new Response(stream, {
+          status: 200,
+          headers: { 'Content-Type': 'text/event-stream' },
+        });
+      }
+      // 2. Retry receives HTTP 400 (either legacy INVALID_REQUEST or RETRY_MESSAGE_EXPIRED)
+      return new Response(
+        JSON.stringify({
+          error: {
+            code: 'INVALID_REQUEST',
+            message: 'Không thể thử lại tin nhắn này.',
+            requestId: 'req-retry-400',
+          },
+        }),
+        { status: 400, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
+    throw new Error(`Unexpected fetch URL: ${url}`);
+  }) as typeof fetch;
+
+  try {
+    let activeSessionId: string | null = null;
+    let assistantTurn = createTurnPair('Tôi bị sốt nhẹ từ hôm qua', '10:00').assistantTurn;
+
+    await streamChatMessage({
+      message: 'Tôi bị sốt nhẹ từ hôm qua',
+      sessionId: activeSessionId,
+      onEvent: (event) => {
+        const extracted = extractSessionIdFromEvent(event);
+        if (extracted) activeSessionId = extracted;
+        assistantTurn = applySseEventToAssistantTurn(assistantTurn, event);
+      },
+    });
+    assistantTurn = finalizeInterruptedStream(assistantTurn);
+
+    assert.equal(activeSessionId, 'sess-expired');
+    assert.equal(assistantTurn.kind, 'error');
+    assert.equal(assistantTurn.canRetry, true);
+    assert.equal(assistantTurn.userMessageId, 'msg-u1');
+
+    // Retry once with retryMessageId and hit 400 INVALID_REQUEST
+    assistantTurn = { ...assistantTurn, kind: 'sending', text: '' };
+    try {
+      await streamChatMessage({
+        message: 'Tôi bị sốt nhẹ từ hôm qua',
+        sessionId: activeSessionId,
+        retryMessageId: assistantTurn.userMessageId,
+        onEvent: (event) => {
+          assistantTurn = applySseEventToAssistantTurn(assistantTurn, event);
+        },
+      });
+      assert.fail('Expected HTTP 400 ApiError');
+    } catch (err) {
+      const described = describeChatError(err, {
+        hasRetryMessageId: Boolean(assistantTurn.userMessageId),
+      });
+      assert.equal(described.canRetry, false);
+      assert.equal(described.actionType, 'retry-expired');
+      assert.equal(described.clearUserMessageId, true);
+      assistantTurn = applyErrorToAssistantTurn(assistantTurn, described);
+    }
+
+    assert.equal(assistantTurn.kind, 'error');
+    assert.equal(assistantTurn.canRetry, false);
+    assert.equal(assistantTurn.userMessageId, undefined);
+    assert.equal(assistantTurn.errorActionType, 'retry-expired');
+
+    // Ensure RETRY_MESSAGE_EXPIRED code also triggers recovery even without options flag
+    const explicitExpired = describeChatError(
+      new ApiError(400, 'RETRY_MESSAGE_EXPIRED', 'Lượt thử lại này đã hết hiệu lực.', 'req-exp'),
+    );
+    assert.equal(explicitExpired.canRetry, false);
+    assert.equal(explicitExpired.actionType, 'retry-expired');
+    assert.equal(explicitExpired.clearUserMessageId, true);
+
+    // UI renders recovery buttons and does NOT render "Thử lại"
+    const recoveryHtml = renderToStaticMarkup(
+      createElement(ChatTurnItem, {
+        turn: assistantTurn,
+        onRetry: () => {},
+        onReloadSession: () => {},
+        onStartNewSession: () => {},
+      }),
+    );
+    assert.ok(!recoveryHtml.includes('>Thử lại<'));
+    assert.ok(recoveryHtml.includes('Tải lại lịch sử phiên'));
+    assert.ok(recoveryHtml.includes('Cuộc trò chuyện mới'));
+
+    // Only 2 chat POSTs total (initial + 1 retry), zero extra message creation
+    assert.equal(postBodies.length, 2);
+    assert.equal(postBodies[1]?.retryMessageId, 'msg-u1');
+
+    // Reloading session messages restores server conversation and unlocks composer (last turn is completed)
+    const persisted = await fetchChatSessionMessages('sess-expired');
+    const restoredTurns = mapSessionMessagesToTurns(persisted);
+    assert.equal(restoredTurns.length, 2);
+    assert.equal(restoredTurns[0]?.role, 'user');
+    assert.equal(restoredTurns[1]?.role, 'assistant');
+    if (restoredTurns[1]?.role === 'assistant') {
+      assert.equal(restoredTurns[1].kind, 'completed');
+      assert.match(restoredTurns[1].text, /lưu sẵn câu trả lời/);
+    }
+
+    // Transient AI outage (503) even when sending retryMessageId MUST remain retryable
+    const transientOutage = describeChatError(
+      new ApiError(503, 'AI_SERVICE_UNAVAILABLE', 'Dịch vụ AI tạm thời gián đoạn.', 'req-503'),
+      { hasRetryMessageId: true },
+    );
+    assert.equal(transientOutage.canRetry, true);
+    assert.equal(transientOutage.clearUserMessageId, undefined);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });

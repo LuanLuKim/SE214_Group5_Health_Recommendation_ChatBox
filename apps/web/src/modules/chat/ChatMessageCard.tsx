@@ -76,9 +76,13 @@ export function ChatWelcomeCard() {
 export function ChatTurnItem({
   turn,
   onRetry,
+  onReloadSession,
+  onStartNewSession,
 }: {
   turn: ChatTurn;
   onRetry?: (() => void) | undefined;
+  onReloadSession?: (() => void) | undefined;
+  onStartNewSession?: (() => void) | undefined;
 }) {
   if (turn.role === 'user') {
     return (
@@ -195,7 +199,26 @@ export function ChatTurnItem({
                 .join(' · ')}
             </div>
           )}
-          {turn.errorActionHref && turn.errorActionLabel ? (
+          {turn.errorActionType === 'retry-expired' ? (
+            (onReloadSession || onStartNewSession) && (
+              <div className="chat-retry-wrap chat-action-group">
+                {onReloadSession && (
+                  <button type="button" className="chat-primary-button" onClick={onReloadSession}>
+                    Tải lại lịch sử phiên
+                  </button>
+                )}
+                {onStartNewSession && (
+                  <button
+                    type="button"
+                    className={onReloadSession ? 'chat-secondary-button' : 'chat-primary-button'}
+                    onClick={onStartNewSession}
+                  >
+                    Cuộc trò chuyện mới
+                  </button>
+                )}
+              </div>
+            )
+          ) : turn.errorActionHref && turn.errorActionLabel ? (
             <div className="chat-retry-wrap">
               <a className="chat-primary-button chat-action-link" href={turn.errorActionHref}>
                 {turn.errorActionLabel}
