@@ -6,13 +6,22 @@ import { reviewError, reviewLabels, reviewTime, type QueueState } from './review
 import './review.css';
 import { EditorialReview } from './EditorialReview';
 import { editorialReviewHref, editorialReviewRoute, reviewQueueHref } from './review-navigation';
+import { FeedbackWorkspace } from './FeedbackWorkspace';
 
-function ReviewTabs() {
+function ReviewTabs({ feedback = false }: { feedback?: boolean }) {
   return (
     <div className="review-tabs" aria-label="Chức năng quản trị nội dung">
-      <span aria-current="page">Hàng đợi duyệt</span>
+      {feedback ? (
+        <a href={reviewQueueHref}>Hàng đợi duyệt</a>
+      ) : (
+        <span aria-current="page">Hàng đợi duyệt</span>
+      )}
       <button disabled>Kiểm định agent</button>
-      <button disabled>Phản hồi AI</button>
+      {feedback ? (
+        <span aria-current="page">Phản hồi AI</span>
+      ) : (
+        <a href={`${reviewQueueHref}?tab=feedback`}>Phản hồi AI</a>
+      )}
     </div>
   );
 }
@@ -22,10 +31,16 @@ export function ReviewQueue() {
   const [offset, setOffset] = useState(0);
   const [retry, setRetry] = useState(0);
   const [route, setRoute] = useState(() => editorialReviewRoute(window.location.hash));
+  const [feedback, setFeedback] = useState(
+    () => new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('tab') === 'feedback',
+  );
   const [notice, setNotice] = useState('');
   useEffect(() => {
     const navigate = () => {
       setRoute(editorialReviewRoute(window.location.hash));
+      setFeedback(
+        new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('tab') === 'feedback',
+      );
       setNotice('');
       setRetry((value) => value + 1);
       document.getElementById('main-content')?.focus();
@@ -36,7 +51,7 @@ export function ReviewQueue() {
   const [state, setState] = useState<QueueState>({ status: 'loading' });
   const limit = 20;
   useEffect(() => {
-    if (route) return;
+    if (route || feedback) return;
     const controller = new AbortController();
     setState({ status: 'loading' });
     void getReviewQueue(
@@ -75,7 +90,14 @@ export function ReviewQueue() {
           });
       });
     return () => controller.abort();
-  }, [subjectType, offset, retry, route]);
+  }, [subjectType, offset, retry, route, feedback]);
+  if (feedback)
+    return (
+      <div className="review-queue">
+        <ReviewTabs feedback />
+        <FeedbackWorkspace />
+      </div>
+    );
   if (route)
     return (
       <div className="review-queue">

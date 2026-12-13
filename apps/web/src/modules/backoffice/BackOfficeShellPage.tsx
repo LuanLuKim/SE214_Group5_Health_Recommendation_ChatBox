@@ -219,7 +219,7 @@ export default function BackOfficeShellPage({
                 {role === 'ADMIN'
                   ? 'Không gian quản trị hệ thống Sức khỏe AI.'
                   : view === 'expert-review'
-                    ? 'Rà soát bài viết và mẫu kế hoạch đã gửi duyệt.'
+                    ? 'Rà soát nội dung và xử lý phản hồi AI được chia sẻ ẩn danh.'
                     : 'Quản lý nội dung sức khỏe và quy tắc cảnh báo.'}
               </p>
             </div>
