@@ -4,14 +4,39 @@ import { ApiError } from '../../lib/api';
 import { getReviewQueue } from './review-api';
 import { reviewError, reviewLabels, reviewTime, type QueueState } from './review-state';
 import './review.css';
+import { EditorialReview } from './EditorialReview';
+import { editorialReviewHref, editorialReviewRoute, reviewQueueHref } from './review-navigation';
+
+function ReviewTabs() {
+  return (
+    <div className="review-tabs" aria-label="Chức năng quản trị nội dung">
+      <span aria-current="page">Hàng đợi duyệt</span>
+      <button disabled>Kiểm định agent</button>
+      <button disabled>Phản hồi AI</button>
+    </div>
+  );
+}
 
 export function ReviewQueue() {
   const [subjectType, setSubjectType] = useState<ReviewContentType | ''>('');
   const [offset, setOffset] = useState(0);
   const [retry, setRetry] = useState(0);
+  const [route, setRoute] = useState(() => editorialReviewRoute(window.location.hash));
+  const [notice, setNotice] = useState('');
+  useEffect(() => {
+    const navigate = () => {
+      setRoute(editorialReviewRoute(window.location.hash));
+      setNotice('');
+      setRetry((value) => value + 1);
+      document.getElementById('main-content')?.focus();
+    };
+    window.addEventListener('hashchange', navigate);
+    return () => window.removeEventListener('hashchange', navigate);
+  }, []);
   const [state, setState] = useState<QueueState>({ status: 'loading' });
   const limit = 20;
   useEffect(() => {
+    if (route) return;
     const controller = new AbortController();
     setState({ status: 'loading' });
     void getReviewQueue(
@@ -50,18 +75,37 @@ export function ReviewQueue() {
           });
       });
     return () => controller.abort();
-  }, [subjectType, offset, retry]);
+  }, [subjectType, offset, retry, route]);
+  if (route)
+    return (
+      <div className="review-queue">
+        <ReviewTabs />
+        <EditorialReview
+          key={`${route.subjectType}:${route.id}`}
+          {...route}
+          onDecided={(result) => {
+            window.history.replaceState(null, '', reviewQueueHref);
+            setRoute(null);
+            setNotice(
+              result.reviewStatus === 'APPROVED'
+                ? 'Đã phê duyệt nội dung.'
+                : 'Đã trả lại nội dung để chỉnh sửa.',
+            );
+            setState({ status: 'loading' });
+            setRetry((value) => value + 1);
+            document.getElementById('main-content')?.focus();
+          }}
+        />
+      </div>
+    );
   return (
     <section className="review-queue" aria-label="Hàng đợi duyệt">
-      <div className="review-tabs" aria-label="Chức năng quản trị nội dung">
-        <span aria-current="page">Hàng đợi duyệt</span>
-        <button disabled title="Triển khai ở phase 4">
-          Kiểm định agent
-        </button>
-        <button disabled title="Triển khai ở phase 3">
-          Phản hồi AI
-        </button>
-      </div>
+      <ReviewTabs />
+      {notice && (
+        <p className="review-notice" role="status">
+          {notice}
+        </p>
+      )}
       <div className="review-filters">
         <label>
           Loại nội dung{' '}
@@ -162,12 +206,16 @@ export function ReviewQueue() {
                       </td>
                       <td>Chờ duyệt</td>
                       <td>
-                        <button
-                          disabled
-                          title="Chi tiết và quyết định duyệt được bổ sung ở phase sau"
-                        >
-                          Mở chi tiết →
-                        </button>
+                        {item.subjectType === 'ARTICLE' || item.subjectType === 'TEMPLATE' ? (
+                          <a href={editorialReviewHref(item.id, item.subjectType)}>Mở chi tiết →</a>
+                        ) : (
+                          <button
+                            disabled
+                            title="Chi tiết và quyết định duyệt được bổ sung ở phase sau"
+                          >
+                            Mở chi tiết →
+                          </button>
+                        )}
                       </td>
                     </tr>
                   ))}

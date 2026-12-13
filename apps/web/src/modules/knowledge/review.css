@@ -108,6 +108,112 @@
   align-items: center;
   gap: 8px;
 }
+.review-detail {
+  display: grid;
+  gap: 16px;
+}
+.review-detail > a {
+  color: #17473d;
+  font-weight: 600;
+  font-size: 13px;
+}
+.review-detail-heading {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.review-detail-heading h2 {
+  font-size: 23px;
+  line-height: 33px;
+  overflow-wrap: anywhere;
+}
+.review-pending {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #f6f8f7;
+  white-space: nowrap;
+}
+.review-pending img {
+  width: 8px;
+  height: 8px;
+}
+.review-detail-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.review-card {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid #dfe7e3;
+  border-radius: 16px;
+  background: white;
+  margin: 0;
+}
+.review-field {
+  min-width: 0;
+}
+.review-field dt {
+  color: #687c76;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.review-field dd {
+  margin: 0;
+  border: 1px solid #dfe7e3;
+  border-radius: 12px;
+  padding: 8px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.review-field ol {
+  padding-left: 20px;
+  white-space: normal;
+}
+.review-text {
+  white-space: pre-wrap;
+}
+.review-field a {
+  text-decoration: underline;
+}
+.review-decision-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.review-queue .review-primary {
+  background: #226657;
+  color: white;
+  border-radius: 8px;
+  min-height: 44px;
+  min-width: 180px;
+}
+.review-decision-form textarea {
+  width: 100%;
+  min-height: 100px;
+  padding: 12px;
+  border: 1px solid #dfe7e3;
+  border-radius: 12px;
+  font: inherit;
+  resize: vertical;
+}
+@media (max-width: 760px) {
+  .review-detail-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .review-detail-heading {
+    flex-wrap: wrap;
+  }
+}
 .review-queue button,
 .review-tabs > span,
 .review-queue select {
