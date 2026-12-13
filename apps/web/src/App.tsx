@@ -4,6 +4,7 @@ import { getModules } from './lib/api';
 import { modulePages } from './modules';
 import RegistrationPage from './modules/accounts/RegistrationPage';
 import CustomerShellPage from './modules/customer/CustomerShellPage';
+import AuthoringPage from './modules/knowledge/AuthoringPage';
 import { resolveView, type View } from './routes';
 
 function currentView(): View {
@@ -39,13 +40,15 @@ export function App() {
         ? 'Tổng quan'
         : view === 'home'
           ? 'Trang chủ'
-          : view === 'facilities'
-            ? 'Cơ sở y tế'
-            : view === 'register'
-              ? 'Tạo tài khoản'
-              : view === 'login'
-                ? 'Đăng nhập'
-                : modules.find((item) => item.id === view)?.title;
+          : view === 'authoring'
+            ? 'Bài viết và mẫu kế hoạch'
+            : view === 'facilities'
+              ? 'Cơ sở y tế'
+              : view === 'register'
+                ? 'Tạo tài khoản'
+                : view === 'login'
+                  ? 'Đăng nhập'
+                  : modules.find((item) => item.id === view)?.title;
     document.title = `${title} · Trợ lý Sức khỏe AI`;
   }, [view]);
   if (view === 'register') {
@@ -66,8 +69,8 @@ export function App() {
     );
   }
   if (view === 'home' || view === 'login') return <CustomerShellPage active="home" />;
-  const Page =
-    view === 'overview' ? null : modulePages[view === 'facilities' ? 'knowledge' : view];
+  if (view === 'authoring') return <AuthoringPage />;
+  const Page = view === 'overview' ? null : modulePages[view === 'facilities' ? 'knowledge' : view];
   if ((view === 'knowledge' || view === 'facilities') && Page) {
     return (
       <>
@@ -193,11 +196,7 @@ export function App() {
               </div>
               <div className="module-grid">
                 {modules.map((module) => (
-                  <a
-                    className="module-card"
-                    key={module.id}
-                    href={`#${module.id}`}
-                  >
+                  <a className="module-card" key={module.id} href={`#${module.id}`}>
                     <div className="card-top">
                       <span className="module-number">
                         {String(module.number).padStart(2, '0')}
