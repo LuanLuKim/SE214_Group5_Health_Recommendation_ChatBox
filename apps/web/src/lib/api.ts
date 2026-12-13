@@ -76,6 +76,49 @@ export interface OAuthSignInRequest {
   consent?: RegistrationConsent;
 }
 
+export interface AdminUser {
+  id: string;
+  email: string;
+  displayName: string;
+  status: 'ACTIVE' | 'LOCKED' | string;
+  roles: string[];
+  createdAt: string;
+}
+
+export interface AdminRole {
+  key: string;
+  name: string;
+  description: string;
+  builtIn: boolean;
+  permissions: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminPermission {
+  key: string;
+  name: string;
+  description: string;
+  builtIn: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ApiPage<T> {
+  items: T[];
+  page: number;
+  size: number;
+  total: number;
+}
+
+export interface AdminUsersQuery {
+  q?: string;
+  status?: string;
+  role?: string;
+  page?: number;
+  size?: number;
+}
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -284,6 +327,89 @@ export const refreshAccountSession = (signal?: AbortSignal) =>
     signal,
     false,
   );
+
+export function getAdminUsers(query: AdminUsersQuery = {}, signal?: AbortSignal) {
+  const search = new URLSearchParams();
+  if (query.q?.trim()) search.set('q', query.q.trim());
+  if (query.status) search.set('status', query.status);
+  if (query.role) search.set('role', query.role);
+  if (query.page !== undefined) search.set('page', String(query.page));
+  if (query.size !== undefined) search.set('size', String(query.size));
+  const suffix = search.size ? `?${search}` : '';
+  return getJson<ApiPage<AdminUser>>(`${accountsPath}/users${suffix}`, signal);
+}
+
+export const createAdminUser = (body: {
+  email: string;
+  displayName: string;
+  password: string;
+}) => sendJson<AdminUser>('POST', `${accountsPath}/users`, body);
+
+export const setAdminUserStatus = (id: string, status: 'ACTIVE' | 'LOCKED') =>
+  sendJson<AdminUser>(
+    'PATCH',
+    `${accountsPath}/users/${encodeURIComponent(id)}/status`,
+    { status },
+  );
+
+export const setAdminUserRoles = (id: string, roles: string[]) =>
+  sendJson<AdminUser>(
+    'PUT',
+    `${accountsPath}/users/${encodeURIComponent(id)}/roles`,
+    { roles },
+  );
+
+export const getAdminRoles = (signal?: AbortSignal) =>
+  getJson<AdminRole[]>(`${accountsPath}/roles`, signal);
+
+export const createAdminRole = (body: {
+  key: string;
+  name: string;
+  description: string;
+  permissions: string[];
+}) => sendJson<AdminRole>('POST', `${accountsPath}/roles`, body);
+
+export const updateAdminRole = (
+  key: string,
+  body: { name: string; description: string },
+) =>
+  sendJson<AdminRole>(
+    'PATCH',
+    `${accountsPath}/roles/${encodeURIComponent(key)}`,
+    body,
+  );
+
+export const deleteAdminRole = (key: string) =>
+  sendJson<void>('DELETE', `${accountsPath}/roles/${encodeURIComponent(key)}`);
+
+export const setAdminRolePermissions = (key: string, permissions: string[]) =>
+  sendJson<AdminRole>(
+    'PUT',
+    `${accountsPath}/roles/${encodeURIComponent(key)}/permissions`,
+    { permissions },
+  );
+
+export const getAdminPermissions = (signal?: AbortSignal) =>
+  getJson<AdminPermission[]>(`${accountsPath}/permissions`, signal);
+
+export const createAdminPermission = (body: {
+  key: string;
+  name: string;
+  description: string;
+}) => sendJson<AdminPermission>('POST', `${accountsPath}/permissions`, body);
+
+export const updateAdminPermission = (
+  key: string,
+  body: { name: string; description: string },
+) =>
+  sendJson<AdminPermission>(
+    'PATCH',
+    `${accountsPath}/permissions/${encodeURIComponent(key)}`,
+    body,
+  );
+
+export const deleteAdminPermission = (key: string) =>
+  sendJson<void>('DELETE', `${accountsPath}/permissions/${encodeURIComponent(key)}`);
 
 export async function getModules(signal?: AbortSignal) {
   const payload = await getJson<unknown>('/api/v1/modules', signal);

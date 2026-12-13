@@ -3,6 +3,7 @@ import type { AccountSession } from '../../lib/api';
 import type { View } from '../../routes';
 import { SystemStatistics } from '../health/SystemStatistics';
 import { RulesWorkspace } from '../safety/RulesWorkspace';
+import UserAdministration from './UserAdministration';
 import './backoffice.css';
 
 type BackOfficeRole = 'ADMIN' | 'CONTENT_EXPERT';
@@ -193,7 +194,9 @@ export default function BackOfficeShellPage({
               {actionError}
             </p>
           )}
-          {view === 'admin-statistics' ? (
+          {view === 'admin-users' ? (
+            <UserAdministration />
+          ) : view === 'admin-statistics' ? (
             <SystemStatistics />
           ) : view === 'expert-rules' ? (
             <RulesWorkspace />
