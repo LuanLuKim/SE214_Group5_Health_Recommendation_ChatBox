@@ -169,6 +169,70 @@
   font-size: 12px;
 }
 
+.customer-account-menu {
+  position: relative;
+  justify-self: end;
+}
+
+.customer-account-menu summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.customer-account-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.customer-account-chevron {
+  color: var(--muted);
+}
+
+.customer-account-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 20;
+  display: grid;
+  min-width: 210px;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: white;
+  box-shadow: 0 12px 32px rgb(20 50 42 / 14%);
+}
+
+.customer-account-panel a,
+.customer-account-panel button {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--green);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.customer-account-panel a:hover,
+.customer-account-panel button:hover:not(:disabled) {
+  background: var(--knowledge-soft);
+}
+
+.customer-account-panel button:disabled {
+  opacity: 0.6;
+}
+
+.customer-account-error {
+  margin: 4px 8px;
+  color: #a32020;
+  font-size: 12px;
+}
+
 .knowledge-viewer > span:last-child {
   max-width: 150px;
   overflow: hidden;

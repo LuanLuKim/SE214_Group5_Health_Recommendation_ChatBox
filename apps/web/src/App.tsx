@@ -1,11 +1,25 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { modules } from '@health/contracts';
-import { getModules } from './lib/api';
+import { ApiError, getAccountSession, getModules, logout, type AccountSession } from './lib/api';
 import { modulePages } from './modules';
 import RegistrationPage from './modules/accounts/RegistrationPage';
+import ConsentGate from './modules/accounts/ConsentGate';
+import LoginPage from './modules/accounts/LoginPage';
+import PasswordRecoveryPage from './modules/accounts/PasswordRecoveryPage';
+import BackOfficeShellPage from './modules/backoffice/BackOfficeShellPage';
+import { CustomerLayout } from './modules/customer/CustomerLayout';
 import CustomerShellPage from './modules/customer/CustomerShellPage';
 import AuthoringPage from './modules/knowledge/AuthoringPage';
-import { resolveView, type View } from './routes';
+import type { CustomerSection } from './components/CustomerHeader';
+import {
+  canAccessCustomerView,
+  isCustomerView,
+  requiredBackOfficeRole,
+  requiresCustomerSession,
+  resolveView,
+  roleLandingView,
+  type View,
+} from './routes';
 
 function currentView(): View {
   return resolveView(window.location.hash);
@@ -15,13 +29,104 @@ export function App() {
   const [view, setView] = useState<View>(currentView);
   const [connection, setConnection] = useState<'loading' | 'connected' | 'offline'>('loading');
   const [refresh, setRefresh] = useState(0);
+  const [session, setSession] = useState<AccountSession | null>(null);
+  const [sessionState, setSessionState] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
+  const [sessionCheckedFor, setSessionCheckedFor] = useState<View | null>(null);
+  const [sessionError, setSessionError] = useState('');
+  const [authMessage, setAuthMessage] = useState('');
+  const [actionError, setActionError] = useState('');
+  const [sessionRetry, setSessionRetry] = useState(0);
   useEffect(() => {
     const onHashChange = () => setView(currentView());
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
   useEffect(() => {
-    if (view === 'home' || view === 'register' || view === 'login') return;
+    const onLogout = () => {
+      setSession(null);
+      setAuthMessage('Bạn đã đăng xuất.');
+      setActionError('');
+    };
+    const onSessionExpired = () => {
+      setSession(null);
+      setAuthMessage('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
+      setActionError('');
+      window.location.hash = '#login';
+    };
+    window.addEventListener('health-account-logout', onLogout);
+    window.addEventListener('health-account-session-expired', onSessionExpired);
+    return () => {
+      window.removeEventListener('health-account-logout', onLogout);
+      window.removeEventListener('health-account-session-expired', onSessionExpired);
+    };
+  }, []);
+  useEffect(() => {
+    if (!requiresCustomerSession(view) && !requiredBackOfficeRole(view)) {
+      setSessionState('idle');
+      setSessionCheckedFor(null);
+      setSessionError('');
+      return;
+    }
+
+    const controller = new AbortController();
+    setSessionState('loading');
+    setSessionCheckedFor(null);
+    setSessionError('');
+    getAccountSession(controller.signal)
+      .then(({ data }) => {
+        if (!controller.signal.aborted) {
+          setSession(data);
+          setSessionCheckedFor(view);
+          setSessionState('ready');
+        }
+      })
+      .catch((error: unknown) => {
+        if (controller.signal.aborted) return;
+        if (error instanceof ApiError && error.status === 401) {
+          setSession(null);
+          if (isCustomerView(view)) {
+            setAuthMessage('Vui lòng đăng nhập để mở trang khách hàng.');
+          }
+          setSessionCheckedFor(view);
+          setSessionState('ready');
+          if (requiredBackOfficeRole(view)) {
+            setAuthMessage('Vui lòng đăng nhập để mở không gian làm việc của bạn.');
+            window.location.hash = '#login';
+          }
+          return;
+        }
+        setSessionError(
+          error instanceof ApiError
+            ? error.message
+            : 'Không thể xác minh phiên đăng nhập. Vui lòng thử lại.',
+        );
+        setSessionCheckedFor(view);
+        setSessionState('error');
+      });
+    return () => controller.abort();
+  }, [view, sessionRetry]);
+  useEffect(() => {
+    const requiredRole = requiredBackOfficeRole(view);
+    if (
+      requiredRole &&
+      sessionState === 'ready' &&
+      sessionCheckedFor === view &&
+      session &&
+      !session.roles.includes(requiredRole)
+    ) {
+      window.location.hash = `#${roleLandingView(session.roles)}`;
+    }
+  }, [session, sessionCheckedFor, sessionState, view]);
+  useEffect(() => {
+    if (
+      isCustomerView(view) ||
+      requiredBackOfficeRole(view) ||
+      view === 'register' ||
+      view === 'login' ||
+      view === 'forgot-password'
+    ) {
+      return;
+    }
     const controller = new AbortController();
     setConnection('loading');
     void getModules(controller.signal)
@@ -40,17 +145,26 @@ export function App() {
         ? 'Tổng quan'
         : view === 'home'
           ? 'Trang chủ'
-          : view === 'authoring'
-            ? 'Bài viết và mẫu kế hoạch'
-            : view === 'facilities'
-              ? 'Cơ sở y tế'
-              : view === 'register'
-                ? 'Tạo tài khoản'
-                : view === 'login'
-                  ? 'Đăng nhập'
-                  : modules.find((item) => item.id === view)?.title;
-    document.title = `${title} · Trợ lý Sức khỏe AI`;
+          : view === 'facilities'
+            ? 'Cơ sở y tế'
+            : view === 'register'
+              ? 'Tạo tài khoản'
+              : view === 'login'
+                ? 'Đăng nhập'
+                : view === 'forgot-password'
+                  ? 'Khôi phục mật khẩu'
+                  : requiredBackOfficeRole(view)
+                    ? view.startsWith('admin')
+                      ? 'Không gian quản trị'
+                      : 'Không gian chuyên gia'
+                    : modules.find((item) => item.id === view)?.title;
+    document.title = `${view === 'authoring' ? 'Bài viết và mẫu kế hoạch' : title} · Trợ lý Sức khỏe AI`;
   }, [view]);
+  function handleAuthenticated(nextSession: AccountSession) {
+    setSession(nextSession);
+    setAuthMessage('');
+    window.location.hash = `#${roleLandingView(nextSession.roles)}`;
+  }
   if (view === 'register') {
     return (
       <>
@@ -68,9 +182,105 @@ export function App() {
       </>
     );
   }
-  if (view === 'home' || view === 'login') return <CustomerShellPage active="home" />;
+  if (view === 'login') {
+    return <LoginPage initialMessage={authMessage} onAuthenticated={handleAuthenticated} />;
+  }
+  if (view === 'forgot-password') return <PasswordRecoveryPage />;
   if (view === 'authoring') return <AuthoringPage />;
-  const Page = view === 'overview' ? null : modulePages[view === 'facilities' ? 'knowledge' : view];
+  const moduleId = modules.find((item) => item.id === view)?.id;
+  const Page =
+    view === 'facilities' ? modulePages.knowledge : moduleId ? modulePages[moduleId] : null;
+  const customerSection: CustomerSection | null =
+    view === 'health' || view === 'chat' || view === 'lifestyle' ? view : null;
+  const staffRole = requiredBackOfficeRole(view);
+  if (requiresCustomerSession(view) || staffRole) {
+    if (sessionCheckedFor !== view || sessionState === 'loading') {
+      return <SessionMessage message="Đang kiểm tra phiên đăng nhập…" />;
+    }
+    if (sessionState === 'error') {
+      return (
+        <SessionMessage
+          message={sessionError}
+          action={
+            <button type="button" onClick={() => setSessionRetry((value) => value + 1)}>
+              Thử lại
+            </button>
+          }
+        />
+      );
+    }
+  }
+  if (requiresCustomerSession(view) && !canAccessCustomerView(view, Boolean(session))) {
+    return <LoginPage initialMessage={authMessage} onAuthenticated={handleAuthenticated} />;
+  }
+  if (staffRole && session) {
+    if (!session.roles.includes(staffRole)) {
+      return <SessionMessage message="Đang chuyển đến không gian phù hợp với vai trò của bạn…" />;
+    }
+    return (
+      <BackOfficeShellPage
+        role={staffRole}
+        view={view}
+        session={session}
+        onLogout={() => {
+          setActionError('');
+          void logout()
+            .then(() => {
+              setSession(null);
+              setAuthMessage('Bạn đã đăng xuất.');
+              window.location.hash = '#login';
+            })
+            .catch((error: unknown) => {
+              setActionError(
+                error instanceof ApiError
+                  ? error.message
+                  : 'Không thể đăng xuất. Vui lòng thử lại.',
+              );
+            });
+        }}
+        actionError={actionError}
+      />
+    );
+  }
+  if (staffRole) {
+    return <SessionMessage message={authMessage || 'Vui lòng đăng nhập để tiếp tục.'} />;
+  }
+  if (requiresCustomerSession(view) && session && !session.currentTermsAccepted) {
+    return (
+      <ConsentGate
+        mode="session"
+        onClose={() => {
+          const staffHome = session.roles.some(
+            (role) => role === 'ADMIN' || role === 'CONTENT_EXPERT',
+          )
+            ? roleLandingView(session.roles)
+            : 'login';
+          window.location.hash = `#${staffHome}`;
+        }}
+        onAccepted={(termsVersion) => {
+          setSession((current) =>
+            current
+              ? { ...current, currentTermsVersion: termsVersion, currentTermsAccepted: true }
+              : current,
+          );
+        }}
+      />
+    );
+  }
+  const sessionNotice =
+    isCustomerView(view) && sessionError ? (
+      <p className="customer-session-notice" role="alert">
+        Không thể kiểm tra trạng thái phiên: {sessionError}
+      </p>
+    ) : null;
+  if (view === 'home') {
+    return (
+      <>
+        {sessionNotice}
+        <CustomerShellPage active="home" />
+      </>
+    );
+  }
   if ((view === 'knowledge' || view === 'facilities') && Page) {
     return (
       <>
@@ -84,7 +294,20 @@ export function App() {
         >
           Đến nội dung chính
         </a>
+        {sessionNotice}
         <Page />
+      </>
+    );
+  }
+  if (customerSection && Page) {
+    return (
+      <>
+        {sessionNotice}
+        <CustomerLayout active={customerSection}>
+          <main id="main-content" className="customer-layout-main" tabIndex={-1}>
+            <Page />
+          </main>
+        </CustomerLayout>
       </>
     );
   }
@@ -241,5 +464,19 @@ export function App() {
         </main>
       </div>
     </div>
+  );
+}
+
+function SessionMessage({ message, action }: { message: string; action?: ReactNode }) {
+  return (
+    <main className="session-message-page">
+      <section role={action ? 'alert' : 'status'}>
+        <h1>Phiên làm việc</h1>
+        <p>{message}</p>
+        {action}
+        <a href="#login">Đăng nhập</a>
+        <a href="#home">Trang khách hàng</a>
+      </section>
+    </main>
   );
 }
