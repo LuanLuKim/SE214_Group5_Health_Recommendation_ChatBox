@@ -3,10 +3,18 @@ import assert from 'node:assert/strict';
 import { type ArticleDetail, type ApiSuccess } from '@health/contracts';
 import {
   ApiError,
+  acceptCurrentTerms,
+  getAccountSession,
+  getOAuthClientConfiguration,
   getCurrentTerms,
   getArticle,
   getArticles,
+  login,
+  logout,
+  oauthSignIn,
+  requestPasswordRecovery,
   resendRegistrationCode,
+  resetPassword,
   startEmailRegistration,
   verifyEmailRegistration,
 } from '../../../apps/web/src/lib/api';
@@ -362,4 +370,263 @@ test('registration stops when the CSRF endpoint returns an empty token', async (
     /CSRF token was missing/,
   );
   assert.deepEqual(paths, ['/api/v1/csrf']);
+});
+
+test('login reads the authenticated role and current terms state from the session API', async (t) => {
+  const calls: string[] = [];
+  const session = {
+    id: '00000000-0000-4000-8000-000000000011',
+    email: 'expert@example.test',
+    displayName: 'Chuyên gia',
+    roles: ['CONTENT_EXPERT', 'USER'],
+    currentTermsVersion: 'v2',
+    currentTermsAccepted: false,
+  };
+  t.mock.method(globalThis, 'fetch', async (input: FetchInput, init?: RequestInit) => {
+    const url = new URL(String(input), 'http://localhost');
+    calls.push(`${init?.method ?? 'GET'} ${url.pathname}`);
+    if (url.pathname === '/api/v1/csrf') {
+      return Response.json({ data: { token: 'csrf-login' } });
+    }
+    if (url.pathname.endsWith('/login')) {
+      assert.deepEqual(JSON.parse(String(init?.body)), {
+        email: 'expert@example.test',
+        password: 'correct-password',
+      });
+      assert.equal(new Headers(init?.headers).get('X-XSRF-TOKEN'), 'csrf-login');
+      return Response.json({ data: { userId: session.id, email: session.email } });
+    }
+    assert.equal(url.pathname, '/api/v1/accounts/me/session');
+    assert.equal(init?.credentials, 'include');
+    return Response.json({ data: session });
+  });
+
+  await login({ email: session.email, password: 'correct-password' });
+  assert.deepEqual(await getAccountSession(), { data: session });
+  assert.deepEqual(calls, [
+    'GET /api/v1/csrf',
+    'POST /api/v1/accounts/login',
+    'GET /api/v1/accounts/me/session',
+  ]);
+});
+
+test('password recovery and consent mutations use the accounts endpoints with CSRF', async (t) => {
+  const calls: Array<{ path: string; method: string; body: unknown; csrf: string | null }> = [];
+  t.mock.method(globalThis, 'fetch', async (input: FetchInput, init?: RequestInit) => {
+    const url = new URL(String(input), 'http://localhost');
+    if (url.pathname === '/api/v1/csrf') {
+      return Response.json({ data: { token: 'csrf-account' } });
+    }
+    calls.push({
+      path: url.pathname,
+      method: init?.method ?? 'GET',
+      body: init?.body ? JSON.parse(String(init.body)) : undefined,
+      csrf: new Headers(init?.headers).get('X-XSRF-TOKEN'),
+    });
+    return Response.json({
+      data: { message: 'Nếu email được đăng ký, mã khôi phục sẽ được gửi.' },
+    });
+  });
+
+  const consent = {
+    termsAccepted: true,
+    healthDataProcessingAccepted: true,
+    nonDiagnosticAcknowledged: true,
+    adultConfirmed: true,
+    termsVersion: 'v2',
+  } as const;
+  await requestPasswordRecovery({ email: 'user@example.test' });
+  await resetPassword({
+    email: 'user@example.test',
+    code: '123456',
+    newPassword: 'new-password-123',
+  });
+  await acceptCurrentTerms(consent);
+  await logout();
+
+  assert.deepEqual(
+    calls.map(({ method, path }) => `${method} ${path}`),
+    [
+      'POST /api/v1/accounts/forgot-password',
+      'POST /api/v1/accounts/reset-password',
+      'POST /api/v1/accounts/me/consent',
+      'POST /api/v1/accounts/logout',
+    ],
+  );
+  assert.ok(calls.every((call) => call.csrf === 'csrf-account'));
+  assert.deepEqual(calls[0]?.body, { email: 'user@example.test' });
+  assert.deepEqual(calls[1]?.body, {
+    email: 'user@example.test',
+    code: '123456',
+    newPassword: 'new-password-123',
+  });
+  assert.deepEqual(calls[2]?.body, consent);
+});
+
+test('session lookup rotates a valid refresh cookie after an expired access token', async (t) => {
+  const calls: string[] = [];
+  let sessionLookups = 0;
+  t.mock.method(globalThis, 'fetch', async (input: FetchInput, init?: RequestInit) => {
+    const url = new URL(String(input), 'http://localhost');
+    calls.push(`${init?.method ?? 'GET'} ${url.pathname}`);
+    if (url.pathname === '/api/v1/csrf') {
+      return Response.json({ data: { token: 'csrf-refresh' } });
+    }
+    if (url.pathname.endsWith('/refresh')) {
+      assert.equal(new Headers(init?.headers).get('X-XSRF-TOKEN'), 'csrf-refresh');
+      return Response.json({ data: { userId: 'session-user' } });
+    }
+    sessionLookups += 1;
+    if (sessionLookups === 1) {
+      return Response.json(
+        { error: { code: 'SESSION_INVALID', message: 'Phiên hết hạn.', requestId: 'req-1' } },
+        { status: 401 },
+      );
+    }
+    return Response.json({
+      data: {
+        id: 'session-user',
+        email: 'user@example.test',
+        displayName: 'Tài khoản',
+        roles: ['USER'],
+        currentTermsVersion: 'v1',
+        currentTermsAccepted: true,
+      },
+    });
+  });
+
+  const result = await getAccountSession();
+  assert.equal(result.data.currentTermsAccepted, true);
+  assert.deepEqual(calls, [
+    'GET /api/v1/accounts/me/session',
+    'GET /api/v1/csrf',
+    'POST /api/v1/accounts/refresh',
+    'GET /api/v1/accounts/me/session',
+  ]);
+});
+
+test('accepting current terms refreshes an expired access token and retries once', async (t) => {
+  const calls: string[] = [];
+  let consentRequests = 0;
+  t.mock.method(globalThis, 'fetch', async (input: FetchInput, init?: RequestInit) => {
+    const url = new URL(String(input), 'http://localhost');
+    const method = init?.method ?? 'GET';
+    calls.push(`${method} ${url.pathname}`);
+    if (url.pathname === '/api/v1/csrf') {
+      return Response.json({ data: { token: 'csrf-consent' } });
+    }
+    if (url.pathname === '/api/v1/accounts/me/consent') {
+      consentRequests += 1;
+      if (consentRequests === 1) {
+        return Response.json(
+          { error: { code: 'SESSION_INVALID', message: 'Phiên hết hạn.', requestId: 'req-1' } },
+          { status: 401 },
+        );
+      }
+      return Response.json({ data: null });
+    }
+    assert.equal(url.pathname, '/api/v1/accounts/refresh');
+    return Response.json({ data: { userId: 'session-user' } });
+  });
+
+  await acceptCurrentTerms({
+    termsAccepted: true,
+    healthDataProcessingAccepted: true,
+    nonDiagnosticAcknowledged: true,
+    adultConfirmed: true,
+    termsVersion: 'v2',
+  });
+
+  assert.equal(consentRequests, 2);
+  assert.deepEqual(calls, [
+    'GET /api/v1/csrf',
+    'POST /api/v1/accounts/me/consent',
+    'GET /api/v1/csrf',
+    'POST /api/v1/accounts/refresh',
+    'GET /api/v1/csrf',
+    'POST /api/v1/accounts/me/consent',
+  ]);
+});
+
+test('a failed refresh stops the original request retry', async (t) => {
+  let consentRequests = 0;
+  let refreshRequests = 0;
+  t.mock.method(globalThis, 'fetch', async (input: FetchInput) => {
+    const url = new URL(String(input), 'http://localhost');
+    if (url.pathname === '/api/v1/csrf') {
+      return Response.json({ data: { token: 'csrf-expired' } });
+    }
+    if (url.pathname === '/api/v1/accounts/me/consent') {
+      consentRequests += 1;
+      return Response.json(
+        { error: { code: 'SESSION_INVALID', message: 'Phiên hết hạn.', requestId: 'req-2' } },
+        { status: 401 },
+      );
+    }
+    refreshRequests += 1;
+    return Response.json(
+      { error: { code: 'REFRESH_TOKEN_INVALID', message: 'Phiên hết hạn.', requestId: 'req-3' } },
+      { status: 401 },
+    );
+  });
+
+  await assert.rejects(
+    acceptCurrentTerms({
+      termsAccepted: true,
+      healthDataProcessingAccepted: true,
+      nonDiagnosticAcknowledged: true,
+      adultConfirmed: true,
+      termsVersion: 'v2',
+    }),
+    (error: unknown) => error instanceof ApiError && error.status === 401,
+  );
+  assert.equal(consentRequests, 1);
+  assert.equal(refreshRequests, 1);
+});
+
+test('OAuth client configuration exposes provider identifiers without server secrets', async (t) => {
+  const config = { googleClientId: 'google-client-id', facebookAppId: 'facebook-app-id' };
+  t.mock.method(globalThis, 'fetch', async (input: FetchInput, init?: RequestInit) => {
+    const url = new URL(String(input), 'http://localhost');
+    assert.equal(url.pathname, '/api/v1/accounts/oauth/config');
+    assert.equal(init?.method, undefined);
+    assert.equal(init?.credentials, 'include');
+    return Response.json({ data: config });
+  });
+
+  assert.deepEqual(await getOAuthClientConfiguration(), { data: config });
+});
+
+test('OAuth sign-in sends provider tokens and optional signup consent with CSRF', async (t) => {
+  const calls: Array<{ body: unknown; csrf: string | null }> = [];
+  t.mock.method(globalThis, 'fetch', async (input: FetchInput, init?: RequestInit) => {
+    const url = new URL(String(input), 'http://localhost');
+    if (url.pathname === '/api/v1/csrf') {
+      return Response.json({ data: { token: 'csrf-oauth' } });
+    }
+    assert.equal(url.pathname, '/api/v1/accounts/oauth');
+    calls.push({
+      body: JSON.parse(String(init?.body)),
+      csrf: new Headers(init?.headers).get('X-XSRF-TOKEN'),
+    });
+    return Response.json({ data: { userId: 'oauth-user' } });
+  });
+
+  const consent = {
+    termsAccepted: true,
+    healthDataProcessingAccepted: true,
+    nonDiagnosticAcknowledged: true,
+    adultConfirmed: true,
+    termsVersion: 'v2',
+  } as const;
+  await oauthSignIn({ provider: 'GOOGLE', token: 'google-id-token' });
+  await oauthSignIn({ provider: 'FACEBOOK', token: 'facebook-access-token', consent });
+
+  assert.deepEqual(calls, [
+    { body: { provider: 'GOOGLE', token: 'google-id-token' }, csrf: 'csrf-oauth' },
+    {
+      body: { provider: 'FACEBOOK', token: 'facebook-access-token', consent },
+      csrf: 'csrf-oauth',
+    },
+  ]);
 });

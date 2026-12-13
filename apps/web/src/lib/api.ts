@@ -47,6 +47,35 @@ export interface TermsDocument {
   notice: string;
 }
 
+export interface AccountSession {
+  id: string;
+  email: string;
+  displayName: string;
+  roles: string[];
+  currentTermsVersion: string | null;
+  currentTermsAccepted: boolean;
+}
+
+export interface AccountLoginResult {
+  userId: string;
+  email: string;
+  displayName: string;
+  refreshExpiresAt: string;
+}
+
+export interface OAuthClientConfiguration {
+  googleClientId: string;
+  facebookAppId: string;
+}
+
+export type OAuthProvider = 'GOOGLE' | 'FACEBOOK';
+
+export interface OAuthSignInRequest {
+  provider: OAuthProvider;
+  token: string;
+  consent?: RegistrationConsent;
+}
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -71,14 +100,81 @@ function apiFailure(payload: unknown): ApiFailure['error'] | undefined {
   return undefined;
 }
 
+function shouldRefreshSession(method: string, path: string): boolean {
+  const pathname = path.split('?')[0] ?? path;
+  const publicPaths = [
+    '/api/v1/csrf',
+    '/api/v1/modules',
+    '/api/v1/accounts/terms/',
+    '/api/v1/accounts/oauth/config',
+    '/api/v1/accounts/register',
+    '/api/v1/accounts/register/',
+    '/api/v1/accounts/login',
+    '/api/v1/accounts/oauth',
+    '/api/v1/accounts/forgot-password',
+    '/api/v1/accounts/reset-password',
+    '/api/v1/knowledge/',
+  ];
+  return !publicPaths.some((publicPath) =>
+    publicPath.endsWith('/') ? pathname.startsWith(publicPath) : pathname === publicPath,
+  ) && !(method === 'POST' && pathname === `${accountsPath}/refresh`);
+}
+
+function notifySessionExpired() {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('health-account-session-expired'));
+  }
+}
+
+let refreshInFlight: Promise<void> | null = null;
+
+function refreshSession(): Promise<void> {
+  if (!refreshInFlight) {
+    refreshInFlight = sendJsonInternal<void>(
+      'POST',
+      `${accountsPath}/refresh`,
+      undefined,
+      undefined,
+      false,
+    )
+      .then(() => undefined)
+      .finally(() => {
+        refreshInFlight = null;
+      });
+  }
+  return refreshInFlight;
+}
+
+async function requestWithSessionRefresh(
+  method: string,
+  path: string,
+  request: () => Promise<Response>,
+): Promise<Response> {
+  let response = await request();
+  if (response.status !== 401 || !shouldRefreshSession(method, path)) return response;
+
+  try {
+    await refreshSession();
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) notifySessionExpired();
+    throw error;
+  }
+
+  response = await request();
+  if (response.status === 401) notifySessionExpired();
+  return response;
+}
+
 export async function getJson<T>(path: string, signal?: AbortSignal): Promise<ApiSuccess<T>> {
   const timeout = AbortSignal.timeout(8000);
   const requestSignal = signal ? AbortSignal.any([signal, timeout]) : timeout;
-  const response = await fetch(`${origin}${path}`, {
-    signal: requestSignal,
-    headers: { Accept: 'application/json' },
-    credentials: 'include',
-  });
+  const response = await requestWithSessionRefresh('GET', path, () =>
+    fetch(`${origin}${path}`, {
+      signal: requestSignal,
+      headers: { Accept: 'application/json' },
+      credentials: 'include',
+    }),
+  );
   if (!response.ok) {
     const payload: unknown = await response.json().catch(() => {
       requestSignal.throwIfAborted();
@@ -101,20 +197,26 @@ async function csrfToken(signal?: AbortSignal): Promise<string> {
   }
   return data.token;
 }
-export async function sendJson<T>(
+async function sendJsonInternal<T>(
   method: 'POST' | 'PUT' | 'PATCH' | 'DELETE',
   path: string,
   body?: unknown,
   signal?: AbortSignal,
+  allowSessionRefresh = true,
 ): Promise<ApiSuccess<T>> {
   const timeout = AbortSignal.timeout(8000);
   const requestSignal = signal ? AbortSignal.any([signal, timeout]) : timeout;
-  const token = await csrfToken(requestSignal);
-  const headers: Record<string, string> = { Accept: 'application/json', 'X-XSRF-TOKEN': token };
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
-  const init: RequestInit = { method, signal: requestSignal, headers, credentials: 'include' };
-  if (body !== undefined) init.body = JSON.stringify(body);
-  const response = await fetch(`${origin}${path}`, init);
+  const request = async () => {
+    const token = await csrfToken(requestSignal);
+    const headers: Record<string, string> = { Accept: 'application/json', 'X-XSRF-TOKEN': token };
+    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    const init: RequestInit = { method, signal: requestSignal, headers, credentials: 'include' };
+    if (body !== undefined) init.body = JSON.stringify(body);
+    return fetch(`${origin}${path}`, init);
+  };
+  const response = allowSessionRefresh
+    ? await requestWithSessionRefresh(method, path, request)
+    : await request();
   const payload: unknown = await response.json().catch(() => {
     requestSignal.throwIfAborted();
     return undefined;
@@ -131,6 +233,13 @@ export async function sendJson<T>(
   return (payload ?? { data: undefined }) as ApiSuccess<T>;
 }
 
+export const sendJson = <T>(
+  method: 'POST' | 'PUT' | 'PATCH' | 'DELETE',
+  path: string,
+  body?: unknown,
+  signal?: AbortSignal,
+) => sendJsonInternal<T>(method, path, body, signal);
+
 export const startEmailRegistration = (body: EmailRegistrationRequest) =>
   sendJson<RegistrationInitiation>('POST', `${accountsPath}/register`, body);
 
@@ -142,6 +251,39 @@ export const resendRegistrationCode = (body: { email: string }) =>
 
 export const getCurrentTerms = (signal?: AbortSignal) =>
   getJson<TermsDocument>(`${accountsPath}/terms/current`, signal);
+
+export const login = (body: { email: string; password: string }) =>
+  sendJson<AccountLoginResult>('POST', `${accountsPath}/login`, body);
+
+export const getOAuthClientConfiguration = (signal?: AbortSignal) =>
+  getJson<OAuthClientConfiguration>(`${accountsPath}/oauth/config`, signal);
+
+export const oauthSignIn = (body: OAuthSignInRequest) =>
+  sendJson<AccountLoginResult>('POST', `${accountsPath}/oauth`, body);
+
+export const requestPasswordRecovery = (body: { email: string }) =>
+  sendJson<{ message: string }>('POST', `${accountsPath}/forgot-password`, body);
+
+export const resetPassword = (body: { email: string; code: string; newPassword: string }) =>
+  sendJson<void>('POST', `${accountsPath}/reset-password`, body);
+
+export async function getAccountSession(signal?: AbortSignal) {
+  return getJson<AccountSession>(`${accountsPath}/me/session`, signal);
+}
+
+export const acceptCurrentTerms = (consent: RegistrationConsent) =>
+  sendJson<void>('POST', `${accountsPath}/me/consent`, consent);
+
+export const logout = () => sendJson<void>('POST', `${accountsPath}/logout`);
+
+export const refreshAccountSession = (signal?: AbortSignal) =>
+  sendJsonInternal<AccountLoginResult>(
+    'POST',
+    `${accountsPath}/refresh`,
+    undefined,
+    signal,
+    false,
+  );
 
 export async function getModules(signal?: AbortSignal) {
   const payload = await getJson<unknown>('/api/v1/modules', signal);
