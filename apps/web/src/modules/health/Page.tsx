@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
-import { ModulePanel, PendingFeature } from '../../components/ModulePanel';
+import { ModulePanel } from '../../components/ModulePanel';
+import { MetricsPanel } from './MetricsPanel';
+import { ProfileForm } from './ProfileForm';
 import { SystemStatistics } from './SystemStatistics';
 
 /** `#health?view=statistics` opens UC-19 (admin); the role-based menu can link straight to it. */
@@ -11,6 +13,8 @@ function viewFromHash(): 'overview' | 'statistics' {
 
 export default function Page() {
   const [view, setView] = useState(viewFromHash);
+  // Saving the profile also records today's weight, so the metrics charts reload after it.
+  const [metricsKey, setMetricsKey] = useState(0);
 
   useEffect(() => {
     const onHashChange = () => setView(viewFromHash());
@@ -29,11 +33,9 @@ export default function Page() {
         </>
       ) : (
         <>
-          <div className="feature-grid">
-            <PendingFeature
-              title="Hồ sơ & chỉ số cá nhân"
-              description="Chiều cao, cân nặng, BMI và giờ ngủ do người dùng tự nhập."
-            />
+          <ProfileForm onSaved={() => setMetricsKey((value) => value + 1)} />
+          <MetricsPanel refreshKey={metricsKey} />
+          <div className="feature-grid hp-more">
             <a className="feature st-card-link" href="#health?view=statistics">
               <div className="feature-top">
                 <h3>Thống kê hệ thống</h3>
@@ -42,10 +44,6 @@ export default function Page() {
               <p>Quản trị viên xem số liệu tổng hợp, không xem hội thoại cá nhân.</p>
             </a>
           </div>
-          <p className="module-note">
-            Bản khung chưa bật xử lý dữ liệu cá nhân. Các chức năng sẽ được bổ sung trong module
-            này.
-          </p>
         </>
       )}
     </ModulePanel>
