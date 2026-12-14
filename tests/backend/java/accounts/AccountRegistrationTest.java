@@ -918,10 +918,15 @@ class AccountRegistrationTest {
     UUID targetId = insertAccount("uc18-role-target@example.test", null);
     Cookie adminAccess = accessCookie(adminId);
 
-    putUserRoles(adminAccess, targetId, "[\"USER\",\"ADMIN\"]")
+    putUserRoles(adminAccess, targetId, "[\"GUEST\"]")
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.error.code").value("INVALID_USER_ROLES"));
+    putUserRoles(adminAccess, targetId, "[\"ADMIN\"]")
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.data.roles").isArray());
-    putUserRoles(adminAccess, targetId, "[\"USER\"]")
+        .andExpect(
+            jsonPath("$.data.roles")
+                .value(org.hamcrest.Matchers.containsInAnyOrder("USER", "ADMIN")));
+    putUserRoles(adminAccess, targetId, "[]")
         .andExpect(status().isOk());
 
     assertThat(

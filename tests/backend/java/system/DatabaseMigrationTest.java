@@ -41,6 +41,22 @@ class DatabaseMigrationTest {
     }
 
     assertThat(count(db, "SELECT count(*) FROM accounts.users")).isEqualTo(3);
+    assertThat(
+            count(
+                db,
+                """
+                SELECT count(*) FROM accounts.users u
+                WHERE NOT EXISTS (
+                  SELECT 1 FROM accounts.user_roles ur
+                  WHERE ur.user_id = u.id AND ur.role = 'USER'
+                )
+                """))
+        .isZero();
+    assertThat(count(db, "SELECT count(*) FROM accounts.user_roles WHERE role = 'GUEST'"))
+        .isZero();
+    assertRejected(
+        db,
+        "INSERT INTO accounts.user_roles (user_id, role) VALUES ('00000000-0000-4000-8000-000000000001','GUEST')");
     assertThat(count(db, "SELECT count(*) FROM knowledge.articles WHERE review_status = 'APPROVED'")).isEqualTo(1);
     assertThat(count(db, "SELECT count(*) FROM safety.rules WHERE review_status = 'APPROVED'")).isZero();
     // UC-16: one rule per authoring state for the UI, all synthetic, none loadable.

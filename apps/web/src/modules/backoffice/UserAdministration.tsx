@@ -108,6 +108,7 @@ export default function UserAdministration({
   const [auditSearchText, setAuditSearchText] = useState({ action: '', targetId: '' });
   const [auditLoading, setAuditLoading] = useState(false);
   const [auditError, setAuditError] = useState('');
+  const assignableRoles = roles.filter((role) => role.key !== 'GUEST');
 
   useEffect(() => {
     const controller = new AbortController();
@@ -203,6 +204,12 @@ export default function UserAdministration({
   function clearFeedback() {
     setNotice('');
     setActionError('');
+  }
+
+  function startEditingUserRoles(user: AdminUser) {
+    clearFeedback();
+    setEditingUser(user.id);
+    setRoleDraft([...new Set([...user.roles.filter((role) => role !== 'GUEST'), 'USER'])].sort());
   }
 
   function reloadCatalog() {
@@ -510,7 +517,7 @@ export default function UserAdministration({
                   }}
                 >
                   <option value="">Tất cả vai trò</option>
-                  {roles.map((role) => (
+                  {assignableRoles.map((role) => (
                     <option key={role.key} value={role.key}>
                       {role.name}
                     </option>
@@ -640,9 +647,7 @@ export default function UserAdministration({
                                   type="button"
                                   disabled={busyUser === user.id}
                                   onClick={() => {
-                                    clearFeedback();
-                                    setEditingUser(user.id);
-                                    setRoleDraft(user.roles);
+                                    startEditingUserRoles(user);
                                   }}
                                 >
                                   Đổi vai trò
@@ -687,9 +692,7 @@ export default function UserAdministration({
                             type="button"
                             disabled={busyUser === user.id}
                             onClick={() => {
-                              clearFeedback();
-                              setEditingUser(user.id);
-                              setRoleDraft(user.roles);
+                              startEditingUserRoles(user);
                             }}
                           >
                             Đổi vai trò
@@ -808,7 +811,7 @@ export default function UserAdministration({
                       value={createUserRole}
                       onChange={(event) => setCreateUserRole(event.target.value)}
                     >
-                      {roles.map((role) => (
+                      {assignableRoles.map((role) => (
                         <option key={role.key} value={role.key}>
                           {role.name}
                         </option>
@@ -853,10 +856,11 @@ export default function UserAdministration({
                 <p>{users.find((user) => user.id === editingUser)?.email}</p>
                 <fieldset className="user-admin-role-options">
                   <legend>Chọn vai trò</legend>
-                  {roles.map((role) => (
+                  {assignableRoles.map((role) => (
                     <label key={role.key}>
                       <input
-                        checked={roleDraft.includes(role.key)}
+                        checked={role.key === 'USER' || roleDraft.includes(role.key)}
+                        disabled={role.key === 'USER'}
                         type="checkbox"
                         onChange={(event) =>
                           togglePermission(role.key, event.target.checked, roleDraft, setRoleDraft)
