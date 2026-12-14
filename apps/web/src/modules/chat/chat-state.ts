@@ -3,10 +3,14 @@ import type {
   AssistantTurnKind,
   ChatAssistantTurn,
   ChatErrorActionType,
+  ChatFeedbackDraft,
+  ChatFeedbackErrorView,
+  ChatFeedbackInput,
   ChatSafetyPayload,
   ChatSessionMessage,
   ChatSseEvent,
   ChatTurn,
+  ChatUnhelpfulReason,
   ChatUserTurn,
 } from './chat-types';
 
@@ -328,6 +332,7 @@ export function mapSessionMessagesToTurns(messages: ChatSessionMessage[]): ChatT
       kind: 'completed',
       timestamp,
       text: msg.content,
+      assistantMessageId: msg.id,
       sources: [],
       specialties: [],
       missingFields: [],
@@ -472,8 +477,14 @@ export function applySseEventToAssistantTurn(
       const doneMissingFields = Array.isArray(event.data.missingFields)
         ? event.data.missingFields
         : [];
+      const doneAssistantMessageId =
+        typeof event.data.assistantMessageId === 'string' &&
+        event.data.assistantMessageId.trim().length > 0
+          ? event.data.assistantMessageId.trim()
+          : undefined;
       const merged: ChatAssistantTurn = {
         ...turn,
+        assistantMessageId: doneAssistantMessageId ?? turn.assistantMessageId,
         specialties: doneSpecialties.length > 0 ? doneSpecialties : turn.specialties,
         missingFields: doneMissingFields.length > 0 ? doneMissingFields : turn.missingFields,
         timestamp: formatTime24h(),
@@ -496,4 +507,151 @@ export function updateAssistantTurnInList(
   return turns.map((turn) =>
     turn.id === assistantId && turn.role === 'assistant' ? updater(turn) : turn,
   );
+}
+
+// --- UC-08 Feedback helpers ---
+
+export const MAX_FEEDBACK_NOTE_LENGTH = 3000;
+export const HELPFUL_FEEDBACK_REASON = 'HELPFUL' as const;
+
+export const FEEDBACK_REASON_OPTIONS: ReadonlyArray<{
+  value: ChatUnhelpfulReason;
+  label: string;
+}> = [
+  { value: 'INCORRECT', label: 'Thông tin sai' },
+  { value: 'IRRELEVANT_SOURCE', label: 'Nguồn không liên quan' },
+  { value: 'UNCLEAR', label: 'Khó hiểu' },
+  { value: 'OTHER', label: 'Khác' },
+];
+
+export const EMPTY_FEEDBACK_DRAFT: ChatFeedbackDraft = {
+  reason: null,
+  note: '',
+  shareConversation: false,
+};
+
+const GENERIC_SEND_FALLBACK_MESSAGE = 'Không thể gửi yêu cầu. Vui lòng thử lại.';
+
+function specificFeedbackMessage(error: ApiError, fallback: string): string {
+  const trimmed = error.message.trim();
+  if (
+    !trimmed ||
+    (!error.code &&
+      (trimmed === GENERIC_API_FALLBACK_MESSAGE || trimmed === GENERIC_SEND_FALLBACK_MESSAGE))
+  ) {
+    return fallback;
+  }
+  return trimmed;
+}
+
+export function buildHelpfulFeedbackInput(): ChatFeedbackInput {
+  return {
+    reason: HELPFUL_FEEDBACK_REASON,
+    note: '',
+    shareConversation: false,
+  };
+}
+
+export function buildUnhelpfulFeedbackInput(draft: ChatFeedbackDraft): ChatFeedbackInput | null {
+  if (!draft.reason) {
+    return null;
+  }
+  return {
+    reason: draft.reason,
+    note: draft.note.trim().slice(0, MAX_FEEDBACK_NOTE_LENGTH),
+    shareConversation: draft.shareConversation,
+  };
+}
+
+export function describeFeedbackError(
+  error: unknown,
+  target: 'helpful' | 'unhelpful',
+): ChatFeedbackErrorView {
+  const defaultTitle =
+    target === 'helpful' ? 'Chưa gửi được đánh giá' : 'Chưa gửi được phản hồi';
+  const defaultBody =
+    target === 'helpful'
+      ? 'Câu trả lời và trạng thái đánh giá trước đó vẫn được giữ.'
+      : 'Lý do, ghi chú và lựa chọn đính kèm vẫn được giữ. Bạn có thể gửi lại.';
+
+  if (error instanceof ApiError) {
+    if (error.status === 401 || error.code === 'UNAUTHORIZED' || error.code === 'SESSION_INVALID') {
+      return {
+        kind: 'auth',
+        title: 'Cần đăng nhập',
+        message: specificFeedbackMessage(
+          error,
+          'Bạn cần đăng nhập để gửi đánh giá về câu trả lời.',
+        ),
+        code: error.code,
+        requestId: error.requestId,
+        actionHref: '#login',
+        actionLabel: 'Đăng nhập',
+        canRetry: false,
+      };
+    }
+    if (error.code === 'HEALTH_CONSENT_REQUIRED' || error.code === 'CONSENT_REQUIRED') {
+      return {
+        kind: 'consent',
+        title: 'Cần đồng ý xử lý dữ liệu',
+        message: specificFeedbackMessage(
+          error,
+          'Bạn cần đồng ý điều khoản xử lý dữ liệu sức khỏe trước khi gửi phản hồi.',
+        ),
+        code: error.code,
+        requestId: error.requestId,
+        actionType: 'recheck-consent',
+        actionLabel: 'Xác nhận điều khoản',
+        canRetry: false,
+      };
+    }
+    if (error.code === 'CSRF_INVALID' || error.code === 'CSRF_MISSING') {
+      return {
+        kind: 'retryable',
+        title: defaultTitle,
+        message: specificFeedbackMessage(error, defaultBody),
+        code: error.code,
+        requestId: error.requestId,
+        canRetry: true,
+      };
+    }
+    if (error.status === 400) {
+      return {
+        kind: 'validation',
+        title: defaultTitle,
+        message: specificFeedbackMessage(error, defaultBody),
+        code: error.code,
+        requestId: error.requestId,
+        canRetry: true,
+      };
+    }
+    if (error.status === 404) {
+      return {
+        kind: 'not_found',
+        title: defaultTitle,
+        message: specificFeedbackMessage(
+          error,
+          'Không tìm thấy câu trả lời trên máy chủ để lưu phản hồi.',
+        ),
+        code: error.code,
+        requestId: error.requestId,
+        canRetry: false,
+      };
+    }
+    return {
+      kind: 'retryable',
+      title: defaultTitle,
+      message: specificFeedbackMessage(error, defaultBody),
+      code: error.code,
+      requestId: error.requestId,
+      canRetry: true,
+    };
+  }
+
+  return {
+    kind: 'retryable',
+    title: defaultTitle,
+    message: defaultBody,
+    canRetry: true,
+  };
 }

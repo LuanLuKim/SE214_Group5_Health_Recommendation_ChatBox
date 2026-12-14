@@ -249,7 +249,8 @@ export default function Page() {
                       : undefined
                   }
                   onRecheckConsent={
-                    turn.role === 'assistant' && turn.kind === 'error'
+                    turn.role === 'assistant' &&
+                    (turn.kind === 'error' || turn.kind === 'completed')
                       ? requestAccountSessionRefresh
                       : undefined
                   }

@@ -890,4 +890,69 @@ class ChatServiceTest {
             });
     assertThat(chatService.getMessages(session.id(), userId)).hasSize(2);
   }
+
+  @Test
+  void streamDoneEventIncludesPersistedAssistantMessageIdAndAcceptsFeedbackImmediately()
+      throws Exception {
+    UUID userId = UUID.randomUUID();
+    when(aiClient.configured()).thenReturn(true);
+    doAnswer(
+            invocation -> {
+              PythonServiceClient.StreamConsumer consumer = invocation.getArgument(2);
+              consumer.onLine("data: {\"type\":\"token\",\"data\":\"Bạn nên \"}");
+              consumer.onLine("data: {\"type\":\"token\",\"data\":\"uống đủ nước.\"}");
+              consumer.onLine("data: {\"type\":\"done\",\"data\":{\"status\":\"COMPLETED\"}}");
+              return null;
+            })
+        .when(aiClient)
+        .postStream(eq("/v1/chat/answer"), any(), any());
+
+    List<com.fasterxml.jackson.databind.JsonNode> events =
+        streamTurnEvents(userId, null, "Tôi bị khát nước");
+
+    assertThat(events.stream().map(event -> event.path("type").asText()).toList())
+        .containsExactly("safety", "token", "token", "done");
+
+    UUID sessionId = UUID.fromString(events.getFirst().path("data").path("sessionId").asText());
+    String doneAssistantMessageId =
+        events.getLast().path("data").path("assistantMessageId").asText();
+    assertThat(doneAssistantMessageId).isNotBlank();
+    UUID assistantMessageId = UUID.fromString(doneAssistantMessageId);
+
+    List<ChatMessage> persisted = chatService.getMessages(sessionId, userId);
+    assertThat(persisted).hasSize(2);
+    assertThat(persisted.get(1).role()).isEqualTo("assistant");
+    assertThat(persisted.get(1).id()).isEqualTo(assistantMessageId);
+    assertThat(persisted.get(1).content()).isEqualTo("Bạn nên uống đủ nước.");
+
+    ChatFeedbackRecord feedback =
+        chatService.submitFeedback(
+            assistantMessageId, userId, new ChatFeedbackRequest("HELPFUL", "", false));
+    assertThat(feedback.reason()).isEqualTo("HELPFUL");
+    assertThat(feedback.note()).isEmpty();
+    assertThat(feedback.sharedQuestion()).isNull();
+    assertThat(feedback.sharedAnswer()).isNull();
+  }
+
+  @Test
+  void submitFeedbackSanitizesEmailAndPhoneNumberInNote() {
+    UUID userId = UUID.randomUUID();
+    ChatSession session = repository.createSession(userId);
+    repository.addMessage(session.id(), "user", "Tôi bị đau đầu.");
+    ChatMessage assistantMsg =
+        repository.addMessage(session.id(), "assistant", "Bạn nên nghỉ ngơi.");
+
+    ChatFeedbackRecord feedback =
+        chatService.submitFeedback(
+            assistantMsg.id(),
+            userId,
+            new ChatFeedbackRequest(
+                "INCORRECT", "Liên hệ benhnhan@example.test hoặc 0912345678 nhé.", false));
+
+    assertThat(feedback.note())
+        .doesNotContain("benhnhan@example.test", "0912345678")
+        .isEqualTo("Liên hệ [REDACTED_EMAIL] hoặc [REDACTED_PHONE] nhé.");
+    assertThat(feedback.sharedQuestion()).isNull();
+    assertThat(feedback.sharedAnswer()).isNull();
+  }
 }
