@@ -52,11 +52,16 @@ export function App() {
       setActionError('');
       window.location.hash = '#login';
     };
+    const onSessionRefresh = () => {
+      setSessionRetry((value) => value + 1);
+    };
     window.addEventListener('health-account-logout', onLogout);
     window.addEventListener('health-account-session-expired', onSessionExpired);
+    window.addEventListener('health-account-session-refresh', onSessionRefresh);
     return () => {
       window.removeEventListener('health-account-logout', onLogout);
       window.removeEventListener('health-account-session-expired', onSessionExpired);
+      window.removeEventListener('health-account-session-refresh', onSessionRefresh);
     };
   }, []);
   useEffect(() => {
@@ -279,7 +284,7 @@ export function App() {
       </>
     );
   }
-  if ((view === 'knowledge' || view === 'facilities') && Page) {
+  if ((view === 'knowledge' || view === 'facilities' || view === 'chat') && Page) {
     return (
       <>
         <a
