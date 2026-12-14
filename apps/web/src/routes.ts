@@ -14,7 +14,7 @@ export type View =
   | 'admin-audit'
   | 'expert'
   | 'expert-content'
-  | 'expert-reviews'
+  | 'expert-review'
   | 'expert-rules';
 
 export function resolveView(hash: string): View {
@@ -36,8 +36,9 @@ export function resolveView(hash: string): View {
       return route;
     case 'expert/content':
       return 'expert-content';
+    case 'expert/review':
     case 'expert/reviews':
-      return 'expert-reviews';
+      return 'expert-review';
     case 'expert/rules':
       return 'expert-rules';
   }
@@ -89,8 +90,8 @@ export function requiredBackOfficeRole(view: View): 'ADMIN' | 'CONTENT_EXPERT' |
   if (
     view === 'expert' ||
     view === 'expert-content' ||
-    view === 'expert-reviews' ||
-    view === 'expert-rules'
+    view === 'expert-rules' ||
+    view === 'expert-review'
   ) {
     return 'CONTENT_EXPERT';
   }

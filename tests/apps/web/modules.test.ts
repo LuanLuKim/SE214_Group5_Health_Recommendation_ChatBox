@@ -16,6 +16,9 @@ test('all module pages render their heading and expected content', () => {
       assert.ok(markup.includes('Thông tin cá nhân'));
       assert.ok(markup.includes('Đổi mật khẩu'));
       assert.ok(markup.includes('Xóa tài khoản'));
+    } else if (module.id === 'chat') {
+      assert.ok(markup.includes('Trò chuyện'));
+      assert.ok(markup.includes('Trợ lý Sức khỏe AI'));
     } else {
       for (const uc of module.useCases) assert.ok(markup.includes(uc), `${module.id}: ${uc}`);
     }

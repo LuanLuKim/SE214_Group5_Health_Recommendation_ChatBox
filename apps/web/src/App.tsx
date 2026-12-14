@@ -52,11 +52,16 @@ export function App() {
       setActionError('');
       window.location.hash = '#login';
     };
+    const onSessionRefresh = () => {
+      setSessionRetry((value) => value + 1);
+    };
     window.addEventListener('health-account-logout', onLogout);
     window.addEventListener('health-account-session-expired', onSessionExpired);
+    window.addEventListener('health-account-session-refresh', onSessionRefresh);
     return () => {
       window.removeEventListener('health-account-logout', onLogout);
       window.removeEventListener('health-account-session-expired', onSessionExpired);
+      window.removeEventListener('health-account-session-refresh', onSessionRefresh);
     };
   }, []);
   useEffect(() => {
@@ -159,7 +164,7 @@ export function App() {
                       ? 'Không gian quản trị'
                       : 'Không gian chuyên gia'
                     : modules.find((item) => item.id === view)?.title;
-    document.title = `${title} · Trợ lý Sức khỏe AI`;
+    document.title = `${view === 'expert-review' ? 'Quản trị nội dung' : title} · Trợ lý Sức khỏe AI`;
   }, [view]);
   function handleAuthenticated(nextSession: AccountSession) {
     setSession(nextSession);
@@ -290,7 +295,7 @@ export function App() {
       </>
     );
   }
-  if ((view === 'knowledge' || view === 'facilities') && Page) {
+  if ((view === 'knowledge' || view === 'facilities' || view === 'chat') && Page) {
     return (
       <>
         <a

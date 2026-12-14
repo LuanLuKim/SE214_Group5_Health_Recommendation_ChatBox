@@ -3,11 +3,16 @@ import type { AccountSession } from '../../lib/api';
 import type { View } from '../../routes';
 import { SystemStatistics } from '../health/SystemStatistics';
 import { RulesWorkspace } from '../safety/RulesWorkspace';
-import { ReviewWorkspace } from '../safety/review/ReviewWorkspace';
-import '../safety/review/review.css';
+import { ReviewQueue } from '../knowledge/ReviewQueue';
 import './backoffice.css';
 
 type BackOfficeRole = 'ADMIN' | 'CONTENT_EXPERT';
+const reviewIcons = Object.fromEntries(
+  ['plus', 'user', 'chev', 'chat', 'heart', 'shield', 'home'].map((name) => [
+    name,
+    new URL(`../knowledge/assets/review/${name}.svg`, import.meta.url).href,
+  ]),
+);
 
 const adminNavigation: { label: string; href: string; view: View; icon: string }[] = [
   { label: 'Tổng quan', href: '#admin', view: 'admin', icon: '⌂' },
@@ -20,7 +25,7 @@ const expertNavigation: { label: string; href: string; view: View; icon: string 
   { label: 'Tổng quan', href: '#expert', view: 'expert', icon: '⌂' },
   { label: 'Bài viết & mẫu kế hoạch', href: '#expert/content', view: 'expert-content', icon: '▤' },
   { label: 'Quy tắc cảnh báo', href: '#expert/rules', view: 'expert-rules', icon: '♡' },
-  { label: 'Quản trị nội dung', href: '#expert/reviews', view: 'expert-reviews', icon: '✓' },
+  { label: 'Quản trị nội dung', href: '#expert/review', view: 'expert-review', icon: '' },
 ];
 
 const titles: Partial<Record<View, string>> = {
@@ -31,7 +36,7 @@ const titles: Partial<Record<View, string>> = {
   expert: 'Tổng quan',
   'expert-content': 'Bài viết & mẫu kế hoạch',
   'expert-rules': 'Quy tắc cảnh báo',
-  'expert-reviews': 'Quản trị nội dung',
+  'expert-review': 'Quản trị nội dung',
 };
 
 function displayName(initials: string) {
@@ -69,7 +74,7 @@ export default function BackOfficeShellPage({
   }
 
   return (
-    <div className="backoffice-page">
+    <div className={`backoffice-page${view === 'expert-review' ? ' review-page' : ''}`}>
       <a
         className="skip-link"
         href="#main-content"
@@ -83,7 +88,7 @@ export default function BackOfficeShellPage({
       <aside className={`backoffice-sidebar${mobileNavOpen ? ' is-open' : ''}`}>
         <a className="backoffice-brand" href={role === 'ADMIN' ? '#admin' : '#expert'}>
           <span className="backoffice-brand-mark" aria-hidden="true">
-            +
+            {view === 'expert-review' ? <img src={reviewIcons.plus} alt="" /> : '+'}
           </span>
           <span>
             Sức khỏe AI<small>SE214 · NHÓM 5</small>
@@ -92,13 +97,21 @@ export default function BackOfficeShellPage({
         <p className="backoffice-nav-label">KHÔNG GIAN LÀM VIỆC</p>
         <a className="backoffice-role-switch" href={role === 'ADMIN' ? '#admin' : '#expert'}>
           <span className="backoffice-role-icon" aria-hidden="true">
-            {role === 'ADMIN' ? '♙' : '✦'}
+            {view === 'expert-review' ? (
+              <img src={reviewIcons.user} alt="" />
+            ) : role === 'ADMIN' ? (
+              '♙'
+            ) : (
+              '✦'
+            )}
           </span>
           <span>
             {role === 'ADMIN' ? 'Quản trị viên' : 'Chuyên gia'}
             <small>{role === 'ADMIN' ? 'Quản lý hệ thống' : 'Nội dung sức khỏe'}</small>
           </span>
-          <span aria-hidden="true">⌄</span>
+          <span aria-hidden="true">
+            {view === 'expert-review' ? <img src={reviewIcons.chev} alt="" /> : '⌄'}
+          </span>
         </a>
         <nav className="backoffice-nav" aria-label="Điều hướng không gian làm việc">
           {navigation.map((item) => (
@@ -110,7 +123,22 @@ export default function BackOfficeShellPage({
               onClick={() => setMobileNavOpen(false)}
             >
               <span className="backoffice-nav-icon" aria-hidden="true">
-                {item.icon}
+                {view === 'expert-review' && item.view !== 'expert-review' ? (
+                  <img
+                    src={
+                      reviewIcons[
+                        item.view === 'expert-content'
+                          ? 'chat'
+                          : item.view === 'expert-rules'
+                            ? 'heart'
+                            : 'home'
+                      ]
+                    }
+                    alt=""
+                  />
+                ) : (
+                  item.icon
+                )}
               </span>
               <span>{item.label}</span>
             </a>
@@ -118,7 +146,9 @@ export default function BackOfficeShellPage({
         </nav>
         <div className="backoffice-sidebar-bottom">
           <div className="backoffice-disclaimer">
-            <span aria-hidden="true">◇</span>
+            <span aria-hidden="true">
+              {view === 'expert-review' ? <img src={reviewIcons.shield} alt="" /> : '◇'}
+            </span>
             <strong>Sức khỏe của bạn, ưu tiên của tôi</strong>
             <p>AI hỗ trợ tham khảo, không thay thế chẩn đoán y khoa.</p>
           </div>
@@ -127,7 +157,10 @@ export default function BackOfficeShellPage({
             href="#home"
             onClick={() => setMobileNavOpen(false)}
           >
-            <span aria-hidden="true">⌂</span>Trang khách hàng
+            <span aria-hidden="true">
+              {view === 'expert-review' ? <img src={reviewIcons.home} alt="" /> : '⌂'}
+            </span>
+            Trang khách hàng
           </a>
         </div>
       </aside>
@@ -196,8 +229,8 @@ export default function BackOfficeShellPage({
               <p className="backoffice-description">
                 {role === 'ADMIN'
                   ? 'Không gian quản trị hệ thống Sức khỏe AI.'
-                  : view === 'expert-reviews'
-                    ? 'Đối chiếu quy tắc cảnh báo và tài liệu M7 với nguồn trước khi duyệt.'
+                  : view === 'expert-review'
+                    ? 'Rà soát nội dung và xử lý phản hồi AI được chia sẻ ẩn danh.'
                     : 'Quản lý nội dung sức khỏe và quy tắc cảnh báo.'}
               </p>
             </div>
@@ -210,12 +243,12 @@ export default function BackOfficeShellPage({
               {actionError}
             </p>
           )}
-          {view === 'admin-statistics' ? (
+          {view === 'expert-review' ? (
+            <ReviewQueue />
+          ) : view === 'admin-statistics' ? (
             <SystemStatistics />
           ) : view === 'expert-rules' ? (
             <RulesWorkspace />
-          ) : view === 'expert-reviews' ? (
-            <ReviewWorkspace />
           ) : (
             <section className="backoffice-placeholder">
               <h2>{titles[view]}</h2>
