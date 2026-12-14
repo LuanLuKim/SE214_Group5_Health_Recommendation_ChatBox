@@ -3,6 +3,8 @@ import type { AccountSession } from '../../lib/api';
 import type { View } from '../../routes';
 import { SystemStatistics } from '../health/SystemStatistics';
 import { RulesWorkspace } from '../safety/RulesWorkspace';
+import { ReviewWorkspace } from '../safety/review/ReviewWorkspace';
+import '../safety/review/review.css';
 import './backoffice.css';
 
 type BackOfficeRole = 'ADMIN' | 'CONTENT_EXPERT';
@@ -18,6 +20,7 @@ const expertNavigation: { label: string; href: string; view: View; icon: string 
   { label: 'Tổng quan', href: '#expert', view: 'expert', icon: '⌂' },
   { label: 'Bài viết & mẫu kế hoạch', href: '#expert/content', view: 'expert-content', icon: '▤' },
   { label: 'Quy tắc cảnh báo', href: '#expert/rules', view: 'expert-rules', icon: '♡' },
+  { label: 'Quản trị nội dung', href: '#expert/reviews', view: 'expert-reviews', icon: '✓' },
 ];
 
 const titles: Partial<Record<View, string>> = {
@@ -28,6 +31,7 @@ const titles: Partial<Record<View, string>> = {
   expert: 'Tổng quan',
   'expert-content': 'Bài viết & mẫu kế hoạch',
   'expert-rules': 'Quy tắc cảnh báo',
+  'expert-reviews': 'Quản trị nội dung',
 };
 
 function displayName(initials: string) {
@@ -181,7 +185,9 @@ export default function BackOfficeShellPage({
               <p className="backoffice-description">
                 {role === 'ADMIN'
                   ? 'Không gian quản trị hệ thống Sức khỏe AI.'
-                  : 'Quản lý nội dung sức khỏe và quy tắc cảnh báo.'}
+                  : view === 'expert-reviews'
+                    ? 'Đối chiếu quy tắc cảnh báo và tài liệu M7 với nguồn trước khi duyệt.'
+                    : 'Quản lý nội dung sức khỏe và quy tắc cảnh báo.'}
               </p>
             </div>
             <span className="backoffice-role-badge">
@@ -197,6 +203,8 @@ export default function BackOfficeShellPage({
             <SystemStatistics />
           ) : view === 'expert-rules' ? (
             <RulesWorkspace />
+          ) : view === 'expert-reviews' ? (
+            <ReviewWorkspace />
           ) : (
             <section className="backoffice-placeholder">
               <h2>{titles[view]}</h2>
