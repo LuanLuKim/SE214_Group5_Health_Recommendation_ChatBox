@@ -102,6 +102,12 @@ function apiFailure(payload: unknown): ApiFailure['error'] | undefined {
 
 function shouldRefreshSession(method: string, path: string): boolean {
   const pathname = path.split('?')[0] ?? path;
+  // UC-17 reads are private even though public articles share the knowledge prefix.
+  if (
+    method === 'GET' &&
+    /^\/api\/v1\/knowledge\/(?:reviews|feedback|agent-checks)(?:\/|$)/.test(pathname)
+  )
+    return true;
   const publicPaths = [
     '/api/v1/csrf',
     '/api/v1/modules',
@@ -115,9 +121,11 @@ function shouldRefreshSession(method: string, path: string): boolean {
     '/api/v1/accounts/reset-password',
     '/api/v1/knowledge/',
   ];
-  return !publicPaths.some((publicPath) =>
-    publicPath.endsWith('/') ? pathname.startsWith(publicPath) : pathname === publicPath,
-  ) && !(method === 'POST' && pathname === `${accountsPath}/refresh`);
+  return (
+    !publicPaths.some((publicPath) =>
+      publicPath.endsWith('/') ? pathname.startsWith(publicPath) : pathname === publicPath,
+    ) && !(method === 'POST' && pathname === `${accountsPath}/refresh`)
+  );
 }
 
 function notifySessionExpired() {
@@ -240,6 +248,55 @@ export const sendJson = <T>(
   signal?: AbortSignal,
 ) => sendJsonInternal<T>(method, path, body, signal);
 
+/**
+ * Sends an authenticated POST request with CSRF protection and returns the raw SSE byte stream.
+ * Throws {@link ApiError} using the shared error envelope when the server rejects the request.
+ */
+export async function postEventStream(
+  path: string,
+  body?: unknown,
+  signal?: AbortSignal,
+): Promise<ReadableStream<Uint8Array>> {
+  const timeout = AbortSignal.timeout(60_000);
+  const requestSignal = signal ? AbortSignal.any([signal, timeout]) : timeout;
+  const token = await csrfToken(requestSignal);
+  const headers: Record<string, string> = {
+    Accept: 'text/event-stream',
+    'X-XSRF-TOKEN': token,
+  };
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  const init: RequestInit = {
+    method: 'POST',
+    signal: requestSignal,
+    headers,
+    credentials: 'include',
+  };
+  if (body !== undefined) init.body = JSON.stringify(body);
+  const response = await fetch(`${origin}${path}`, init);
+  if (!response.ok) {
+    const payload: unknown = await response.json().catch(() => {
+      requestSignal.throwIfAborted();
+      return undefined;
+    });
+    const error = apiFailure(payload);
+    throw new ApiError(
+      response.status,
+      error?.code,
+      error?.message || 'Dịch vụ AI đang tạm thời gián đoạn.',
+      error?.requestId ?? response.headers.get('X-Request-ID') ?? undefined,
+    );
+  }
+  if (!response.body) {
+    throw new ApiError(
+      502,
+      'EMPTY_STREAM',
+      'Không nhận được luồng phản hồi từ máy chủ.',
+      response.headers.get('X-Request-ID') ?? undefined,
+    );
+  }
+  return response.body;
+}
+
 export const startEmailRegistration = (body: EmailRegistrationRequest) =>
   sendJson<RegistrationInitiation>('POST', `${accountsPath}/register`, body);
 
@@ -277,13 +334,7 @@ export const acceptCurrentTerms = (consent: RegistrationConsent) =>
 export const logout = () => sendJson<void>('POST', `${accountsPath}/logout`);
 
 export const refreshAccountSession = (signal?: AbortSignal) =>
-  sendJsonInternal<AccountLoginResult>(
-    'POST',
-    `${accountsPath}/refresh`,
-    undefined,
-    signal,
-    false,
-  );
+  sendJsonInternal<AccountLoginResult>('POST', `${accountsPath}/refresh`, undefined, signal, false);
 
 export async function getModules(signal?: AbortSignal) {
   const payload = await getJson<unknown>('/api/v1/modules', signal);

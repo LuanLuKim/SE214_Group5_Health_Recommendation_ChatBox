@@ -22,6 +22,7 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import accounts.api.ConsentQuery;
@@ -119,6 +120,9 @@ public class ChatService {
     if (text.length() > MAX_MESSAGE_LENGTH) {
       throw ApiException.invalidRequest("Tin nhắn vượt quá độ dài tối đa (4000 ký tự).");
     }
+    if (request.retryMessageId() != null && request.sessionId() == null) {
+      throw ApiException.invalidRequest("Cần mã phiên hội thoại khi thử lại tin nhắn.");
+    }
 
     ChatSession session;
     if (request.sessionId() == null) {
@@ -131,7 +135,8 @@ public class ChatService {
               .orElseThrow(() -> ApiException.notFound("Không tìm thấy phiên hội thoại."));
     }
 
-    repository.addMessage(session.id(), "user", text);
+    ChatMessage userMessage =
+        resolveOrAddUserMessage(session, userId, text, request.retryMessageId());
 
     SseEmitter emitter = new SseEmitter(SSE_TIMEOUT_MS);
 
@@ -149,6 +154,8 @@ public class ChatService {
     List<FacilitySummary> facilities = resolveFacilities(safetyDecision);
     try {
       ObjectNode data = json.valueToTree(safetyDecision);
+      data.put("sessionId", session.id().toString());
+      data.put("userMessageId", userMessage.id().toString());
       data.set("facilities", json.valueToTree(facilities));
       ObjectNode event = json.createObjectNode().put("type", "safety");
       event.set("data", data);
@@ -190,6 +197,30 @@ public class ChatService {
     }
 
     return emitter;
+  }
+
+  private ChatMessage resolveOrAddUserMessage(
+      ChatSession session, UUID userId, String text, UUID retryMessageId) {
+    if (retryMessageId == null) {
+      return repository.addMessage(session.id(), "user", text);
+    }
+    List<ChatMessage> history = repository.listMessages(session.id(), userId);
+    if (history.isEmpty()) {
+      throw new ApiException(
+          HttpStatus.BAD_REQUEST,
+          "RETRY_MESSAGE_EXPIRED",
+          "Lượt thử lại này đã hết hiệu lực. Vui lòng tải lại lịch sử phiên hoặc bắt đầu cuộc trò chuyện mới.");
+    }
+    ChatMessage lastMessage = history.get(history.size() - 1);
+    if (!lastMessage.id().equals(retryMessageId)
+        || !"user".equals(lastMessage.role())
+        || !text.equals(lastMessage.content())) {
+      throw new ApiException(
+          HttpStatus.BAD_REQUEST,
+          "RETRY_MESSAGE_EXPIRED",
+          "Lượt thử lại này đã hết hiệu lực. Vui lòng tải lại lịch sử phiên hoặc bắt đầu cuộc trò chuyện mới.");
+    }
+    return lastMessage;
   }
 
   private void streamFromAi(
