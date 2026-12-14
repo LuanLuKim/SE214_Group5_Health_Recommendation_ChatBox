@@ -20,7 +20,12 @@ import {
   type AdminUser,
   type ApiPage,
 } from '../../lib/api';
-import { adminErrorMessage, formatAdminDate, formatAdminDateTime } from './user-admin-format';
+import {
+  accountRolesForDisplay,
+  adminErrorMessage,
+  formatAdminDate,
+  formatAdminDateTime,
+} from './user-admin-format';
 import './user-admin.css';
 
 type UserAdminTab = 'users' | 'roles' | 'audit';
@@ -209,7 +214,7 @@ export default function UserAdministration({
   function startEditingUserRoles(user: AdminUser) {
     clearFeedback();
     setEditingUser(user.id);
-    setRoleDraft([...new Set([...user.roles.filter((role) => role !== 'GUEST'), 'USER'])].sort());
+    setRoleDraft([...new Set([...accountRolesForDisplay(user.roles), 'USER'])].sort());
   }
 
   function reloadCatalog() {
@@ -599,8 +604,8 @@ export default function UserAdministration({
                           <td>{user.displayName}</td>
                           <td>
                             <div className="user-admin-badges">
-                              {user.roles.length
-                                ? user.roles.map((userRole) => (
+                              {accountRolesForDisplay(user.roles).length
+                                ? accountRolesForDisplay(user.roles).map((userRole) => (
                                     <span key={userRole}>{userRole}</span>
                                   ))
                                 : '—'}
@@ -675,7 +680,7 @@ export default function UserAdministration({
                       <dl>
                         <div>
                           <dt>Vai trò</dt>
-                          <dd>{user.roles.join(', ') || '—'}</dd>
+                          <dd>{accountRolesForDisplay(user.roles).join(', ') || '—'}</dd>
                         </div>
                         <div>
                           <dt>Ngày tạo</dt>

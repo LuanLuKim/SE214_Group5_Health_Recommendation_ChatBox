@@ -4,7 +4,7 @@ import type { View } from '../../routes';
 import { SystemStatistics } from '../health/SystemStatistics';
 import { RulesWorkspace } from '../safety/RulesWorkspace';
 import UserAdministration from './UserAdministration';
-import { backOfficeNavigationGroups } from './backoffice-navigation';
+import { backOfficeNavigation } from './backoffice-navigation';
 import './backoffice.css';
 
 type BackOfficeRole = 'ADMIN' | 'CONTENT_EXPERT';
@@ -37,7 +37,7 @@ export default function BackOfficeShellPage({
   actionError?: string;
 }) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const navigationGroups = backOfficeNavigationGroups(session.roles);
+  const navigation = backOfficeNavigation(session.roles);
   const roleLabel = role === 'ADMIN' ? 'QUẢN TRỊ VIÊN' : 'CHUYÊN GIA';
   const isUserAdminPage = view === 'admin-users' || view === 'admin-audit';
   const pageTitle = titles[view];
@@ -88,9 +88,22 @@ export default function BackOfficeShellPage({
           <span aria-hidden="true">⌄</span>
         </a>
         <nav className="backoffice-nav" aria-label="Điều hướng không gian làm việc">
-          {navigationGroups.map((group) => (
+          {navigation.overview && (
+            <a
+              className={view === navigation.overview.view ? 'is-active' : ''}
+              aria-current={view === navigation.overview.view ? 'page' : undefined}
+              href={navigation.overview.href}
+              onClick={() => setMobileNavOpen(false)}
+            >
+              <span className="backoffice-nav-icon" aria-hidden="true">
+                {navigation.overview.icon}
+              </span>
+              <span>{navigation.overview.label}</span>
+            </a>
+          )}
+          {navigation.groups.map((group) => (
             <div className="backoffice-nav-group" key={group.role}>
-              {navigationGroups.length > 1 && (
+              {navigation.groups.length > 1 && (
                 <p className="backoffice-nav-group-label">{group.label}</p>
               )}
               {group.items.map((item) => (

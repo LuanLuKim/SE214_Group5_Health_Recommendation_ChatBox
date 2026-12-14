@@ -160,13 +160,7 @@ public class AccountRbacService {
     UUID actor = currentActor();
     if (targetId == null || request == null || request.roles() == null)
       throw invalid("INVALID_USER_ROLES", "Danh sách vai trò không hợp lệ.");
-    List<String> requestedRoles = normalizeKeys(request.roles(), ROLE_KEY, 20, "vai trò");
-    if (requestedRoles.contains("GUEST"))
-      throw invalid(
-          "INVALID_USER_ROLES", "Tài khoản đã đăng ký không thể mang vai trò khách.");
-    List<String> nextRoles = new ArrayList<>(requestedRoles);
-    if (!nextRoles.contains("USER")) nextRoles.add("USER");
-    nextRoles.sort(String::compareTo);
+    List<String> nextRoles = normalizeKeys(request.roles(), ROLE_KEY, 20, "vai trò");
 
     repository.lockAdminRole();
     String previousStatus =

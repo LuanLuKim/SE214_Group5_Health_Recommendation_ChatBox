@@ -15,6 +15,11 @@ export type BackOfficeNavigationGroup = {
   items: NavigationItem[];
 };
 
+export type BackOfficeNavigation = {
+  overview: NavigationItem | null;
+  groups: BackOfficeNavigationGroup[];
+};
+
 const adminNavigation: NavigationItem[] = [
   { label: 'Tổng quan', href: '#admin', view: 'admin', icon: '⌂' },
   { label: 'Quản lý người dùng', href: '#admin/users', view: 'admin-users', icon: '♙' },
@@ -28,15 +33,27 @@ const expertNavigation: NavigationItem[] = [
   { label: 'Quy tắc cảnh báo', href: '#expert/rules', view: 'expert-rules', icon: '♡' },
 ];
 
-export function backOfficeNavigationGroups(roles: readonly string[]): BackOfficeNavigationGroup[] {
+export function backOfficeNavigation(roles: readonly string[]): BackOfficeNavigation {
+  const hasAdminRole = roles.includes('ADMIN');
+  const hasExpertRole = roles.includes('CONTENT_EXPERT');
+  if (hasAdminRole && hasExpertRole) {
+    return {
+      overview: adminNavigation[0] ?? null,
+      groups: [
+        { role: 'ADMIN', label: 'Quản trị', items: adminNavigation.slice(1) },
+        { role: 'CONTENT_EXPERT', label: 'Chuyên gia', items: expertNavigation.slice(1) },
+      ],
+    };
+  }
+
   const groups: BackOfficeNavigationGroup[] = [];
 
-  if (roles.includes('ADMIN')) {
+  if (hasAdminRole) {
     groups.push({ role: 'ADMIN', label: 'Quản trị', items: adminNavigation });
   }
-  if (roles.includes('CONTENT_EXPERT')) {
+  if (hasExpertRole) {
     groups.push({ role: 'CONTENT_EXPERT', label: 'Chuyên gia', items: expertNavigation });
   }
 
-  return groups;
+  return { overview: null, groups };
 }

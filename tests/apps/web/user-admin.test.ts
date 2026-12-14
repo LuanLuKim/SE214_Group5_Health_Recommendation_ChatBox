@@ -7,6 +7,7 @@ import {
   getAdminUsers,
 } from '../../../apps/web/src/lib/api';
 import {
+  accountRolesForDisplay,
   adminErrorMessage,
   formatAdminDate,
   formatAdminDateTime,
@@ -15,6 +16,10 @@ import {
 type FetchInput = Parameters<typeof fetch>[0];
 
 describe('user administration display helpers', () => {
+  it('does not display the guest role on registered accounts', () => {
+    assert.deepEqual(accountRolesForDisplay(['GUEST', 'USER', 'ADMIN']), ['USER', 'ADMIN']);
+  });
+
   it('formats server timestamps as dd/mm/yyyy with a 24-hour time', () => {
     const formatted = formatAdminDateTime('2026-12-01T04:05:00Z');
     assert.match(formatted, /^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/);
@@ -26,9 +31,17 @@ describe('user administration display helpers', () => {
   });
 
   it('shows the common API error message instead of a generic success or raw error', () => {
-    const error = new ApiError(403, 'ACCESS_DENIED', 'Bạn không có quyền thực hiện yêu cầu này.', 'req-18');
+    const error = new ApiError(
+      403,
+      'ACCESS_DENIED',
+      'Bạn không có quyền thực hiện yêu cầu này.',
+      'req-18',
+    );
     assert.equal(adminErrorMessage(error, 'Không thể cập nhật.'), error.message);
-    assert.equal(adminErrorMessage(new Error('internal failure'), 'Không thể cập nhật.'), 'Không thể cập nhật.');
+    assert.equal(
+      adminErrorMessage(new Error('internal failure'), 'Không thể cập nhật.'),
+      'Không thể cập nhật.',
+    );
   });
 });
 
@@ -51,13 +64,16 @@ it('searches users using the existing paginated accounts contract', async (t) =>
   t.mock.method(globalThis, 'fetch', async (input: FetchInput, init?: RequestInit) => {
     const url = new URL(String(input), 'http://localhost');
     assert.equal(url.pathname, '/api/v1/accounts/users');
-    assert.deepEqual([...url.searchParams], [
-      ['q', 'member'],
-      ['status', 'ACTIVE'],
-      ['role', 'USER'],
-      ['page', '1'],
-      ['size', '20'],
-    ]);
+    assert.deepEqual(
+      [...url.searchParams],
+      [
+        ['q', 'member'],
+        ['status', 'ACTIVE'],
+        ['role', 'USER'],
+        ['page', '1'],
+        ['size', '20'],
+      ],
+    );
     assert.equal(init?.method, undefined);
     return Response.json({ data: expected });
   });

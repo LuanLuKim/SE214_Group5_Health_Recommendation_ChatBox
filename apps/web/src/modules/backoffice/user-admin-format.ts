@@ -1,5 +1,9 @@
 import { ApiError } from '../../lib/api';
 
+export function accountRolesForDisplay(roles: readonly string[]): string[] {
+  return roles.filter((role) => role !== 'GUEST');
+}
+
 export function formatAdminDateTime(value: string): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
