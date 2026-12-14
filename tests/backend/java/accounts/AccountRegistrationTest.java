@@ -133,10 +133,26 @@ class AccountRegistrationTest {
   }
 
   @Test
+  void publicOAuthConfigurationExposesOnlyConfiguredClientIdentifiers() throws Exception {
+    mvc.perform(
+            org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(
+                "/api/v1/accounts/oauth/config"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.googleClientId").value("test-google-client"))
+        .andExpect(jsonPath("$.data.facebookAppId").value("test-facebook-app"))
+        .andExpect(jsonPath("$.data.facebookAppSecret").doesNotExist());
+  }
+
+  @Test
   void springSecurityRequiresValidAccessJwtCookieForPrivateRoutes() throws Exception {
     mvc.perform(
             org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(
                 "/api/v1/accounts/me"))
+        .andExpect(status().isUnauthorized())
+        .andExpect(jsonPath("$.error.code").value("SESSION_INVALID"));
+    mvc.perform(
+            org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(
+                "/api/v1/accounts/me/session"))
         .andExpect(status().isUnauthorized())
         .andExpect(jsonPath("$.error.code").value("SESSION_INVALID"));
     mvc.perform(
@@ -153,6 +169,43 @@ class AccountRegistrationTest {
                     .content(consent(true, "v1")))
         .andExpect(status().isUnauthorized())
         .andExpect(jsonPath("$.error.code").value("SESSION_INVALID"));
+  }
+
+  @Test
+  void authenticatedSessionReportsCurrentRolesAndConsentVersion() throws Exception {
+    String email = "uc02-session-state@example.test";
+    UUID userId = insertAccount(email, "correct-password");
+    jdbc.sql("INSERT INTO accounts.user_roles (user_id, role) VALUES (:id, 'CONTENT_EXPERT')")
+        .param("id", userId)
+        .update();
+    MvcResult login = login(email, "correct-password").andExpect(status().isOk()).andReturn();
+    Cookie access = new Cookie("HA_ACCESS", cookieValue(login, "HA_ACCESS"));
+
+    mvc.perform(
+            org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(
+                    "/api/v1/accounts/me/session")
+                .cookie(access))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.roles").isArray())
+        .andExpect(
+            jsonPath("$.data.roles")
+                .value(org.hamcrest.Matchers.containsInAnyOrder("USER", "CONTENT_EXPERT")))
+        .andExpect(jsonPath("$.data.currentTermsVersion").value("v1"))
+        .andExpect(jsonPath("$.data.currentTermsAccepted").value(false));
+
+    mvc.perform(
+            post("/api/v1/accounts/me/consent")
+                .cookie(access)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(consent(true, "v1")))
+        .andExpect(status().isOk());
+
+    mvc.perform(
+            org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(
+                    "/api/v1/accounts/me/session")
+                .cookie(access))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.currentTermsAccepted").value(true));
   }
 
   @Test

@@ -11,6 +11,9 @@ test('all module pages render their heading and expected content', () => {
     if (module.id === 'knowledge') {
       assert.ok(markup.includes('Kiến thức sức khỏe'));
       assert.ok(markup.includes('Tìm kiếm kiến thức sức khỏe'));
+    } else if (module.id === 'chat') {
+      assert.ok(markup.includes('Trò chuyện'));
+      assert.ok(markup.includes('Trợ lý Sức khỏe AI'));
     } else {
       for (const uc of module.useCases) assert.ok(markup.includes(uc), `${module.id}: ${uc}`);
     }
