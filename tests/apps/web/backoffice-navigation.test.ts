@@ -13,7 +13,14 @@ describe('back-office navigation', () => {
     assert.equal(navigation.overview?.view, 'admin');
     assert.deepEqual(
       navigation.groups.flatMap(({ items }) => items.map(({ view }) => view)),
-      ['admin-users', 'admin-statistics', 'admin-audit', 'expert-content', 'expert-rules'],
+      [
+        'admin-users',
+        'admin-statistics',
+        'admin-audit',
+        'expert-content',
+        'expert-rules',
+        'expert-review',
+      ],
     );
     assert.equal(
       [navigation.overview, ...navigation.groups.flatMap(({ items }) => items)].filter(
@@ -32,7 +39,7 @@ describe('back-office navigation', () => {
     assert.equal(group.role, 'CONTENT_EXPERT');
     assert.deepEqual(
       group.items.map(({ view }) => view),
-      ['expert', 'expert-content', 'expert-rules'],
+      ['expert', 'expert-content', 'expert-rules', 'expert-review'],
     );
   });
 });

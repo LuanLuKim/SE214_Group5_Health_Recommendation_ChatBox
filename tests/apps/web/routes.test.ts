@@ -37,7 +37,7 @@ describe('customer and workspace routes', () => {
   it('resolves protected role workspaces and customer transitions', () => {
     assert.equal(resolveView('#admin/users'), 'admin-users');
     assert.equal(resolveView('#expert/content'), 'expert-content');
-    assert.equal(resolveView('#expert/reviews'), 'expert-reviews');
+    assert.equal(resolveView('#expert/reviews'), 'expert-review');
     assert.equal(requiredBackOfficeRole(resolveView('#expert/reviews')), 'CONTENT_EXPERT');
     assert.equal(requiredBackOfficeRole('admin-audit'), 'ADMIN');
     assert.equal(requiredBackOfficeRole('expert-rules'), 'CONTENT_EXPERT');

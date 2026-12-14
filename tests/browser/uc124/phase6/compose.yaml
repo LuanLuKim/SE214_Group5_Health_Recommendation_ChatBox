@@ -1,0 +1,49 @@
+name: uc124-phase6
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: uc124
+      POSTGRES_PASSWORD: uc124_test_only_password
+      POSTGRES_DB: uc124
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U uc124 -d uc124']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+  backend:
+    image: ${UC124_BACKEND_IMAGE:-se214_group5_health_recommendation_chatbox-backend:latest}
+    environment:
+      DATA_MODE: postgres
+      SPRING_APPLICATION_JSON: '{"app":{"rate-limit-per-minute":10000}}'
+      DATABASE_URL: jdbc:postgresql://db:5432/uc124
+      DATABASE_USER: uc124
+      DATABASE_PASSWORD: uc124_test_only_password
+      SEED_SYNTHETIC: 'false'
+      KNOWLEDGE_INGEST_ENABLED: 'false'
+      ADMIN_BOOTSTRAP_ENABLED: 'true'
+      ADMIN_EMAIL: uc124-admin@example.invalid
+      ADMIN_PASSWORD: uc124_admin_test_only_password
+      DEMO_ACCOUNTS_ENABLED: 'true'
+      DEMO_USER_EMAIL: uc124-user@example.invalid
+      DEMO_USER_PASSWORD: uc124_user_test_only_password
+      DEMO_EXPERT_EMAIL: uc124-expert@example.invalid
+      DEMO_EXPERT_PASSWORD: uc124_expert_test_only_password
+      AUTH_TOKEN_SECRET: uc124_test_only_auth_secret_at_least_32bytes
+      EMAIL_OTP_HASH_SECRET: uc124_test_only_otp_secret_at_least_32bytes
+      WEB_ORIGIN: http://127.0.0.1:5191
+      AI_SERVICE_URL: http://ai:8001
+      AI_SERVICE_KEY: uc124_phase5_test_only_service_key
+    ports:
+      - '127.0.0.1:4016:4000'
+    depends_on:
+      db:
+        condition: service_healthy
+      ai:
+        condition: service_healthy
+  ai:
+    image: ${UC124_AI_IMAGE:-se214_group5_health_recommendation_chatbox-ai:latest}
+    environment:
+      AI_SERVICE_KEY: uc124_phase5_test_only_service_key
+      AI_LLM_ENABLED: 'false'
+      SAFETY_FACTS_PATH: /app/config/safety_facts.json
