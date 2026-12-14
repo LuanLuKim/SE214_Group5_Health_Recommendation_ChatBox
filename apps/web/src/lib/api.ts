@@ -102,6 +102,8 @@ function apiFailure(payload: unknown): ApiFailure['error'] | undefined {
 
 function shouldRefreshSession(method: string, path: string): boolean {
   const pathname = path.split('?')[0] ?? path;
+  // The review queue and detail are private even though public articles share the prefix.
+  if (method === 'GET' && /^\/api\/v1\/knowledge\/reviews(?:\/|$)/.test(pathname)) return true;
   const publicPaths = [
     '/api/v1/csrf',
     '/api/v1/modules',
@@ -115,9 +117,11 @@ function shouldRefreshSession(method: string, path: string): boolean {
     '/api/v1/accounts/reset-password',
     '/api/v1/knowledge/',
   ];
-  return !publicPaths.some((publicPath) =>
-    publicPath.endsWith('/') ? pathname.startsWith(publicPath) : pathname === publicPath,
-  ) && !(method === 'POST' && pathname === `${accountsPath}/refresh`);
+  return (
+    !publicPaths.some((publicPath) =>
+      publicPath.endsWith('/') ? pathname.startsWith(publicPath) : pathname === publicPath,
+    ) && !(method === 'POST' && pathname === `${accountsPath}/refresh`)
+  );
 }
 
 function notifySessionExpired() {
@@ -277,13 +281,7 @@ export const acceptCurrentTerms = (consent: RegistrationConsent) =>
 export const logout = () => sendJson<void>('POST', `${accountsPath}/logout`);
 
 export const refreshAccountSession = (signal?: AbortSignal) =>
-  sendJsonInternal<AccountLoginResult>(
-    'POST',
-    `${accountsPath}/refresh`,
-    undefined,
-    signal,
-    false,
-  );
+  sendJsonInternal<AccountLoginResult>('POST', `${accountsPath}/refresh`, undefined, signal, false);
 
 export async function getModules(signal?: AbortSignal) {
   const payload = await getJson<unknown>('/api/v1/modules', signal);
