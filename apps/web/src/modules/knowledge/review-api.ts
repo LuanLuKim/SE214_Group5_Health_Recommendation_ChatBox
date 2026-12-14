@@ -4,8 +4,10 @@ import type {
   ReviewDetail,
   ReviewDecisionInput,
   ReviewDecisionResult,
+  ReviewContentType,
 } from '@health/contracts';
 import { getJson, sendJson } from '../../lib/api';
+import { loadDetail } from '../safety/review/reviews';
 
 export function getReviewQueue(query: ReviewQueueQuery = {}, signal?: AbortSignal) {
   const params = new URLSearchParams();
@@ -15,16 +17,18 @@ export function getReviewQueue(query: ReviewQueueQuery = {}, signal?: AbortSigna
   return getJson<ReviewQueueItem[]>(`/api/v1/knowledge/reviews?${params}`, signal);
 }
 
-export type EditorialReviewType = 'ARTICLE' | 'TEMPLATE';
+export type EditorialReviewType = ReviewContentType;
 export const getEditorialReview = (
   id: string,
   subjectType: EditorialReviewType,
   signal?: AbortSignal,
 ) =>
-  getJson<ReviewDetail>(
-    `/api/v1/knowledge/reviews/${encodeURIComponent(id)}?${new URLSearchParams({ subjectType })}`,
-    signal,
-  );
+  subjectType === 'RULE' || subjectType === 'CHUNK'
+    ? loadDetail(subjectType, id, signal).then((data) => ({ data }))
+    : getJson<ReviewDetail>(
+        `/api/v1/knowledge/reviews/${encodeURIComponent(id)}?${new URLSearchParams({ subjectType })}`,
+        signal,
+      );
 
 export function decideEditorialReview(
   id: string,

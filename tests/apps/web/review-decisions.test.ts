@@ -16,7 +16,14 @@ test('review deep links retain the id and explicit subject type', () => {
     id: 'id & +',
     subjectType: 'TEMPLATE',
   });
-  assert.equal(editorialReviewRoute('#expert/review?id=id&subjectType=RULE'), null);
+  assert.deepEqual(editorialReviewRoute('#expert/review?id=id&subjectType=RULE'), {
+    id: 'id',
+    subjectType: 'RULE',
+  });
+  assert.deepEqual(editorialReviewRoute('#expert/reviews?id=id&subjectType=CHUNK'), {
+    id: 'id',
+    subjectType: 'CHUNK',
+  });
 });
 test('detail uses private review endpoint with explicit type', async (t) => {
   t.mock.method(globalThis, 'fetch', async (input: Parameters<typeof fetch>[0]) => {

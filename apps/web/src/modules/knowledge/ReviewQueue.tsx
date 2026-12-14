@@ -241,16 +241,7 @@ export function ReviewQueue() {
                       </td>
                       <td>Chờ duyệt</td>
                       <td>
-                        {item.subjectType === 'ARTICLE' || item.subjectType === 'TEMPLATE' ? (
-                          <a href={editorialReviewHref(item.id, item.subjectType)}>Mở chi tiết →</a>
-                        ) : (
-                          <button
-                            disabled
-                            title="Chi tiết và quyết định duyệt được bổ sung ở phase sau"
-                          >
-                            Mở chi tiết →
-                          </button>
-                        )}
+                        <a href={editorialReviewHref(item.id, item.subjectType)}>Mở chi tiết →</a>
                       </td>
                     </tr>
                   ))}

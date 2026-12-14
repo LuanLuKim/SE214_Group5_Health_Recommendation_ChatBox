@@ -6,8 +6,10 @@ import { sourceHref } from './ArticleDetail';
 import { decideEditorialReview, getEditorialReview, type EditorialReviewType } from './review-api';
 import { reviewError, reviewLabels, reviewTime } from './review-state';
 import { reviewQueueHref } from './review-navigation';
+import { M1ReviewDetail } from '../safety/review/ReviewDetail';
+import '../safety/review/review.css';
 
-type Detail = Extract<ReviewDetail, { subjectType: EditorialReviewType }>;
+type Detail = ReviewDetail;
 type State =
   | { status: 'loading' }
   | { status: 'error'; message: string; retry: boolean }
@@ -68,8 +70,6 @@ export function EditorialReview({
           !/^[a-f0-9]{64}$/.test(data.item.version)
         )
           throw new Error('Invalid review detail');
-        if (data.subjectType !== 'ARTICLE' && data.subjectType !== 'TEMPLATE')
-          throw new Error('Unsupported review type');
         setState({ status: 'ready', detail: data });
       })
       .catch((err: unknown) => {
@@ -168,91 +168,102 @@ export function EditorialReview({
         </div>
       ) : (
         <>
-          <div className="review-detail-heading">
-            <h2 ref={heading} tabIndex={-1}>
-              {state.detail.content.title}
-            </h2>
-            <span className="review-pending">
-              <img src={pendingIcon} alt="" />
-              Chờ duyệt
-            </span>
-          </div>
-          <div className="review-detail-columns">
-            <dl className="review-card">
-              <Field label="Loại nội dung">{reviewLabels[subjectType]}</Field>
-              {state.detail.subjectType === 'ARTICLE' ? (
-                <>
-                  <Field label="Chủ đề">{state.detail.content.topic}</Field>
-                  <Field label="Nội dung bài viết">
-                    <div className="review-text">{state.detail.content.content}</div>
+          {state.detail.subjectType === 'RULE' || state.detail.subjectType === 'CHUNK' ? (
+            <div className="m1-review">
+              <h2 ref={heading} tabIndex={-1} className="sr-only">
+                Chi tiết {reviewLabels[subjectType]}
+              </h2>
+              <M1ReviewDetail detail={state.detail} />
+            </div>
+          ) : (
+            <>
+              <div className="review-detail-heading">
+                <h2 ref={heading} tabIndex={-1}>
+                  {state.detail.content.title}
+                </h2>
+                <span className="review-pending">
+                  <img src={pendingIcon} alt="" />
+                  Chờ duyệt
+                </span>
+              </div>
+              <div className="review-detail-columns">
+                <dl className="review-card">
+                  <Field label="Loại nội dung">{reviewLabels[subjectType]}</Field>
+                  {state.detail.subjectType === 'ARTICLE' ? (
+                    <>
+                      <Field label="Chủ đề">{state.detail.content.topic}</Field>
+                      <Field label="Nội dung bài viết">
+                        <div className="review-text">{state.detail.content.content}</div>
+                      </Field>
+                    </>
+                  ) : (
+                    <>
+                      <Field label="Mục tiêu">{goalLabels[state.detail.content.goal]}</Field>
+                      <Field label="Tóm tắt">{state.detail.content.summary}</Field>
+                      <Field label="Thời lượng">
+                        {state.detail.content.durationDays == null
+                          ? 'Chưa có thông tin'
+                          : `${state.detail.content.durationDays} ngày`}
+                      </Field>
+                      <Field label="Mẫu hoạt động">
+                        <ol>
+                          {state.detail.content.activities.map((activity, index) => (
+                            <li key={index}>
+                              {activity ? (
+                                <>
+                                  <strong>{activity.title}</strong>
+                                  {activity.description && <p>{activity.description}</p>}
+                                </>
+                              ) : (
+                                'Hoạt động không hợp lệ, cần trả lại chỉnh sửa.'
+                              )}
+                            </li>
+                          ))}
+                        </ol>
+                      </Field>
+                      <Field label="Đối tượng áp dụng">{state.detail.content.applicability}</Field>
+                      <Field label="Đối tượng không phù hợp">
+                        {state.detail.content.notSuitableFor.join(', ') || 'Không có thông tin'}
+                      </Field>
+                      <Field label="Dị nguyên loại trừ">
+                        {state.detail.content.excludedAllergens.join(', ') || 'Không có thông tin'}
+                      </Field>
+                      <Field label="Yêu cầu hồ sơ">
+                        {state.detail.content.requiresProfile ? 'Có' : 'Không'}
+                      </Field>
+                      <Field label="Lưu ý">{state.detail.content.advisory}</Field>
+                    </>
+                  )}
+                </dl>
+                <dl className="review-card">
+                  <Field label="Người gửi">{state.detail.item.submittedBy}</Field>
+                  <Field label="Nguồn">{state.detail.content.sourceName}</Field>
+                  <Field label="Liên kết nguồn">
+                    {sourceHref(state.detail.content.sourceUrl) ? (
+                      <a
+                        href={sourceHref(state.detail.content.sourceUrl)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {state.detail.content.sourceUrl}
+                      </a>
+                    ) : (
+                      state.detail.content.sourceUrl || 'Chưa có thông tin'
+                    )}
                   </Field>
-                </>
-              ) : (
-                <>
-                  <Field label="Mục tiêu">{goalLabels[state.detail.content.goal]}</Field>
-                  <Field label="Tóm tắt">{state.detail.content.summary}</Field>
-                  <Field label="Thời lượng">
-                    {state.detail.content.durationDays == null
-                      ? 'Chưa có thông tin'
-                      : `${state.detail.content.durationDays} ngày`}
+                  <Field label="Ngày cập nhật nguồn">
+                    {reviewTime(state.detail.content.sourceUpdatedAt)}
                   </Field>
-                  <Field label="Mẫu hoạt động">
-                    <ol>
-                      {state.detail.content.activities.map((activity, index) => (
-                        <li key={index}>
-                          {activity ? (
-                            <>
-                              <strong>{activity.title}</strong>
-                              {activity.description && <p>{activity.description}</p>}
-                            </>
-                          ) : (
-                            'Hoạt động không hợp lệ, cần trả lại chỉnh sửa.'
-                          )}
-                        </li>
-                      ))}
-                    </ol>
+                  <Field label="Ngày xác minh">{reviewTime(state.detail.content.verifiedAt)}</Field>
+                  <Field label="Ghi chú bản quyền">
+                    {state.detail.content.copyrightNotes || 'Không có thông tin'}
                   </Field>
-                  <Field label="Đối tượng áp dụng">{state.detail.content.applicability}</Field>
-                  <Field label="Đối tượng không phù hợp">
-                    {state.detail.content.notSuitableFor.join(', ') || 'Không có thông tin'}
-                  </Field>
-                  <Field label="Dị nguyên loại trừ">
-                    {state.detail.content.excludedAllergens.join(', ') || 'Không có thông tin'}
-                  </Field>
-                  <Field label="Yêu cầu hồ sơ">
-                    {state.detail.content.requiresProfile ? 'Có' : 'Không'}
-                  </Field>
-                  <Field label="Lưu ý">{state.detail.content.advisory}</Field>
-                </>
-              )}
-            </dl>
-            <dl className="review-card">
-              <Field label="Người gửi">{state.detail.item.submittedBy}</Field>
-              <Field label="Nguồn">{state.detail.content.sourceName}</Field>
-              <Field label="Liên kết nguồn">
-                {sourceHref(state.detail.content.sourceUrl) ? (
-                  <a
-                    href={sourceHref(state.detail.content.sourceUrl)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {state.detail.content.sourceUrl}
-                  </a>
-                ) : (
-                  state.detail.content.sourceUrl || 'Chưa có thông tin'
-                )}
-              </Field>
-              <Field label="Ngày cập nhật nguồn">
-                {reviewTime(state.detail.content.sourceUpdatedAt)}
-              </Field>
-              <Field label="Ngày xác minh">{reviewTime(state.detail.content.verifiedAt)}</Field>
-              <Field label="Ghi chú bản quyền">
-                {state.detail.content.copyrightNotes || 'Không có thông tin'}
-              </Field>
-              <Field label="Thời gian gửi">{reviewTime(state.detail.item.submittedAt)}</Field>
-              <Field label="Cập nhật nội dung">{reviewTime(state.detail.item.updatedAt)}</Field>
-            </dl>
-          </div>
+                  <Field label="Thời gian gửi">{reviewTime(state.detail.item.submittedAt)}</Field>
+                  <Field label="Cập nhật nội dung">{reviewTime(state.detail.item.updatedAt)}</Field>
+                </dl>
+              </div>
+            </>
+          )}
           {error && (
             <div className="review-notice" role="alert">
               <p>{error}</p>

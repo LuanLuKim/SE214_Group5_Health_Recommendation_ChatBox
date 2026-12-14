@@ -16,9 +16,11 @@ Consumes approved rule versions from M2 review. Exposes SafetyEvaluator to M4. A
 
 ### UC-17 review details (#128)
 
-At `#expert/reviews`, the read-only [ReviewWorkspace](review/ReviewWorkspace.tsx) lists pending rules and M7 passages. It reads the UC-17 queue and details through the shared API client. The page requires a content expert session and the server checks `PERM_CONTENT_REVIEW`.
+The shared UC-17 screen is `#expert/review` (#124); the older `#expert/reviews` URL resolves to that same screen. There is one menu entry and one queue for ARTICLE, TEMPLATE, RULE and CHUNK. The page requires a content expert session and the server checks `PERM_CONTENT_REVIEW`. The standalone read-only [ReviewWorkspace](review/ReviewWorkspace.tsx) remains available as a module component, but is not mounted as a second user-facing queue.
 
 For the shared queue (#124), render [M1ReviewDetail](review/ReviewDetail.tsx) with the existing `ReviewDetail` response inside the back-office shell. The component makes no requests. Keep the selection keyed by both `subjectType` and `item.id`, and use the displayed snapshot's `item.version` for decisions.
+
+Phase 5 of #124 integrates this component and its stylesheet in `knowledge/EditorialReview.tsx`. M1 `loadDetail` validates RULE/CHUNK responses; the shared workspace loads each detail once and owns the approval/return form, CSRF, version conflicts and queue refresh. Do not mount `ReviewWorkspace` around `M1ReviewDetail` or add another detail fetch.
 
 ```tsx
 if (detail.subjectType === 'RULE' || detail.subjectType === 'CHUNK') {

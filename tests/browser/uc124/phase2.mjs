@@ -166,7 +166,11 @@ try {
   await page.getByText('Đã phê duyệt nội dung.', { exact: true }).waitFor();
   assert.equal(posts.length, 1);
   assert.equal(await page.locator('tbody tr').count(), 2);
-  await page.getByRole('link', { name: 'Mở chi tiết →' }).click();
+  await page
+    .getByRole('row')
+    .filter({ hasText: '[TEST] TEMPLATE' })
+    .getByRole('link', { name: 'Mở chi tiết →' })
+    .click();
   await page.getByRole('heading', { name: '[TEST] TEMPLATE', exact: true }).waitFor();
   await page.getByText('Dị nguyên thử', { exact: true }).waitFor();
   await page.screenshot({ path: `${output}/template.png`, fullPage: true });
