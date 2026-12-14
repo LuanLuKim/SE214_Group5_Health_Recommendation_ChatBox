@@ -1,6 +1,6 @@
 # M1 Safety Gate & quy tắc cảnh báo
 
-Use cases: **UC-07, UC-16**. Owner: Bảo Quỳnh (`DontMadWhenBad`).
+Use cases: **UC-07, UC-16, UC-17**. Owner: Bảo Quỳnh (`DontMadWhenBad`).
 
 ## Navigation
 
@@ -13,6 +13,20 @@ Use cases: **UC-07, UC-16**. Owner: Bảo Quỳnh (`DontMadWhenBad`).
 ## Integration boundary
 
 Consumes approved rule versions from M2 review. Exposes SafetyEvaluator to M4. An unavailable evaluator returns no care label; it must never invent a low-risk result.
+
+### UC-17 review details (#128)
+
+At `#expert/reviews`, the read-only [ReviewWorkspace](review/ReviewWorkspace.tsx) lists pending rules and M7 passages. It reads the UC-17 queue and details through the shared API client. The page requires a content expert session and the server checks `PERM_CONTENT_REVIEW`.
+
+For the shared queue (#124), render [M1ReviewDetail](review/ReviewDetail.tsx) with the existing `ReviewDetail` response inside the back-office shell. The component makes no requests. Keep the selection keyed by both `subjectType` and `item.id`, and use the displayed snapshot's `item.version` for decisions.
+
+```tsx
+if (detail.subjectType === 'RULE' || detail.subjectType === 'CHUNK') {
+  return <M1ReviewDetail detail={detail} />;
+}
+```
+
+The shared queue owns approval, returns, conflict handling and list refresh after a decision. See [UC-17 contract](../../../../../docs/UC17_REVIEW_CONTRACT.md) and [UI tests](../../../../../tests/apps/web/review.test.ts).
 
 ## Extend this module
 

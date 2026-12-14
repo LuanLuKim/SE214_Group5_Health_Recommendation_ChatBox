@@ -37,6 +37,7 @@ export function resolveView(hash: string): View {
     case 'expert/content':
       return 'expert-content';
     case 'expert/review':
+    case 'expert/reviews':
       return 'expert-review';
     case 'expert/rules':
       return 'expert-rules';
