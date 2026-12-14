@@ -102,6 +102,8 @@ function apiFailure(payload: unknown): ApiFailure['error'] | undefined {
 
 function shouldRefreshSession(method: string, path: string): boolean {
   const pathname = path.split('?')[0] ?? path;
+  // The review queue and detail are private even though public articles share the prefix.
+  if (method === 'GET' && /^\/api\/v1\/knowledge\/reviews(?:\/|$)/.test(pathname)) return true;
   const publicPaths = [
     '/api/v1/csrf',
     '/api/v1/modules',
