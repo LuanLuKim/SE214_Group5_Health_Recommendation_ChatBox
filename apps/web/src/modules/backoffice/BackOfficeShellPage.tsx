@@ -1,32 +1,19 @@
-import { useEffect, useState, type MouseEvent } from 'react';
+import { useState, type MouseEvent } from 'react';
 import type { AccountSession } from '../../lib/api';
 import type { View } from '../../routes';
 import { SystemStatistics } from '../health/SystemStatistics';
 import { RulesWorkspace } from '../safety/RulesWorkspace';
 import UserAdministration from './UserAdministration';
+import { backOfficeNavigationGroups } from './backoffice-navigation';
 import './backoffice.css';
 
 type BackOfficeRole = 'ADMIN' | 'CONTENT_EXPERT';
-type UserAdminTab = 'users' | 'roles' | 'audit';
-
-const adminNavigation: { label: string; href: string; view: View; icon: string }[] = [
-  { label: 'Tổng quan', href: '#admin', view: 'admin', icon: '⌂' },
-  { label: 'Quản lý người dùng', href: '#admin/users', view: 'admin-users', icon: '♙' },
-  { label: 'Thống kê hệ thống', href: '#admin/statistics', view: 'admin-statistics', icon: '▥' },
-  { label: 'Nhật ký kiểm toán', href: '#admin/audit', view: 'admin-audit', icon: '▤' },
-];
-
-const expertNavigation: { label: string; href: string; view: View; icon: string }[] = [
-  { label: 'Tổng quan', href: '#expert', view: 'expert', icon: '⌂' },
-  { label: 'Bài viết & mẫu kế hoạch', href: '#expert/content', view: 'expert-content', icon: '▤' },
-  { label: 'Quy tắc cảnh báo', href: '#expert/rules', view: 'expert-rules', icon: '♡' },
-];
 
 const titles: Partial<Record<View, string>> = {
   admin: 'Tổng quan',
   'admin-users': 'Quản lý người dùng',
   'admin-statistics': 'Thống kê hệ thống',
-  'admin-audit': 'Nhật ký hoạt động',
+  'admin-audit': 'Nhật ký kiểm toán',
   expert: 'Tổng quan',
   'expert-content': 'Bài viết & mẫu kế hoạch',
   'expert-rules': 'Quy tắc cảnh báo',
@@ -50,15 +37,10 @@ export default function BackOfficeShellPage({
   actionError?: string;
 }) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const [userAdminTab, setUserAdminTab] = useState<UserAdminTab>('users');
-  const navigation = role === 'ADMIN' ? adminNavigation : expertNavigation;
+  const navigationGroups = backOfficeNavigationGroups(session.roles);
   const roleLabel = role === 'ADMIN' ? 'QUẢN TRỊ VIÊN' : 'CHUYÊN GIA';
   const isUserAdminPage = view === 'admin-users' || view === 'admin-audit';
-  const pageTitle = isUserAdminPage
-    ? userAdminTab === 'audit'
-      ? 'Nhật ký kiểm toán'
-      : 'Người dùng & Phân quyền'
-    : titles[view];
+  const pageTitle = titles[view];
   const availableRoles = [
     ...(session.roles.includes('ADMIN')
       ? [{ role: 'ADMIN' as const, label: 'Quản trị viên', href: '#admin' }]
@@ -67,10 +49,6 @@ export default function BackOfficeShellPage({
       ? [{ role: 'CONTENT_EXPERT' as const, label: 'Chuyên gia', href: '#expert' }]
       : []),
   ];
-
-  useEffect(() => {
-    if (view !== 'admin-users' && view !== 'admin-audit') setUserAdminTab('users');
-  }, [view]);
 
   function closeMenu(event: MouseEvent<HTMLAnchorElement>) {
     setMobileNavOpen(false);
@@ -110,19 +88,26 @@ export default function BackOfficeShellPage({
           <span aria-hidden="true">⌄</span>
         </a>
         <nav className="backoffice-nav" aria-label="Điều hướng không gian làm việc">
-          {navigation.map((item) => (
-            <a
-              key={item.view}
-              className={view === item.view ? 'is-active' : ''}
-              aria-current={view === item.view ? 'page' : undefined}
-              href={item.href}
-              onClick={() => setMobileNavOpen(false)}
-            >
-              <span className="backoffice-nav-icon" aria-hidden="true">
-                {item.icon}
-              </span>
-              <span>{item.label}</span>
-            </a>
+          {navigationGroups.map((group) => (
+            <div className="backoffice-nav-group" key={group.role}>
+              {navigationGroups.length > 1 && (
+                <p className="backoffice-nav-group-label">{group.label}</p>
+              )}
+              {group.items.map((item) => (
+                <a
+                  key={item.view}
+                  className={view === item.view ? 'is-active' : ''}
+                  aria-current={view === item.view ? 'page' : undefined}
+                  href={item.href}
+                  onClick={() => setMobileNavOpen(false)}
+                >
+                  <span className="backoffice-nav-icon" aria-hidden="true">
+                    {item.icon}
+                  </span>
+                  <span>{item.label}</span>
+                </a>
+              ))}
+            </div>
           ))}
         </nav>
         <div className="backoffice-sidebar-bottom">
@@ -214,7 +199,6 @@ export default function BackOfficeShellPage({
             <UserAdministration
               key={view}
               currentUserId={session.id}
-              onTabChange={setUserAdminTab}
               initialTab={view === 'admin-audit' ? 'audit' : 'users'}
             />
           ) : view === 'admin-statistics' ? (

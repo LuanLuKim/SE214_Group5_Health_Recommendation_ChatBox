@@ -54,14 +54,12 @@ function auditActionLabel(action: string) {
 
 export default function UserAdministration({
   currentUserId,
-  onTabChange,
   initialTab = 'users',
 }: {
   currentUserId: string;
-  onTabChange: (tab: UserAdminTab) => void;
-  initialTab?: UserAdminTab;
+  initialTab?: 'users' | 'audit';
 }) {
-  const [activeTab, setActiveTab] = useState<UserAdminTab>(initialTab);
+  const [activeTab] = useState<UserAdminTab>(initialTab);
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [pageData, setPageData] = useState<ApiPage<AdminUser> | null>(null);
   const [page, setPage] = useState(0);
@@ -71,10 +69,6 @@ export default function UserAdministration({
   const [roleFilter, setRoleFilter] = useState('');
   const [userLoading, setUserLoading] = useState(true);
   const [userError, setUserError] = useState('');
-  const [totalAccountCount, setTotalAccountCount] = useState<number | null>(null);
-  const [lockedCount, setLockedCount] = useState<number | null>(null);
-  const [lockedCountLoading, setLockedCountLoading] = useState(true);
-  const [lockedCountError, setLockedCountError] = useState('');
   const [actionError, setActionError] = useState('');
   const [notice, setNotice] = useState('');
   const [reloadUsers, setReloadUsers] = useState(0);
@@ -116,10 +110,6 @@ export default function UserAdministration({
   const [auditError, setAuditError] = useState('');
 
   useEffect(() => {
-    onTabChange(activeTab);
-  }, [activeTab, onTabChange]);
-
-  useEffect(() => {
     const controller = new AbortController();
     setUserLoading(true);
     setUserError('');
@@ -142,33 +132,6 @@ export default function UserAdministration({
       });
     return () => controller.abort();
   }, [page, query, reloadUsers, roleFilter, statusFilter]);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    setLockedCountLoading(true);
-    setLockedCountError('');
-    Promise.all([
-      getAdminUsers({ page: 0, size: 1 }, controller.signal),
-      getAdminUsers({ status: 'LOCKED', page: 0, size: 1 }, controller.signal),
-    ])
-      .then(([allAccounts, lockedAccounts]) => {
-        if (!controller.signal.aborted) {
-          setTotalAccountCount(allAccounts.data.total);
-          setLockedCount(lockedAccounts.data.total);
-        }
-      })
-      .catch((error: unknown) => {
-        if (!controller.signal.aborted) {
-          setTotalAccountCount(null);
-          setLockedCount(null);
-          setLockedCountError(message(error, 'Không thể tải thống kê tài khoản.'));
-        }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLockedCountLoading(false);
-      });
-    return () => controller.abort();
-  }, [reloadUsers]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -471,13 +434,13 @@ export default function UserAdministration({
   });
 
   return (
-    <section className="user-admin" aria-label="Quản trị người dùng và phân quyền">
+    <section className="user-admin" aria-label="Quản lý người dùng">
       <header className="user-admin-heading">
         <h1>
           {activeTab === 'users' ? (
             <>
-              <span className="user-admin-desktop-label">Quản trị người dùng &amp; Phân quyền</span>
-              <span className="user-admin-mobile-label">Quản trị người dùng</span>
+              <span className="user-admin-desktop-label">Danh sách người dùng</span>
+              <span className="user-admin-mobile-label">Danh sách người dùng</span>
             </>
           ) : activeTab === 'roles' ? (
             'Ma trận phân quyền (RBAC)'
@@ -492,9 +455,9 @@ export default function UserAdministration({
           {activeTab === 'users' ? (
             <>
               <span className="user-admin-desktop-label">
-                Quản lý tài khoản, kiểm soát quyền và theo dõi thay đổi hệ thống.
+                Tìm kiếm, lọc và cập nhật tài khoản người dùng.
               </span>
-              <span className="user-admin-mobile-label">Tài khoản và quyền</span>
+              <span className="user-admin-mobile-label">Tài khoản người dùng</span>
             </>
           ) : activeTab === 'roles' ? (
             'Quyền truy cập theo vai trò, được kiểm soát tập trung và minh bạch.'
@@ -510,33 +473,6 @@ export default function UserAdministration({
           )}
         </p>
       </header>
-      <div className="user-admin-tabs" role="tablist" aria-label="Nội dung quản trị">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'users'}
-          onClick={() => setActiveTab('users')}
-        >
-          Danh sách người dùng
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'roles'}
-          onClick={() => setActiveTab('roles')}
-        >
-          Ma trận phân quyền (RBAC)
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'audit'}
-          onClick={() => setActiveTab('audit')}
-        >
-          Nhật ký kiểm toán (Audit Logs)
-        </button>
-      </div>
-
       {notice && (
         <p className="user-admin-notice" role="status">
           {notice}
@@ -550,21 +486,6 @@ export default function UserAdministration({
 
       {activeTab === 'users' ? (
         <div className="user-admin-panel user-admin-users-panel">
-          <div className="user-admin-metrics" aria-label="Tổng quan tài khoản">
-            <article>
-              <span>Tổng số tài khoản</span>
-              <strong>{lockedCountLoading ? '…' : (totalAccountCount ?? '—')}</strong>
-            </article>
-            <article>
-              <span>Tài khoản bị khóa</span>
-              <strong>{lockedCountLoading ? '…' : (lockedCount ?? '—')}</strong>
-            </article>
-          </div>
-          {lockedCountError && (
-            <p className="user-admin-error" role="alert">
-              {lockedCountError}
-            </p>
-          )}
           <section className="user-admin-user-panel" aria-label="Danh sách người dùng">
             <form className="user-admin-filters" onSubmit={submitSearch}>
               <label>
