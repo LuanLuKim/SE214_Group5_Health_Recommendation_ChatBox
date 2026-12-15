@@ -55,9 +55,7 @@ export function CustomerAccountMenu({
   onLogout: () => void;
 }) {
   const workspaces = [
-    ...(session.roles.includes('ADMIN')
-      ? [{ label: 'Không gian quản trị', href: '#admin' }]
-      : []),
+    ...(session.roles.includes('ADMIN') ? [{ label: 'Không gian quản trị', href: '#admin' }] : []),
     ...(session.roles.includes('CONTENT_EXPERT')
       ? [{ label: 'Không gian chuyên gia', href: '#expert' }]
       : []),
@@ -75,12 +73,31 @@ export function CustomerAccountMenu({
         <span>{session.displayName}</span>
       </summary>
       <div className="customer-account-panel">
+        <p className="customer-account-label">TÀI KHOẢN</p>
+        <a
+          href="#accounts"
+          onClick={(event) => event.currentTarget.closest('details')?.removeAttribute('open')}
+        >
+          Tài khoản cá nhân
+        </a>
         {workspaces.map((workspace) => (
-          <a key={workspace.href} href={workspace.href}>
+          <a
+            key={workspace.href}
+            href={workspace.href}
+            onClick={(event) => event.currentTarget.closest('details')?.removeAttribute('open')}
+          >
             {workspace.label}
           </a>
         ))}
-        <button type="button" disabled={logoutPending} onClick={onLogout}>
+        <div className="customer-account-divider" aria-hidden="true" />
+        <button
+          type="button"
+          disabled={logoutPending}
+          onClick={(event) => {
+            event.currentTarget.closest('details')?.removeAttribute('open');
+            onLogout();
+          }}
+        >
           {logoutPending ? 'Đang đăng xuất…' : 'Đăng xuất'}
         </button>
         {error && (

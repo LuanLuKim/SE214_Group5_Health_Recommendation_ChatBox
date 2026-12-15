@@ -3,10 +3,17 @@ import type {
   AssistantTurnKind,
   ChatAssistantTurn,
   ChatErrorActionType,
+  ChatFeedbackDraft,
+  ChatFeedbackErrorView,
+  ChatFeedbackInput,
   ChatSafetyPayload,
+  ChatRouteState,
+  ChatSessionSummary,
+  HistoryErrorView,
   ChatSessionMessage,
   ChatSseEvent,
   ChatTurn,
+  ChatUnhelpfulReason,
   ChatUserTurn,
 } from './chat-types';
 
@@ -328,6 +335,7 @@ export function mapSessionMessagesToTurns(messages: ChatSessionMessage[]): ChatT
       kind: 'completed',
       timestamp,
       text: msg.content,
+      assistantMessageId: msg.id,
       sources: [],
       specialties: [],
       missingFields: [],
@@ -472,8 +480,14 @@ export function applySseEventToAssistantTurn(
       const doneMissingFields = Array.isArray(event.data.missingFields)
         ? event.data.missingFields
         : [];
+      const doneAssistantMessageId =
+        typeof event.data.assistantMessageId === 'string' &&
+        event.data.assistantMessageId.trim().length > 0
+          ? event.data.assistantMessageId.trim()
+          : undefined;
       const merged: ChatAssistantTurn = {
         ...turn,
+        assistantMessageId: doneAssistantMessageId ?? turn.assistantMessageId,
         specialties: doneSpecialties.length > 0 ? doneSpecialties : turn.specialties,
         missingFields: doneMissingFields.length > 0 ? doneMissingFields : turn.missingFields,
         timestamp: formatTime24h(),
@@ -496,4 +510,441 @@ export function updateAssistantTurnInList(
   return turns.map((turn) =>
     turn.id === assistantId && turn.role === 'assistant' ? updater(turn) : turn,
   );
+}
+
+// --- UC-08 Feedback helpers ---
+
+export const MAX_FEEDBACK_NOTE_LENGTH = 3000;
+export const HELPFUL_FEEDBACK_REASON = 'HELPFUL' as const;
+
+export const FEEDBACK_REASON_OPTIONS: ReadonlyArray<{
+  value: ChatUnhelpfulReason;
+  label: string;
+}> = [
+  { value: 'INCORRECT', label: 'Thông tin sai' },
+  { value: 'IRRELEVANT_SOURCE', label: 'Nguồn không liên quan' },
+  { value: 'UNCLEAR', label: 'Khó hiểu' },
+  { value: 'OTHER', label: 'Khác' },
+];
+
+export const EMPTY_FEEDBACK_DRAFT: ChatFeedbackDraft = {
+  reason: null,
+  note: '',
+  shareConversation: false,
+};
+
+const GENERIC_SEND_FALLBACK_MESSAGE = 'Không thể gửi yêu cầu. Vui lòng thử lại.';
+
+function specificFeedbackMessage(error: ApiError, fallback: string): string {
+  const trimmed = error.message.trim();
+  if (
+    !trimmed ||
+    (!error.code &&
+      (trimmed === GENERIC_API_FALLBACK_MESSAGE || trimmed === GENERIC_SEND_FALLBACK_MESSAGE))
+  ) {
+    return fallback;
+  }
+  return trimmed;
+}
+
+export function buildHelpfulFeedbackInput(): ChatFeedbackInput {
+  return {
+    reason: HELPFUL_FEEDBACK_REASON,
+    note: '',
+    shareConversation: false,
+  };
+}
+
+export function buildUnhelpfulFeedbackInput(draft: ChatFeedbackDraft): ChatFeedbackInput | null {
+  if (!draft.reason) {
+    return null;
+  }
+  return {
+    reason: draft.reason,
+    note: draft.note.trim().slice(0, MAX_FEEDBACK_NOTE_LENGTH),
+    shareConversation: draft.shareConversation,
+  };
+}
+
+export function describeFeedbackError(
+  error: unknown,
+  target: 'helpful' | 'unhelpful',
+): ChatFeedbackErrorView {
+  const defaultTitle =
+    target === 'helpful' ? 'Chưa gửi được đánh giá' : 'Chưa gửi được phản hồi';
+  const defaultBody =
+    target === 'helpful'
+      ? 'Câu trả lời và trạng thái đánh giá trước đó vẫn được giữ.'
+      : 'Lý do, ghi chú và lựa chọn đính kèm vẫn được giữ. Bạn có thể gửi lại.';
+
+  if (error instanceof ApiError) {
+    if (error.status === 401 || error.code === 'UNAUTHORIZED' || error.code === 'SESSION_INVALID') {
+      return {
+        kind: 'auth',
+        title: 'Cần đăng nhập',
+        message: specificFeedbackMessage(
+          error,
+          'Bạn cần đăng nhập để gửi đánh giá về câu trả lời.',
+        ),
+        code: error.code,
+        requestId: error.requestId,
+        actionHref: '#login',
+        actionLabel: 'Đăng nhập',
+        canRetry: false,
+      };
+    }
+    if (error.code === 'HEALTH_CONSENT_REQUIRED' || error.code === 'CONSENT_REQUIRED') {
+      return {
+        kind: 'consent',
+        title: 'Cần đồng ý xử lý dữ liệu',
+        message: specificFeedbackMessage(
+          error,
+          'Bạn cần đồng ý điều khoản xử lý dữ liệu sức khỏe trước khi gửi phản hồi.',
+        ),
+        code: error.code,
+        requestId: error.requestId,
+        actionType: 'recheck-consent',
+        actionLabel: 'Xác nhận điều khoản',
+        canRetry: false,
+      };
+    }
+    if (error.code === 'CSRF_INVALID' || error.code === 'CSRF_MISSING') {
+      return {
+        kind: 'retryable',
+        title: defaultTitle,
+        message: specificFeedbackMessage(error, defaultBody),
+        code: error.code,
+        requestId: error.requestId,
+        canRetry: true,
+      };
+    }
+    if (error.status === 400) {
+      return {
+        kind: 'validation',
+        title: defaultTitle,
+        message: specificFeedbackMessage(error, defaultBody),
+        code: error.code,
+        requestId: error.requestId,
+        canRetry: true,
+      };
+    }
+    if (error.status === 404) {
+      return {
+        kind: 'not_found',
+        title: defaultTitle,
+        message: specificFeedbackMessage(
+          error,
+          'Không tìm thấy câu trả lời trên máy chủ để lưu phản hồi.',
+        ),
+        code: error.code,
+        requestId: error.requestId,
+        canRetry: false,
+      };
+    }
+    return {
+      kind: 'retryable',
+      title: defaultTitle,
+      message: specificFeedbackMessage(error, defaultBody),
+      code: error.code,
+      requestId: error.requestId,
+      canRetry: true,
+    };
+  }
+
+  return {
+    kind: 'retryable',
+    title: defaultTitle,
+    message: defaultBody,
+    canRetry: true,
+  };
+}
+
+/** Parses the hash fragment for #chat, #chat?view=history, and #chat?session=<id>. */
+export function parseChatRoute(hash: string): ChatRouteState {
+  const trimmed = hash.startsWith('#') ? hash.slice(1) : hash;
+  const queryIndex = trimmed.indexOf('?');
+  if (queryIndex === -1) {
+    return { mode: 'chat' };
+  }
+  const routeName = trimmed.slice(0, queryIndex);
+  if (routeName !== 'chat') {
+    return { mode: 'chat' };
+  }
+  const params = new URLSearchParams(trimmed.slice(queryIndex + 1));
+  const sessionParam = params.get('session')?.trim() ?? '';
+  if (sessionParam.length > 0) {
+    return { mode: 'session', sessionId: sessionParam };
+  }
+  if (params.get('view') === 'history') {
+    return { mode: 'history' };
+  }
+  return { mode: 'chat' };
+}
+
+/** Builds a canonical hash URL for UC-06 / UC-09 navigation. */
+export function buildChatRouteHash(route: ChatRouteState): string {
+  if (route.mode === 'history') {
+    return '#chat?view=history';
+  }
+  if (route.mode === 'session') {
+    return `#chat?session=${encodeURIComponent(route.sessionId)}`;
+  }
+  return '#chat';
+}
+
+/** Formats an ISO timestamp strictly as dd/mm/yyyy · HH:mm in 24-hour format (NFR-22). */
+export function formatDateTimeDdMmYyyy24h(isoDate: string | null | undefined): string {
+  if (!isoDate) return '';
+  const parsed = new Date(isoDate);
+  if (Number.isNaN(parsed.getTime())) return '';
+  return `${pad2(parsed.getDate())}/${pad2(parsed.getMonth() + 1)}/${parsed.getFullYear()} · ${pad2(parsed.getHours())}:${pad2(parsed.getMinutes())}`;
+}
+
+function sessionTimestampValue(session: ChatSessionSummary): number {
+  const raw = session.lastMessageAt ?? session.createdAt;
+  if (!raw) return 0;
+  const value = new Date(raw).getTime();
+  return Number.isNaN(value) ? 0 : value;
+}
+
+/** Returns a new array ordered newest-first by lastMessageAt (falling back to createdAt). */
+export function sortSessionsNewestFirst(
+  sessions: readonly ChatSessionSummary[],
+): ChatSessionSummary[] {
+  return sessions
+    .map((session, index) => ({ session, index, time: sessionTimestampValue(session) }))
+    .sort((a, b) => b.time - a.time || a.index - b.index)
+    .map((entry) => entry.session);
+}
+
+/** Formats a chronological session title (newest session receives the highest number). */
+export function formatSessionTitle(index: number, total: number): string {
+  const number = Math.max(1, total - index);
+  return `Cuộc trò chuyện ${pad2(number)}`;
+}
+
+/** Formats the secondary summary line for a saved chat session card. */
+export function formatSessionSummary(messageCount: number): string {
+  return messageCount > 0 ? `${messageCount} tin nhắn` : 'Chưa có tin nhắn';
+}
+
+function envelopeMessage(error: ApiError, fallback: string): string {
+  const trimmed = error.message.trim();
+  if (error.code && trimmed.length > 0) {
+    return trimmed;
+  }
+  return fallback;
+}
+
+/** Classifies errors when loading the UC-09 session history list. */
+export function describeHistoryListError(error: unknown): HistoryErrorView {
+  if (error instanceof ApiError) {
+    if (error.status === 401 || error.code === 'UNAUTHORIZED' || error.code === 'SESSION_INVALID') {
+      return {
+        kind: 'auth',
+        title: 'Cần đăng nhập',
+        message: specificApiMessage(error, 'Bạn cần đăng nhập để xem lịch sử hội thoại.'),
+        code: error.code,
+        requestId: error.requestId,
+        actionHref: '#login',
+        actionLabel: 'Đăng nhập',
+        canRetry: false,
+      };
+    }
+    if (error.code === 'HEALTH_CONSENT_REQUIRED' || error.code === 'CONSENT_REQUIRED') {
+      return {
+        kind: 'consent',
+        title: 'Cần đồng ý xử lý dữ liệu',
+        message: specificApiMessage(
+          error,
+          'Bạn cần đồng ý cho phép xử lý dữ liệu sức khỏe trước khi xem lịch sử hội thoại.',
+        ),
+        code: error.code,
+        requestId: error.requestId,
+        actionType: 'recheck-consent',
+        actionLabel: 'Xác nhận điều khoản',
+        canRetry: false,
+      };
+    }
+    if (error.status === 403 || error.code === 'ACCESS_DENIED' || error.code === 'FORBIDDEN') {
+      return {
+        kind: 'forbidden',
+        title: 'Không có quyền truy cập',
+        message: specificApiMessage(
+          error,
+          'Yêu cầu bị từ chối bởi máy chủ. Vui lòng kiểm tra quyền tài khoản hoặc địa chỉ truy cập.',
+        ),
+        code: error.code,
+        requestId: error.requestId,
+        canRetry: false,
+      };
+    }
+    return {
+      kind: 'retryable',
+      title: 'Chưa tải được lịch sử',
+      message: envelopeMessage(error, 'Hãy thử tải lại danh sách.'),
+      code: error.code,
+      requestId: error.requestId,
+      canRetry: true,
+    };
+  }
+  return {
+    kind: 'retryable',
+    title: 'Chưa tải được lịch sử',
+    message: 'Hãy thử tải lại danh sách.',
+    canRetry: true,
+  };
+}
+
+/** Classifies errors when opening a saved session (UC-09 / TC-09-05). */
+export function describeHistorySessionError(error: unknown): HistoryErrorView {
+  if (error instanceof ApiError) {
+    if (error.status === 401 || error.code === 'UNAUTHORIZED' || error.code === 'SESSION_INVALID') {
+      return {
+        kind: 'auth',
+        title: 'Cần đăng nhập',
+        message: specificApiMessage(error, 'Bạn cần đăng nhập để mở cuộc trò chuyện này.'),
+        code: error.code,
+        requestId: error.requestId,
+        actionHref: '#login',
+        actionLabel: 'Đăng nhập',
+        canRetry: false,
+      };
+    }
+    if (error.code === 'HEALTH_CONSENT_REQUIRED' || error.code === 'CONSENT_REQUIRED') {
+      return {
+        kind: 'consent',
+        title: 'Cần đồng ý xử lý dữ liệu',
+        message: specificApiMessage(
+          error,
+          'Bạn cần đồng ý cho phép xử lý dữ liệu sức khỏe trước khi mở cuộc trò chuyện.',
+        ),
+        code: error.code,
+        requestId: error.requestId,
+        actionType: 'recheck-consent',
+        actionLabel: 'Xác nhận điều khoản',
+        canRetry: false,
+      };
+    }
+    if (
+      error.status === 404 ||
+      error.code === 'NOT_FOUND' ||
+      error.status === 400 ||
+      error.code === 'INVALID_REQUEST' ||
+      error.status === 403 ||
+      error.code === 'ACCESS_DENIED' ||
+      error.code === 'FORBIDDEN'
+    ) {
+      return {
+        kind: 'not_found',
+        title: 'Không thể mở cuộc trò chuyện',
+        message: 'Phiên không còn tồn tại hoặc bạn không có quyền truy cập.',
+        code: error.code,
+        requestId: error.requestId,
+        canRetry: false,
+      };
+    }
+    return {
+      kind: 'retryable',
+      title: 'Chưa tải được cuộc trò chuyện',
+      message: envelopeMessage(error, 'Hãy thử mở lại phiên.'),
+      code: error.code,
+      requestId: error.requestId,
+      canRetry: true,
+    };
+  }
+  return {
+    kind: 'retryable',
+    title: 'Chưa tải được cuộc trò chuyện',
+    message: 'Hãy thử mở lại phiên.',
+    canRetry: true,
+  };
+}
+
+/** Classifies errors when permanently deleting a session (UC-09). */
+export function describeHistoryDeleteError(error: unknown): HistoryErrorView {
+  if (error instanceof ApiError) {
+    if (error.status === 401 || error.code === 'UNAUTHORIZED' || error.code === 'SESSION_INVALID') {
+      return {
+        kind: 'auth',
+        title: 'Cần đăng nhập',
+        message: specificApiMessage(error, 'Bạn cần đăng nhập để xóa cuộc trò chuyện này.'),
+        code: error.code,
+        requestId: error.requestId,
+        actionHref: '#login',
+        actionLabel: 'Đăng nhập',
+        canRetry: false,
+      };
+    }
+    if (error.code === 'HEALTH_CONSENT_REQUIRED' || error.code === 'CONSENT_REQUIRED') {
+      return {
+        kind: 'consent',
+        title: 'Cần đồng ý xử lý dữ liệu',
+        message: specificApiMessage(
+          error,
+          'Bạn cần đồng ý cho phép xử lý dữ liệu sức khỏe trước khi xóa cuộc trò chuyện.',
+        ),
+        code: error.code,
+        requestId: error.requestId,
+        actionType: 'recheck-consent',
+        actionLabel: 'Xác nhận điều khoản',
+        canRetry: false,
+      };
+    }
+    if (error.code === 'CSRF_INVALID') {
+      return {
+        kind: 'retryable',
+        title: 'Chưa xóa được cuộc trò chuyện',
+        message: specificApiMessage(
+          error,
+          'Phiên bảo mật không hợp lệ. Phiên vẫn còn trong lịch sử. Bạn có thể thử lại.',
+        ),
+        code: error.code,
+        requestId: error.requestId,
+        canRetry: true,
+      };
+    }
+    if (error.status === 403 || error.code === 'ACCESS_DENIED' || error.code === 'FORBIDDEN') {
+      return {
+        kind: 'forbidden',
+        title: 'Không có quyền xóa cuộc trò chuyện',
+        message: specificApiMessage(
+          error,
+          'Phiên vẫn còn trong lịch sử. Bạn không có quyền thực hiện thao tác này.',
+        ),
+        code: error.code,
+        requestId: error.requestId,
+        canRetry: false,
+      };
+    }
+    if (
+      error.status === 404 ||
+      error.code === 'NOT_FOUND' ||
+      error.status === 400 ||
+      error.code === 'INVALID_REQUEST'
+    ) {
+      return {
+        kind: 'not_found',
+        title: 'Chưa xóa được cuộc trò chuyện',
+        message: envelopeMessage(error, 'Phiên không còn tồn tại hoặc yêu cầu không hợp lệ.'),
+        code: error.code,
+        requestId: error.requestId,
+        canRetry: false,
+      };
+    }
+    return {
+      kind: 'retryable',
+      title: 'Chưa xóa được cuộc trò chuyện',
+      message: 'Phiên vẫn còn trong lịch sử. Bạn có thể thử lại.',
+      code: error.code,
+      requestId: error.requestId,
+      canRetry: true,
+    };
+  }
+  return {
+    kind: 'retryable',
+    title: 'Chưa xóa được cuộc trò chuyện',
+    message: 'Phiên vẫn còn trong lịch sử. Bạn có thể thử lại.',
+    canRetry: true,
+  };
 }

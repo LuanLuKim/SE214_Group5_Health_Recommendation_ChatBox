@@ -15,6 +15,7 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -229,6 +230,7 @@ public class ChatService {
       Map<String, Object> payload,
       AtomicBoolean clientDisconnected) {
     StringBuilder assistantResponse = new StringBuilder();
+    AtomicReference<ChatMessage> savedAssistant = new AtomicReference<>();
     try {
       ai.postStream(
           "/v1/chat/answer",
@@ -242,23 +244,47 @@ public class ChatService {
             }
             String jsonStr = line.substring(6).trim();
             JsonNode eventNode = json.readTree(jsonStr);
+            String eventType = eventNode.path("type").asText();
             // M1 in Java owns the decision; the downstream service only consumes it.
-            if ("safety".equals(eventNode.path("type").asText())) {
+            if ("safety".equals(eventType)) {
               return;
             }
+            if ("done".equals(eventType)
+                && !clientDisconnected.get()
+                && !assistantResponse.isEmpty()
+                && savedAssistant.get() == null) {
+              savedAssistant.set(
+                  repository.addMessage(sessionId, "assistant", assistantResponse.toString()));
+            }
+            JsonNode outboundNode = eventNode;
+            if ("done".equals(eventType) && savedAssistant.get() != null) {
+              ObjectNode eventObject =
+                  eventNode.isObject()
+                      ? ((ObjectNode) eventNode).deepCopy()
+                      : json.createObjectNode().put("type", "done");
+              JsonNode existingData = eventObject.get("data");
+              ObjectNode dataObject =
+                  existingData != null && existingData.isObject()
+                      ? ((ObjectNode) existingData).deepCopy()
+                      : json.createObjectNode();
+              dataObject.put("assistantMessageId", savedAssistant.get().id().toString());
+              eventObject.set("data", dataObject);
+              outboundNode = eventObject;
+            }
             try {
-              emitter.send(SseEmitter.event().data(json.writeValueAsString(eventNode)));
+              emitter.send(SseEmitter.event().data(json.writeValueAsString(outboundNode)));
             } catch (IOException | IllegalStateException ex) {
               clientDisconnected.set(true);
               throw new ClientDisconnectedException(ex);
             }
-            if ("token".equals(eventNode.path("type").asText())) {
+            if ("token".equals(eventType)) {
               assistantResponse.append(eventNode.path("data").asText());
             }
           });
 
-      if (!clientDisconnected.get() && !assistantResponse.isEmpty()) {
-        repository.addMessage(sessionId, "assistant", assistantResponse.toString());
+      if (!clientDisconnected.get() && !assistantResponse.isEmpty() && savedAssistant.get() == null) {
+        savedAssistant.set(
+            repository.addMessage(sessionId, "assistant", assistantResponse.toString()));
       }
       if (!clientDisconnected.get()) {
         emitter.complete();
@@ -488,9 +514,10 @@ public class ChatService {
       }
     }
 
+    String normalizedNote = request.note() != null ? request.note().trim() : "";
     return repository.createFeedback(
         request.reason().trim(),
-        request.note() != null ? request.note().trim() : "",
+        PiiRedactor.redact(normalizedNote),
         PiiRedactor.redact(sharedQuestion),
         PiiRedactor.redact(sharedAnswer));
   }
