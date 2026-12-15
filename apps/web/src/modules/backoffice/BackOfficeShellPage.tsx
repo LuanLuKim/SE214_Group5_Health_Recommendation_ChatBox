@@ -3,6 +3,8 @@ import type { AccountSession } from '../../lib/api';
 import type { View } from '../../routes';
 import { SystemStatistics } from '../health/SystemStatistics';
 import { RulesWorkspace } from '../safety/RulesWorkspace';
+import UserAdministration from './UserAdministration';
+import { backOfficeNavigation } from './backoffice-navigation';
 import { ReviewQueue } from '../knowledge/ReviewQueue';
 import './backoffice.css';
 
@@ -14,25 +16,11 @@ const reviewIcons = Object.fromEntries(
   ]),
 );
 
-const adminNavigation: { label: string; href: string; view: View; icon: string }[] = [
-  { label: 'Tổng quan', href: '#admin', view: 'admin', icon: '⌂' },
-  { label: 'Quản lý người dùng', href: '#admin/users', view: 'admin-users', icon: '♙' },
-  { label: 'Thống kê hệ thống', href: '#admin/statistics', view: 'admin-statistics', icon: '▥' },
-  { label: 'Nhật ký hoạt động', href: '#admin/audit', view: 'admin-audit', icon: '▤' },
-];
-
-const expertNavigation: { label: string; href: string; view: View; icon: string }[] = [
-  { label: 'Tổng quan', href: '#expert', view: 'expert', icon: '⌂' },
-  { label: 'Bài viết & mẫu kế hoạch', href: '#expert/content', view: 'expert-content', icon: '▤' },
-  { label: 'Quy tắc cảnh báo', href: '#expert/rules', view: 'expert-rules', icon: '♡' },
-  { label: 'Quản trị nội dung', href: '#expert/review', view: 'expert-review', icon: '' },
-];
-
 const titles: Partial<Record<View, string>> = {
   admin: 'Tổng quan',
   'admin-users': 'Quản lý người dùng',
   'admin-statistics': 'Thống kê hệ thống',
-  'admin-audit': 'Nhật ký hoạt động',
+  'admin-audit': 'Nhật ký kiểm toán',
   expert: 'Tổng quan',
   'expert-content': 'Bài viết & mẫu kế hoạch',
   'expert-rules': 'Quy tắc cảnh báo',
@@ -57,8 +45,10 @@ export default function BackOfficeShellPage({
   actionError?: string;
 }) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const navigation = role === 'ADMIN' ? adminNavigation : expertNavigation;
+  const navigation = backOfficeNavigation(session.roles);
   const roleLabel = role === 'ADMIN' ? 'QUẢN TRỊ VIÊN' : 'CHUYÊN GIA';
+  const isUserAdminPage = view === 'admin-users' || view === 'admin-audit';
+  const pageTitle = titles[view];
   const availableRoles = [
     ...(session.roles.includes('ADMIN')
       ? [{ role: 'ADMIN' as const, label: 'Quản trị viên', href: '#admin' }]
@@ -114,34 +104,54 @@ export default function BackOfficeShellPage({
           </span>
         </a>
         <nav className="backoffice-nav" aria-label="Điều hướng không gian làm việc">
-          {navigation.map((item) => (
+          {navigation.overview && (
             <a
-              key={item.view}
-              className={view === item.view ? 'is-active' : ''}
-              aria-current={view === item.view ? 'page' : undefined}
-              href={item.href}
+              className={view === navigation.overview.view ? 'is-active' : ''}
+              aria-current={view === navigation.overview.view ? 'page' : undefined}
+              href={navigation.overview.href}
               onClick={() => setMobileNavOpen(false)}
             >
               <span className="backoffice-nav-icon" aria-hidden="true">
-                {view === 'expert-review' && item.view !== 'expert-review' ? (
-                  <img
-                    src={
-                      reviewIcons[
-                        item.view === 'expert-content'
-                          ? 'chat'
-                          : item.view === 'expert-rules'
-                            ? 'heart'
-                            : 'home'
-                      ]
-                    }
-                    alt=""
-                  />
-                ) : (
-                  item.icon
-                )}
+                {navigation.overview.icon}
               </span>
-              <span>{item.label}</span>
+              <span>{navigation.overview.label}</span>
             </a>
+          )}
+          {navigation.groups.map((group) => (
+            <div className="backoffice-nav-group" key={group.role}>
+              {navigation.groups.length > 1 && (
+                <p className="backoffice-nav-group-label">{group.label}</p>
+              )}
+              {group.items.map((item) => (
+                <a
+                  key={item.view}
+                  className={view === item.view ? 'is-active' : ''}
+                  aria-current={view === item.view ? 'page' : undefined}
+                  href={item.href}
+                  onClick={() => setMobileNavOpen(false)}
+                >
+                  <span className="backoffice-nav-icon" aria-hidden="true">
+                    {view === 'expert-review' && item.view !== 'expert-review' ? (
+                      <img
+                        src={
+                          reviewIcons[
+                            item.view === 'expert-content'
+                              ? 'chat'
+                              : item.view === 'expert-rules'
+                                ? 'heart'
+                                : 'home'
+                          ]
+                        }
+                        alt=""
+                      />
+                    ) : (
+                      item.icon
+                    )}
+                  </span>
+                  <span>{item.label}</span>
+                </a>
+              ))}
+            </div>
           ))}
         </nav>
         <div className="backoffice-sidebar-bottom">
@@ -179,7 +189,7 @@ export default function BackOfficeShellPage({
           <p>
             {role === 'ADMIN' ? 'Quản trị' : 'Chuyên gia'}
             <span aria-hidden="true"> / </span>
-            {titles[view]}
+            {pageTitle}
           </p>
           <details className="backoffice-user-menu">
             <summary>
@@ -221,7 +231,11 @@ export default function BackOfficeShellPage({
             </div>
           </details>
         </header>
-        <main className="backoffice-content" id="main-content" tabIndex={-1}>
+        <main
+          className={`backoffice-content${isUserAdminPage ? ' is-user-admin' : ''}`}
+          id="main-content"
+          tabIndex={-1}
+        >
           <div className="backoffice-content-heading">
             <div>
               <p className="backoffice-eyebrow">{roleLabel}</p>
@@ -243,7 +257,13 @@ export default function BackOfficeShellPage({
               {actionError}
             </p>
           )}
-          {view === 'expert-review' ? (
+          {isUserAdminPage ? (
+            <UserAdministration
+              key={view}
+              currentUserId={session.id}
+              initialTab={view === 'admin-audit' ? 'audit' : 'users'}
+            />
+          ) : view === 'expert-review' ? (
             <ReviewQueue />
           ) : view === 'admin-statistics' ? (
             <SystemStatistics />
