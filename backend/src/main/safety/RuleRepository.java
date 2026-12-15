@@ -31,6 +31,13 @@ public class RuleRepository {
     this.json = json;
   }
 
+  /** Hold the lock through submission so concurrent startups cannot both see an empty table. */
+  boolean lockForInitialImport() {
+    jdbc.sql("LOCK TABLE safety.rules IN SHARE ROW EXCLUSIVE MODE").update();
+    return jdbc.sql("SELECT NOT EXISTS (SELECT 1 FROM safety.rules WHERE NOT is_synthetic)")
+        .query(Boolean.class).single();
+  }
+
   public SafetyRule create(RuleDraftInput input) {
     return jdbc.sql(
             """
