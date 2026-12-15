@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ModulePanel } from '../../components/ModulePanel';
+import { MetricsPanel } from './MetricsPanel';
 import { ProfileForm } from './ProfileForm';
 import { SystemStatistics } from './SystemStatistics';
 
@@ -12,6 +13,8 @@ function viewFromHash(): 'overview' | 'statistics' {
 
 export default function Page() {
   const [view, setView] = useState(viewFromHash);
+  // Saving the profile also records today's weight, so the metrics charts reload after it.
+  const [metricsKey, setMetricsKey] = useState(0);
 
   useEffect(() => {
     const onHashChange = () => setView(viewFromHash());
@@ -30,7 +33,8 @@ export default function Page() {
         </>
       ) : (
         <>
-          <ProfileForm />
+          <ProfileForm onSaved={() => setMetricsKey((value) => value + 1)} />
+          <MetricsPanel refreshKey={metricsKey} />
           <div className="feature-grid hp-more">
             <a className="feature st-card-link" href="#health?view=statistics">
               <div className="feature-top">

@@ -33,7 +33,7 @@ type State =
 type Notice = { ok: boolean; text: string; kind?: ProfileProblemKind };
 
 /** UC-04: health profile form and BMI. A new account sees an empty form and no BMI (A2). */
-export function ProfileForm() {
+export function ProfileForm({ onSaved }: { onSaved?: () => void } = {}) {
   const [state, setState] = useState<State>({ status: 'loading' });
   const [reload, setReload] = useState(0);
   const [editing, setEditing] = useState(false);
@@ -144,6 +144,7 @@ export function ProfileForm() {
       setEditing(false);
       // Only after the server confirmed it (NFR-04).
       setNotice({ ok: true, text: 'Đã lưu hồ sơ sức khỏe.' });
+      onSaved?.();
     };
     try {
       const outcome = await saveProfileSafely(input);
