@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArticleSearch } from './ArticleSearch';
 import { FacilitySearch } from './FacilitySearch';
-import { KnowledgeHeader } from './KnowledgeHeader';
+import { CustomerHeader } from '../../components/CustomerHeader';
 import { facilityIdFromHash } from './facility-navigation';
 import { knowledgeRoute } from './navigation';
 
@@ -24,7 +24,7 @@ export default function Page() {
 
   return (
     <div className="knowledge-page">
-      <KnowledgeHeader active={route.tab} />
+      <CustomerHeader active={route.tab} />
       <main id="main-content" className="knowledge-main" tabIndex={-1}>
         {route.tab === 'facilities' ? (
           <FacilitySearch facilityId={route.facilityId} />

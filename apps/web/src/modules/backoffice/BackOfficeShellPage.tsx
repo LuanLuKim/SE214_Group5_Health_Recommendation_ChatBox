@@ -1,11 +1,12 @@
-import { useState, type MouseEvent } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
 import type { AccountSession } from '../../lib/api';
 import type { View } from '../../routes';
 import { SystemStatistics } from '../health/SystemStatistics';
 import { RulesWorkspace } from '../safety/RulesWorkspace';
 import UserAdministration from './UserAdministration';
-import { backOfficeNavigation } from './backoffice-navigation';
+import { backOfficeNavigation, workspaceLinks } from './backoffice-navigation';
 import { ReviewQueue } from '../knowledge/ReviewQueue';
+import { getReviewQueue } from '../knowledge/review-api';
 import './backoffice.css';
 
 type BackOfficeRole = 'ADMIN' | 'CONTENT_EXPERT';
@@ -26,6 +27,33 @@ const titles: Partial<Record<View, string>> = {
   'expert-rules': 'Quy tắc cảnh báo',
   'expert-review': 'Quản trị nội dung',
 };
+
+const descriptions: Partial<Record<View, string>> = {
+  'admin-users': 'Tìm tài khoản, xem trạng thái và quản lý quyền truy cập.',
+  'admin-statistics': 'Xem số liệu sử dụng tổng hợp theo khoảng thời gian.',
+  'admin-audit': 'Xem lịch sử thao tác quản trị.',
+  'expert-content': 'Soạn bài, chỉnh sửa mẫu lộ trình và gửi duyệt.',
+  'expert-rules': 'Kiểm tra nguồn và gửi quy tắc cảnh báo để duyệt.',
+  'expert-review': 'Duyệt nội dung, kiểm định câu trả lời và xem phản hồi ẩn danh.',
+};
+
+function PendingReviewCount() {
+  const [count, setCount] = useState<number>();
+  useEffect(() => {
+    const controller = new AbortController();
+    getReviewQueue({ limit: 1 }, controller.signal)
+      .then(({ meta }) => {
+        if (!controller.signal.aborted) setCount(meta?.total);
+      })
+      .catch(() => {
+        /* The queue link remains available if the count cannot be loaded. */
+      });
+    return () => controller.abort();
+  }, []);
+  return count === undefined ? null : (
+    <span className="workspace-pending">{count} mục chờ duyệt</span>
+  );
+}
 
 function displayName(initials: string) {
   return initials.trim().slice(0, 2).toLocaleUpperCase('vi-VN') || 'TK';
@@ -270,13 +298,18 @@ export default function BackOfficeShellPage({
           ) : view === 'expert-rules' ? (
             <RulesWorkspace />
           ) : (
-            <section className="backoffice-placeholder">
-              <h2>{titles[view]}</h2>
-              <p>
-                Chức năng này chưa được triển khai. Nội dung sẽ xuất hiện tại đây khi nghiệp vụ
-                tương ứng sẵn sàng.
-              </p>
-            </section>
+            <nav className="workspace-links" aria-label="Chức năng trong không gian làm việc">
+              {workspaceLinks(session.roles, role).map((item) => (
+                <a key={item.view} href={item.href}>
+                  <div>
+                    <strong>{item.label}</strong>
+                    <p>{descriptions[item.view]}</p>
+                    {item.view === 'expert-review' && <PendingReviewCount />}
+                  </div>
+                  <span aria-hidden="true">›</span>
+                </a>
+              ))}
+            </nav>
           )}
         </main>
       </div>

@@ -193,7 +193,7 @@ export function App() {
         >
           Đến nội dung chính
         </a>
-        <RegistrationPage />
+        <RegistrationPage onAuthenticated={handleAuthenticated} />
       </>
     );
   }
@@ -301,7 +301,7 @@ export function App() {
     return (
       <>
         {sessionNotice}
-        <CustomerShellPage active="home" />
+        <CustomerShellPage displayName={session?.displayName ?? ''} />
       </>
     );
   }
@@ -429,13 +429,15 @@ export function App() {
                   <div className="eyebrow">TRẢI NGHIỆM DÀNH CHO KHÁCH HÀNG</div>
                   <h2 id="customer-entry-title">Trang khách hàng</h2>
                   <p>
-                    Mở giao diện khách hàng để xem khung trang và tiếp tục tới phần đăng ký đang
-                    triển khai.
+                    Tra cứu kiến thức và cơ sở y tế ngay. Đăng nhập để trò chuyện, theo dõi chỉ số
+                    và quản lý lộ trình.
                   </p>
                 </div>
-                <a className="customer-entry-link" href="#home">
-                  Mở trang khách hàng <span aria-hidden="true">→</span>
-                </a>
+                <nav className="entry-actions" aria-label="Truy cập ứng dụng">
+                  <a href="#knowledge">Tra cứu</a>
+                  <a href="#register">Đăng ký</a>
+                  <a className="customer-entry-link" href="#home">Vào ứng dụng</a>
+                </nav>
               </section>
               <div className="section-heading">
                 <h2>Các module của dự án</h2>
@@ -448,7 +450,7 @@ export function App() {
                       <span className="module-number">
                         {String(module.number).padStart(2, '0')}
                       </span>
-                      <span className="status">Bản khung</span>
+                      <span className="status">Mở module</span>
                     </div>
                     <h3>{module.title}</h3>
                     <p>{module.description}</p>
@@ -482,7 +484,7 @@ export function App() {
             </>
           )}
           <footer className="page-footer">
-            <span>Bản khung phát triển · Chưa cung cấp tư vấn sức khỏe</span>
+            <span>Thông tin chỉ để tham khảo, không thay thế chẩn đoán y khoa.</span>
             <span>SE214 / Nhóm 5</span>
           </footer>
         </main>

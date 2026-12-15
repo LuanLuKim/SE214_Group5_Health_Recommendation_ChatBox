@@ -28,6 +28,10 @@ export function resolveView(hash: string): View {
     case 'admin':
     case 'admin/users':
       return route === 'admin/users' ? 'admin-users' : route;
+    case 'health':
+      return new URLSearchParams(hash.split('?')[1] ?? '').get('view') === 'statistics'
+        ? 'admin-statistics'
+        : 'health';
     case 'admin/statistics':
       return 'admin-statistics';
     case 'admin/audit':

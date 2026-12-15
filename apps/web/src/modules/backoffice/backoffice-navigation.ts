@@ -58,3 +58,9 @@ export function backOfficeNavigation(roles: readonly string[]): BackOfficeNaviga
 
   return { overview: null, groups };
 }
+
+/** Only show destinations the signed-in role can actually open. */
+export function workspaceLinks(roles: readonly string[], role: BackOfficeRole) {
+  const group = backOfficeNavigation(roles).groups.find((item) => item.role === role);
+  return group?.items.filter((item) => item.view !== 'admin' && item.view !== 'expert') ?? [];
+}

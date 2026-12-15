@@ -135,3 +135,127 @@
     font-size: 10px;
   }
 }
+
+.home-content {
+  width: min(1060px, calc(100% - 40px));
+  margin: 32px auto 48px;
+  overflow-wrap: anywhere;
+}
+.home-welcome {
+  position: relative;
+  overflow: hidden;
+  padding: 36px 42px;
+  background: #e2f4ed;
+  color: #17473d;
+  border-radius: 20px;
+}
+.home-welcome > div {
+  position: relative;
+  z-index: 1;
+  max-width: 54%;
+}
+.home-welcome h1 {
+  margin: 8px 0 24px;
+  font-size: clamp(26px, 3vw, 38px);
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+.home-welcome a {
+  display: inline-block;
+  border-radius: 10px;
+  padding: 13px 22px;
+  font-weight: 650;
+  color: white;
+  background: #226657;
+}
+.home-welcome a:hover {
+  background: #17473d;
+}
+.home-landscape {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 47%;
+  pointer-events: none;
+}
+.home-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7%;
+  margin-top: 36px;
+}
+.home-columns h2 {
+  font-size: 21px;
+  letter-spacing: -0.02em;
+  margin-bottom: 12px;
+}
+.home-columns strong,
+.home-tool div span,
+.home-reading span {
+  display: block;
+}
+.home-tool,
+.home-reading {
+  border-bottom: 1px solid var(--line);
+  padding: 15px 0;
+}
+.home-tool {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 16px;
+  align-items: center;
+}
+.home-tool svg,
+.home-tool > span {
+  color: #226657;
+}
+.home-tool > span {
+  font-size: 24px;
+}
+.home-reading {
+  display: block;
+}
+.home-tool div span,
+.home-reading span {
+  font-size: 13px;
+  color: #526b64;
+  margin-top: 4px;
+}
+.home-tool:hover strong,
+.home-reading:hover strong,
+.home-all {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: #226657;
+}
+.home-all {
+  display: inline-block;
+  margin-top: 18px;
+  font-weight: 600;
+}
+.home-reading .knowledge-data-label {
+  font-size: 11px;
+  margin: 4px 0 0;
+}
+@media (max-width: 700px) {
+  .home-content {
+    margin: 20px auto 32px;
+  }
+  .home-welcome {
+    padding: 24px 20px 80px;
+  }
+  .home-welcome > div {
+    max-width: 100%;
+  }
+  .home-welcome h1 {
+    margin-bottom: 18px;
+  }
+  .home-landscape {
+    width: min(55%, 168px);
+  }
+  .home-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    margin-top: 26px;
+  }
+}
