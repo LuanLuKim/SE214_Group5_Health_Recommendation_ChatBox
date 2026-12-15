@@ -57,6 +57,31 @@ export interface ChatSessionMessage {
   createdAt: string;
 }
 
+export interface ChatSessionSummary {
+  id: string;
+  userId: string;
+  createdAt: string;
+  messageCount: number;
+  lastMessageAt: string | null;
+}
+
+export type ChatRouteState =
+  | { mode: 'chat' }
+  | { mode: 'history' }
+  | { mode: 'session'; sessionId: string };
+
+export interface HistoryErrorView {
+  kind: 'auth' | 'consent' | 'not_found' | 'forbidden' | 'retryable';
+  title: string;
+  message: string;
+  code?: string | undefined;
+  requestId?: string | undefined;
+  actionHref?: string | undefined;
+  actionLabel?: string | undefined;
+  actionType?: 'recheck-consent' | undefined;
+  canRetry: boolean;
+}
+
 export type ChatErrorActionType = 'recheck-consent' | 'retry-expired';
 
 export interface ChatUserTurn {
