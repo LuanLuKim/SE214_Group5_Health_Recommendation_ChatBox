@@ -5,6 +5,7 @@ import {
   isCustomerView,
   requiredBackOfficeRole,
   requiresCustomerSession,
+  requiresSession,
   resolveView,
   roleLandingView,
 } from '../../../apps/web/src/routes';
@@ -32,6 +33,22 @@ describe('customer and workspace routes', () => {
     assert.equal(resolveView('#health'), 'health');
     assert.equal(resolveView('#chat'), 'chat');
     assert.equal(resolveView('#lifestyle'), 'lifestyle');
+  });
+
+  it('only requires sign-in after session expiry on protected routes', () => {
+    for (const hash of [
+      '#knowledge',
+      '#knowledge?article=123',
+      '#knowledge?tab=facilities',
+      '#register',
+      '#login',
+      '#forgot-password',
+    ]) {
+      assert.equal(requiresSession(resolveView(hash)), false, hash);
+    }
+    for (const hash of ['#chat', '#health', '#accounts', '#expert/reviews', '#admin/users']) {
+      assert.equal(requiresSession(resolveView(hash)), true, hash);
+    }
   });
 
   it('resolves protected role workspaces and customer transitions', () => {
