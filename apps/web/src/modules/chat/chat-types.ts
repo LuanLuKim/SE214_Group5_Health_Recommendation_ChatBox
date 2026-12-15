@@ -26,6 +26,7 @@ export interface ChatDonePayload {
     | 'FALLBACK_SAFETY_RETAINED'
     | 'FAILED'
     | string;
+  assistantMessageId?: string | undefined;
   careLevel?: CareLevel | null;
   specialties?: string[];
   missingFields?: string[];
@@ -98,6 +99,7 @@ export interface ChatAssistantTurn {
   timestamp: string;
   text: string;
   userMessageId?: string | undefined;
+  assistantMessageId?: string | undefined;
   safety?: ChatSafetyPayload;
   sources: SourceReference[];
   specialties: string[];
@@ -113,3 +115,50 @@ export interface ChatAssistantTurn {
 }
 
 export type ChatTurn = ChatUserTurn | ChatAssistantTurn;
+
+export type ChatUnhelpfulReason = 'INCORRECT' | 'IRRELEVANT_SOURCE' | 'UNCLEAR' | 'OTHER';
+
+export type ChatFeedbackReason = 'HELPFUL' | ChatUnhelpfulReason;
+
+export interface ChatFeedbackInput {
+  reason: ChatFeedbackReason;
+  note: string;
+  shareConversation: boolean;
+}
+
+export interface ChatFeedbackRecord {
+  id: string;
+  reason: string;
+  note: string;
+  sharedQuestion: string | null;
+  sharedAnswer: string | null;
+  createdAt: string;
+}
+
+export type ChatFeedbackStatus =
+  | 'idle'
+  | 'form_open'
+  | 'submitting_helpful'
+  | 'submitting_unhelpful'
+  | 'submitted_helpful'
+  | 'submitted_unhelpful'
+  | 'error_helpful'
+  | 'error_unhelpful';
+
+export interface ChatFeedbackDraft {
+  reason: ChatUnhelpfulReason | null;
+  note: string;
+  shareConversation: boolean;
+}
+
+export interface ChatFeedbackErrorView {
+  kind: 'auth' | 'consent' | 'validation' | 'not_found' | 'retryable';
+  title: string;
+  message: string;
+  code?: string | undefined;
+  requestId?: string | undefined;
+  actionHref?: string | undefined;
+  actionLabel?: string | undefined;
+  actionType?: 'recheck-consent' | undefined;
+  canRetry: boolean;
+}

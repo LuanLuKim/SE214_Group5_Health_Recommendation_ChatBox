@@ -1,5 +1,11 @@
 import { getJson, postEventStream, sendJson } from '../../lib/api';
-import type { ChatSessionMessage, ChatSessionSummary, ChatSseEvent } from './chat-types';
+import type {
+  ChatFeedbackInput,
+  ChatFeedbackRecord,
+  ChatSessionSummary,
+  ChatSessionMessage,
+  ChatSseEvent,
+} from './chat-types';
 
 export interface StreamChatOptions {
   message: string;
@@ -110,6 +116,21 @@ export async function fetchChatSessionMessages(
     signal,
   );
   return Array.isArray(data) ? data : [];
+}
+
+/** Submits anonymous feedback for a persisted assistant message with CSRF protection (UC-08). */
+export async function submitChatFeedback(
+  messageId: string,
+  input: ChatFeedbackInput,
+  signal?: AbortSignal,
+): Promise<ChatFeedbackRecord> {
+  const { data } = await sendJson<ChatFeedbackRecord>(
+    'POST',
+    `/api/v1/chat/messages/${encodeURIComponent(messageId)}/feedback`,
+    input,
+    signal,
+  );
+  return data;
 }
 
 /** Lists chat sessions owned by the currently authenticated user (UC-09). */
