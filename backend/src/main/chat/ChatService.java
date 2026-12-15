@@ -15,6 +15,7 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,6 +23,7 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import accounts.api.ConsentQuery;
@@ -119,6 +121,9 @@ public class ChatService {
     if (text.length() > MAX_MESSAGE_LENGTH) {
       throw ApiException.invalidRequest("Tin nhắn vượt quá độ dài tối đa (4000 ký tự).");
     }
+    if (request.retryMessageId() != null && request.sessionId() == null) {
+      throw ApiException.invalidRequest("Cần mã phiên hội thoại khi thử lại tin nhắn.");
+    }
 
     ChatSession session;
     if (request.sessionId() == null) {
@@ -131,7 +136,8 @@ public class ChatService {
               .orElseThrow(() -> ApiException.notFound("Không tìm thấy phiên hội thoại."));
     }
 
-    repository.addMessage(session.id(), "user", text);
+    ChatMessage userMessage =
+        resolveOrAddUserMessage(session, userId, text, request.retryMessageId());
 
     SseEmitter emitter = new SseEmitter(SSE_TIMEOUT_MS);
 
@@ -149,6 +155,8 @@ public class ChatService {
     List<FacilitySummary> facilities = resolveFacilities(safetyDecision);
     try {
       ObjectNode data = json.valueToTree(safetyDecision);
+      data.put("sessionId", session.id().toString());
+      data.put("userMessageId", userMessage.id().toString());
       data.set("facilities", json.valueToTree(facilities));
       ObjectNode event = json.createObjectNode().put("type", "safety");
       event.set("data", data);
@@ -192,12 +200,37 @@ public class ChatService {
     return emitter;
   }
 
+  private ChatMessage resolveOrAddUserMessage(
+      ChatSession session, UUID userId, String text, UUID retryMessageId) {
+    if (retryMessageId == null) {
+      return repository.addMessage(session.id(), "user", text);
+    }
+    List<ChatMessage> history = repository.listMessages(session.id(), userId);
+    if (history.isEmpty()) {
+      throw new ApiException(
+          HttpStatus.BAD_REQUEST,
+          "RETRY_MESSAGE_EXPIRED",
+          "Lượt thử lại này đã hết hiệu lực. Vui lòng tải lại lịch sử phiên hoặc bắt đầu cuộc trò chuyện mới.");
+    }
+    ChatMessage lastMessage = history.get(history.size() - 1);
+    if (!lastMessage.id().equals(retryMessageId)
+        || !"user".equals(lastMessage.role())
+        || !text.equals(lastMessage.content())) {
+      throw new ApiException(
+          HttpStatus.BAD_REQUEST,
+          "RETRY_MESSAGE_EXPIRED",
+          "Lượt thử lại này đã hết hiệu lực. Vui lòng tải lại lịch sử phiên hoặc bắt đầu cuộc trò chuyện mới.");
+    }
+    return lastMessage;
+  }
+
   private void streamFromAi(
       SseEmitter emitter,
       UUID sessionId,
       Map<String, Object> payload,
       AtomicBoolean clientDisconnected) {
     StringBuilder assistantResponse = new StringBuilder();
+    AtomicReference<ChatMessage> savedAssistant = new AtomicReference<>();
     try {
       ai.postStream(
           "/v1/chat/answer",
@@ -211,23 +244,47 @@ public class ChatService {
             }
             String jsonStr = line.substring(6).trim();
             JsonNode eventNode = json.readTree(jsonStr);
+            String eventType = eventNode.path("type").asText();
             // M1 in Java owns the decision; the downstream service only consumes it.
-            if ("safety".equals(eventNode.path("type").asText())) {
+            if ("safety".equals(eventType)) {
               return;
             }
+            if ("done".equals(eventType)
+                && !clientDisconnected.get()
+                && !assistantResponse.isEmpty()
+                && savedAssistant.get() == null) {
+              savedAssistant.set(
+                  repository.addMessage(sessionId, "assistant", assistantResponse.toString()));
+            }
+            JsonNode outboundNode = eventNode;
+            if ("done".equals(eventType) && savedAssistant.get() != null) {
+              ObjectNode eventObject =
+                  eventNode.isObject()
+                      ? ((ObjectNode) eventNode).deepCopy()
+                      : json.createObjectNode().put("type", "done");
+              JsonNode existingData = eventObject.get("data");
+              ObjectNode dataObject =
+                  existingData != null && existingData.isObject()
+                      ? ((ObjectNode) existingData).deepCopy()
+                      : json.createObjectNode();
+              dataObject.put("assistantMessageId", savedAssistant.get().id().toString());
+              eventObject.set("data", dataObject);
+              outboundNode = eventObject;
+            }
             try {
-              emitter.send(SseEmitter.event().data(json.writeValueAsString(eventNode)));
+              emitter.send(SseEmitter.event().data(json.writeValueAsString(outboundNode)));
             } catch (IOException | IllegalStateException ex) {
               clientDisconnected.set(true);
               throw new ClientDisconnectedException(ex);
             }
-            if ("token".equals(eventNode.path("type").asText())) {
+            if ("token".equals(eventType)) {
               assistantResponse.append(eventNode.path("data").asText());
             }
           });
 
-      if (!clientDisconnected.get() && !assistantResponse.isEmpty()) {
-        repository.addMessage(sessionId, "assistant", assistantResponse.toString());
+      if (!clientDisconnected.get() && !assistantResponse.isEmpty() && savedAssistant.get() == null) {
+        savedAssistant.set(
+            repository.addMessage(sessionId, "assistant", assistantResponse.toString()));
       }
       if (!clientDisconnected.get()) {
         emitter.complete();
@@ -457,9 +514,10 @@ public class ChatService {
       }
     }
 
+    String normalizedNote = request.note() != null ? request.note().trim() : "";
     return repository.createFeedback(
         request.reason().trim(),
-        request.note() != null ? request.note().trim() : "",
+        PiiRedactor.redact(normalizedNote),
         PiiRedactor.redact(sharedQuestion),
         PiiRedactor.redact(sharedAnswer));
   }

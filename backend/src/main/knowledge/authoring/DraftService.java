@@ -63,7 +63,7 @@ public class DraftService<I extends DraftInput<I>, D extends Draft<I>> {
   public D update(UUID id, JsonNode patch, UUID actor) {
     if (patch == null || !patch.isObject() || patch.isEmpty()) throw DraftFields.invalid();
     D current = get(id);
-    if (!current.editable()) throw DraftFields.notEditable();
+    if (!canUpdate(current)) throw DraftFields.notEditable();
     ObjectNode merged = json.valueToTree(current.input());
     patch.fields().forEachRemaining(field -> merged.set(field.getKey(), field.getValue()));
     I input = parse(merged).validated();
@@ -83,6 +83,11 @@ public class DraftService<I extends DraftInput<I>, D extends Draft<I>> {
     D current = get(id);
     if (!current.editable()) throw DraftFields.notEditable();
     throw deleteBlocked.get();
+  }
+
+  /** Update policy is separate from delete/submit; article authoring also accepts APPROVED. */
+  protected boolean canUpdate(D current) {
+    return current.editable();
   }
 
   /** Validates the stored content and hands exactly that revision to the review queue. */
@@ -106,7 +111,7 @@ public class DraftService<I extends DraftInput<I>, D extends Draft<I>> {
   /** A guarded write changed nothing: the draft is gone, locked, or was edited since it was read. */
   private ApiException conflict(UUID id, boolean submitting) {
     return store.get(id)
-        .map(now -> now.editable()
+        .map(now -> (submitting ? now.editable() : canUpdate(now))
             ? DraftFields.changed()
             : submitting ? DraftFields.notSubmittable() : DraftFields.notEditable())
         .orElseGet(this::missing);

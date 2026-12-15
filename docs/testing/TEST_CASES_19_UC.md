@@ -164,13 +164,20 @@ Chạy qua giao diện chat (UC-06), sau khi Chuyên gia đã duyệt và kích 
 
 ## UC-15 Quản lý bài viết và mẫu kế hoạch
 
+Backend sửa bài đã duyệt (TC-15-05) được kiểm tra riêng tại
+[báo cáo #45 phase 2](../reviews/uc45-approved-edit-phase2-2026-12-13.md).
+Giao diện sửa/lưu/gửi duyệt lại đã nghiệm thu trên Edge với backend/PostgreSQL
+thật tại [báo cáo #123 phase 2 bổ sung](../reviews/uc123-approved-edit-phase2-2026-12-13.md),
+ngày 13/12/2026. Lỗi 503/409 trong lượt trình duyệt được chèn có kiểm soát;
+backend rollback và RAG có bằng chứng riêng trong báo cáo #45.
+
 | Mã       | Vai trò | Bước và dữ liệu                                                          | Kết quả mong đợi                                   | Liên quan        | KQ  |
 | -------- | ------- | ------------------------------------------------------------------------ | -------------------------------------------------- | ---------------- | --- |
 | TC-15-01 | CG      | Tạo bài viết đủ trường, có nguồn và ngày kiểm tra, lưu nháp              | Bài ở trạng thái Nháp; chưa hiện ở trang tra cứu   | A                |     |
 | TC-15-02 | CG      | Gửi duyệt bài viết                                                       | Trạng thái Chờ duyệt; vào hàng đợi UC-17           | A.6              |     |
 | TC-15-03 | CG      | Gửi duyệt khi thiếu nguồn                                                | Báo thiếu trường, không cho gửi                    | A1               |     |
 | TC-15-04 | CG      | Tạo mẫu kế hoạch có hoạt động, đối tượng không phù hợp, nguồn; gửi duyệt | Mẫu ở trạng thái Chờ duyệt                         | A                |     |
-| TC-15-05 | CG      | Sửa bài đã duyệt                                                         | Bản sửa không hiện công khai cho đến khi duyệt lại | B.5              |     |
+| TC-15-05 | CG      | Sửa bài đã duyệt                                                         | Bản sửa không hiện công khai cho đến khi duyệt lại | B.5              | Đạt |
 | TC-15-06 | CG      | Xóa một bản nháp                                                         | Xóa thành công; không xóa được bài đã duyệt        | C                |     |
 | TC-15-07 | ND      | Gọi API tạo bài viết bằng tài khoản Người dùng                           | 403, không tạo gì                                  | A2, NFR-06, M-10 |     |
 
@@ -189,18 +196,20 @@ Chạy qua giao diện chat (UC-06), sau khi Chuyên gia đã duyệt và kích 
 
 Đối chiếu tự động phần backend của TC-17: [báo cáo phase 5 ngày 07/12/2026](../reviews/uc17-backend-phase5-2026-12-07.md). Các ca bên dưới còn bước thao tác giao diện; cột KQ chỉ điền khi chạy đúng quy trình nghiệm thu, không lấy kết quả API để mặc định giao diện đã đạt.
 
+Kết quả nghiệm thu UI #124 ngày 14/12/2026: [báo cáo phase 6](../reviews/uc124-phase6-2026-12-14.md). Các giá trị Đạt dưới đây áp dụng cho dữ liệu tổng hợp và môi trường/browser ghi trong báo cáo; TC-17-05 kiểm tra Safety Gate/stream backend sau thao tác duyệt UI, không thay nghiệm thu UI chat.
+
 | Mã       | Vai trò | Bước và dữ liệu                                                        | Kết quả mong đợi                                                         | Liên quan   | KQ  |
 | -------- | ------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------ | ----------- | --- |
-| TC-17-01 | CG      | Mở hàng đợi duyệt, lọc theo loại (bài viết, mẫu, quy tắc, tài liệu M7) | Thấy loại, người soạn, nguồn, thời điểm gửi, trạng thái                  | A.1–2       |     |
-| TC-17-02 | CG      | Duyệt bài viết ở TC-15-02                                              | Lưu người duyệt, thời điểm; bài hiện ở trang tra cứu (UC-10)             | A.5–6       |     |
-| TC-17-03 | CG      | Trả lại một mục không ghi lý do                                        | Bị từ chối, yêu cầu lý do                                                | A1          |     |
-| TC-17-04 | CG      | Trả lại có lý do                                                       | Mục về trạng thái cần sửa; không dùng cho RAG, lộ trình, Safety Gate     | A1          |     |
-| TC-17-05 | CG      | Duyệt quy tắc ở TC-16-03, rồi chạy TC-07-01                            | Safety Gate dùng quy tắc vừa duyệt                                       | A, NFR-10   |     |
-| TC-17-06 | CG      | Mở danh sách phản hồi Chưa hữu ích, lọc theo lý do và thời gian        | Thấy lý do, thời điểm, nội dung đính kèm; không thấy danh tính người gửi | B.1–3, M-11 |     |
-| TC-17-07 | CG      | Đánh dấu một phản hồi đã xử lý kèm ghi chú và nguyên nhân              | Trạng thái Đã xử lý; không đánh dấu lại được lần hai                     | B.4–5       |     |
-| TC-17-08 | CG      | Ghi kết quả kiểm định agent cho một câu hỏi mẫu                        | Lưu đạt/không đạt, nguyên nhân, ghi chú, người kiểm định, thời điểm      | Phạm vi #58 |     |
-| TC-17-09 | ND, QT  | Mở hàng đợi duyệt và phản hồi bằng Người dùng; bằng Quản trị viên      | Từ chối (403)                                                            | A3, M-10    |     |
-| TC-17-10 | CG      | Hàng đợi trống                                                         | Danh sách rỗng kèm thông báo                                             | A2          |     |
+| TC-17-01 | CG      | Mở hàng đợi duyệt, lọc theo loại (bài viết, mẫu, quy tắc, tài liệu M7) | Thấy loại, người soạn, nguồn, thời điểm gửi, trạng thái                  | A.1–2       | Đạt |
+| TC-17-02 | CG      | Duyệt bài viết ở TC-15-02                                              | Lưu người duyệt, thời điểm; bài hiện ở trang tra cứu (UC-10)             | A.5–6       | Đạt |
+| TC-17-03 | CG      | Trả lại một mục không ghi lý do                                        | Bị từ chối, yêu cầu lý do                                                | A1          | Đạt |
+| TC-17-04 | CG      | Trả lại có lý do                                                       | Mục về trạng thái cần sửa; không dùng cho RAG, lộ trình, Safety Gate     | A1          | Đạt |
+| TC-17-05 | CG      | Duyệt quy tắc ở TC-16-03, rồi chạy TC-07-01                            | Safety Gate dùng quy tắc vừa duyệt                                       | A, NFR-10   | Đạt |
+| TC-17-06 | CG      | Mở danh sách phản hồi Chưa hữu ích, lọc theo lý do và thời gian        | Thấy lý do, thời điểm, nội dung đính kèm; không thấy danh tính người gửi | B.1–3, M-11 | Đạt |
+| TC-17-07 | CG      | Đánh dấu một phản hồi đã xử lý kèm ghi chú và nguyên nhân              | Trạng thái Đã xử lý; không đánh dấu lại được lần hai                     | B.4–5       | Đạt |
+| TC-17-08 | CG      | Ghi kết quả kiểm định agent cho một câu hỏi mẫu                        | Lưu đạt/không đạt, nguyên nhân, ghi chú, người kiểm định, thời điểm      | Phạm vi #58 | Đạt |
+| TC-17-09 | ND, QT  | Mở hàng đợi duyệt và phản hồi bằng Người dùng; bằng Quản trị viên      | Từ chối (403)                                                            | A3, M-10    | Đạt |
+| TC-17-10 | CG      | Hàng đợi trống                                                         | Danh sách rỗng kèm thông báo                                             | A2          | Đạt |
 
 ## UC-18 Quản lý người dùng và phân quyền
 
