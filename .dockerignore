@@ -10,6 +10,7 @@
 .data
 scratch
 docs
+!docs/safety/quy_tac_canh_bao.json
 tools
 apps
 packages

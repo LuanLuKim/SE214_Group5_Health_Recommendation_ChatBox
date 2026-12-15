@@ -88,7 +88,9 @@ cd backend
 $env:DATA_MODE="postgres"; $env:SEED_SYNTHETIC="true"; mvn spring-boot:run
 ```
 
-Khi chạy với `DATA_MODE=postgres`, Flyway tự áp dụng migration chưa chạy; `SEED_SYNTHETIC=true` nạp dữ liệu giả lập sau đó. Seed gồm ba tài khoản **không có mật khẩu đăng nhập**, hồ sơ/chỉ số giả, một bài viết công khai và một bản nháp, một cơ sở giả, một quy tắc nháp, hội thoại/feedback giả và nhắc nhở đang tắt. Xem [database/README.md](database/README.md).
+Khi chạy với `DATA_MODE=postgres`, Flyway tự áp dụng migration chưa chạy. Nếu chưa có quy tắc nghiệp vụ, backend nạp [12 quy tắc cảnh báo](docs/safety/quy_tac_canh_bao.json) vào hàng đợi UC-17 ở trạng thái `PENDING_REVIEW`. Chuyên gia cần duyệt từng quy tắc trên chính database đó trước khi Safety Gate sử dụng.
+
+`SEED_SYNTHETIC=true` nạp thêm dữ liệu giả lập, gồm ba tài khoản **không có mật khẩu đăng nhập**, hồ sơ/chỉ số giả, một bài viết công khai và một bản nháp, một cơ sở giả, bốn quy tắc giả lập, hội thoại/feedback giả và nhắc nhở đang tắt. Xem [database/README.md](database/README.md).
 
 Chạy cả stack trong Docker để demo trên máy: mặc định không tạo admin. Để bật bootstrap, đặt `ADMIN_BOOTSTRAP_ENABLED=true`, `ADMIN_EMAIL` và `ADMIN_PASSWORD` trong `.env` ở thư mục gốc rồi chạy `docker compose --profile full up --build --wait`. Chạy từ image đã build sẵn trên máy demo hoặc server: [docs/DEPLOY.md](docs/DEPLOY.md).
 

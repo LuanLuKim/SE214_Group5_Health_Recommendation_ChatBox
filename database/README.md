@@ -50,6 +50,14 @@ Migration chạy bằng Flyway khi backend Spring Boot khởi động với `DAT
 
 Không sửa migration đã được team áp dụng vào database chung. Thêm migration mới và mô tả ảnh hưởng cross-module trong PR. Tất cả ID ứng dụng là UUID; timestamp dùng timezone. Bảng daily metrics có khóa chính `(user_id, recorded_on)` và completions có khóa `(plan_id, activity_id, completed_on)` để chống dữ liệu trùng.
 
+## Khởi tạo quy tắc cảnh báo
+
+Khi backend chạy với `DATA_MODE=postgres`, sau bước Flyway, `InitialRuleImport` kiểm tra bảng `safety.rules` trong một giao dịch. Nếu bảng trống hoặc chỉ có dữ liệu giả lập, backend dùng luồng UC-16 để kiểm tra, tạo và gửi duyệt [12 quy tắc](../docs/safety/quy_tac_canh_bao.json). Maven đóng gói tệp JSON vào JAR khi build. Bước này chạy độc lập với `SEED_SYNTHETIC`.
+
+- Các quy tắc mới có `is_synthetic=false`, `review_status=PENDING_REVIEW`, `is_active=false` và `source_verified_at=NULL`. Nếu một mục không hợp lệ, cả đợt nạp được hoàn tác.
+- Nếu đã có ít nhất một quy tắc nghiệp vụ, backend bỏ qua cả đợt nạp. Dùng UC-16 để bổ sung những mục còn thiếu hoặc chỉnh sửa quy tắc được trả lại. Khởi động lại giữ nguyên UUID, nội dung và quyết định duyệt.
+- Mỗi database mới tạo UUID riêng. Chuyên gia dùng `GET /api/v1/knowledge/reviews?subjectType=RULE` để lấy danh sách trên đúng môi trường và duyệt qua UC-17. UUID trong biên bản bàn giao ngày 11/12 chỉ áp dụng cho volume `se214demo_postgres_data`.
+
 ## Synthetic seed
 
 Đặt `SEED_SYNTHETIC=true` khi chạy backend để nạp seed ngay sau migration (`system/SyntheticSeedRunner`). File seed dùng UUID cố định, `ON CONFLICT DO NOTHING`, không xóa hay cập nhật dữ liệu sẵn có. Chạy lại không nhân đôi bản ghi. Runner từ chối khi `APP_ENV=production`.

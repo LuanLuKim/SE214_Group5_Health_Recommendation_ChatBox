@@ -66,16 +66,18 @@ Tài khoản Người dùng và Chuyên gia được ghi sẵn đồng ý điề
 
 ## Dữ liệu mẫu
 
-Toàn bộ là dữ liệu giả lập, có nhãn `[TEST]` hoặc tên miền `example.invalid`. Không có dữ liệu bệnh nhân thật.
+Bảng dưới liệt kê dữ liệu giả lập do `SEED_SYNTHETIC=true` tạo. Không có dữ liệu bệnh nhân thật.
 
 | Loại                   | Có sẵn                                                                                                                                 |
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | Bài viết               | Một bài đã duyệt, hiện ở trang tra cứu                                                                                                 |
 | Cơ sở y tế             | Cơ sở giả lập, địa chỉ không có thật                                                                                                   |
-| Quy tắc cảnh báo       | Bốn quy tắc ở trạng thái nháp, chờ duyệt, bị trả lại; không quy tắc nào đã duyệt. Chuyên gia duyệt ngay trong buổi demo (UC-16, UC-17) |
+| Quy tắc cảnh báo       | Bốn quy tắc giả lập để kiểm tra trạng thái. UC-17 không duyệt các quy tắc này.                                                          |
 | Mẫu kế hoạch sinh hoạt | Mẫu đã duyệt cho bốn mục tiêu (UC-12)                                                                                                  |
 
-Tài khoản demo bắt đầu trống: chưa có hồ sơ, chỉ số hay lộ trình, để buổi demo nhập từ đầu.
+Tài khoản demo ban đầu chưa có hồ sơ, chỉ số hay lộ trình.
+
+Với PostgreSQL chưa có quy tắc nghiệp vụ, backend [khởi tạo 12 quy tắc](../database/README.md#khởi-tạo-quy-tắc-cảnh-báo) ở trạng thái chờ duyệt, kể cả khi tắt dữ liệu giả lập. Nếu đã có quy tắc nghiệp vụ, khởi động lại giữ nguyên dữ liệu. Khi chưa có quy tắc đủ điều kiện, Safety Gate trả `UNAVAILABLE`. Xem [kết quả rà soát và các lỗi cần xử lý](reviews/scrum52/rules-01-12-review-2026-12-12.md) trước khi tổ chức duyệt độc lập qua UC-17.
 
 ## Tùy chọn
 
