@@ -265,6 +265,36 @@ def test_successful_flow_with_supplied_rag_chunks_and_budget():
     assert "tham khảo" in assembled
 
 
+def test_brief_rag_answer_uses_the_same_source_numbers_as_the_ui():
+    # Synthetic safety and document sources share one numbered card on the web.
+    article = TEST_SOURCE.model_copy(update={"id": "synthetic-article", "name": "[TEST] Kho bài"})
+    decision = EMERGENCY_DECISION.model_copy(update={"careLevel": "SEEK_CARE_SOON"})
+    chunks = [
+        RagChunk(id=f"synthetic-{i}", title="[TEST] Bài", text=text, source=article)
+        for i, text in enumerate(["Đoạn thứ nhất", "Đoạn thứ hai"])
+    ]
+    request = ChatAnswerRequest(
+        session_id="synthetic", message="Nội dung nào liên quan?", chunks=chunks, safety_decision=decision
+    )
+    prompts = []
+
+    def handler(req):
+        prompts.append(json.loads(req.content)["messages"][0]["content"])
+        data = {"choices": [{"delta": {"content": "Thông tin thử [2]."}}]}
+        return httpx.Response(200, text=f"data: {json.dumps(data)}\n\ndata: [DONE]\n\n")
+
+    client = LlmClient(TEST_SETTINGS, httpx.MockTransport(handler))
+    events = _collect_sse(orchestrate_chat(request, TEST_SETTINGS, llm_client=client))
+    sources = next(e["data"] for e in events if e["type"] == "sources")
+    assert sources == [TEST_SOURCE.model_dump(), article.model_dump()]
+    prompt = prompts[0]
+    assert prompt.count("[2] [TEST] Bài") == 2
+    assert "SEEK_CARE_SOON" in prompt
+    assert "1–3 câu" in prompt
+    assert "diễn giải" in prompt.lower() and "nguyên văn" in prompt.lower()
+    assert "[2]" in "".join(e["data"] for e in events if e["type"] == "token")
+
+
 def test_api_chat_answer_endpoint():
     app = create_app(TEST_SETTINGS)
     client = TestClient(app)
