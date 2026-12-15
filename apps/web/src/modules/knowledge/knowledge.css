@@ -193,26 +193,36 @@
   right: 0;
   z-index: 20;
   display: grid;
-  min-width: 210px;
-  gap: 4px;
-  padding: 8px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  min-width: 300px;
+  gap: 0;
+  padding: 14px 18px;
+  border: 1px solid #d1e0db;
+  border-radius: 12px;
   background: white;
-  box-shadow: 0 12px 32px rgb(20 50 42 / 14%);
+  box-shadow: 0 6px 16px rgb(0 0 0 / 8%);
+}
+
+.customer-account-label {
+  margin: 0;
+  padding: 0 0 2px;
+  color: #59736e;
+  font-size: 13px;
+  font-weight: 500;
 }
 
 .customer-account-panel a,
 .customer-account-panel button {
-  display: block;
+  display: flex;
   width: 100%;
-  padding: 10px 12px;
+  height: 40px;
+  align-items: center;
+  padding: 0 10px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 8px;
   background: transparent;
-  color: var(--green);
+  color: #1f403d;
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   text-align: left;
   text-decoration: none;
   cursor: pointer;
@@ -223,6 +233,13 @@
   background: var(--knowledge-soft);
 }
 
+.customer-account-divider {
+  width: 100%;
+  height: 1px;
+  margin: 0 0 2px;
+  background: #e0e8e5;
+}
+
 .customer-account-panel button:disabled {
   opacity: 0.6;
 }
@@ -231,6 +248,13 @@
   margin: 4px 8px;
   color: #a32020;
   font-size: 12px;
+}
+
+@media (max-width: 760px) {
+  .customer-account-panel {
+    min-width: min(300px, calc(100vw - 24px));
+    max-width: calc(100vw - 24px);
+  }
 }
 
 .knowledge-viewer > span:last-child {
