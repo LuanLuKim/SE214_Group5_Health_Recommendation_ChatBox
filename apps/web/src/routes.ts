@@ -44,6 +44,11 @@ export function resolveView(hash: string): View {
   }
   if (
     route === 'knowledge' &&
+    new URLSearchParams(hash.split('?')[1] ?? '').get('tab') === 'authoring'
+  )
+    return 'expert-content';
+  if (
+    route === 'knowledge' &&
     new URLSearchParams(hash.split('?')[1] ?? '').get('tab') === 'facilities'
   ) {
     return 'facilities';

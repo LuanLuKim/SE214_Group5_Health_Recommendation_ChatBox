@@ -9,6 +9,7 @@ import PasswordRecoveryPage from './modules/accounts/PasswordRecoveryPage';
 import BackOfficeShellPage from './modules/backoffice/BackOfficeShellPage';
 import { CustomerLayout } from './modules/customer/CustomerLayout';
 import CustomerShellPage from './modules/customer/CustomerShellPage';
+import AuthoringPage from './modules/knowledge/AuthoringPage';
 import type { CustomerSection } from './components/CustomerHeader';
 import {
   canAccessCustomerView,
@@ -164,7 +165,12 @@ export function App() {
                       ? 'Không gian quản trị'
                       : 'Không gian chuyên gia'
                     : modules.find((item) => item.id === view)?.title;
-    document.title = `${view === 'expert-review' ? 'Quản trị nội dung' : title} · Trợ lý Sức khỏe AI`;
+    const pageTitles = {
+      'expert-content': 'Bài viết và mẫu kế hoạch',
+      'expert-review': 'Quản trị nội dung',
+    };
+    const pageTitle = view === 'expert-content' || view === 'expert-review' ? pageTitles[view] : title;
+    document.title = `${pageTitle} · Trợ lý Sức khỏe AI`;
   }, [view]);
   function handleAuthenticated(nextSession: AccountSession) {
     setSession(nextSession);
@@ -226,6 +232,7 @@ export function App() {
     if (!session.roles.includes(staffRole)) {
       return <SessionMessage message="Đang chuyển đến không gian phù hợp với vai trò của bạn…" />;
     }
+    if (view === 'expert-content') return <AuthoringPage />;
     return (
       <BackOfficeShellPage
         role={staffRole}
