@@ -955,4 +955,41 @@ class ChatServiceTest {
     assertThat(feedback.sharedQuestion()).isNull();
     assertThat(feedback.sharedAnswer()).isNull();
   }
+
+  @Test
+  void sendMessageScopesObservedFactsBeforeEvaluateFactsForPlainAndFactAugmentedInputs()
+      throws Exception {
+    UUID userId = UUID.randomUUID();
+    when(aiClient.configured()).thenReturn(true);
+    when(safetyEvaluator.evaluateFacts(any(), any())).thenReturn(SafetyDecision.unavailable());
+    doAnswer(
+            invocation -> {
+              PythonServiceClient.StreamConsumer consumer = invocation.getArgument(2);
+              consumer.onLine("data: {\"type\":\"token\",\"data\":\"Đã ghi nhận.\"}");
+              consumer.onLine("data: {\"type\":\"done\",\"data\":{\"status\":\"COMPLETED\"}}");
+              return null;
+            })
+        .when(aiClient)
+        .postStream(eq("/v1/chat/answer"), any(), any());
+
+    List<com.fasterxml.jackson.databind.JsonNode> negatedEvents =
+        streamTurnEvents(userId, null, "Tôi không bị khó thở nặng");
+    assertThat(negatedEvents.getFirst().path("type").asText()).isEqualTo("safety");
+    assertThat(negatedEvents.getFirst().path("data").path("status").asText())
+        .isEqualTo("UNAVAILABLE");
+    verify(safetyEvaluator).evaluateFacts("Tôi không bị khó thở nặng", Set.of());
+
+    streamTurnEvents(userId, null, "Không đau ngực nhưng đang khó thở rất nặng");
+    verify(safetyEvaluator)
+        .evaluateFacts(
+            "Không đau ngực nhưng đang khó thở rất nặng",
+            Set.of("breathlessness", "severe_breathlessness"));
+
+    // Augmented input: valid request.facts() are merged, while negated text keywords stay excluded.
+    var augmentedEmitter =
+        chatService.send(
+            userId, new SendMessageRequest(null, "Không đau ngực", List.of("fever", "  "), null));
+    verify(safetyEvaluator).evaluateFacts("Không đau ngực", Set.of("fever"));
+    assertThat(augmentedEmitter).isNotNull();
+  }
 }
