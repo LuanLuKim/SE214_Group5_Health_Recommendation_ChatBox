@@ -84,8 +84,21 @@
 
 .backoffice-nav {
   display: grid;
-  gap: 5px;
+  gap: 12px;
   margin-top: 20px;
+}
+
+.backoffice-nav-group {
+  display: grid;
+  gap: 5px;
+}
+
+.backoffice-nav-group-label {
+  margin: 0 7px 3px;
+  color: #687c76;
+  font-size: 8px;
+  font-weight: 650;
+  text-transform: uppercase;
 }
 
 .backoffice-nav a,
@@ -253,6 +266,12 @@
   font-size: 9px;
 }
 
+.backoffice-user-menu-divider {
+  height: 1px;
+  margin: 0 8px;
+  background: #e0e8e5;
+}
+
 .backoffice-user-menu-panel a,
 .backoffice-user-menu-panel button {
   min-height: 34px;
@@ -284,6 +303,15 @@
   margin: 0 auto;
   padding: 28px 26px 40px;
   outline: none;
+}
+
+.backoffice-content.is-user-admin {
+  padding-right: 32px;
+  padding-left: 32px;
+}
+
+.backoffice-content.is-user-admin > .backoffice-content-heading {
+  display: none;
 }
 
 .backoffice-content-heading {

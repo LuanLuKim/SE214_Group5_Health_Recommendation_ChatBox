@@ -5,7 +5,8 @@ const brandIcon = new URL('../assets/customer/logo-plus.svg', import.meta.url).h
 const mobileBrandIcon = new URL('../assets/customer/logo-plus-mobile.svg', import.meta.url).href;
 const menuIcon = new URL('../assets/customer/menu.svg', import.meta.url).href;
 
-export type CustomerSection = 'home' | 'articles' | 'facilities' | 'health' | 'chat' | 'lifestyle';
+export type CustomerSection =
+  'home' | 'articles' | 'facilities' | 'health' | 'chat' | 'lifestyle' | 'account';
 
 const navigation: { label: string; href: string; section: CustomerSection }[] = [
   { label: 'Trang chủ', href: '#home', section: 'home' },
@@ -57,10 +58,18 @@ export function CustomerHeader({ active }: { active: CustomerSection }) {
         ))}
         {account.session && (
           <>
-            <a href="#health" aria-current={active === 'health' ? 'page' : undefined} onClick={closeMenu}>
+            <a
+              href="#health"
+              aria-current={active === 'health' ? 'page' : undefined}
+              onClick={closeMenu}
+            >
               Sức khỏe
             </a>
-            <a href="#chat" aria-current={active === 'chat' ? 'page' : undefined} onClick={closeMenu}>
+            <a
+              href="#chat"
+              aria-current={active === 'chat' ? 'page' : undefined}
+              onClick={closeMenu}
+            >
               Trò chuyện
             </a>
             <a

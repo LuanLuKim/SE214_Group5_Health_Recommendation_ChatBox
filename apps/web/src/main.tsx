@@ -10,6 +10,7 @@ import './modules/health/profile.css';
 import './modules/lifestyle/lifestyle.css';
 import './modules/safety/rules.css';
 import './modules/customer/customer.css';
+import './modules/accounts/account-management.css';
 import './modules/chat/chat.css';
 
 createRoot(document.getElementById('root')!).render(

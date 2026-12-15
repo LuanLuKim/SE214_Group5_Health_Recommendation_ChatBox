@@ -2,6 +2,7 @@ import { getJson, postEventStream, sendJson } from '../../lib/api';
 import type {
   ChatFeedbackInput,
   ChatFeedbackRecord,
+  ChatSessionSummary,
   ChatSessionMessage,
   ChatSseEvent,
 } from './chat-types';
@@ -130,4 +131,32 @@ export async function submitChatFeedback(
     signal,
   );
   return data;
+}
+
+/** Lists chat sessions owned by the currently authenticated user (UC-09). */
+export async function fetchChatSessions(signal?: AbortSignal): Promise<ChatSessionSummary[]> {
+  const { data } = await getJson<ChatSessionSummary[]>('/api/v1/chat/sessions', signal);
+  return Array.isArray(data) ? data : [];
+}
+
+/** Fetches metadata for a single chat session owned by the current user (UC-09). */
+export async function fetchChatSession(
+  sessionId: string,
+  signal?: AbortSignal,
+): Promise<ChatSessionSummary> {
+  const { data } = await getJson<ChatSessionSummary>(
+    `/api/v1/chat/sessions/${encodeURIComponent(sessionId)}`,
+    signal,
+  );
+  return data;
+}
+
+/** Permanently deletes a chat session via CSRF-protected DELETE request (UC-09). */
+export async function deleteChatSession(sessionId: string, signal?: AbortSignal): Promise<void> {
+  await sendJson<void>(
+    'DELETE',
+    `/api/v1/chat/sessions/${encodeURIComponent(sessionId)}`,
+    undefined,
+    signal,
+  );
 }
