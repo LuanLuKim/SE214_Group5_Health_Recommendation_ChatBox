@@ -245,107 +245,107 @@ export default function Page() {
       <ChatHeader />
 
       <main id="main-content" className="chat-main" tabIndex={-1}>
-        <div className="chat-container">
-          {route.mode === 'chat' ? (
-            <>
-              <div className="chat-page-header">
-                <div>
-                  <h1 id="heading-chat">Trò chuyện</h1>
-                  <p className="chat-subtitle">Trợ lý Sức khỏe AI</p>
-                </div>
-                <a
-                  href={buildChatRouteHash({ mode: 'history' })}
-                  className="chat-history-link"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    navigateChatRoute({ mode: 'history' });
+        {/* Keep feedback and drafts mounted until a new conversation starts or this one is deleted. */}
+        <div className="chat-container" hidden={route.mode !== 'chat'}>
+          <div className="chat-page-header">
+            <div>
+              <h1 id="heading-chat">Trò chuyện</h1>
+              <p className="chat-subtitle">Trợ lý Sức khỏe AI</p>
+            </div>
+            <a
+              href={buildChatRouteHash({ mode: 'history' })}
+              className="chat-history-link"
+              onClick={(event) => {
+                event.preventDefault();
+                navigateChatRoute({ mode: 'history' });
+              }}
+            >
+              Lịch sử
+            </a>
+          </div>
+
+          <section className="chat-thread" aria-label="Nội dung hội thoại">
+            {turns.length === 0 ? (
+              <ChatWelcomeCard />
+            ) : (
+              turns.map((turn, index) => (
+                <ChatTurnItem
+                  key={turn.id}
+                  turn={turn}
+                  onRetry={
+                    turn.role === 'assistant' && turn.kind === 'error'
+                      ? () => handleRetry(index)
+                      : undefined
+                  }
+                  onRecheckConsent={
+                    turn.role === 'assistant' && (turn.kind === 'error' || turn.kind === 'completed')
+                      ? requestAccountSessionRefresh
+                      : undefined
+                  }
+                  onReloadSession={
+                    turn.role === 'assistant' && turn.kind === 'error' && activeSessionId
+                      ? () => {
+                          void handleReloadSession();
+                        }
+                      : undefined
+                  }
+                  onStartNewSession={
+                    turn.role === 'assistant' && turn.kind === 'error'
+                      ? handleStartNewSession
+                      : undefined
+                  }
+                />
+              ))
+            )}
+          </section>
+
+          {!isEmergencyEnded && (
+            <form className="chat-composer" onSubmit={handleSubmit}>
+              <label className="chat-composer-label" htmlFor="chat-message-input">
+                Tin nhắn
+              </label>
+              <div className="chat-composer-row">
+                <input
+                  ref={inputRef}
+                  id="chat-message-input"
+                  className="chat-composer-input"
+                  type="text"
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                  placeholder={
+                    phase === 'sending' ? 'Đang gửi tin nhắn...' : 'Nhập câu hỏi của bạn...'
+                  }
+                  disabled={isComposerDisabled}
+                  aria-disabled={isComposerDisabled}
+                  {...(isComposerDisabled ? { tabIndex: -1 } : {})}
+                  onMouseDown={(event) => {
+                    if (isComposerDisabled) {
+                      event.preventDefault();
+                    }
                   }}
+                  onFocus={(event) => {
+                    if (isComposerDisabled) {
+                      event.currentTarget.blur();
+                    }
+                  }}
+                  maxLength={4000}
+                />
+                <button
+                  type="submit"
+                  className={`chat-send-button${
+                    phase === 'sending' ? ' chat-send-button-sending' : ''
+                  }`}
+                  disabled={isComposerDisabled || !draft.trim()}
                 >
-                  Lịch sử
-                </a>
+                  {phase === 'sending' ? 'Đang gửi...' : 'Gửi'}
+                </button>
               </div>
-
-              <section className="chat-thread" aria-label="Nội dung hội thoại">
-                {turns.length === 0 ? (
-                  <ChatWelcomeCard />
-                ) : (
-                  turns.map((turn, index) => (
-                    <ChatTurnItem
-                      key={turn.id}
-                      turn={turn}
-                      onRetry={
-                        turn.role === 'assistant' && turn.kind === 'error'
-                          ? () => handleRetry(index)
-                          : undefined
-                      }
-                      onRecheckConsent={
-                        turn.role === 'assistant' && (turn.kind === 'error' || turn.kind === 'completed')
-                          ? requestAccountSessionRefresh
-                          : undefined
-                      }
-                      onReloadSession={
-                        turn.role === 'assistant' && turn.kind === 'error' && activeSessionId
-                          ? () => {
-                              void handleReloadSession();
-                            }
-                          : undefined
-                      }
-                      onStartNewSession={
-                        turn.role === 'assistant' && turn.kind === 'error'
-                          ? handleStartNewSession
-                          : undefined
-                      }
-                    />
-                  ))
-                )}
-              </section>
-
-              {!isEmergencyEnded && (
-                <form className="chat-composer" onSubmit={handleSubmit}>
-                  <label className="chat-composer-label" htmlFor="chat-message-input">
-                    Tin nhắn
-                  </label>
-                  <div className="chat-composer-row">
-                    <input
-                      ref={inputRef}
-                      id="chat-message-input"
-                      className="chat-composer-input"
-                      type="text"
-                      value={draft}
-                      onChange={(e) => setDraft(e.target.value)}
-                      placeholder={
-                        phase === 'sending' ? 'Đang gửi tin nhắn...' : 'Nhập câu hỏi của bạn...'
-                      }
-                      disabled={isComposerDisabled}
-                      aria-disabled={isComposerDisabled}
-                      {...(isComposerDisabled ? { tabIndex: -1 } : {})}
-                      onMouseDown={(event) => {
-                        if (isComposerDisabled) {
-                          event.preventDefault();
-                        }
-                      }}
-                      onFocus={(event) => {
-                        if (isComposerDisabled) {
-                          event.currentTarget.blur();
-                        }
-                      }}
-                      maxLength={4000}
-                    />
-                    <button
-                      type="submit"
-                      className={`chat-send-button${
-                        phase === 'sending' ? ' chat-send-button-sending' : ''
-                      }`}
-                      disabled={isComposerDisabled || !draft.trim()}
-                    >
-                      {phase === 'sending' ? 'Đang gửi...' : 'Gửi'}
-                    </button>
-                  </div>
-                  <p className="chat-composer-helper">{helperText}</p>
-                </form>
-              )}
-            </>
-          ) : (
+              <p className="chat-composer-helper">{helperText}</p>
+            </form>
+          )}
+        </div>
+        {route.mode !== 'chat' && (
+          <div className="chat-container">
             <ChatHistoryView
               route={route}
               onNavigate={navigateChatRoute}
@@ -355,8 +355,8 @@ export default function Page() {
                 }
               }}
             />
-          )}
-        </div>
+          </div>
+        )}
       </main>
     </div>
   );
