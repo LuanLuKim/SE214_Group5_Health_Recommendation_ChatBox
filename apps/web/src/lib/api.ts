@@ -56,6 +56,14 @@ export interface AccountSession {
   currentTermsAccepted: boolean;
 }
 
+export interface AccountProfile {
+  id: string;
+  email: string;
+  displayName: string;
+  phoneNumber: string | null;
+  avatarUrl: string | null;
+}
+
 export interface AccountLoginResult {
   userId: string;
   email: string;
@@ -74,6 +82,67 @@ export interface OAuthSignInRequest {
   provider: OAuthProvider;
   token: string;
   consent?: RegistrationConsent;
+}
+
+export interface AdminUser {
+  id: string;
+  email: string;
+  displayName: string;
+  status: 'ACTIVE' | 'LOCKED' | string;
+  roles: string[];
+  createdAt: string;
+}
+
+export interface AdminRole {
+  key: string;
+  name: string;
+  description: string;
+  builtIn: boolean;
+  permissions: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminPermission {
+  key: string;
+  name: string;
+  description: string;
+  builtIn: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminAuditLog {
+  id: string;
+  actorUserId: string;
+  action: string;
+  targetType: string;
+  targetId: string;
+  details: Record<string, unknown>;
+  createdAt: string;
+}
+
+export interface ApiPage<T> {
+  items: T[];
+  page: number;
+  size: number;
+  total: number;
+}
+
+export interface AdminUsersQuery {
+  q?: string;
+  status?: string;
+  role?: string;
+  page?: number;
+  size?: number;
+}
+
+export interface AdminAuditLogsQuery {
+  action?: string;
+  targetType?: string;
+  targetId?: string;
+  page?: number;
+  size?: number;
 }
 
 export class ApiError extends Error {
@@ -328,6 +397,24 @@ export async function getAccountSession(signal?: AbortSignal) {
   return getJson<AccountSession>(`${accountsPath}/me/session`, signal);
 }
 
+export const getAccountProfile = (signal?: AbortSignal) =>
+  getJson<AccountProfile>(`${accountsPath}/me`, signal);
+
+export const updateAccountProfile = (body: {
+  displayName: string;
+  phoneNumber: string | null;
+  avatarUrl: string | null;
+}) => sendJson<AccountProfile>('PUT', `${accountsPath}/me`, body);
+
+export const changeAccountPassword = (body: { currentPassword: string; newPassword: string }) =>
+  sendJson<void>('POST', `${accountsPath}/me/change-password`, body);
+
+export const requestAccountDeletion = () =>
+  sendJson<void>('POST', `${accountsPath}/me/deletion-request`);
+
+export const confirmAccountDeletion = (body: { code: string }) =>
+  sendJson<void>('POST', `${accountsPath}/confirm-deletion`, body);
+
 export const acceptCurrentTerms = (consent: RegistrationConsent) =>
   sendJson<void>('POST', `${accountsPath}/me/consent`, consent);
 
@@ -335,6 +422,100 @@ export const logout = () => sendJson<void>('POST', `${accountsPath}/logout`);
 
 export const refreshAccountSession = (signal?: AbortSignal) =>
   sendJsonInternal<AccountLoginResult>('POST', `${accountsPath}/refresh`, undefined, signal, false);
+
+export function getAdminUsers(query: AdminUsersQuery = {}, signal?: AbortSignal) {
+  const search = new URLSearchParams();
+  if (query.q?.trim()) search.set('q', query.q.trim());
+  if (query.status) search.set('status', query.status);
+  if (query.role) search.set('role', query.role);
+  if (query.page !== undefined) search.set('page', String(query.page));
+  if (query.size !== undefined) search.set('size', String(query.size));
+  const suffix = search.size ? `?${search}` : '';
+  return getJson<ApiPage<AdminUser>>(`${accountsPath}/users${suffix}`, signal);
+}
+
+export function getAdminAuditLogs(query: AdminAuditLogsQuery = {}, signal?: AbortSignal) {
+  const search = new URLSearchParams();
+  if (query.action?.trim()) search.set('action', query.action.trim());
+  if (query.targetType?.trim()) search.set('targetType', query.targetType.trim());
+  if (query.targetId?.trim()) search.set('targetId', query.targetId.trim());
+  if (query.page !== undefined) search.set('page', String(query.page));
+  if (query.size !== undefined) search.set('size', String(query.size));
+  const suffix = search.size ? `?${search}` : '';
+  return getJson<ApiPage<AdminAuditLog>>(`${accountsPath}/audit-logs${suffix}`, signal);
+}
+
+export const createAdminUser = (body: {
+  email: string;
+  displayName: string;
+  password: string;
+}) => sendJson<AdminUser>('POST', `${accountsPath}/users`, body);
+
+export const setAdminUserStatus = (id: string, status: 'ACTIVE' | 'LOCKED') =>
+  sendJson<AdminUser>(
+    'PATCH',
+    `${accountsPath}/users/${encodeURIComponent(id)}/status`,
+    { status },
+  );
+
+export const setAdminUserRoles = (id: string, roles: string[]) =>
+  sendJson<AdminUser>(
+    'PUT',
+    `${accountsPath}/users/${encodeURIComponent(id)}/roles`,
+    { roles },
+  );
+
+export const getAdminRoles = (signal?: AbortSignal) =>
+  getJson<AdminRole[]>(`${accountsPath}/roles`, signal);
+
+export const createAdminRole = (body: {
+  key: string;
+  name: string;
+  description: string;
+  permissions: string[];
+}) => sendJson<AdminRole>('POST', `${accountsPath}/roles`, body);
+
+export const updateAdminRole = (
+  key: string,
+  body: { name: string; description: string },
+) =>
+  sendJson<AdminRole>(
+    'PATCH',
+    `${accountsPath}/roles/${encodeURIComponent(key)}`,
+    body,
+  );
+
+export const deleteAdminRole = (key: string) =>
+  sendJson<void>('DELETE', `${accountsPath}/roles/${encodeURIComponent(key)}`);
+
+export const setAdminRolePermissions = (key: string, permissions: string[]) =>
+  sendJson<AdminRole>(
+    'PUT',
+    `${accountsPath}/roles/${encodeURIComponent(key)}/permissions`,
+    { permissions },
+  );
+
+export const getAdminPermissions = (signal?: AbortSignal) =>
+  getJson<AdminPermission[]>(`${accountsPath}/permissions`, signal);
+
+export const createAdminPermission = (body: {
+  key: string;
+  name: string;
+  description: string;
+}) => sendJson<AdminPermission>('POST', `${accountsPath}/permissions`, body);
+
+export const updateAdminPermission = (
+  key: string,
+  body: { name: string; description: string },
+) =>
+  sendJson<AdminPermission>(
+    'PATCH',
+    `${accountsPath}/permissions/${encodeURIComponent(key)}`,
+    body,
+  );
+
+export const deleteAdminPermission = (key: string) =>
+  sendJson<void>('DELETE', `${accountsPath}/permissions/${encodeURIComponent(key)}`);
 
 export async function getModules(signal?: AbortSignal) {
   const payload = await getJson<unknown>('/api/v1/modules', signal);

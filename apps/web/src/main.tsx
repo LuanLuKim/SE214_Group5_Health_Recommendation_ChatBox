@@ -7,9 +7,11 @@ import './modules/knowledge/knowledge.css';
 import './modules/knowledge/facilities.css';
 import './modules/health/statistics.css';
 import './modules/health/profile.css';
+import './modules/health/metrics.css';
 import './modules/lifestyle/lifestyle.css';
 import './modules/safety/rules.css';
 import './modules/customer/customer.css';
+import './modules/accounts/account-management.css';
 import './modules/chat/chat.css';
 
 createRoot(document.getElementById('root')!).render(

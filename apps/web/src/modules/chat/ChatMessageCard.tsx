@@ -1,4 +1,5 @@
 import type { SourceReference } from '@health/contracts';
+import { ChatFeedbackPanel } from './ChatFeedbackPanel';
 import {
   describeSafetyFallbackGuidance,
   formatDateDdMmYyyy,
@@ -318,24 +319,10 @@ export function ChatTurnItem({
         Thông tin chỉ để tham khảo và không thay thế tư vấn của nhân viên y tế.
       </div>
 
-      <div className="chat-rating-row" aria-label="Đánh giá câu trả lời (Giai đoạn 3)">
-        <button
-          type="button"
-          className="chat-rating-button"
-          disabled
-          title="Chức năng đánh giá (UC-08) sẽ được kích hoạt ở giai đoạn tiếp theo"
-        >
-          Hữu ích
-        </button>
-        <button
-          type="button"
-          className="chat-rating-button"
-          disabled
-          title="Chức năng đánh giá (UC-08) sẽ được kích hoạt ở giai đoạn tiếp theo"
-        >
-          Chưa hữu ích
-        </button>
-      </div>
+      <ChatFeedbackPanel
+        messageId={turn.assistantMessageId}
+        onRecheckConsent={onRecheckConsent}
+      />
     </div>
   );
 }
