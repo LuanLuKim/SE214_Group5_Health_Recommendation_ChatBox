@@ -138,7 +138,7 @@
   padding: 36px 32px 32px;
 }
 
-.chat-container {
+.chat-container:not([hidden]) {
   flex: 1;
   width: 100%;
   max-width: 880px;
