@@ -164,10 +164,10 @@ export function App() {
                       : 'Không gian chuyên gia'
                     : modules.find((item) => item.id === view)?.title;
     const pageTitles = {
-      authoring: 'Bài viết và mẫu kế hoạch',
+      'expert-content': 'Bài viết và mẫu kế hoạch',
       'expert-review': 'Quản trị nội dung',
     };
-    const pageTitle = view === 'authoring' || view === 'expert-review' ? pageTitles[view] : title;
+    const pageTitle = view === 'expert-content' || view === 'expert-review' ? pageTitles[view] : title;
     document.title = `${pageTitle} · Trợ lý Sức khỏe AI`;
   }, [view]);
   function handleAuthenticated(nextSession: AccountSession) {
@@ -196,7 +196,6 @@ export function App() {
     return <LoginPage initialMessage={authMessage} onAuthenticated={handleAuthenticated} />;
   }
   if (view === 'forgot-password') return <PasswordRecoveryPage />;
-  if (view === 'authoring') return <AuthoringPage />;
   const moduleId = modules.find((item) => item.id === view)?.id;
   const Page =
     view === 'facilities' ? modulePages.knowledge : moduleId ? modulePages[moduleId] : null;

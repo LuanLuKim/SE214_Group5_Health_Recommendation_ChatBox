@@ -7,7 +7,6 @@ export type View =
   | 'register'
   | 'login'
   | 'forgot-password'
-  | 'authoring'
   | 'facilities'
   | 'admin'
   | 'admin-users'
@@ -47,7 +46,7 @@ export function resolveView(hash: string): View {
     route === 'knowledge' &&
     new URLSearchParams(hash.split('?')[1] ?? '').get('tab') === 'authoring'
   )
-    return 'authoring';
+    return 'expert-content';
   if (
     route === 'knowledge' &&
     new URLSearchParams(hash.split('?')[1] ?? '').get('tab') === 'facilities'

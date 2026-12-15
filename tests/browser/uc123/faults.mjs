@@ -62,6 +62,8 @@ try {
     if (pathname.endsWith('/csrf'))
       return route.fulfill({ json: { data: { token: 'test-csrf' } } });
     if (pathname.endsWith('/modules')) return route.fulfill({ json: { data: [] } });
+    if (pathname.endsWith('/accounts/me/session'))
+      return route.fulfill({ json: { data: { roles: ['CONTENT_EXPERT'], currentTermsAccepted: true } } });
     if (pathname.endsWith('/accounts/me'))
       return route.fulfill({ json: { data: { displayName: '[TEST] Biên tập viên' } } });
     const kind = pathname.includes('/templates') ? 'template' : 'article';

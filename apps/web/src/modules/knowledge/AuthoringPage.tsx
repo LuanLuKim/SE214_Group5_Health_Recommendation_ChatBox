@@ -128,7 +128,7 @@ export default function AuthoringPage() {
             <img src={icons.home} alt="" />
             Tổng quan
           </a>
-          <a href="#knowledge?tab=authoring" aria-current="page">
+          <a href={authoringListHref} aria-current="page">
             <img src={icons.chat} alt="" />
             Bài viết &amp; mẫu kế hoạch
           </a>

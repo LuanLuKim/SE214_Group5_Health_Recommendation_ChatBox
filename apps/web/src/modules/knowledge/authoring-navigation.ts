@@ -1,11 +1,11 @@
-export const authoringListHref = '#knowledge?tab=authoring';
-export const newArticleHref = `${authoringListHref}&action=new`;
-export const newTemplateHref = `${authoringListHref}&action=new-template`;
+export const authoringListHref = '#expert/content';
+export const newArticleHref = `${authoringListHref}?action=new`;
+export const newTemplateHref = `${authoringListHref}?action=new-template`;
 export function authoringTemplateHref(id: string, edit = false) {
-  return `#knowledge?${new URLSearchParams({ tab: 'authoring', template: id, ...(edit ? { action: 'edit' } : {}) })}`;
+  return `${authoringListHref}?${new URLSearchParams({ template: id, ...(edit ? { action: 'edit' } : {}) })}`;
 }
 export function authoringArticleHref(id: string, edit = false) {
-  return `#knowledge?${new URLSearchParams({ tab: 'authoring', article: id, ...(edit ? { action: 'edit' } : {}) })}`;
+  return `${authoringListHref}?${new URLSearchParams({ article: id, ...(edit ? { action: 'edit' } : {}) })}`;
 }
 export type AuthoringRoute =
   | { mode: 'list' | 'new' | 'new-template' }

@@ -12,7 +12,14 @@ import {
   initialAuthoringState,
   visibleAuthoringItems,
 } from '../../../apps/web/src/modules/knowledge/authoring-state';
-import { resolveView } from '../../../apps/web/src/routes';
+import {
+  authoringArticleHref,
+  authoringTemplateHref,
+  authoringRoute,
+  newArticleHref,
+  newTemplateHref,
+} from '../../../apps/web/src/modules/knowledge/authoring-navigation';
+import { requiredBackOfficeRole, resolveView } from '../../../apps/web/src/routes';
 
 const article: ArticleDraft = {
   id: 'same-id',
@@ -60,7 +67,27 @@ function markup(state = initialAuthoringState) {
 }
 
 test('authoring has its own route and preserves public knowledge routes', () => {
-  assert.equal(resolveView('#knowledge?tab=authoring'), 'authoring');
+  const legacy = '#knowledge?tab=authoring&article=123&action=edit';
+  for (const href of [
+    '#expert/content',
+    '#knowledge?tab=authoring',
+    legacy,
+    newArticleHref,
+    newTemplateHref,
+    authoringArticleHref('123', true),
+    authoringTemplateHref('456', true),
+  ]) {
+    assert.equal(resolveView(href), 'expert-content');
+    assert.equal(requiredBackOfficeRole(resolveView(href)), 'CONTENT_EXPERT');
+  }
+  assert.deepEqual(authoringRoute(legacy), { mode: 'edit', id: '123' });
+  assert.deepEqual(authoringRoute(authoringArticleHref('123', true)), authoringRoute(legacy));
+  assert.deepEqual(authoringRoute(authoringTemplateHref('456', true)), {
+    mode: 'template-edit',
+    id: '456',
+  });
+  assert.deepEqual(authoringRoute(newArticleHref), { mode: 'new' });
+  assert.deepEqual(authoringRoute(newTemplateHref), { mode: 'new-template' });
   assert.equal(resolveView('#knowledge?tab=facilities'), 'facilities');
   assert.equal(resolveView('#knowledge?article=123'), 'knowledge');
 });
