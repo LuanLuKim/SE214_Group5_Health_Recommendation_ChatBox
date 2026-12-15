@@ -266,6 +266,12 @@
   font-size: 9px;
 }
 
+.backoffice-user-menu-divider {
+  height: 1px;
+  margin: 0 8px;
+  background: #e0e8e5;
+}
+
 .backoffice-user-menu-panel a,
 .backoffice-user-menu-panel button {
   min-height: 34px;

@@ -59,12 +59,19 @@ export function isCustomerView(view: View): boolean {
     view === 'facilities' ||
     view === 'health' ||
     view === 'chat' ||
-    view === 'lifestyle'
+    view === 'lifestyle' ||
+    view === 'accounts'
   );
 }
 
 export function requiresCustomerSession(view: View): boolean {
-  return view === 'home' || view === 'health' || view === 'chat' || view === 'lifestyle';
+  return (
+    view === 'home' ||
+    view === 'health' ||
+    view === 'chat' ||
+    view === 'lifestyle' ||
+    view === 'accounts'
+  );
 }
 
 export function canAccessCustomerView(view: View, hasSession: boolean): boolean {

@@ -157,6 +157,8 @@ export function App() {
                 ? 'Đăng nhập'
                 : view === 'forgot-password'
                   ? 'Khôi phục mật khẩu'
+                  : view === 'accounts'
+                    ? 'Tài khoản'
                   : requiredBackOfficeRole(view)
                     ? view.startsWith('admin')
                       ? 'Không gian quản trị'
@@ -194,7 +196,11 @@ export function App() {
   const Page =
     view === 'facilities' ? modulePages.knowledge : moduleId ? modulePages[moduleId] : null;
   const customerSection: CustomerSection | null =
-    view === 'health' || view === 'chat' || view === 'lifestyle' ? view : null;
+    view === 'health' || view === 'chat' || view === 'lifestyle'
+      ? view
+      : view === 'accounts'
+        ? 'account'
+        : null;
   const staffRole = requiredBackOfficeRole(view);
   if (requiresCustomerSession(view) || staffRole) {
     if (sessionCheckedFor !== view || sessionState === 'loading') {
@@ -248,7 +254,12 @@ export function App() {
   if (staffRole) {
     return <SessionMessage message={authMessage || 'Vui lòng đăng nhập để tiếp tục.'} />;
   }
-  if (requiresCustomerSession(view) && session && !session.currentTermsAccepted) {
+  if (
+    requiresCustomerSession(view) &&
+    view !== 'accounts' &&
+    session &&
+    !session.currentTermsAccepted
+  ) {
     return (
       <ConsentGate
         mode="session"

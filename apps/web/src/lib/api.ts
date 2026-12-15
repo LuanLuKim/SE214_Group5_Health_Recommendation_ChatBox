@@ -56,6 +56,14 @@ export interface AccountSession {
   currentTermsAccepted: boolean;
 }
 
+export interface AccountProfile {
+  id: string;
+  email: string;
+  displayName: string;
+  phoneNumber: string | null;
+  avatarUrl: string | null;
+}
+
 export interface AccountLoginResult {
   userId: string;
   email: string;
@@ -388,6 +396,24 @@ export const resetPassword = (body: { email: string; code: string; newPassword: 
 export async function getAccountSession(signal?: AbortSignal) {
   return getJson<AccountSession>(`${accountsPath}/me/session`, signal);
 }
+
+export const getAccountProfile = (signal?: AbortSignal) =>
+  getJson<AccountProfile>(`${accountsPath}/me`, signal);
+
+export const updateAccountProfile = (body: {
+  displayName: string;
+  phoneNumber: string | null;
+  avatarUrl: string | null;
+}) => sendJson<AccountProfile>('PUT', `${accountsPath}/me`, body);
+
+export const changeAccountPassword = (body: { currentPassword: string; newPassword: string }) =>
+  sendJson<void>('POST', `${accountsPath}/me/change-password`, body);
+
+export const requestAccountDeletion = () =>
+  sendJson<void>('POST', `${accountsPath}/me/deletion-request`);
+
+export const confirmAccountDeletion = (body: { code: string }) =>
+  sendJson<void>('POST', `${accountsPath}/confirm-deletion`, body);
 
 export const acceptCurrentTerms = (consent: RegistrationConsent) =>
   sendJson<void>('POST', `${accountsPath}/me/consent`, consent);
