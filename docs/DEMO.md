@@ -29,6 +29,8 @@ Dựng môi trường demo trên một máy có Docker, dùng PostgreSQL thật 
 
    Ba email phải khác nhau. Có thể dùng tên miền `.test`, ví dụ `nguoidung@demo.test`, vì demo không gửi mail tới các địa chỉ này.
 
+   Nếu cần thử Google, đặt `GOOGLE_CLIENT_ID` trong `.env` bằng ID của ứng dụng web đã cho phép đúng địa chỉ frontend (ví dụ `http://localhost:5173`). Chạy lại bước 3 sau khi thay đổi. Để trống thì nút Google bị vô hiệu hóa, đăng ký bằng email và OTP vẫn dùng được.
+
 3. Chạy database, backend, dịch vụ AI và dịch vụ thống kê:
 
    ```bash
@@ -51,6 +53,8 @@ Dựng môi trường demo trên một máy có Docker, dùng PostgreSQL thật 
 - <http://127.0.0.1:4000/healthz> trả JSON có `"status":"ok"`.
 - `docker compose --profile full ps`: bốn container đều `healthy`.
 - Đăng nhập được bằng ba tài khoản ở bước 2. Khách thì không cần đăng nhập.
+- Từ `#home`, mở một bài có nguồn, hồ sơ, chat, lộ trình và nhắc nhở. Kiểm tra `#expert` mở các trang soạn nội dung, quy tắc và kiểm duyệt. Từ `#admin`, mở người dùng, thống kê và nhật ký. Dùng tài khoản người dùng thử lại `#health?view=statistics` để kiểm tra việc chuyển về trang chủ.
+- Khi đã cấu hình Google, thử ở `#register` với tài khoản mới. Hủy xác nhận để quay lại biểu mẫu email, thử lại và xác nhận đủ điều khoản hiện hành. Lần đăng nhập tiếp theo phải vào đúng vai trò. Với email đã đăng ký bằng mật khẩu, kiểm tra hướng dẫn đăng nhập bằng email.
 - Trang Kiến thức có bài mẫu và cơ sở y tế mẫu.
 
 ## Tài khoản theo vai trò

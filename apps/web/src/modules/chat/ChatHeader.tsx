@@ -5,7 +5,7 @@ const brandIcon = new URL('../knowledge/assets/brand-plus-signed-in.svg', import
 const accountIcon = new URL('../knowledge/assets/account.svg', import.meta.url).href;
 
 export function ChatHeader() {
-  const [viewerName, setViewerName] = useState<string>('Người dùng mẫu');
+  const [viewerName, setViewerName] = useState<string>('Tài khoản');
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -17,7 +17,7 @@ export function ChatHeader() {
         }
       })
       .catch(() => {
-        // Keep the baseline placeholder label when previewing without an active account session.
+        // Keep the account link usable while profile details are unavailable.
       });
     return () => controller.abort();
   }, []);
@@ -25,7 +25,7 @@ export function ChatHeader() {
   return (
     <header className="chat-header">
       <div className="chat-header-inner">
-        <a className="chat-brand" href="#overview" aria-label="Sức khỏe AI · Trang chủ">
+        <a className="chat-brand" href="#home" aria-label="Sức khỏe AI · Trang chủ">
           <span className="chat-brand-mark">
             <img src={brandIcon} alt="" width={22} height={22} />
           </span>
@@ -33,7 +33,7 @@ export function ChatHeader() {
         </a>
 
         <nav className="chat-header-nav" aria-label="Điều hướng chính">
-          <a href="#overview">Trang chủ</a>
+          <a href="#home">Trang chủ</a>
           <a href="#knowledge">Kiến thức</a>
           <a href="#knowledge?tab=facilities">Cơ sở y tế</a>
           <a href="#health">Sức khỏe</a>
@@ -63,7 +63,7 @@ export function ChatHeader() {
 
       {menuOpen && (
         <nav id="chat-mobile-nav" className="chat-mobile-nav" aria-label="Điều hướng di động">
-          <a href="#overview" onClick={() => setMenuOpen(false)}>
+          <a href="#home" onClick={() => setMenuOpen(false)}>
             Trang chủ
           </a>
           <a href="#knowledge" onClick={() => setMenuOpen(false)}>

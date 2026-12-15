@@ -18,11 +18,13 @@ export function CustomerHeader({ active }: { active: CustomerSection }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const account = useCustomerAccount();
 
+  const homeHref =
+    !account.session && (active === 'articles' || active === 'facilities') ? '#overview' : '#home';
   const closeMenu = () => setMenuOpen(false);
 
   return (
     <header className={`knowledge-header${account.session ? ' knowledge-header-signed-in' : ''}`}>
-      <a className="knowledge-brand" href="#home" aria-label="Sức khỏe AI · Trang chủ">
+      <a className="knowledge-brand" href={homeHref} aria-label="Sức khỏe AI · Trang chủ">
         <span className="knowledge-brand-mark">
           <picture>
             <source media="(max-width: 760px)" srcSet={mobileBrandIcon} />
@@ -49,7 +51,7 @@ export function CustomerHeader({ active }: { active: CustomerSection }) {
         {navigation.map((item) => (
           <a
             key={item.section}
-            href={item.href}
+            href={item.section === 'home' ? homeHref : item.href}
             aria-current={active === item.section ? 'page' : undefined}
             onClick={closeMenu}
           >

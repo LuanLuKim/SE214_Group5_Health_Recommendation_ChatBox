@@ -10,6 +10,7 @@ import {
   resendRegistrationCode,
   startEmailRegistration,
   type TermsDocument,
+  type AccountSession,
   verifyEmailRegistration,
 } from '../../lib/api';
 import {
@@ -20,6 +21,7 @@ import {
   type RegistrationValues,
 } from './registration-validation';
 import { AuthBrand } from './AuthBrand';
+import { OAuthAccess } from './OAuthAccess';
 import './auth-flow.css';
 
 const initialValues: RegistrationValues = {
@@ -85,7 +87,12 @@ function ConsentCheckbox({
   );
 }
 
-export default function RegistrationPage() {
+export default function RegistrationPage({
+  onAuthenticated,
+}: {
+  onAuthenticated: (session: AccountSession) => void;
+}) {
+  const [providerBusy, setProviderBusy] = useState(false);
   const [values, setValues] = useState(initialValues);
   const [consent, setConsent] = useState(initialConsent);
   const [errors, setErrors] = useState<RegistrationErrors>({});
@@ -176,6 +183,7 @@ export default function RegistrationPage() {
 
   async function submitRegistration(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (providerBusy || submitting) return;
     setRequestError('');
     if (!terms) {
       setRequestError('Cần tải được điều khoản hiện hành trước khi đăng ký.');
@@ -293,7 +301,23 @@ export default function RegistrationPage() {
           </h1>
           <p className="registration-subtitle">Đồng hành xây dựng lối sống lành mạnh</p>
 
-          <form className="registration-form" onSubmit={submitRegistration} noValidate>
+          <OAuthAccess
+            mode="register"
+            disabled={submitting || showOtp || showTerms}
+            onBusyChange={setProviderBusy}
+            onAuthenticated={onAuthenticated}
+          />
+          <div className="auth-divider">
+            <span />
+            <p>hoặc đăng ký bằng email</p>
+            <span />
+          </div>
+          <form
+            inert={providerBusy}
+            className="registration-form"
+            onSubmit={submitRegistration}
+            noValidate
+          >
             <div className="registration-field">
               <label htmlFor="registration-name">Họ và tên</label>
               <input
@@ -505,7 +529,11 @@ export default function RegistrationPage() {
                 </button>
               </div>
             )}
-            <button className="registration-submit" type="submit" disabled={submitting || !terms}>
+            <button
+              className="registration-submit"
+              type="submit"
+              disabled={submitting || providerBusy || !terms}
+            >
               {submitting ? 'Đang gửi...' : 'Đăng ký tài khoản'}
             </button>
           </form>
