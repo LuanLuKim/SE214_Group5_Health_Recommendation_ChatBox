@@ -103,6 +103,10 @@ export function requiredBackOfficeRole(view: View): 'ADMIN' | 'CONTENT_EXPERT' |
   return null;
 }
 
+export function requiresSession(view: View): boolean {
+  return requiresCustomerSession(view) || requiredBackOfficeRole(view) !== null;
+}
+
 export function roleLandingView(roles: readonly string[]): 'admin' | 'expert' | 'home' {
   if (roles.includes('ADMIN')) return 'admin';
   if (roles.includes('CONTENT_EXPERT')) return 'expert';

@@ -16,6 +16,7 @@ import {
   isCustomerView,
   requiredBackOfficeRole,
   requiresCustomerSession,
+  requiresSession,
   resolveView,
   roleLandingView,
   type View,
@@ -49,6 +50,8 @@ export function App() {
     };
     const onSessionExpired = () => {
       setSession(null);
+      // The account menu also probes the session on public pages.
+      if (!requiresSession(currentView())) return;
       setAuthMessage('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
       setActionError('');
       window.location.hash = '#login';
@@ -66,7 +69,7 @@ export function App() {
     };
   }, []);
   useEffect(() => {
-    if (!requiresCustomerSession(view) && !requiredBackOfficeRole(view)) {
+    if (!requiresSession(view)) {
       setSessionState('idle');
       setSessionCheckedFor(null);
       setSessionError('');
@@ -208,7 +211,7 @@ export function App() {
         ? 'account'
         : null;
   const staffRole = requiredBackOfficeRole(view);
-  if (requiresCustomerSession(view) || staffRole) {
+  if (requiresSession(view)) {
     if (sessionCheckedFor !== view || sessionState === 'loading') {
       return <SessionMessage message="Đang kiểm tra phiên đăng nhập…" />;
     }
