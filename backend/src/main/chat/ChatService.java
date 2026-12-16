@@ -174,12 +174,13 @@ public class ChatService {
       return emitter;
     }
 
+    String redactedText = PiiRedactor.redact(text);
     Map<String, Object> payload = new HashMap<>();
     payload.put("session_id", session.id().toString());
-    payload.put("message", text);
+    payload.put("message", redactedText);
     payload.put("facts", List.copyOf(observedFacts));
     payload.put("safety_decision", safetyDecision);
-    payload.put("chunks", retrieveChunks(text));
+    payload.put("chunks", retrieveChunks(redactedText));
 
     AtomicBoolean clientDisconnected = new AtomicBoolean(false);
     emitter.onTimeout(() -> clientDisconnected.set(true));

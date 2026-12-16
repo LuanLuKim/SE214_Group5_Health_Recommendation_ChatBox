@@ -998,4 +998,31 @@ class ChatServiceTest {
     verify(safetyEvaluator).evaluateFacts("Không đau ngực", Set.of("fever"));
     assertThat(augmentedEmitter).isNotNull();
   }
+
+  @Test
+  void sendMessageRedactsEmailAndPhoneBeforeCallingAi() throws Exception {
+    UUID userId = UUID.randomUUID();
+    when(aiClient.configured()).thenReturn(true);
+    when(safetyEvaluator.evaluateFacts(any(), any())).thenReturn(SafetyDecision.unavailable());
+    java.util.concurrent.atomic.AtomicReference<Map<?, ?>> capturedPayload =
+        new java.util.concurrent.atomic.AtomicReference<>();
+    doAnswer(
+            invocation -> {
+              capturedPayload.set(invocation.getArgument(1));
+              PythonServiceClient.StreamConsumer consumer = invocation.getArgument(2);
+              consumer.onLine("data: {\"type\":\"token\",\"data\":\"Đã tiếp nhận.\"}");
+              consumer.onLine("data: {\"type\":\"done\",\"data\":{\"status\":\"COMPLETED\"}}");
+              return null;
+            })
+        .when(aiClient)
+        .postStream(eq("/v1/chat/answer"), any(), any());
+
+    streamTurnEvents(userId, null, "Tôi bị sốt, liên hệ benhnhan@example.test hoặc 0912345678");
+
+    assertThat(capturedPayload.get()).isNotNull();
+    String sentMessage = String.valueOf(capturedPayload.get().get("message"));
+    assertThat(sentMessage)
+        .doesNotContain("benhnhan@example.test", "0912345678")
+        .isEqualTo("Tôi bị sốt, liên hệ [REDACTED_EMAIL] hoặc [REDACTED_PHONE]");
+  }
 }
