@@ -50,13 +50,17 @@ Migration chạy bằng Flyway khi backend Spring Boot khởi động với `DAT
 
 Không sửa migration đã được team áp dụng vào database chung. Thêm migration mới và mô tả ảnh hưởng cross-module trong PR. Tất cả ID ứng dụng là UUID; timestamp dùng timezone. Bảng daily metrics có khóa chính `(user_id, recorded_on)` và completions có khóa `(plan_id, activity_id, completed_on)` để chống dữ liệu trùng.
 
-## Khởi tạo quy tắc cảnh báo
+## Đồng bộ quy tắc cảnh báo
 
-Khi backend chạy với `DATA_MODE=postgres`, sau bước Flyway, `InitialRuleImport` kiểm tra bảng `safety.rules` trong một giao dịch. Nếu bảng trống hoặc chỉ có dữ liệu giả lập, backend dùng luồng UC-16 để kiểm tra, tạo và gửi duyệt [12 quy tắc](../docs/safety/quy_tac_canh_bao.json). Maven đóng gói tệp JSON vào JAR khi build. Bước này chạy độc lập với `SEED_SYNTHETIC`.
+Với `DATA_MODE=postgres`, Flyway chạy `V027__safety_rule_imports.sql` để tạo bảng `safety.rule_imports`. Bảng này lưu tên trong danh mục, UUID và nội dung từng dòng ngay sau khi nạp. Việc ghi nhận bản gốc ở bảng riêng giữ nguyên phiên bản UC-17 của các quy tắc không đổi.
 
-- Các quy tắc mới có `is_synthetic=false`, `review_status=PENDING_REVIEW`, `is_active=false` và `source_verified_at=NULL`. Nếu một mục không hợp lệ, cả đợt nạp được hoàn tác.
-- Nếu đã có ít nhất một quy tắc nghiệp vụ, backend bỏ qua cả đợt nạp. Dùng UC-16 để bổ sung những mục còn thiếu hoặc chỉnh sửa quy tắc được trả lại. Khởi động lại giữ nguyên UUID, nội dung và quyết định duyệt.
-- Mỗi database mới tạo UUID riêng. Chuyên gia dùng `GET /api/v1/knowledge/reviews?subjectType=RULE` để lấy danh sách trên đúng môi trường và duyệt qua UC-17. UUID trong biên bản bàn giao ngày 11/12 chỉ áp dụng cho volume `se214demo_postgres_data`.
+Maven đóng gói [38 quy tắc](../docs/safety/quy_tac_canh_bao.json) vào JAR. Sau Flyway, `InitialRuleImport` đồng bộ trong một giao dịch, độc lập với `SEED_SYNTHETIC`. Khóa bảng ngăn hai tiến trình cùng ghi. Tên quy tắc là khóa ổn định của danh mục. Để cập nhật, giữ nguyên tên, sửa các trường còn lại trong JSON, build và khởi động lại backend.
+
+- **Mục mới.** Nếu chưa có tên hoặc điều kiện trùng trong dữ liệu nghiệp vụ, UC-16 tạo UUID mới và gửi chờ duyệt. Cơ sở dữ liệu đã nạp một phần cũng được bổ sung. Xóa mục khỏi JSON không xóa bản ghi trong database.
+- **Lần đầu sau V027.** Một bản chờ duyệt trùng cả bảy trường được ghi nhận làm bản gốc. Nếu chỉ thiếu chuyên khoa và sáu trường còn lại trùng khớp, bộ nạp bổ sung chuyên khoa ngay trên UUID đó.
+- **Những lần sau.** Chỉ cập nhật bản `PENDING_REVIEW` chưa bật, chưa xác minh nguồn và còn nguyên như lần nạp trước. Thay đổi nội dung làm mới `updated_at` và phiên bản UC-17. Người duyệt phải đọc lại chi tiết trước khi quyết định. Nếu nội dung không đổi, bộ nạp không ghi lại quy tắc.
+- **Xung đột.** Bỏ qua dữ liệu giả lập, bản nháp, bản đã có quyết định, bản đã sửa thủ công và trường hợp nhiều ứng viên trùng tên hoặc điều kiện. Đối chiếu các mục này qua UC-16/17. Tên lặp trong JSON hoặc mục không hợp lệ làm hoàn tác cả đợt.
+- **Duyệt.** Mở `GET /api/v1/knowledge/reviews?subjectType=RULE` trên đúng môi trường. Chỉ UC-17 được duyệt và kích hoạt. UUID trong biên bản bàn giao ngày 11/12 thuộc volume `se214demo_postgres_data`.
 
 ## Synthetic seed
 

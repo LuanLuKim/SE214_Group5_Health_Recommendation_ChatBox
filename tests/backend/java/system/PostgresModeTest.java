@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import java.sql.Connection;
 import java.sql.Statement;
@@ -22,6 +23,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -31,6 +33,8 @@ import org.springframework.transaction.annotation.Transactional;
 import accounts.auth.AccessTokenService;
 import safety.InitialRuleImport;
 import safety.RuleRepository;
+import safety.RuleReviewRepository;
+import shared.domain.ReviewStatus;
 import support.TestDatabase;
 
 /**
@@ -125,15 +129,46 @@ class PostgresModeTest {
 
   @Test
   @Transactional
-  void initialImportSkipsEvenAPartialSetOfBusinessRules() throws Exception {
+  void initialImportRestoresOnlyMissingRules() throws Exception {
     jdbc.update("""
         DELETE FROM safety.rules WHERE NOT is_synthetic
         AND id <> (SELECT id FROM safety.rules WHERE NOT is_synthetic ORDER BY id LIMIT 1)
         """);
+    var retained = jdbc.queryForObject("SELECT id FROM safety.rules WHERE NOT is_synthetic", UUID.class);
     initialRuleImport.run(null);
+    assertThat(rules.get(retained)).isPresent();
     assertThat(jdbc.queryForObject(
-        "SELECT count(*) FROM safety.rules WHERE NOT is_synthetic", Integer.class)).isEqualTo(1);
+        "SELECT count(*) FROM safety.rules WHERE NOT is_synthetic", Integer.class)).isEqualTo(38);
     assertThat(rules.listEvaluable()).isEmpty();
+  }
+
+  @Test
+  @Transactional
+  void upgradesLegacyPendingRulesInPlaceAndInvalidatesOnlyChangedVersions() throws Exception {
+    // Simulate the demo before import tracking, with the original 12 missing specialties.
+    jdbc.update("DELETE FROM safety.rule_imports");
+    var ids = jdbc.queryForList("""
+        SELECT id FROM safety.rules WHERE NOT is_synthetic AND care_level = 'EMERGENCY_NOW'
+        ORDER BY id LIMIT 12
+        """, UUID.class);
+    for (UUID id : ids) {
+      jdbc.update("UPDATE safety.rules SET specialty_ids = '{}', updated_at = '2026-01-01' WHERE id = ?", id);
+    }
+    String snapshot = "SELECT to_jsonb(r)::text FROM safety.rules r ORDER BY id";
+    var reader = new RuleReviewRepository(JdbcClient.create(jdbc), rules, new ObjectMapper());
+    String version = reader.find(ids.getFirst(), false).orElseThrow().version();
+    initialRuleImport.run(null);
+    assertThat(reader.find(ids.getFirst(), false).orElseThrow().version()).isNotEqualTo(version);
+    for (UUID id : ids) {
+      var rule = rules.get(id).orElseThrow();
+      assertThat(rule.specialtyIds()).containsExactly("Cấp cứu");
+      assertThat(rule.reviewStatus()).isEqualTo(ReviewStatus.PENDING_REVIEW);
+    }
+    var after = jdbc.queryForList(snapshot, String.class);
+    assertThat(after).hasSize(42);
+    assertThat(rules.listEvaluable()).isEmpty();
+    initialRuleImport.run(null);
+    assertThat(jdbc.queryForList(snapshot, String.class)).isEqualTo(after);
   }
 
   @Test
