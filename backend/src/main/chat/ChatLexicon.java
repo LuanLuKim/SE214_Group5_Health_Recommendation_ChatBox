@@ -125,7 +125,8 @@ final class ChatLexicon {
       return "";
     }
     String nfc = Normalizer.normalize(text.trim(), Normalizer.Form.NFC);
-    return nfc.replaceAll("(?U)\\s+", " ").strip();
+    // Preserve clause boundaries before collapsing whitespace, as in M1 extract_facts.
+    return nfc.replaceAll("\\R", ";").replaceAll("(?U)\\s+", " ").strip();
   }
 
   private static String fold(String text) {
@@ -169,7 +170,15 @@ final class ChatLexicon {
         String target = fp.useFolded() ? folded : clause;
         Matcher matcher = fp.pattern().matcher(target);
         while (matcher.find()) {
-          mentions.add(new Mention(matcher.start(), matcher.end(), fp.fact()));
+          int start = matcher.start();
+          int end = matcher.end();
+          if (!fp.useFolded()) {
+            // Literal matches refer to the original clause. Folding can remove marks
+            // (e.g. emoji variation selectors) or expand characters before the match.
+            start = fold(clause.substring(0, start)).length();
+            end = start + fold(matcher.group()).length();
+          }
+          mentions.add(new Mention(start, end, fp.fact()));
         }
       }
       mentions.sort(

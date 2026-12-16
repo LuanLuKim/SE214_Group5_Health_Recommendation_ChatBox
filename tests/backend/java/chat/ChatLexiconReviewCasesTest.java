@@ -1,8 +1,6 @@
 package chat;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -73,9 +71,7 @@ class ChatLexiconReviewCasesTest {
       String text,
       boolean expectedMatch) {
     Set<String> facts = LEXICON.extractFacts(text);
-    // Pending/inactive rules never match; active approved rule matches iff all+any conditions hold.
-    boolean pendingMatches = false;
-    assertFalse(pendingMatches, "Pending rule must not match for " + caseId);
+    // Check extraction against the fixture. ApprovedRulesTest covers rule eligibility.
     boolean hasConditions = !allConditions.isEmpty() || !anyConditions.isEmpty();
     boolean allMatch = facts.containsAll(allConditions);
     boolean anyMatch = anyConditions.isEmpty() || anyConditions.stream().anyMatch(facts::contains);
@@ -96,6 +92,12 @@ class ChatLexiconReviewCasesTest {
 
   static Stream<Arguments> compoundClauseCases() {
     return Stream.of(
+        Arguments.of("Tôi không sốt\nTôi đang khó thở nặng", Set.of("breathlessness", "severe_breathlessness")),
+        Arguments.of("Tôi không sốt\r\nTôi đang đau ngực", Set.of("chest_pain")),
+        Arguments.of("❤️ Tôi đang khó thở nặng", Set.of("breathlessness", "severe_breathlessness")),
+        Arguments.of("❤️ Tôi không đau ngực nhưng đang khó thở rất nặng", Set.of("breathlessness", "severe_breathlessness")),
+        Arguments.of("❤️ Chảy máu nhiều trong bụng", Set.of()),
+        Arguments.of("안녕 đau ngực", Set.of("chest_pain")),
         Arguments.of("Không đau ngực nhưng đang khó thở rất nặng", Set.of("breathlessness", "severe_breathlessness")),
         Arguments.of("Khong bi kho tho va dang dau nguc", Set.of("chest_pain")),
         Arguments.of("Tôi không sốt, không đau đầu, vẫn ho", Set.of("cough")),
@@ -149,6 +151,5 @@ class ChatLexiconReviewCasesTest {
   @MethodSource("compoundClauseCases")
   void extractFactsMatchesM1CompoundClauseCases(String text, Set<String> expectedFacts) {
     assertEquals(expectedFacts, LEXICON.extractFacts(text));
-    assertTrue(expectedFacts.isEmpty() || !LEXICON.extractFacts(text).isEmpty());
   }
 }

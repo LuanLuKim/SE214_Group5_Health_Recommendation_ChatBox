@@ -985,6 +985,12 @@ class ChatServiceTest {
             "Không đau ngực nhưng đang khó thở rất nặng",
             Set.of("breathlessness", "severe_breathlessness"));
 
+    streamTurnEvents(userId, null, "Tôi không sốt\n❤️ Tôi đang khó thở nặng");
+    verify(safetyEvaluator)
+        .evaluateFacts(
+            eq("Tôi không sốt;❤️ Tôi đang khó thở nặng"),
+            eq(Set.of("breathlessness", "severe_breathlessness")));
+
     // Augmented input: valid request.facts() are merged, while negated text keywords stay excluded.
     var augmentedEmitter =
         chatService.send(
