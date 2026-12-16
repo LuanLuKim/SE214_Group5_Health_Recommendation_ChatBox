@@ -1025,4 +1025,32 @@ class ChatServiceTest {
         .doesNotContain("benhnhan@example.test", "0912345678")
         .isEqualTo("Tôi bị sốt, liên hệ [REDACTED_EMAIL] hoặc [REDACTED_PHONE]");
   }
+
+  @Test
+  void sendMessageInheritsFactsFromPreviousUserTurnsInSameSession() throws Exception {
+    UUID userId = UUID.randomUUID();
+    when(aiClient.configured()).thenReturn(true);
+    when(safetyEvaluator.evaluateFacts(any(), any())).thenReturn(SafetyDecision.unavailable());
+    doAnswer(
+            invocation -> {
+              PythonServiceClient.StreamConsumer consumer = invocation.getArgument(2);
+              consumer.onLine("data: {\"type\":\"token\",\"data\":\"Đã ghi nhận.\"}");
+              consumer.onLine("data: {\"type\":\"done\",\"data\":{\"status\":\"COMPLETED\"}}");
+              return null;
+            })
+        .when(aiClient)
+        .postStream(eq("/v1/chat/answer"), any(), any());
+
+    List<com.fasterxml.jackson.databind.JsonNode> turn1 =
+        streamTurnEvents(userId, null, "Tôi không bị sốt nhưng đang đau ngực");
+    UUID sessionId = UUID.fromString(turn1.getFirst().path("data").path("sessionId").asText());
+    verify(safetyEvaluator)
+        .evaluateFacts("Tôi không bị sốt nhưng đang đau ngực", Set.of("chest_pain"));
+
+    streamTurnEvents(userId, sessionId, "Bây giờ tôi đang khó thở nặng");
+    verify(safetyEvaluator)
+        .evaluateFacts(
+            "Bây giờ tôi đang khó thở nặng",
+            Set.of("chest_pain", "breathlessness", "severe_breathlessness"));
+  }
 }

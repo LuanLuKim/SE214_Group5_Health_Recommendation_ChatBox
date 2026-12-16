@@ -142,7 +142,8 @@ public class ChatService {
     SseEmitter emitter = new SseEmitter(SSE_TIMEOUT_MS);
 
     String normalizedText = ChatLexicon.normalize(text);
-    Set<String> observedFacts = new LinkedHashSet<>(lexicon.extractFacts(normalizedText));
+    Set<String> observedFacts =
+        extractSessionFacts(session.id(), userId, userMessage.id(), normalizedText);
     if (request.facts() != null) {
       for (String fact : request.facts()) {
         if (fact != null && !fact.isBlank()) {
@@ -199,6 +200,18 @@ public class ChatService {
     }
 
     return emitter;
+  }
+
+  private Set<String> extractSessionFacts(
+      UUID sessionId, UUID userId, UUID currentUserMessageId, String currentNormalizedText) {
+    Set<String> facts = new LinkedHashSet<>();
+    for (ChatMessage msg : repository.listMessages(sessionId, userId)) {
+      if ("user".equals(msg.role()) && !msg.id().equals(currentUserMessageId)) {
+        facts.addAll(lexicon.extractFacts(ChatLexicon.normalize(msg.content())));
+      }
+    }
+    facts.addAll(lexicon.extractFacts(currentNormalizedText));
+    return facts;
   }
 
   private ChatMessage resolveOrAddUserMessage(
