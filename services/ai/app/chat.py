@@ -342,10 +342,19 @@ def orchestrate_chat(
     ]
 
     if has_documents:
+        # Match the one-based order of the sources event, including safety references.
+        source_numbers = {source.id: i for i, source in enumerate(combined_sources, start=1)}
         system_instructions.append("Tài liệu tham khảo đã duyệt:")
         for c in chunks:
-            system_instructions.append(f"[{c.title}] ({c.source.name}): {c.text}")
-        system_instructions.append("Chỉ sử dụng thông tin từ các tài liệu trên, trích dẫn nguồn khi nêu thông tin.")
+            system_instructions.append(f"[{source_numbers[c.source.id]}] {c.title} ({c.source.name}): {c.text}")
+        system_instructions.append(
+            "Trả lời thẳng câu hỏi trong 1–3 câu ngắn, thường không quá 60 từ. "
+            "Chỉ diễn giải bằng lời của bạn những ý liên quan có bằng chứng trong tài liệu trên. "
+            "Không chép nguyên văn, không kể lại cả bài. Nếu thiếu bằng chứng, nói rõ phần chưa đủ. "
+            "Ghi số nguồn [n] ngay sau ý được hỗ trợ, dùng đúng số đã cho. "
+            "Không lặp tiêu đề, URL hoặc danh sách nguồn vì giao diện đã hiển thị riêng. "
+            "Luôn giữ đầy đủ cảnh báo và hướng dẫn an toàn cần thiết, kể cả khi phải trả lời dài hơn."
+        )
     else:
         # Flow A3: no matching documents
         system_instructions.append(
