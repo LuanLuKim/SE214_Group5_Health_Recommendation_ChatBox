@@ -30,6 +30,7 @@ from typing import Iterator
 from pydantic import BaseModel, Field
 
 from .config import Settings
+from .fact_context import current_facts
 from .llm import LlmClient, LlmError, LlmMessage
 from .output_checker import SAFE_FALLBACK_VIOLATION, check_output
 from .safety import SafetyDecision, SourceReference, unavailable
@@ -188,12 +189,8 @@ def extract_facts(text: str) -> set[str]:
 
     BR-01: An unmentioned sign is unknown, not absent. Only explicitly mentioned facts are returned.
     """
-    normalized = _normalize_text(text).lower()
-    facts: set[str] = set()
-    for keyword, token in load_chat_lexicon().symptom_keywords.items():
-        if _matches_keyword(normalized, keyword):
-            facts.add(token)
-    return facts
+    normalized = _normalize_text(text.replace("\n", ";")).lower()
+    return current_facts(normalized, load_chat_lexicon().symptom_keywords)
 
 
 def retrieve_relevant_chunks(query: str, *, enable_stub: bool = False) -> list[RagChunk]:
