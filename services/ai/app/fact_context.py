@@ -83,6 +83,8 @@ def current_facts(text: str, keywords: dict[str, str]) -> set[str]:
         for start, end, fact in mentions:
             if not _affirmed(context[:start], folded[start:end]):
                 continue
+            if fact == "unspecified_pain" and folded[end:].strip():
+                continue
             if fact == "heavy_bleeding" and _INTERNAL.match(folded[end:]):
                 continue
             facts.add(fact)

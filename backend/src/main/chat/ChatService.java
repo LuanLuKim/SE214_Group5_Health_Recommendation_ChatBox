@@ -54,6 +54,7 @@ public class ChatService {
   private final ObjectProvider<ConsentQuery> consentQueries;
   private final Executor streamExecutor;
   private final ChatLexicon lexicon;
+  private final PendingClarifications clarifications = new PendingClarifications();
   private KnowledgeSearch knowledge;
   private ObjectProvider<KnowledgeRetriever> retrievers;
   private int ragMaxChunks;
@@ -151,7 +152,9 @@ public class ChatService {
       }
     }
 
+    clarifications.resume(session.id(), observedFacts);
     SafetyDecision safetyDecision = evaluateSafety(normalizedText, observedFacts);
+    clarifications.remember(session.id(), observedFacts, safetyDecision);
     List<FacilitySummary> facilities = resolveFacilities(safetyDecision);
     try {
       ObjectNode data = json.valueToTree(safetyDecision);

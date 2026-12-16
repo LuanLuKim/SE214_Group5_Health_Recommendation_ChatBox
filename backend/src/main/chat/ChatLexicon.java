@@ -23,6 +23,9 @@ final class ChatLexicon {
     SafetyFacts.configured().keywords().forEach((keyword, id) -> {
       Pattern pattern =
           Pattern.compile("(?<![\\p{L}\\p{N}_])" + Pattern.quote(keyword) + "(?![\\p{L}\\p{N}_])");
+      if (id.equals("unspecified_pain")) {
+        pattern = Pattern.compile(pattern.pattern() + "(?=\\s*(?:[.,;:!?…]|$))");
+      }
       compiled.put(pattern, id);
     });
     return new ChatLexicon(compiled);

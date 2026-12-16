@@ -57,6 +57,16 @@ EMERGENCY_INSTRUCTIONS = (
     "3. Không tự ý dùng thuốc hoặc trì hoãn việc đến cơ sở y tế."
 )
 
+CLARIFICATION_QUESTIONS = {
+    "onset": "Triệu chứng bắt đầu khi nào?",
+    "pain_location": "Bạn đau ở vị trí nào?",
+    "severity": "Mức độ đau hiện tại ra sao?",
+    "accompanying_symptoms": "Bạn có những triệu chứng nào khác?",
+    "explicit_no_acute_symptoms": "Bạn có triệu chứng cấp tính nào không? Nếu không, hãy ghi rõ “không có triệu chứng cấp tính”.",
+    "explicit_no_current_symptoms": "Hiện bạn có triệu chứng nào không? Nếu không, hãy ghi rõ “không có triệu chứng hiện tại”.",
+    "education_only": "Bạn chỉ hỏi kiến thức chung hay đang gặp triệu chứng cụ thể?",
+}
+
 CLARIFICATION_TEMPLATE = (
     "Để có thể hỗ trợ và đưa ra định hướng chăm sóc phù hợp hơn, "
     "bạn vui lòng cung cấp thêm một số thông tin còn thiếu sau:\n"
@@ -289,12 +299,11 @@ def orchestrate_chat(
     # Flow A2: INSUFFICIENT_INFO -> clarify missing fields, no LLM call
     if decision.status == "EVALUATED" and decision.careLevel == "INSUFFICIENT_INFO":
         yield _format_sse("safety", decision.model_dump())
-        fields_str = (
-            ", ".join(decision.missingFields)
-            if decision.missingFields
-            else "thời gian khởi phát và triệu chứng kèm theo"
+        questions = dict.fromkeys(
+            CLARIFICATION_QUESTIONS.get(field, "Bạn có thể mô tả thêm tình trạng hiện tại không?")
+            for field in decision.missingFields or ["onset", "accompanying_symptoms"]
         )
-        clarify_msg = f"{CLARIFICATION_TEMPLATE}- {fields_str}"
+        clarify_msg = CLARIFICATION_TEMPLATE + "\n".join(f"- {question}" for question in questions)
         yield _format_sse("token", clarify_msg)
         yield _format_sse("sources", [])
         yield _format_sse(

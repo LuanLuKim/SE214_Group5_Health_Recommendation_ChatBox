@@ -185,6 +185,9 @@ def test_flow_a2_insufficient_info_asks_clarification():
 
     token_event = next(e for e in events if e["type"] == "token")
     assert "thông tin còn thiếu" in token_event["data"]
+    assert "bắt đầu" in token_event["data"]
+    assert "onset" not in token_event["data"]
+    assert "accompanying_symptoms" not in token_event["data"]
 
     done_event = next(e for e in events if e["type"] == "done")
     assert done_event["data"]["status"] == "CLARIFICATION_NEEDED"

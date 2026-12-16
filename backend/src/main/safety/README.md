@@ -14,6 +14,12 @@ Use case: **UC-07, UC-16 (+ phần M1 của UC-17)**. Phụ trách: Bảo Quỳn
 
 `api/SafetyEvaluator` (M4 gọi trước mọi câu trả lời AI), `api/SafetyDecision`, `api/CareLevel`
 
+## Kiểm tra UC-07 bằng mã dữ kiện
+
+`POST /api/v1/safety/evaluate` dành cho chuyên gia có quyền `SAFETY_RULE_MANAGE`, dùng phiên xác thực và CSRF như UC-16. Ví dụ nội dung yêu cầu là `{"facts":["routine_checkup_requested"]}`. Chỉ chấp nhận một mảng 1–100 mã từ `config/safety_facts.json`. Máy chủ từ chối quy tắc do client gửi, mã lạ hoặc trường thừa với HTTP 400. Phản hồi HTTP 200 chứa `data` theo `SafetyDecision`. Khi thiếu quy tắc đã duyệt hoặc AI không khả dụng, kết quả là `UNAVAILABLE`. Chat tiếp tục gọi trực tiếp `SafetyEvaluator` sau kiểm tra đồng ý xử lý dữ liệu.
+
+Xem [nguồn, cách hỏi thêm và đánh giá thử](../../../docs/safety/quy_tac_canh_bao.md).
+
 ## Hiện trạng và ranh giới
 
 Bộ đánh giá Safety Gate thật đặt trong `services/ai` (FastAPI); module này giữ quy tắc, nháp UC-16 (`RuleDraftService`, `RuleRepository`) và lớp gọi sang FastAPI. Chưa có quy tắc được duyệt thì trả `UNAVAILABLE`, không bao giờ tự trả mức thấp.

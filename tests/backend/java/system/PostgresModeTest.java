@@ -106,12 +106,19 @@ class PostgresModeTest {
     assertThat(jdbc.queryForObject("SELECT count(*) FROM safety.rules WHERE is_synthetic", Integer.class))
         .isEqualTo(4);
     assertThat(jdbc.queryForObject("SELECT count(*) FROM safety.rules WHERE NOT is_synthetic", Integer.class))
-        .isEqualTo(12);
+        .isEqualTo(38);
     assertThat(jdbc.queryForObject("""
         SELECT count(DISTINCT name) FROM safety.rules
         WHERE NOT is_synthetic AND review_status = 'PENDING_REVIEW'
           AND NOT is_active AND source_verified_at IS NULL
-        """, Integer.class)).isEqualTo(12);
+        """, Integer.class)).isEqualTo(38);
+    assertThat(jdbc.queryForObject(
+        "SELECT count(DISTINCT care_level) FROM safety.rules WHERE NOT is_synthetic", Integer.class))
+        .isEqualTo(5);
+    assertThat(jdbc.queryForObject("""
+        SELECT count(*) FROM safety.rules WHERE NOT is_synthetic AND care_level = 'EMERGENCY_NOW'
+        AND cardinality(required_fields) = 0 AND specialty_ids = ARRAY['Cấp cứu']
+        """, Integer.class)).isEqualTo(30);
     assertThat(jdbc.queryForObject(
         "SELECT count(*) FROM knowledge.review_events WHERE subject_type = 'RULE'", Integer.class)).isZero();
   }
