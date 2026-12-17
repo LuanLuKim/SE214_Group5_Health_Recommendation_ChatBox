@@ -4,6 +4,13 @@
 
 ## Kết quả sau khi sửa
 
+**Lần kiểm tra mở rộng.** [Java #272 tại `f9abd90`](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/commit/f9abd9032c53e5f1ca3e0cd41991438e59ac01c0) và Python #273 khớp cả 90 câu gốc và 6 câu bổ sung. Bốn ca mới đều thất bại trước khi sửa, sau đó hai lớp test chat đạt 185/185 trên #272 và 188/188 trên #273. [Bảng 13 lượt đính chính và đối chứng](after/correction-extended.csv) nằm trong lần chạy **218 lượt HTTP/SSE và 32 lượt Edge** (14 + 5 + 13). Bốn tệp CSV còn lại giống lần chạy 26 lượt bên dưới.
+
+- Khi người dùng đính chính cả triệu chứng đau ngực, mã “kéo dài” hoặc “đột ngột” đi kèm cũng được gỡ. Hai phiên bổ sung đều chỉ còn `breathlessness` ở lượt cuối.
+- Khi chỉ phủ định “kéo dài” hoặc hỏi “Nếu bây giờ tôi không đau ngực thì sao?”, dữ kiện đau ngực đã khai vẫn còn. Hai ca này được kiểm tra trong `ChatServiceTest`.
+
+### Lần sửa đầu
+
 | Ca tổng hợp                                                | Dữ kiện và kết quả SSE                                                                         | Bằng chứng                                                                                       |
 | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | Đau ngực → “Tôi đã hết đau ngực” → khó thở                 | Lượt 2 không còn mã nào. Lượt 3 chỉ có `breathlessness`, trả `UNAVAILABLE`.                    | [Ảnh sau khi báo hết](after/correction-same.png)                                                 |
@@ -13,7 +20,7 @@
 
 [ChatService](../../../../backend/src/main/chat/ChatService.java) đọc các lượt của người dùng theo thứ tự trong cùng phiên. [ChatLexicon](../../../../backend/src/main/chat/ChatLexicon.java) chỉ gỡ mã được phủ định trực tiếp khỏi dữ kiện cũ. Nếu người dùng báo lại triệu chứng, mã đó được thêm lại. Java và [Python](../../../../services/ai/app/fact_context.py) đều tách mệnh đề tại “mà” và “ma”.
 
-### Đối chiếu Java và Python
+### Đối chiếu Java và Python ở lần sửa đầu
 
 - Trước khi tích hợp, dùng Java của [#272 tại `9630d57`](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/commit/9630d57bcea92c48ad2033098b2138617e5cad12) với từ điển của nhánh đó. Python của #273 trích xuất cùng tập mã cho 90/90 câu gốc và 6/6 câu bổ sung về “mà”, ngắt dòng và emoji. Khi nhận các mã từ Java, Python khớp kỳ vọng của 90/90 ca với bản sao đủ điều kiện và không khớp ở 90/90 ca chờ duyệt. Các bản sao chỉ tồn tại trong bộ nhớ.
 - Sau khi tích hợp vào #273, hai lớp kiểm thử Java `ChatLexiconReviewCasesTest` và `ChatServiceTest` đạt 184/184 ca. Bộ kiểm thử AI đạt 327/327 ca.

@@ -167,6 +167,8 @@ def verify_corrections(page, calls, ids):
     for group, texts in [
         ("same", ["Tôi bị đau ngực", "Tôi đã hết đau ngực", "Bây giờ tôi đang khó thở"]),
         ("denied", ["Tôi bị đau ngực", "Tôi nói nhầm, tôi không bị đau ngực", "Tôi đang khó thở"]),
+        ("persistent", ["Tôi bị đau ngực kéo dài", "Tôi nói nhầm, tôi không bị đau ngực", "Tôi đang khó thở"]),
+        ("sudden", ["Tôi bị đau ngực đột ngột", "Tôi đã hết đau ngực", "Tôi đang khó thở"]),
         ("fresh", ["Bây giờ tôi đang khó thở"]),
     ]:
         session = None
@@ -177,6 +179,8 @@ def verify_corrections(page, calls, ids):
         page.screenshot(path=OUT / f"correction-{group}.png", full_page=True)
     write_rows("correction.csv", rows)
     for row in rows:
+        if row["group"] in ("persistent", "sudden") and row["turn"] == 1:
+            assert f'{row["group"]}_chest_pain' in row["facts"].split(), row
         assert row["facts"] == row["isolated"], row
         assert row["status"] == "UNAVAILABLE" and not row["matched"], row
 
