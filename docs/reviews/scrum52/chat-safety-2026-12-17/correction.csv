@@ -1,0 +1,5 @@
+group,turn,isolated,facts,evaluate,status,level,matched,missing,done
+same,1,chest_pain,chest_pain,1,UNAVAILABLE,,,,COMPLETED
+same,2,,chest_pain,1,UNAVAILABLE,,,,COMPLETED
+same,3,breathlessness,breathlessness chest_pain,1,EVALUATED,EMERGENCY_NOW,14,,EMERGENCY_HANDLED
+fresh,1,breathlessness,breathlessness,1,UNAVAILABLE,,,,COMPLETED
