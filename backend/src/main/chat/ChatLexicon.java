@@ -3,7 +3,6 @@ package chat;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -23,7 +22,7 @@ final class ChatLexicon {
 
   private static final Pattern BREAK =
       Pattern.compile(
-          "[.,;:!?…\\n]+|\\b(?:nhưng|nhung|tuy nhiên|tuy nhien|mà còn|ma con)\\b"
+          "[.,;:!?…\\n]+|\\b(?:nhưng|nhung|tuy nhiên|tuy nhien|mà|ma)\\b"
               + "|\\b(?:và|va) (?=(?:tôi|toi|đang|dang|hiện|hien|bây giờ|bay gio|vẫn|van|muốn hỏi|muon hoi)\\b)",
           Pattern.UNICODE_CHARACTER_CLASS);
 
@@ -41,6 +40,14 @@ final class ChatLexicon {
       Pattern.compile(
           "\\b(?:khong(?! (?:chi|biet|ro|chac)\\b)|chua|chang|phu nhan|da het)\\b",
           Pattern.UNICODE_CHARACTER_CLASS);
+
+  // Suppressing a new mention needs less evidence than retracting a previous report.
+  private static final Pattern CORRECTION =
+      Pattern.compile(
+          "\\b(?:da het|phu nhan|(?:khong|chang)(?: he)?(?: con)?(?: bi| co| thay| phai)?) $",
+          Pattern.UNICODE_CHARACTER_CLASS);
+  private static final Pattern PAST_OR_CONDITIONAL =
+      Pattern.compile("\\b(?:hom qua|neu|gia su)\\b", Pattern.UNICODE_CHARACTER_CLASS);
 
   private static final Pattern EDUCATION =
       Pattern.compile(
@@ -135,26 +142,44 @@ final class ChatLexicon {
     return COMBINING_MARKS.matcher(nfd).replaceAll("");
   }
 
-  private static boolean affirmed(String prefix, String mention) {
+  private enum Assertion { AFFIRMED, RETRACTED, IGNORED }
+
+  private static Assertion classify(String prefix, String mention) {
     String[] presentParts = PRESENT.split(prefix, -1);
     String currentPrefix = presentParts[presentParts.length - 1];
     if (HISTORY.matcher(currentPrefix).find()) {
-      return false;
+      return Assertion.IGNORED;
     }
     // In a list, a new explicitly negative phrase can itself name a positive sign.
     if (currentPrefix.endsWith(" va ")
         && (mention.startsWith("khong ") || mention.startsWith("chua "))) {
-      return true;
+      return Assertion.AFFIRMED;
     }
-    return !NEGATION.matcher(currentPrefix).find();
+    Matcher negation = NEGATION.matcher(currentPrefix);
+    if (!negation.find()) {
+      return Assertion.AFFIRMED;
+    }
+    // Require a direct denial, not a hypothetical or a second, nested negation.
+    if (PAST_OR_CONDITIONAL.matcher(currentPrefix).find()
+        || !CORRECTION.matcher(currentPrefix.substring(negation.start())).matches()) {
+      return Assertion.IGNORED;
+    }
+    return Assertion.RETRACTED;
   }
 
   Set<String> extractFacts(String normalizedText) {
+    Set<String> facts = new LinkedHashSet<>();
+    applyTurn(facts, normalizedText);
+    return facts;
+  }
+
+  /** Apply one user turn in chronological order. Only named corrections change prior facts. */
+  void applyTurn(Set<String> facts, String normalizedText) {
     if (normalizedText == null || normalizedText.isBlank()) {
-      return Set.of();
+      return;
     }
     String lower = normalize(normalizedText).toLowerCase(Locale.ROOT);
-    Set<String> facts = new LinkedHashSet<>();
+    Set<String> affirmed = new LinkedHashSet<>();
 
     for (String clause : BREAK.split(lower, -1)) {
       if (clause.isBlank()) {
@@ -192,14 +217,18 @@ final class ChatLexicon {
       for (Mention mention : mentions) {
         String prefix = context.substring(0, mention.start());
         String surface = folded.substring(mention.start(), mention.end());
-        if (!affirmed(prefix, surface)) {
-          continue;
-        }
         if ("heavy_bleeding".equals(mention.fact())
             && INTERNAL.matcher(folded.substring(mention.end())).lookingAt()) {
           continue;
         }
-        facts.add(mention.fact());
+        Assertion assertion = classify(prefix, surface);
+        if (assertion == Assertion.RETRACTED) {
+          facts.remove(mention.fact());
+        }
+        if (assertion != Assertion.AFFIRMED) {
+          continue;
+        }
+        affirmed.add(mention.fact());
         context =
             context.substring(0, mention.start())
                 + " ".repeat(mention.end() - mention.start())
@@ -211,14 +240,15 @@ final class ChatLexicon {
       for (String sentence : SENTENCE_SPLIT.split(fold(lower), -1)) {
         Matcher matcher = ALLERGY.matcher(sentence);
         while (matcher.find()) {
-          if (affirmed(sentence.substring(0, matcher.start()), "")
+          if (classify(sentence.substring(0, matcher.start()), "") == Assertion.AFFIRMED
               && !EDUCATION.matcher(sentence).find()) {
-            facts.add("recent_allergen_exposure");
+            affirmed.add("recent_allergen_exposure");
           }
         }
       }
     }
 
-    return facts;
+    // Preserve all affirmed signs from this turn, as in Python's single-message extractor.
+    facts.addAll(affirmed);
   }
 }

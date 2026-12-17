@@ -24,6 +24,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.web.servlet.MvcResult;
@@ -69,6 +71,47 @@ class ChatServiceTest {
     chatService =
         new ChatService(
             repository, aiClient, safetyEvaluatorProvider, new ObjectMapper(), consentQueryProvider);
+  }
+
+  @Test
+  void resolvedChestPainStaysClearedAcrossTurnsAndCanRecur() {
+    UUID user = UUID.randomUUID();
+    UUID session = repository.createSession(user).id();
+    chatService.send(user, new SendMessageRequest(session, "Tôi bị đau ngực", null));
+    chatService.send(user, new SendMessageRequest(session, "Tôi đã hết đau ngực", null));
+    verify(safetyEvaluator).evaluateFacts("Tôi đã hết đau ngực", Set.of());
+    chatService.send(user, new SendMessageRequest(session, "Bây giờ tôi đang khó thở", null));
+    verify(safetyEvaluator).evaluateFacts("Bây giờ tôi đang khó thở", Set.of("breathlessness"));
+    chatService.send(user, new SendMessageRequest(session, "Tôi lại đau ngực", null));
+    verify(safetyEvaluator).evaluateFacts("Tôi lại đau ngực", Set.of("breathlessness", "chest_pain"));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"Tôi nói nhầm, tôi không bị đau ngực", "Tôi không còn đau ngực nữa"})
+  void correctionRemovesOnlyTheNamedSymptom(String correction) {
+    UUID user = UUID.randomUUID();
+    UUID session = repository.createSession(user).id();
+    chatService.send(user, new SendMessageRequest(session, "Tôi ho và đau ngực", null));
+    chatService.send(user, new SendMessageRequest(session, correction, null));
+    verify(safetyEvaluator).evaluateFacts(correction, Set.of("cough"));
+    chatService.send(user, new SendMessageRequest(session, "Tôi khó thở", null));
+    verify(safetyEvaluator).evaluateFacts("Tôi khó thở", Set.of("cough", "breathlessness"));
+  }
+
+  @Test
+  void historyQuestionsAndOtherSessionsCannotClearCurrentSymptoms() {
+    UUID user = UUID.randomUUID();
+    UUID session = repository.createSession(user).id();
+    chatService.send(user, new SendMessageRequest(session, "Tôi bị đau ngực", null));
+    chatService.send(user, new SendMessageRequest(null, "Tôi không đau ngực", null));
+    verify(safetyEvaluator).evaluateFacts("Tôi không đau ngực", Set.of());
+    chatService.send(user, new SendMessageRequest(session, "Năm ngoái tôi không đau ngực", null));
+    chatService.send(user, new SendMessageRequest(session, "Hôm qua tôi không đau ngực", null));
+    chatService.send(user, new SendMessageRequest(session, "Nếu tôi không đau ngực thì sao?", null));
+    chatService.send(user, new SendMessageRequest(session, "Tôi chưa hết đau ngực", null));
+    chatService.send(user, new SendMessageRequest(session, "Không đau ngực là gì?", null));
+    chatService.send(user, new SendMessageRequest(session, "Tôi khó thở", null));
+    verify(safetyEvaluator).evaluateFacts("Tôi khó thở", Set.of("chest_pain", "breathlessness"));
   }
 
   @Test
