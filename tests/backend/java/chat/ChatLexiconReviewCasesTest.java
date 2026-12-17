@@ -99,6 +99,8 @@ class ChatLexiconReviewCasesTest {
         Arguments.of("❤️ Chảy máu nhiều trong bụng", Set.of()),
         Arguments.of("안녕 đau ngực", Set.of("chest_pain")),
         Arguments.of("Không đau ngực nhưng đang khó thở rất nặng", Set.of("breathlessness", "severe_breathlessness")),
+        Arguments.of("Không đau ngực mà đang khó thở rất nặng", Set.of("breathlessness", "severe_breathlessness")),
+        Arguments.of("Khong kho tho ma dau nguc", Set.of("chest_pain")),
         Arguments.of("Khong bi kho tho va dang dau nguc", Set.of("chest_pain")),
         Arguments.of("Tôi không sốt, không đau đầu, vẫn ho", Set.of("cough")),
         Arguments.of("Từng bất tỉnh nhưng bây giờ không thở được", Set.of("unable_to_breathe")),

@@ -210,11 +210,11 @@ public class ChatService {
     Set<String> facts = new LinkedHashSet<>();
     for (ChatMessage msg : repository.listMessages(sessionId, userId)) {
       if ("user".equals(msg.role()) && !msg.id().equals(currentUserMessageId)) {
-        facts.addAll(lexicon.extractFacts(msg.content()));
+        lexicon.applyTurn(facts, msg.content());
       }
     }
     PendingClarifications.removeFromHistory(facts);
-    facts.addAll(lexicon.extractFacts(currentNormalizedText));
+    lexicon.applyTurn(facts, currentNormalizedText);
     return facts;
   }
 
