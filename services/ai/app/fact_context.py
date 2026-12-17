@@ -13,7 +13,7 @@ def _fold(text: str) -> str:
 
 
 _BREAK = re.compile(
-    r"[.,;:!?…\n]+|\b(?:nhưng|nhung|tuy nhiên|tuy nhien|mà còn|ma con)\b"
+    r"[.,;:!?…\n]+|\b(?:nhưng|nhung|tuy nhiên|tuy nhien|mà|ma)\b"
     r"|\b(?:và|va) (?=(?:tôi|toi|đang|dang|hiện|hien|bây giờ|bay gio|vẫn|van|muốn hỏi|muon hoi)\b)"
 )
 _HISTORY = re.compile(r"\b(?:nam ngoai|truoc day|tien su|da tung|tung|hoi nho|nhieu nam truoc)\b")

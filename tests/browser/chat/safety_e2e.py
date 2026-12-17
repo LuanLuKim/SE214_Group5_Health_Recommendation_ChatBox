@@ -161,11 +161,12 @@ def submit_ui(page, calls, ids, message, previous, stub):
     return session, result
 
 
-def observe_correction(page, calls, ids):
-    # Diagnostic only. Record whether a later explicit correction changes the accumulated facts.
+def verify_corrections(page, calls, ids):
+    # With chest pain explicitly retracted, each turn should match its isolated facts.
     rows = []
     for group, texts in [
         ("same", ["Tôi bị đau ngực", "Tôi đã hết đau ngực", "Bây giờ tôi đang khó thở"]),
+        ("denied", ["Tôi bị đau ngực", "Tôi nói nhầm, tôi không bị đau ngực", "Tôi đang khó thở"]),
         ("fresh", ["Bây giờ tôi đang khó thở"]),
     ]:
         session = None
@@ -175,8 +176,9 @@ def observe_correction(page, calls, ids):
             rows.append(dict(group=group, turn=turn, isolated=" ".join(sorted(extract_facts(text))), **result))
         page.screenshot(path=OUT / f"correction-{group}.png", full_page=True)
     write_rows("correction.csv", rows)
-    if "chest_pain" in rows[1]["facts"].split():
-        print("WARNING: prior chest_pain remains after explicit correction. See correction.csv.")
+    for row in rows:
+        assert row["facts"] == row["isolated"], row
+        assert row["status"] == "UNAVAILABLE" and not row["matched"], row
 
 
 def ui(page, calls, ids, rows, stub):
@@ -188,6 +190,7 @@ def ui(page, calls, ids, rows, stub):
         [("history", "Năm ngoái tôi từng bất tỉnh", None, "", "")],
         [("definition", "Khó thở nặng là gì?", None, "", "")],
         [("compound", "Không đau ngực nhưng đang khó thở rất nặng", EMERGENCY, "3", "")],
+        [("contrast", "Tôi không sốt mà đang khó thở nặng", EMERGENCY, "3", "")],
         [("pain", "Tôi bị đau", CLARIFY, "", "pain_location severity onset")],
         [("chest", "Tôi bị đau ngực", None, "", "")],
         [("fever", "Tôi bị sốt kéo dài", "SEEK_CARE_SOON", "31", "")],
@@ -248,7 +251,7 @@ def run(db, web, password, calls, stub=False):
             ui(page, calls, ids, screens, stub)
             write_rows("multiturn.csv" if stub else "ui.csv", screens)
             if stub:
-                observe_correction(page, calls, ids)
+                verify_corrections(page, calls, ids)
             elif ids:
                 draft_cases(page.context.request, web, calls, ids)
         browser.close()

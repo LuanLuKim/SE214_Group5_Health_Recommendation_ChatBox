@@ -41,6 +41,8 @@ def test_isolated_rule(pending, text, expected):
 
 @pytest.mark.parametrize(("text", "expected"), [
     ("Không đau ngực nhưng đang khó thở rất nặng", {"breathlessness", "severe_breathlessness"}),
+    ("Không đau ngực mà đang khó thở rất nặng", {"breathlessness", "severe_breathlessness"}),
+    ("Khong kho tho ma dau nguc", {"chest_pain"}),
     ("Khong bi kho tho va dang dau nguc", {"chest_pain"}),
     ("Tôi không sốt, không đau đầu, vẫn ho", {"cough"}),
     ("Từng bất tỉnh nhưng bây giờ không thở được", {"unable_to_breathe"}),

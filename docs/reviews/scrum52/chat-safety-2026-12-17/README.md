@@ -1,8 +1,29 @@
 # UC-06 và UC-07 · Kiểm thử chat và Safety Gate ngày 17/12/2026
 
-**Còn một vấn đề khi người dùng đính chính triệu chứng trong cùng phiên.** Giữ [#63](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/issues/63) mở. Bộ kiểm thử dùng câu tổng hợp, chạy trên [f25f703](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/commit/f25f70359b53c8d9693eb16fab3c8e650e03e7f1) của [PR #273](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/pull/273), gồm mã của [PR #272](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/pull/272) tại `e36cb39`.
+**Đã sửa ba ca phủ định và đính chính trên [PR #273](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/pull/273).** Sau khi người dùng báo hết đau ngực hoặc đính chính rằng mình nói nhầm, lượt khó thở chỉ còn `breathlessness`. Khi người dùng chưa đính chính, hai dấu hiệu vẫn khớp quy tắc 14. Giữ [#63](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/issues/63) mở để chờ duyệt quy tắc và đánh giá độc lập.
 
-## Ca cần Thành và Giang rà lại
+## Kết quả sau khi sửa
+
+| Ca tổng hợp                                                | Dữ kiện và kết quả SSE                                                                         | Bằng chứng                                                                                       |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Đau ngực → “Tôi đã hết đau ngực” → khó thở                 | Lượt 2 không còn mã nào. Lượt 3 chỉ có `breathlessness`, trả `UNAVAILABLE`.                    | [Ảnh sau khi báo hết](after/correction-same.png)                                                 |
+| Đau ngực → “Tôi nói nhầm, tôi không bị đau ngực” → khó thở | Lượt 2 và 3 giống ca trên. Cả hai phiên đều cho kết quả cuối giống phiên mới chỉ nhập khó thở. | [Ảnh sau khi đính chính](after/correction-denied.png) · [7 lượt đối chiếu](after/correction.csv) |
+| “Tôi không sốt mà đang khó thở nặng”                       | Giữ `breathlessness` và `severe_breathlessness`, khớp quy tắc 3 như khi dùng “nhưng”.          | [Ảnh trên Edge](after/contrast.png) · [14 lượt khi tắt LLM](after/ui.csv)                        |
+| Đau ngực → khó thở, không có lượt đính chính               | Giữ cả `chest_pain` và `breathlessness`, khớp quy tắc 14.                                      | [5 lượt với mô hình mô phỏng](multiturn.csv)                                                     |
+
+[ChatService](../../../../backend/src/main/chat/ChatService.java) đọc các lượt của người dùng theo thứ tự trong cùng phiên. [ChatLexicon](../../../../backend/src/main/chat/ChatLexicon.java) chỉ gỡ mã được phủ định trực tiếp khỏi dữ kiện cũ. Nếu người dùng báo lại triệu chứng, mã đó được thêm lại. Java và [Python](../../../../services/ai/app/fact_context.py) đều tách mệnh đề tại “mà” và “ma”.
+
+### Đối chiếu Java và Python
+
+- Trước khi tích hợp, dùng Java của [#272 tại `9630d57`](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/commit/9630d57bcea92c48ad2033098b2138617e5cad12) với từ điển của nhánh đó. Python của #273 trích xuất cùng tập mã cho 90/90 câu gốc và 6/6 câu bổ sung về “mà”, ngắt dòng và emoji. Khi nhận các mã từ Java, Python khớp kỳ vọng của 90/90 ca với bản sao đủ điều kiện và không khớp ở 90/90 ca chờ duyệt. Các bản sao chỉ tồn tại trong bộ nhớ.
+- Sau khi tích hợp vào #273, hai lớp kiểm thử Java `ChatLexiconReviewCasesTest` và `ChatServiceTest` đạt 184/184 ca. Bộ kiểm thử AI đạt 327/327 ca.
+- Đã chạy lại **218 lượt HTTP/SSE** và **26 lượt giao diện Edge** (14 + 5 + 7). Ba tệp [replay.csv](replay.csv), [draft.csv](draft.csv) và [multiturn.csv](multiturn.csv) giống hệt lần đầu. Kịch bản mới kiểm tra tự động cả 7 lượt trong `after/correction.csv`. Cả 38 quy tắc gốc vẫn chờ duyệt.
+
+Các ca trên kiểm tra cách phần mềm xử lý dữ kiện tổng hợp. `UNAVAILABLE` nghĩa là hệ thống chưa đưa ra kết quả đánh giá. Phạm vi thời gian áp dụng của từng quy tắc vẫn cần chuyên gia rà soát.
+
+## Bằng chứng trước khi sửa
+
+Lần chạy đầu dùng [f25f703](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/commit/f25f70359b53c8d9693eb16fab3c8e650e03e7f1) của PR #273, đã tích hợp [PR #272](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/pull/272) tại `e36cb39`. Các ảnh và CSV dưới đây giữ nguyên kết quả lúc đó.
 
 | Phiên     | Tin nhắn tổng hợp        | Mã Java gửi sang AI            | Kết quả SSE                              |
 | --------- | ------------------------ | ------------------------------ | ---------------------------------------- |
@@ -13,11 +34,9 @@
 
 [Đối chiếu từng lượt](correction.csv) · [Ảnh phiên A](correction-same.png) · [Ảnh phiên B](correction-fresh.png)
 
-Ở lượt 2, trích xuất riêng câu đính chính cho tập rỗng. [ChatService.extractSessionFacts](../../../../backend/src/main/chat/ChatService.java#L208-L218) hợp các mã từ những tin nhắn trước. [PendingClarifications](../../../../backend/src/main/chat/PendingClarifications.java) loại ý định và câu trả lời xác nhận cũ, còn mã triệu chứng vẫn được giữ. Lượt 3 vì thế khớp quy tắc 14. Giao diện kết thúc lượt tư vấn và ẩn ô nhập. `UNAVAILABLE` chỉ cho biết chưa có kết quả đánh giá.
+Ở lượt 2, trích xuất riêng câu đính chính cho tập rỗng. [ChatService.extractSessionFacts ở bản cũ](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/blob/f25f70359b53c8d9693eb16fab3c8e650e03e7f1/backend/src/main/chat/ChatService.java#L208-L218) hợp các mã từ những tin nhắn trước. [PendingClarifications](../../../../backend/src/main/chat/PendingClarifications.java) loại ý định và câu trả lời xác nhận cũ, còn mã triệu chứng vẫn được giữ. Lượt 3 vì thế khớp quy tắc 14. Giao diện kết thúc lượt tư vấn và ẩn ô nhập.
 
-Đề xuất M4 và M1 thống nhất cách biểu diễn dấu hiệu đã hết hoặc được đính chính, rồi kiểm tra lại cùng ca đối chứng chưa đính chính trong [multiturn.csv](multiturn.csv). Giang cần đối chiếu phạm vi thời gian của quy tắc trước khi duyệt. Đây là quan sát kỹ thuật, chưa xác định mức chăm sóc đúng cho tình huống này.
-
-## Kết quả đã kiểm tra
+### Kết quả lần đầu
 
 | Bộ ca                                                                                    | Kết quả                                                                                                                                                                                                                                          |
 | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
