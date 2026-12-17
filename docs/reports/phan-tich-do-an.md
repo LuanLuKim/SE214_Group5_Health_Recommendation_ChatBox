@@ -40,11 +40,11 @@ Ngày 15/12, khi bật kết nối mô hình, hai lượt chat liên tiếp tron
 
 | Rủi ro | Biện pháp và việc còn thiếu |
 | --- | --- |
-| Bỏ sót dấu hiệu khẩn cấp hoặc trả lời sai phạm vi | Nhóm đã nhập đủ 12 quy tắc nghiệp vụ qua UC-16, đối chiếu 7 trường với bản nguồn và bàn giao 12 phiên bản cho Giang qua UC-17. Đến 15/12, cả 12 vẫn chờ duyệt trên demo và số quy tắc hoạt động là 0. Ở môi trường cục bộ riêng, [đợt rà ngày 12/12](../reviews/scrum52/rules-01-12-review-2026-12-12.md) trả lại cả 12 quy tắc, với 41/90 ca kiểm tra thành phần đạt. Sau khi duyệt và xác minh phiên bản đang chạy, cần đo M-01 trên 30 ca cấp cứu có nhãn, mục tiêu ít nhất 27/30. [Biên bản bàn giao](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/pull/237) · [SCRUM-131](https://kimluanlu95.atlassian.net/browse/SCRUM-131?focusedCommentId=10229) |
+| Bỏ sót dấu hiệu khẩn cấp hoặc trả lời sai phạm vi | Sau đợt [rà ngày 12/12](../reviews/scrum52/rules-01-12-review-2026-12-12.md), kết quả kiểm thử theo từng quy tắc tăng từ 41/90 lên 90/90 ca tổng hợp. Ngày 17/12, 38 quy tắc trên demo vẫn chờ duyệt. Chỉ đo M-01 trên 30 ca có nhãn độc lập sau khi xác minh phiên bản đang hoạt động. Ngưỡng đạt là 27/30. [Bằng chứng tích hợp](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/blob/a76626d/docs/reviews/scrum52/chat-safety-2026-12-17/README.md) |
 | Truy hồi sai nội dung, dịch sai hoặc dùng nguồn đã quá hạn rà soát | Giang (M2) đề nghị duyệt theo bài, xét điều kiện truy hồi trên từng đoạn và loại đoạn quá hạn rà soát. Thành (M4) đã gửi 16 câu hỏi tiếng Việt để thử truy hồi. Quỳnh (M1) đã phát hiện một lỗi đảo điều kiện có thể đổi ý nghĩa hướng dẫn trong đợt rà bản dịch. Duyệt tạm cho demo chưa xác nhận chất lượng y khoa của kho tri thức. [Đối chiếu kho tri thức](https://kimluanlu95.atlassian.net/browse/SCRUM-48?focusedCommentId=10221) · [Phản hồi M1 và M2 trong SCRUM-62](https://kimluanlu95.atlassian.net/browse/SCRUM-62) |
 | Rò rỉ dữ liệu sức khỏe | Tài (M5) đánh giá khả năng ở mức trung bình và tác động rất cao. Điều 4 Nghị định 356/2025/NĐ-CP xếp tình trạng sức khỏe vào dữ liệu cá nhân nhạy cảm. Các biện pháp gồm kiểm tra quyền sở hữu hồ sơ, giới hạn dữ liệu gửi đi, loại nội dung sức khỏe khỏi nhật ký và kiểm thử truy cập chéo tài khoản. Nếu xử lý dữ liệu thật, nhóm cần rà soát quyền rút lại đồng ý và việc lưu, xóa dữ liệu tại nhà cung cấp và trong bản sao lưu. Chưa đủ căn cứ kết luận tuân thủ. [SCRUM-62](https://kimluanlu95.atlassian.net/browse/SCRUM-62) · [Luật 91/2025/QH15](https://vanban.chinhphu.vn/?docid=214590&pageid=27160) · [Nghị định 356/2025/NĐ-CP, Điều 4](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/356-nd.signed.pdf#page=3) |
 | Quyền sử dụng nội dung NHS và WHO | Kho tri thức phục vụ demo nội bộ. Trước khi công bố, cần đối chiếu quyền dịch, ghi nguồn và phân phối theo điều khoản áp dụng cho từng tài liệu. [Điều khoản NHS](https://www.nhs.uk/our-policies/terms-and-conditions/) · [Bản quyền nội dung web WHO](https://www.who.int/about/policies/copyright-notice) |
-| Tiến độ tích hợp và phụ thuộc dịch vụ | Phản hồi của Dũng (M3) về hồ sơ và chỉ số cho thấy tiến độ API, giao diện và thống kê cần được kiểm tra riêng. Sau khi thử luồng chính trên Edge, cần đo độ trễ với mô hình và mở rộng kiểm thử trình duyệt. [Phạm vi và phân công M3](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/blob/main/docs/MODULES.md) · [Kế hoạch kiểm thử](../../docs/testing/KE_HOACH_KIEM_THU.md) |
+| Tiến độ tích hợp và phụ thuộc dịch vụ | Ba kịch bản đã có số đo p90 trên Edge. Một lượt đăng nhập gặp giới hạn tần suất. Cần thử lại trên các trình duyệt còn lại và kiểm tra khi mô hình hoặc dịch vụ phụ trợ gián đoạn. [Kế hoạch kiểm thử](../testing/KE_HOACH_KIEM_THU.md) |
 
 Các bằng chứng hiện có cho thấy bản mẫu khả thi để trình diễn nội bộ bằng dữ liệu giả lập. Việc phát hành công khai còn phụ thuộc vào kiểm duyệt chuyên môn đối với quy tắc và nội dung, kết quả đánh giá theo SRS, kiểm thử giao diện và xác minh các điều kiện bảo vệ dữ liệu, quyền sử dụng nguồn.
 
@@ -70,10 +70,28 @@ Các bằng chứng hiện có cho thấy bản mẫu khả thi để trình di�
 | --- | --- | --- |
 | M-01 đến M-07 · Chất lượng và an toàn câu trả lời | Bộ ca được duyệt nhãn, kết quả chạy với phiên bản quy tắc và cấu hình mô hình có ghi nhận. [#67](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/issues/67) | Áp dụng từng ngưỡng của kế hoạch kiểm thử. Số đoạn đã nạp và số quy tắc đã gửi duyệt chỉ mô tả tình trạng dữ liệu. |
 | M-08 · Độ dễ dùng | Dũng bàn giao 5 phiếu SUS ẩn danh, điểm từng người, trung bình nhóm và vướng mắc theo UC. [#238](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/issues/238) | Mỗi phiếu cần đủ 10 câu, mỗi câu từ 1 đến 5. Câu lẻ lấy điểm trừ 1, câu chẵn lấy 5 trừ điểm. Nhân tổng với 2,5. So trung bình chưa làm tròn của 5 điểm với ngưỡng ≥ 68/100. Chưa nhận phiếu thật. |
-| M-09 · Độ trễ | Quỳnh bàn giao bảng từng lượt, cỡ mẫu, lỗi và thời gian từ thao tác đến kết quả trên giao diện. [#68](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/issues/68) | Báo trung vị, p90, lớn nhất và số lượt vượt ngưỡng theo kịch bản. Ngưỡng thao tác thường là 3 giây, chữ chat đầu tiên là 10 giây. Chờ số đo. |
+| M-09 · Độ trễ | [64 dòng dữ liệu gốc](../reviews/scrum58/m09.csv) và [phương pháp](../reviews/scrum58/README.md) của Quỳnh. | Cả ba p90 của các lượt hợp lệ đều nằm trong ngưỡng. Có một lượt đăng nhập lỗi trong 60 lượt chính. Xem số liệu bên dưới. |
 | M-10/M-11 · Bảo mật và dữ liệu | Kết quả bộ kiểm thử quyền truy cập, báo cáo quét và rà log/payload đã khử định danh. [#66](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/issues/66) | Báo tỷ lệ đạt, cảnh báo mức cao và số lần phát hiện dữ liệu nhạy cảm theo kế hoạch. Các ca quyền đã thử chỉ là bằng chứng từng phần. |
 | M-12 · Tương thích | Ma trận luồng chính × trình duyệt × kích thước màn hình. [#65](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/issues/65) | Tính tỷ lệ trên toàn bộ ma trận, mục tiêu ≥ 90%. 6 tổ hợp UC-10 chỉ đóng góp một phần ma trận, không dùng 66 nhóm kiểm tra làm mẫu số toàn hệ thống. |
 
-Trước khi nộp, Luân ghép bảng khảo sát nhu cầu, kết quả thử ba câu trên Hello Bacsi, kết quả chạy lại Safety Gate và bảng số đo vào báo cáo nhóm. Điều kiện hoàn thành #71 là cả nhóm rà soát bản báo cáo. [Issue báo cáo](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/issues/71) · [Kế hoạch kiểm thử](../../docs/testing/KE_HOACH_KIEM_THU.md)
+### Độ trễ trên Edge ngày 15/12/2026
 
-Nguồn công khai trong bản thảo được đối chiếu ngày 07/12/2026. Phần quan sát Hello Bacsi được bổ sung ngày 11/12/2026. Kết quả demo cập nhật đến 15/12/2026.
+Trên bản `3b063d62`, nhóm đo mỗi kịch bản 20 lần. Đơn vị là mili giây. Mỗi p90 là giá trị thứ 18 sau khi sắp tăng dần các lượt hợp lệ, theo quy tắc làm tròn lên của 90% cỡ mẫu.
+
+| Kịch bản | Hợp lệ | Trung vị | p90 | Lớn nhất | Ngưỡng p90 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Mở bài UC-10 | 20/20 | 204,377 | 250,655 | 378,697 | 3.000 |
+| Đăng nhập UC-02 | 19/20 | 1.018,057 | 1.350,629 | 1.626,383 | 3.000 |
+| Chữ đầu tiên UC-06 | 20/20 | 6.009,445 | 7.104,589 | 7.753,024 | 10.000 |
+
+Lượt đăng nhập thứ 5 bị giới hạn tần suất. Lượt thử lại thành công trong 756,595 ms được lưu riêng, cùng ba lượt làm nóng. Cả bốn lượt này đều nằm ngoài mẫu chính. Mốc UC-06 đo đến chữ đầu tiên hiện trên màn hình. Lần đo này chưa đi qua quy tắc cảnh báo đang hoạt động.
+
+### Đối chiếu dữ liệu và kiểm thử tích hợp ngày 17/12/2026
+
+- **Demo, PostgreSQL V027.** Đối chiếu chỉ đọc trên `se214demo` xác nhận đủ 38 quy tắc khớp bảy trường của [danh mục thử nghiệm](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/blob/a76626d/docs/safety/quy_tac_canh_bao.json). Cả 38 đều chờ duyệt, chưa quy tắc nào được bật. Backend và AI trên demo chưa chạy bản tích hợp trong lần đối chiếu này.
+- **Kho nội dung.** Có 42 bài đã duyệt và có ngày xác minh, 18 bài chờ duyệt, 184 bản nháp và một bài bị trả lại. Trong 984 đoạn, 115 đoạn đủ điều kiện truy hồi. Cả 801 sự kiện duyệt đoạn cũ đều thiếu mã băm văn bản nên chưa thể xác nhận độc lập theo đúng phiên bản đoạn hiện tại.
+- **Môi trường tạm.** [Bản tích hợp #273](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/blob/a76626d/docs/reviews/scrum52/chat-safety-2026-12-17/README.md) đã qua 218 lượt HTTP/SSE và 32 lượt nhập trên Edge. Sau khi người dùng đính chính, hệ thống bỏ dấu hiệu được rút lại. Ca đối chứng vẫn giữ dấu hiệu nếu người dùng chưa đính chính. Cần lặp lại trên bản demo đã triển khai với quy tắc thực sự được duyệt.
+
+Trước khi nộp, Luân bổ sung khảo sát nhu cầu, kết quả thử ba câu trên Hello Bacsi, năm phiếu SUS và kết quả đánh giá theo SRS sau khi duyệt quy tắc. Nhóm cùng rà soát bản cuối để hoàn tất [#71](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/issues/71).
+
+Nguồn công khai trong bản thảo được đối chiếu ngày 07/12/2026. Phần quan sát Hello Bacsi được bổ sung ngày 11/12/2026. Đo giao diện ngày 15/12 và đối chiếu dữ liệu demo ngày 17/12/2026.
