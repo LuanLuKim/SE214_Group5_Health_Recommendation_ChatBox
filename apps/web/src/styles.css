@@ -114,11 +114,11 @@ h3 {
   color: #81928d;
   margin: 0 13px 14px;
 }
-nav {
+:where(.sidebar) nav {
   display: grid;
   gap: 7px;
 }
-nav a {
+:where(.sidebar) nav a {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -128,10 +128,10 @@ nav a {
   color: #576f67;
   min-height: 47px;
 }
-nav a:hover {
+:where(.sidebar) nav a:hover {
   background: #f2f6f4;
 }
-nav a.active {
+:where(.sidebar) nav a.active {
   background: #e9f3ee;
   color: #235f50;
   font-weight: 600;
@@ -142,7 +142,7 @@ nav a.active {
   color: #869b93;
   font-weight: 500;
 }
-nav a.active .nav-number {
+:where(.sidebar) nav a.active .nav-number {
   color: #226657;
 }
 .sidebar-bottom {
@@ -233,6 +233,18 @@ main {
   padding-left: 19px;
   margin-left: 19px;
 }
+.entry-actions {
+  font-size: 13px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 16px;
+  color: var(--green);
+  font-weight: 600;
+}
+.entry-actions a { display: inline-flex; align-items: center; min-height: 42px; }
+.entry-actions a:hover { text-decoration: underline; }
 .customer-entry {
   display: flex;
   align-items: center;
@@ -594,13 +606,13 @@ main {
   .sidebar-bottom {
     display: none;
   }
-  nav {
+  :where(.sidebar) nav {
     display: flex;
     overflow-x: auto;
     gap: 6px;
     padding-bottom: 5px;
   }
-  nav a {
+  :where(.sidebar) nav a {
     flex-shrink: 0;
     padding: 9px 10px;
     min-height: 40px;

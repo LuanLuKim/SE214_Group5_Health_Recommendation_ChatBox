@@ -29,6 +29,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
 import accounts.auth.AccessTokenService;
+import safety.InitialRuleImport;
+import safety.RuleRepository;
 import support.TestDatabase;
 
 /**
@@ -42,6 +44,8 @@ class PostgresModeTest {
   @Autowired MockMvc mvc;
   @Autowired JdbcTemplate jdbc;
   @Autowired AccessTokenService tokens;
+  @Autowired InitialRuleImport initialRuleImport;
+  @Autowired RuleRepository rules;
 
   private Cookie adminAccess;
   private String csrf;
@@ -94,6 +98,48 @@ class PostgresModeTest {
     return request
         .cookie(access, new Cookie("XSRF-TOKEN", csrf))
         .header("X-XSRF-TOKEN", csrf);
+  }
+
+  @Test
+  void initialRulesAwaitIndependentReviewAlongsideSyntheticFixtures() {
+    assertThat(rules.listEvaluable()).isEmpty();
+    assertThat(jdbc.queryForObject("SELECT count(*) FROM safety.rules WHERE is_synthetic", Integer.class))
+        .isEqualTo(4);
+    assertThat(jdbc.queryForObject("SELECT count(*) FROM safety.rules WHERE NOT is_synthetic", Integer.class))
+        .isEqualTo(12);
+    assertThat(jdbc.queryForObject("""
+        SELECT count(DISTINCT name) FROM safety.rules
+        WHERE NOT is_synthetic AND review_status = 'PENDING_REVIEW'
+          AND NOT is_active AND source_verified_at IS NULL
+        """, Integer.class)).isEqualTo(12);
+    assertThat(jdbc.queryForObject(
+        "SELECT count(*) FROM knowledge.review_events WHERE subject_type = 'RULE'", Integer.class)).isZero();
+  }
+
+  @Test
+  @Transactional
+  void initialImportSkipsEvenAPartialSetOfBusinessRules() throws Exception {
+    jdbc.update("""
+        DELETE FROM safety.rules WHERE NOT is_synthetic
+        AND id <> (SELECT id FROM safety.rules WHERE NOT is_synthetic ORDER BY id LIMIT 1)
+        """);
+    initialRuleImport.run(null);
+    assertThat(jdbc.queryForObject(
+        "SELECT count(*) FROM safety.rules WHERE NOT is_synthetic", Integer.class)).isEqualTo(1);
+    assertThat(rules.listEvaluable()).isEmpty();
+  }
+
+  @Test
+  @Transactional
+  void restartPreservesExistingRulesAndReviewDecisions() throws Exception {
+    jdbc.update("""
+        UPDATE safety.rules SET review_status = 'RETURNED'
+        WHERE id = (SELECT id FROM safety.rules WHERE NOT is_synthetic ORDER BY id LIMIT 1)
+        """);
+    String snapshot = "SELECT to_jsonb(r)::text FROM safety.rules r ORDER BY id";
+    var before = jdbc.queryForList(snapshot, String.class);
+    initialRuleImport.run(null);
+    assertThat(jdbc.queryForList(snapshot, String.class)).isEqualTo(before);
   }
 
   @Test

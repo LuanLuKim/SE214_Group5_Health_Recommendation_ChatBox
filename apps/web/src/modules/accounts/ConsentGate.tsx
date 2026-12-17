@@ -96,14 +96,14 @@ export default function ConsentGate(props: ConsentGateProps) {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
+      if (!submitting && event.key === 'Escape') {
         if (showTerms) setShowTerms(false);
         else onClose();
       }
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [showTerms, onClose]);
+  }, [showTerms, onClose, submitting]);
 
   function update(field: keyof ConsentValues, value: boolean) {
     setConsent((current) => ({ ...current, [field]: value }));
@@ -243,7 +243,12 @@ export default function ConsentGate(props: ConsentGateProps) {
           </p>
         )}
         <div className="consent-gate-actions">
-          <button className="auth-secondary-button" type="button" onClick={onClose}>
+          <button
+            className="auth-secondary-button"
+            type="button"
+            disabled={submitting}
+            onClick={onClose}
+          >
             Để sau
           </button>
           <button
