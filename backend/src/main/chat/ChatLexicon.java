@@ -46,8 +46,12 @@ final class ChatLexicon {
       Pattern.compile(
           "\\b(?:da het|phu nhan|(?:khong|chang)(?: he)?(?: con)?(?: bi| co| thay| phai)?) $",
           Pattern.UNICODE_CHARACTER_CLASS);
-  private static final Pattern PAST_OR_CONDITIONAL =
-      Pattern.compile("\\b(?:hom qua|neu|gia su)\\b", Pattern.UNICODE_CHARACTER_CLASS);
+  private static final Pattern PAST =
+      Pattern.compile("\\bhom qua\\b", Pattern.UNICODE_CHARACTER_CLASS);
+  private static final Pattern CONDITIONAL =
+      Pattern.compile("\\b(?:neu|gia su)\\b", Pattern.UNICODE_CHARACTER_CLASS);
+  private static final Set<String> CHEST_PAIN_VARIANTS =
+      Set.of("sudden_chest_pain", "persistent_chest_pain");
 
   private static final Pattern EDUCATION =
       Pattern.compile(
@@ -160,7 +164,8 @@ final class ChatLexicon {
       return Assertion.AFFIRMED;
     }
     // Require a direct denial, not a hypothetical or a second, nested negation.
-    if (PAST_OR_CONDITIONAL.matcher(currentPrefix).find()
+    // A present marker can reset historical context but not an enclosing "nếu ...".
+    if (PAST.matcher(currentPrefix).find() || CONDITIONAL.matcher(prefix).find()
         || !CORRECTION.matcher(currentPrefix.substring(negation.start())).matches()) {
       return Assertion.IGNORED;
     }
@@ -227,6 +232,15 @@ final class ChatLexicon {
         }
         Assertion assertion = classify(prefix, surface);
         if (assertion == Assertion.RETRACTED) {
+          if ("chest_pain".equals(mention.fact())) {
+            // "Không đau ngực kéo dài" only denies the longer match. A general
+            // denial also retracts both onset/duration codes from prior turns.
+            if (mentions.stream().anyMatch(other -> other.start() == mention.start()
+                && CHEST_PAIN_VARIANTS.contains(other.fact()))) {
+              continue;
+            }
+            facts.removeAll(CHEST_PAIN_VARIANTS);
+          }
           facts.remove(mention.fact());
         }
         if (assertion != Assertion.AFFIRMED) {

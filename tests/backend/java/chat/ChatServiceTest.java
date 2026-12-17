@@ -145,6 +145,37 @@ class ChatServiceTest {
   }
 
   @Test
+  void aHypotheticalWithAPresentMarkerDoesNotRetractChestPain() {
+    UUID user = UUID.randomUUID();
+    UUID session = repository.createSession(user).id();
+    chatService.send(user, new SendMessageRequest(session, "Tôi bị đau ngực", null));
+    chatService.send(user, new SendMessageRequest(session, "Nếu bây giờ tôi không đau ngực thì sao?", null));
+    chatService.send(user, new SendMessageRequest(session, "Tôi khó thở", null));
+    verify(safetyEvaluator).evaluateFacts("Tôi khó thở", Set.of("chest_pain", "breathlessness"));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"Tôi bị đau ngực kéo dài", "Tôi bị đau ngực đột ngột"})
+  void retractingChestPainAlsoClearsItsQualifiers(String report) {
+    UUID user = UUID.randomUUID();
+    UUID session = repository.createSession(user).id();
+    chatService.send(user, new SendMessageRequest(session, report, null));
+    chatService.send(user, new SendMessageRequest(session, "Tôi nói nhầm, tôi không bị đau ngực", null));
+    chatService.send(user, new SendMessageRequest(session, "Tôi khó thở", null));
+    verify(safetyEvaluator).evaluateFacts("Tôi khó thở", Set.of("breathlessness"));
+  }
+
+  @Test
+  void denyingDurationAloneDoesNotRemovePriorChestPain() {
+    UUID user = UUID.randomUUID();
+    UUID session = repository.createSession(user).id();
+    chatService.send(user, new SendMessageRequest(session, "Tôi bị đau ngực", null));
+    chatService.send(user, new SendMessageRequest(session, "Tôi không đau ngực kéo dài", null));
+    chatService.send(user, new SendMessageRequest(session, "Tôi khó thở", null));
+    verify(safetyEvaluator).evaluateFacts("Tôi khó thở", Set.of("chest_pain", "breathlessness"));
+  }
+
+  @Test
   void historyQuestionsAndOtherSessionsCannotClearCurrentSymptoms() {
     UUID user = UUID.randomUUID();
     UUID session = repository.createSession(user).id();
