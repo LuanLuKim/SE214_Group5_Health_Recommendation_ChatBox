@@ -103,6 +103,21 @@ class ChatServiceTest {
   }
 
   @Test
+  void historicalClarificationsCannotAnswerNewQuestionsOrEraseSymptoms() {
+    UUID user = UUID.randomUUID();
+    UUID session = repository.createSession(user).id();
+    chatService.send(user, new SendMessageRequest(session, "Tôi chỉ hỏi kiến thức về vệ sinh tay", null));
+    chatService.send(user, new SendMessageRequest(session, "Không có triệu chứng hiện tại", null));
+    chatService.send(user, new SendMessageRequest(session, "Muốn tư vấn dự phòng", null));
+    verify(safetyEvaluator)
+        .evaluateFacts("Muốn tư vấn dự phòng", Set.of("preventive_consult_requested"));
+
+    chatService.send(user, new SendMessageRequest(session, "Tôi bị đau ngực", null));
+    chatService.send(user, new SendMessageRequest(session, "Tôi bị ho", null));
+    verify(safetyEvaluator).evaluateFacts("Tôi bị ho", Set.of("chest_pain", "cough"));
+  }
+
+  @Test
   void safetyEventPrecedesUnavailableAnswerServiceError() throws Exception {
     when(safetyEvaluator.evaluateFacts(any(), any())).thenReturn(emergencyDecision());
     List<com.fasterxml.jackson.databind.JsonNode> events = streamEvents();
@@ -985,5 +1000,103 @@ class ChatServiceTest {
         .isEqualTo("Liên hệ [REDACTED_EMAIL] hoặc [REDACTED_PHONE] nhé.");
     assertThat(feedback.sharedQuestion()).isNull();
     assertThat(feedback.sharedAnswer()).isNull();
+  }
+
+  @Test
+  void sendMessageScopesObservedFactsBeforeEvaluateFactsForPlainAndFactAugmentedInputs()
+      throws Exception {
+    UUID userId = UUID.randomUUID();
+    when(aiClient.configured()).thenReturn(true);
+    when(safetyEvaluator.evaluateFacts(any(), any())).thenReturn(SafetyDecision.unavailable());
+    doAnswer(
+            invocation -> {
+              PythonServiceClient.StreamConsumer consumer = invocation.getArgument(2);
+              consumer.onLine("data: {\"type\":\"token\",\"data\":\"Đã ghi nhận.\"}");
+              consumer.onLine("data: {\"type\":\"done\",\"data\":{\"status\":\"COMPLETED\"}}");
+              return null;
+            })
+        .when(aiClient)
+        .postStream(eq("/v1/chat/answer"), any(), any());
+
+    List<com.fasterxml.jackson.databind.JsonNode> negatedEvents =
+        streamTurnEvents(userId, null, "Tôi không bị khó thở nặng");
+    assertThat(negatedEvents.getFirst().path("type").asText()).isEqualTo("safety");
+    assertThat(negatedEvents.getFirst().path("data").path("status").asText())
+        .isEqualTo("UNAVAILABLE");
+    verify(safetyEvaluator).evaluateFacts("Tôi không bị khó thở nặng", Set.of());
+
+    streamTurnEvents(userId, null, "Không đau ngực nhưng đang khó thở rất nặng");
+    verify(safetyEvaluator)
+        .evaluateFacts(
+            "Không đau ngực nhưng đang khó thở rất nặng",
+            Set.of("breathlessness", "severe_breathlessness"));
+
+    streamTurnEvents(userId, null, "Tôi không sốt\n❤️ Tôi đang khó thở nặng");
+    verify(safetyEvaluator)
+        .evaluateFacts(
+            eq("Tôi không sốt;❤️ Tôi đang khó thở nặng"),
+            eq(Set.of("breathlessness", "severe_breathlessness")));
+
+    // Augmented input: valid request.facts() are merged, while negated text keywords stay excluded.
+    var augmentedEmitter =
+        chatService.send(
+            userId, new SendMessageRequest(null, "Không đau ngực", List.of("fever", "  "), null));
+    verify(safetyEvaluator).evaluateFacts("Không đau ngực", Set.of("fever"));
+    assertThat(augmentedEmitter).isNotNull();
+  }
+
+  @Test
+  void sendMessageRedactsEmailAndPhoneBeforeCallingAi() throws Exception {
+    UUID userId = UUID.randomUUID();
+    when(aiClient.configured()).thenReturn(true);
+    when(safetyEvaluator.evaluateFacts(any(), any())).thenReturn(SafetyDecision.unavailable());
+    java.util.concurrent.atomic.AtomicReference<Map<?, ?>> capturedPayload =
+        new java.util.concurrent.atomic.AtomicReference<>();
+    doAnswer(
+            invocation -> {
+              capturedPayload.set(invocation.getArgument(1));
+              PythonServiceClient.StreamConsumer consumer = invocation.getArgument(2);
+              consumer.onLine("data: {\"type\":\"token\",\"data\":\"Đã tiếp nhận.\"}");
+              consumer.onLine("data: {\"type\":\"done\",\"data\":{\"status\":\"COMPLETED\"}}");
+              return null;
+            })
+        .when(aiClient)
+        .postStream(eq("/v1/chat/answer"), any(), any());
+
+    streamTurnEvents(userId, null, "Tôi bị sốt, liên hệ benhnhan@example.test hoặc 0912345678");
+
+    assertThat(capturedPayload.get()).isNotNull();
+    String sentMessage = String.valueOf(capturedPayload.get().get("message"));
+    assertThat(sentMessage)
+        .doesNotContain("benhnhan@example.test", "0912345678")
+        .isEqualTo("Tôi bị sốt, liên hệ [REDACTED_EMAIL] hoặc [REDACTED_PHONE]");
+  }
+
+  @Test
+  void sendMessageInheritsFactsFromPreviousUserTurnsInSameSession() throws Exception {
+    UUID userId = UUID.randomUUID();
+    when(aiClient.configured()).thenReturn(true);
+    when(safetyEvaluator.evaluateFacts(any(), any())).thenReturn(SafetyDecision.unavailable());
+    doAnswer(
+            invocation -> {
+              PythonServiceClient.StreamConsumer consumer = invocation.getArgument(2);
+              consumer.onLine("data: {\"type\":\"token\",\"data\":\"Đã ghi nhận.\"}");
+              consumer.onLine("data: {\"type\":\"done\",\"data\":{\"status\":\"COMPLETED\"}}");
+              return null;
+            })
+        .when(aiClient)
+        .postStream(eq("/v1/chat/answer"), any(), any());
+
+    List<com.fasterxml.jackson.databind.JsonNode> turn1 =
+        streamTurnEvents(userId, null, "Tôi không bị sốt nhưng đang đau ngực");
+    UUID sessionId = UUID.fromString(turn1.getFirst().path("data").path("sessionId").asText());
+    verify(safetyEvaluator)
+        .evaluateFacts("Tôi không bị sốt nhưng đang đau ngực", Set.of("chest_pain"));
+
+    streamTurnEvents(userId, sessionId, "Bây giờ tôi đang khó thở nặng");
+    verify(safetyEvaluator)
+        .evaluateFacts(
+            "Bây giờ tôi đang khó thở nặng",
+            Set.of("chest_pain", "breathlessness", "severe_breathlessness"));
   }
 }

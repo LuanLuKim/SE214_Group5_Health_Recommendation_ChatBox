@@ -17,10 +17,18 @@ final class PendingClarifications {
   private static final Set<String> INTENTS = Set.of(
       "routine_checkup_requested", "preventive_consult_requested",
       "general_hand_hygiene_question", "general_sleep_hygiene_question");
+  private static final Set<String> ANSWERS =
+      Set.of("explicit_no_acute_symptoms", "explicit_no_current_symptoms", "education_only");
 
   private record Pending(String intent, String field, Instant expires) {}
 
   private final Map<UUID, Pending> pending = new LinkedHashMap<>();
+
+  // Only resume() may carry a clarification across turns, once and within the TTL.
+  static void removeFromHistory(Set<String> facts) {
+    facts.removeAll(INTENTS);
+    facts.removeAll(ANSWERS);
+  }
 
   synchronized void resume(UUID sessionId, Set<String> current) {
     Pending previous = pending.remove(sessionId);
