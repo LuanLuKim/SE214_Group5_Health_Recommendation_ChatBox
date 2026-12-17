@@ -4,6 +4,8 @@
 
 ## Hai việc cần tách riêng
 
+[Báo cáo M1 và M4 ngày 17/12](m1-m4-2026-12-17.md) ghi kết quả gửi duyệt, xử lý phiên bản cũ, phản hồi ẩn danh và quyền xem lịch sử trên môi trường tạm.
+
 1. **Review mã trên GitHub.** Kiểm tra [#272](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/pull/272) trước, rồi [#273](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/pull/273). Mỗi PR cần người duyệt mã độc lập và CI đạt trên bản mới nhất. Sau khi merge #272, kiểm tra lại #273 có cần đồng bộ với `main` trước khi duyệt. Đây là bước của nhóm phát triển.
 2. **Giang rà nội dung tại UC-17.** Luân xác nhận môi trường `se214demo`, commit thực tế của backend và AI, từ điển, danh mục và migration V027 trước khi Giang ghi quyết định. Có thể đọc nguồn trước. Không dùng UUID hoặc phiên bản của lần [chạy local ngày 12/12](rules-01-12-review-2026-12-12.md) để thao tác trên demo.
 
