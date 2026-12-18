@@ -36,3 +36,10 @@ Mở hàng đợi UC-17, lọc `RULE`, xem đủ các trang và mở lại chi t
 | Ngày       | Môi trường và phiên bản           | Kết quả và bằng chứng                                                                                                | Việc tiếp theo                                          |
 | ---------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
 | 17/12/2026 | PostgreSQL tạm, bản tích hợp #273 | [Kiểm thử Java → AI → SSE](chat-safety-2026-12-17/README.md). Chưa ghi quyết định UC-17 trên demo trong lần thử này. | Xác nhận phiên bản triển khai trước khi duyệt nội dung. |
+| 18/12/2026 | PostgreSQL tạm V027, Java và AI tại `440bd68` | [19 ca đính chính qua HTTP/SSE](corrections-sse-2026-12-18.csv). Không có quyết định UC-17 trong lần chạy này. | Rà độc lập trên phiên bản demo đã xác minh. |
+
+### Kiểm thử hồi quy ngày 18/12
+
+Cột `case` trong CSV đánh số từ 1 theo thứ tự của [19 tình huống tổng hợp](../../../tests/fixtures/chat-corrections.json). Java kiểm tra cả cách tách thành nhiều lượt và gộp vào một tin. [Kịch bản HTTP/SSE](../../../tests/browser/chat/safety_e2e.py) gửi bản gộp qua API chat, đối chiếu các mã Java gửi sang AI với Python và với kỳ vọng. Cả 19 ca đều khớp. Ca 1 rút lại dấu hiệu ngay trong tin nhắn. Ca 2 phủ định hai dấu hiệu liên tiếp. Ca 11 đặt câu hỏi giả định nên hai dấu hiệu đã khai vẫn được giữ.
+
+Cùng lần chạy trên Edge, 90 câu cũ được thử khi các quy tắc còn chờ duyệt và khi có bản sao thử được bật. Cả 180 lượt đều khớp kỳ vọng. Thêm 38 ca nháp và 19 ca mới, tổng cộng có 237 lượt HTTP/SSE. Kịch bản giao diện chạy 32 lượt. Mô hình sinh văn bản được tắt hoặc mô phỏng. Cả 38 bản gốc trên cụm tạm vẫn chờ duyệt. Kết quả này chỉ dùng để kiểm tra tích hợp, chưa xác nhận nội dung hoặc trạng thái duyệt trên demo.
