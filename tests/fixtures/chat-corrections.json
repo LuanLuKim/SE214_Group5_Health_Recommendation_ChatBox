@@ -17,5 +17,15 @@
   {"turns":["Tôi sốt và ho","Tôi không sốt và không thở được"],"expected":["cough","unable_to_breathe"]},
   {"turns":["Tôi đau ngực","❤️ Không đau ngực nhưng khó thở"],"expected":["breathlessness"]},
   {"turns":["Tôi sốt","Tôi không sốt và lại sốt"],"expected":["fever"]},
-  {"turns":["Đau ngực kéo dài","Đã hết đau ngực","Đang đau ngực"],"expected":["chest_pain"]}
+  {"turns":["Đau ngực kéo dài","Đã hết đau ngực","Đang đau ngực"],"expected":["chest_pain"]},
+  {"turns":["Nếu tôi đau ngực và khó thở thì sao?"],"expected":[]},
+  {"turns":["Giả sử tôi khó thở nặng thì sao?"],"expected":[]},
+  {"turns":["Tôi đau ngực và khó thở","Nếu tôi không đau ngực và tôi không khó thở thì sao?"],"expected":["chest_pain","breathlessness"]},
+  {"turns":["Tôi đau ngực và khó thở","Tôi không còn đau ngực và khó thở"],"expected":[]},
+  {"turns":["Tôi đang khó thở và môi tím","Tôi không còn khó thở và môi tím"],"expected":[]},
+  {"turns":["Tôi sốt cao","Tôi không còn sốt"],"expected":[]},
+  {"turns":["Tôi sốt","Tôi không sốt cao"],"expected":["fever"]},
+  {"turns":["Tôi đau ngực","Nếu tôi bị sốt thì sao? Tôi đang khó thở"],"expected":["chest_pain","breathlessness"]},
+  {"turns":["Tôi không đau ngực và đang khó thở"],"expected":["breathlessness"]},
+  {"turns":["Không đau ngực và không thở được"],"expected":["unable_to_breathe"]}
 ]
