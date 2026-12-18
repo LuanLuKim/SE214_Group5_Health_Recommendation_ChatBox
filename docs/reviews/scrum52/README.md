@@ -1,6 +1,6 @@
 # SCRUM-52 · Bàn giao kiểm duyệt Safety Gate
 
-**Mới nhất trên demo 6aa20dc, 18/12/2026.** [Biên bản UC-17 và các ca cần sửa](demo-uc17-6aa20dc.md) ghi 31 mục đã bật và 7 mục trả lại qua tài khoản thử nghiệm. Các lần chạy bên dưới diễn ra trước khi ghi quyết định.
+**Mới nhất trên demo ea68460, 18/12/2026.** Sau [lần trả lại bảy mục](demo-uc17-6aa20dc.md), nhóm sửa và gửi lại đúng bảy phiên bản qua tài khoản thử nghiệm. [Biên bản sau duyệt](demo-uc17-ea68460.md) ghi nhận 38/38 bật trên demo, 0 chờ, 38 lượt API và bảy ca Edge.
 
 **Rà lại ngày 18/12, mã ứng dụng `eb78d58`.** Xem [kết quả kiểm tra #58, #63 và #268](review-2026-12-18.md), [38 mục kèm nguồn](uc17-rules-2026-12-18.csv) và [7 câu hỏi mẫu](agent-samples-2026-12-18.json). Các lần chạy tạm không ghi quyết định lên demo.
 
@@ -43,6 +43,7 @@ Mở hàng đợi UC-17, lọc `RULE`, xem đủ các trang và mở lại chi t
 | 18/12/2026 | PostgreSQL tạm V027, Java và AI tại `440bd68` | [19 ca đính chính qua HTTP/SSE](corrections-sse-2026-12-18.csv). Không có quyết định UC-17 trong lần chạy này. | Rà độc lập trên phiên bản demo đã xác minh. |
 | 18/12/2026 | Demo V027 chỉ đọc, kiểm thử riêng tại `eb78d58` | [38 chờ, 0 bật, 0 trả lại trong đợt này](uc17-rules-2026-12-18.csv). [34 ca đính chính](corrections-sse-34-2026-12-18.csv). | Rà các giới hạn của nguồn và xác minh lại bản triển khai. |
 | 18/12/2026 | se214demo V027, backend và AI `6aa20dc` | [31 bật, 7 trả lại, 0 chờ](uc17-decisions-6aa20dc.csv). [38 lượt API sau duyệt](uc17-after-6aa20dc.csv). | M1 rà nguồn và phạm vi, M4 rà trích xuất. Thử lại 02, 26, 27, 31, 32, 37, 38. |
+| 18/12/2026 | se214demo V027, backend và AI `ea68460` | [38 đang bật, 0 chờ](uc17-decisions-ea68460.csv). [38 lượt kiểm tra](uc17-after-ea68460.csv). | Đánh giá bằng bộ nhãn độc lập trước khi kết luận M-01/M-02. |
 
 ### Kiểm thử hồi quy ngày 18/12
 
