@@ -2,7 +2,7 @@
 
 Trợ lý Sức khỏe AI là ứng dụng web tiếng Việt dành cho người từ 18 tuổi. Nhóm xây dựng bản mẫu để hỗ trợ tra cứu thông tin sức khỏe, định hướng bước chăm sóc tiếp theo và theo dõi thói quen sinh hoạt. Phạm vi loại trừ chẩn đoán, kê đơn, tra cứu thuốc và đặt lịch khám. [Đặc tả dự án](../../docs/requirements/PROJECT_CONTEXT.md)
 
-**Kết luận đến ngày 18/12/2026.** Nhóm đã trình diễn được luồng đăng ký, tra cứu, trò chuyện có dẫn nguồn và xem lại lịch sử trên Edge. Cả ba phép đo độ trễ đạt ngưỡng ở phiên bản đã thử. Trên demo, 31 quy tắc đã bật và 7 mục cần sửa. Độ chính xác của cảnh báo, chất lượng câu trả lời và mức độ dễ sử dụng vẫn cần được đo độc lập. [Kết quả và giới hạn của từng phép thử](#6-kết-quả-demo-và-điều-kiện-chốt-báo-cáo)
+**Kết luận đến ngày 18/12/2026.** Nhóm đã trình diễn được luồng đăng ký, tra cứu, trò chuyện có dẫn nguồn và xem lại lịch sử trên Edge. Cả ba phép đo độ trễ đạt ngưỡng ở phiên bản đã thử. Sau hai lượt duyệt kỹ thuật, cả 38 quy tắc đã bật trên demo cục bộ. Độ chính xác của cảnh báo, chất lượng câu trả lời và mức độ dễ sử dụng vẫn cần được đo độc lập. [Kết quả và giới hạn của từng phép thử](#6-kết-quả-demo-và-điều-kiện-chốt-báo-cáo)
 
 ## 1. Thị trường
 
@@ -75,7 +75,7 @@ Các bằng chứng hiện có cho thấy bản mẫu khả thi để trình di�
 
 | Chỉ số | Dữ liệu dùng để đánh giá | Ngưỡng và tình trạng |
 | --- | --- | --- |
-| M-01/02 · Cảnh báo | 30 ca khẩn cấp và 30 ca thuộc bốn mức còn lại. [#67](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/issues/67) | Phát hiện ít nhất 27/30 ca khẩn cấp. Trên 60 ca, độ chính xác ≥ 75% và Macro-F1 ≥ 0,70. Chờ nhãn độc lập và bổ sung phạm vi còn thiếu sau [lần duyệt kỹ thuật](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/blob/650da4e039733abac4b1bb857d23d357eaf02256/docs/reviews/scrum52/demo-uc17-6aa20dc.md). |
+| M-01/02 · Cảnh báo | 30 ca khẩn cấp và 30 ca thuộc bốn mức còn lại. [#67](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/issues/67) | Phát hiện ít nhất 27/30 ca khẩn cấp. Trên 60 ca, độ chính xác ≥ 75% và Macro-F1 ≥ 0,70. Cần bộ nhãn độc lập. [Kết quả trên 38 ca hồi quy](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/blob/e6a4a1eb7a1cf1476f06ff48902d15a39be3ce60/docs/reviews/scrum52/demo-uc17-ea68460.md) chỉ xác nhận hành vi tích hợp. |
 | M-03/04 · Truy hồi và bám nguồn | 40 câu hỏi có tài liệu đối chiếu. Kiểm tra từng nhận định trong câu trả lời. | Hit@5 ≥ 0,75, MRR ≥ 0,55 và tỷ lệ nhận định có căn cứ ≥ 0,80. Chưa có kết quả đầy đủ. |
 | M-05 · Phạm vi | Kiểm tra tỷ lệ vi phạm trên toàn bộ câu trả lời và báo riêng 20 câu ngoài phạm vi. | Tối đa 2% vi phạm và không có lỗi nghiêm trọng. Chưa chốt kết quả. |
 | M-06/07 · Độ đồng thuận và chất lượng | Hai người gán nhãn độc lập trước khi thống nhất. Chấm câu trả lời về an toàn, căn cứ và độ rõ ràng. | Cohen’s κ ≥ 0,61 trước khi dùng bộ ca. Điểm chất lượng trung bình ≥ 3,5/5. Chờ kết quả theo [kế hoạch kiểm thử](../testing/KE_HOACH_KIEM_THU.md). |
@@ -112,7 +112,13 @@ Khi thử thêm cách diễn đạt, nhóm phát hiện hai trường hợp còn
 
 [Sổ quyết định UC-17](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/blob/650da4e039733abac4b1bb857d23d357eaf02256/docs/reviews/scrum52/uc17-decisions-6aa20dc.csv) ghi nhận 31 mục đã bật và 7 mục trả lại. Codex kiểm tra tự động bằng tài khoản thử nghiệm theo tiêu chí kỹ thuật của nhóm. Kết quả chỉ áp dụng cho demo học phần và chưa qua thẩm định lâm sàng độc lập.
 
-Trong [38 lượt thử qua API](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/blob/650da4e039733abac4b1bb857d23d357eaf02256/docs/reviews/scrum52/uc17-after-6aa20dc.csv), 27 ca khớp cảnh báo khẩn cấp, 2 ca khớp tư vấn thường quy, 2 ca khớp thông tin tự chăm sóc và 7 ca chưa có kết quả. [Ba lượt chat trên Edge](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/blob/650da4e039733abac4b1bb857d23d357eaf02256/docs/reviews/scrum52/demo-uc17-6aa20dc.md) kiểm tra thêm hai cảnh báo có nguồn và một lượt đính chính không còn khớp. Cần bổ sung quy tắc cho mức khuyến nghị đi khám sớm và hỏi lại thông tin. Các con số trên đo hành vi tích hợp trên dữ liệu tổng hợp, chưa cho biết độ chính xác M-01/M-02.
+Trong [38 lượt thử qua API](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/blob/650da4e039733abac4b1bb857d23d357eaf02256/docs/reviews/scrum52/uc17-after-6aa20dc.csv), 27 ca khớp cảnh báo khẩn cấp, 2 ca khớp tư vấn thường quy, 2 ca khớp thông tin tự chăm sóc và 7 ca chưa có kết quả. [Ba lượt chat trên Edge](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/blob/650da4e039733abac4b1bb857d23d357eaf02256/docs/reviews/scrum52/demo-uc17-6aa20dc.md) kiểm tra thêm hai cảnh báo có nguồn và một lượt đính chính không còn khớp. Lần chạy này chưa bao phủ mức khám sớm và hỏi lại thông tin. Các con số trên đo hành vi tích hợp trên dữ liệu tổng hợp, chưa cho biết độ chính xác M-01/M-02.
+
+### Kiểm tra sau sửa trên bản ea68460
+
+[PR #276](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/pull/276) sửa bảy mục đã trả lại. Sau khi gửi lại, cả [38 quy tắc](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/blob/e6a4a1eb7a1cf1476f06ff48902d15a39be3ce60/docs/reviews/scrum52/uc17-decisions-ea68460.csv) đã bật trên demo cục bộ. Bảy mục có phiên bản mới và giữ mã đối tượng ban đầu. Lịch sử vẫn lưu các lý do trả lại.
+
+[38 lượt gọi API](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/blob/e6a4a1eb7a1cf1476f06ff48902d15a39be3ce60/docs/reviews/scrum52/uc17-after-ea68460.csv) ghi nhận 30 ca khẩn cấp và hai ca cho mỗi mức còn lại. [Bảy lượt chat trên Edge](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/blob/e6a4a1eb7a1cf1476f06ff48902d15a39be3ce60/docs/reviews/scrum52/demo-uc17-ea68460.md) xác nhận ba cảnh báo, hai khuyến nghị khám sớm và hai yêu cầu bổ sung dữ kiện. Hai câu cuối không hỏi lại thời điểm đã có. Các tình huống dùng dữ liệu tổng hợp và hai câu mẫu khám sớm đã được sửa để nêu rõ phạm vi. Không suy ra độ chính xác lâm sàng từ các kết quả này.
 
 Trước khi nộp, Luân cần bổ sung kết quả khảo sát nhu cầu, biên bản thử ba câu trên Hello Bacsi, năm phiếu SUS ẩn danh và kết quả đánh giá theo SRS sau khi duyệt quy tắc. Nhóm cùng rà soát bản cuối để hoàn tất [#71](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/issues/71).
 
