@@ -1,31 +1,141 @@
 package chat;
 
 import java.text.Normalizer;
-import java.util.LinkedHashMap;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import safety.api.SafetyFacts;
 
-/** Extracts shared M1 fact IDs using Unicode-aware word boundaries. */
+/**
+ * Extracts shared M1 fact IDs scoped to current, affirmed mentions in Vietnamese chat clauses.
+ * Mirrors M1's {@code fact_context.current_facts} so Java and Python produce identical fact sets.
+ */
 final class ChatLexicon {
 
-  private final Map<Pattern, String> compiledKeywords;
+  private static final Pattern COMBINING_MARKS = Pattern.compile("\\p{Mn}+");
 
-  private ChatLexicon(Map<Pattern, String> compiledKeywords) {
-    this.compiledKeywords = compiledKeywords;
+  private static final Pattern BREAK =
+      Pattern.compile(
+          "[.,;:!?…\\n]+|\\b(?:nhưng|nhung|tuy nhiên|tuy nhien|mà|ma)\\b"
+              + "|\\b(?:và|va) (?=(?:tôi|toi|đang|dang|hiện|hien|bây giờ|bay gio|vẫn|van|muốn hỏi|muon hoi)\\b)",
+          Pattern.UNICODE_CHARACTER_CLASS);
+
+  private static final Pattern HISTORY =
+      Pattern.compile(
+          "\\b(?:nam ngoai|truoc day|tien su|da tung|tung|hoi nho|nhieu nam truoc)\\b",
+          Pattern.UNICODE_CHARACTER_CLASS);
+
+  private static final Pattern PRESENT =
+      Pattern.compile(
+          "\\b(?:hien nay|hien tai|bay gio|luc nay|hom nay|hien dang|van con)\\b",
+          Pattern.UNICODE_CHARACTER_CLASS);
+
+  private static final Pattern NEGATION =
+      Pattern.compile(
+          "\\b(?:khong(?! (?:chi|biet|ro|chac)\\b)|chua|chang|phu nhan|da het)\\b",
+          Pattern.UNICODE_CHARACTER_CLASS);
+
+  // Suppressing a new mention needs less evidence than retracting a previous report.
+  private static final Pattern CORRECTION =
+      Pattern.compile(
+          "\\b(?:da het|phu nhan|(?:khong|chang)(?: he)?(?: con)?(?: bi| co| thay| phai)?) $",
+          Pattern.UNICODE_CHARACTER_CLASS);
+  private static final Pattern PAST =
+      Pattern.compile("\\bhom qua\\b", Pattern.UNICODE_CHARACTER_CLASS);
+  // Remove hypothetical predicates before BREAK can split "nếu ... và tôi ...".
+  // Preserve a preceding report and any new clause after punctuation or contrast.
+  private static final Pattern HYPOTHETICAL =
+      Pattern.compile("\\b(?:nếu|neu|giả sử|gia su)\\b[^.,;:!?…\\n]*?"
+          + "(?=$|[.,;:!?…\\n]|\\b(?:nhưng|nhung|tuy nhiên|tuy nhien|mà|ma)\\b)",
+          Pattern.UNICODE_CHARACTER_CLASS);
+  // Start a fresh assertion at a coordinated predicate, retaining outer history/condition scope.
+  private static final Pattern COORDINATOR =
+      Pattern.compile("\\b(?:va|hay|hoac) (?:cung )?(?=khong |chang |chua |da het |phu nhan |lai )",
+          Pattern.UNICODE_CHARACTER_CLASS);
+
+  private static final Pattern EDUCATION =
+      Pattern.compile(
+          "\\b(?:(?:nghia )?la gi|la nhu the nao|la the nao|dinh nghia cua|tim hieu ve)\\b",
+          Pattern.UNICODE_CHARACTER_CLASS);
+
+  private static final Pattern INTERNAL =
+      Pattern.compile(
+          " (?:o )?(?:trong (?:bung|o bung|noi tang|nao|long nguc)|noi tang)\\b",
+          Pattern.UNICODE_CHARACTER_CLASS);
+
+  private static final Pattern SENTENCE_SPLIT = Pattern.compile("[.;!?\\n]");
+
+  private static final Pattern ALLERGY =
+      Pattern.compile(
+          "\\bdi ung (\\w+(?: \\w+){0,2}),? vua an \\1(?= (?:xong|thi|va|nen)\\b|,|$)",
+          Pattern.UNICODE_CHARACTER_CLASS);
+
+  private static final String ONSET = "(?:dot ngot|dot nhien|bong nhien) (?:(?:toi|anh ay|chi ay) )?(?:thay )?";
+  private static final String SIDE = "(?:trai|phai)";
+
+  private static final Map<String, String> VARIANTS =
+      Map.ofEntries(
+          Map.entry("unresponsive", "khong dap ung"),
+          Map.entry("collapsed", "do guc"),
+          Map.entry("not_breathing_normally", "tho ngap ca"),
+          Map.entry("severe_breathlessness", "kho tho rat (?:nang|du doi)"),
+          Map.entry("sudden_facial_droop", ONSET + "meo (?:mot ben )?mat"),
+          Map.entry(
+              "sudden_arm_weakness",
+              ONSET + "(?:tay " + SIDE + " yeu|yeu (?:mot tay|tay " + SIDE + "))"),
+          Map.entry(
+              "sudden_one_sided_weakness",
+              ONSET + "(?:nua nguoi (?:ben " + SIDE + " )?yeu|yeu nua nguoi)"),
+          Map.entry("sudden_speech_difficulty", ONSET + "noi kho"),
+          Map.entry(
+              "seizure_over_five_minutes",
+              "co giat lien tuc (?:da )?(?:[6-9]|[1-9][0-9]{1,2}) phut"),
+          Map.entry("repeated_seizures", "co giat nhieu con"),
+          Map.entry("no_recovery_between_seizures", "chua tinh giua cac con"),
+          Map.entry("heavy_bleeding", "chay (?:rat )?nhieu mau|chay mau rat nhieu"),
+          Map.entry("imminent_suicidal_intent", "sap tu sat ngay"));
+
+  private record FactPattern(Pattern pattern, String fact, boolean useFolded) {}
+
+  private record Mention(int start, int end, String fact) {}
+
+  private final List<FactPattern> patterns;
+  private final boolean hasRecentAllergenExposure;
+  private final Map<String, Set<String>> qualifiers = SafetyFacts.configured().qualifiers();
+
+  private ChatLexicon(List<FactPattern> patterns, boolean hasRecentAllergenExposure) {
+    this.patterns = patterns;
+    this.hasRecentAllergenExposure = hasRecentAllergenExposure;
   }
 
   static ChatLexicon loadDefault() {
-    Map<Pattern, String> compiled = new LinkedHashMap<>();
-    SafetyFacts.configured().keywords().forEach((keyword, id) -> {
+    Map<String, String> keywords = SafetyFacts.configured().keywords();
+    Set<String> knownFacts = new LinkedHashSet<>(keywords.values());
+    List<FactPattern> compiled = new ArrayList<>();
+
+    for (Map.Entry<String, String> entry : keywords.entrySet()) {
       Pattern pattern =
-          Pattern.compile("(?<![\\p{L}\\p{N}_])" + Pattern.quote(keyword) + "(?![\\p{L}\\p{N}_])");
-      compiled.put(pattern, id);
-    });
-    return new ChatLexicon(compiled);
+          Pattern.compile(
+              "(?<![\\p{L}\\p{N}_])" + Pattern.quote(entry.getKey()) + "(?![\\p{L}\\p{N}_])");
+      compiled.add(new FactPattern(pattern, entry.getValue(), false));
+    }
+
+    for (Map.Entry<String, String> variant : VARIANTS.entrySet()) {
+      if (knownFacts.contains(variant.getKey())) {
+        Pattern pattern =
+            Pattern.compile(
+                "\\b(?:" + variant.getValue() + ")\\b", Pattern.UNICODE_CHARACTER_CLASS);
+        compiled.add(new FactPattern(pattern, variant.getKey(), true));
+      }
+    }
+
+    return new ChatLexicon(compiled, knownFacts.contains("recent_allergen_exposure"));
   }
 
   static String normalize(String text) {
@@ -33,20 +143,145 @@ final class ChatLexicon {
       return "";
     }
     String nfc = Normalizer.normalize(text.trim(), Normalizer.Form.NFC);
-    return nfc.replaceAll("(?U)\\s+", " ").strip();
+    // Preserve clause boundaries before collapsing whitespace, as in M1 extract_facts.
+    return nfc.replaceAll("\\R", ";").replaceAll("(?U)\\s+", " ").strip();
+  }
+
+  private static String fold(String text) {
+    String replaced = text.replace('đ', 'd').replace('Đ', 'D');
+    String nfd = Normalizer.normalize(replaced, Normalizer.Form.NFD);
+    return COMBINING_MARKS.matcher(nfd).replaceAll("");
+  }
+
+  private enum Assertion { AFFIRMED, RETRACTED, IGNORED }
+
+  private static Assertion classify(String prefix, String mention) {
+    String[] presentParts = PRESENT.split(prefix, -1);
+    String currentPrefix = presentParts[presentParts.length - 1];
+    if (HISTORY.matcher(currentPrefix).find()) {
+      return Assertion.IGNORED;
+    }
+    // In a list, a new explicitly negative phrase can itself name a positive sign.
+    if (currentPrefix.endsWith(" va ")
+        && (mention.startsWith("khong ") || mention.startsWith("chua "))) {
+      return Assertion.AFFIRMED;
+    }
+    Matcher coordinator = COORDINATOR.matcher(currentPrefix);
+    int start = 0;
+    while (coordinator.find()) start = coordinator.end();
+    Matcher negation = NEGATION.matcher(currentPrefix).region(start, currentPrefix.length());
+    if (!negation.find()) {
+      return Assertion.AFFIRMED;
+    }
+    // Require a direct denial, not a hypothetical or a second, nested negation.
+    if (PAST.matcher(currentPrefix).find()
+        || !CORRECTION.matcher(currentPrefix.substring(negation.start())).matches()) {
+      return Assertion.IGNORED;
+    }
+    return Assertion.RETRACTED;
   }
 
   Set<String> extractFacts(String normalizedText) {
-    if (normalizedText == null || normalizedText.isBlank()) {
-      return Set.of();
-    }
-    String lower = normalize(normalizedText).toLowerCase(Locale.ROOT);
     Set<String> facts = new LinkedHashSet<>();
-    for (Map.Entry<Pattern, String> entry : compiledKeywords.entrySet()) {
-      if (entry.getKey().matcher(lower).find()) {
-        facts.add(entry.getValue());
+    applyTurn(facts, normalizedText);
+    return facts;
+  }
+
+  /** Apply one user turn in chronological order. Only named corrections change prior facts. */
+  void applyTurn(Set<String> facts, String normalizedText) {
+    if (normalizedText == null || normalizedText.isBlank()) {
+      return;
+    }
+    String lower = HYPOTHETICAL.matcher(normalize(normalizedText).toLowerCase(Locale.ROOT))
+        .replaceAll(";");
+
+    for (String clause : BREAK.split(lower, -1)) {
+      if (clause.isBlank()) {
+        continue;
+      }
+      String folded = fold(clause);
+      if (EDUCATION.matcher(folded).find()) {
+        continue;
+      }
+
+      List<Mention> mentions = new ArrayList<>();
+      for (FactPattern fp : patterns) {
+        String target = fp.useFolded() ? folded : clause;
+        Matcher matcher = fp.pattern().matcher(target);
+        while (matcher.find()) {
+          int start = matcher.start();
+          int end = matcher.end();
+          if (!fp.useFolded()) {
+            // Literal matches refer to the original clause. Folding can remove marks
+            // (e.g. emoji variation selectors) or expand characters before the match.
+            start = fold(clause.substring(0, start)).length();
+            end = start + fold(matcher.group()).length();
+          }
+          mentions.add(new Mention(start, end, fp.fact()));
+        }
+      }
+      mentions.sort(
+          Comparator.comparingInt(Mention::start)
+              .thenComparingInt(Mention::end)
+              .thenComparing(Mention::fact));
+
+      // Negation inside a sign ("không đáp ứng") belongs to that sign.
+      // Mask its span for later mentions while keeping any preceding cues.
+      String context = folded;
+      int deniedEnd = -1;
+      for (Mention mention : mentions) {
+        String prefix = context.substring(0, mention.start());
+        String surface = folded.substring(mention.start(), mention.end());
+        if ("heavy_bleeding".equals(mention.fact())
+            && INTERNAL.matcher(folded.substring(mention.end())).lookingAt()) {
+          continue;
+        }
+        Assertion assertion = classify(prefix, surface);
+        // A direct denial can cover a list. Do not propagate it through a
+        // new predicate or into a sign that starts with its own negation.
+        if (assertion == Assertion.IGNORED && deniedEnd >= 0 && deniedEnd <= mention.start()
+            && prefix.substring(deniedEnd).equals(" va ")) {
+          assertion = Assertion.RETRACTED;
+        }
+        if (assertion == Assertion.RETRACTED) {
+          deniedEnd = mention.end();
+          if (mention.fact().equals("fever")) {
+            // "sốt cao" also has a standalone synonym, "thân nhiệt cao".
+            if (mentions.stream().anyMatch(other -> other.start() == mention.start()
+                && other.fact().equals("high_body_temperature"))) continue;
+            facts.remove("high_body_temperature");
+          }
+          // Denying only a qualifier leaves the base sign intact. Denying the base
+          // retracts every configured qualifier, including those from earlier turns.
+          Set<String> variants = qualifiers.get(mention.fact());
+          if (variants != null) {
+            if (mentions.stream().anyMatch(other -> other.start() == mention.start()
+                && variants.contains(other.fact()))) continue;
+            facts.removeAll(variants);
+          }
+          facts.remove(mention.fact());
+        }
+        if (assertion != Assertion.AFFIRMED) {
+          continue;
+        }
+        facts.add(mention.fact());
+        context =
+            context.substring(0, mention.start())
+                + " ".repeat(mention.end() - mention.start())
+                + context.substring(mention.end());
       }
     }
-    return facts;
+
+    if (hasRecentAllergenExposure) {
+      for (String sentence : SENTENCE_SPLIT.split(fold(lower), -1)) {
+        Matcher matcher = ALLERGY.matcher(sentence);
+        while (matcher.find()) {
+          if (classify(sentence.substring(0, matcher.start()), "") == Assertion.AFFIRMED
+              && !EDUCATION.matcher(sentence).find()) {
+            facts.add("recent_allergen_exposure");
+          }
+        }
+      }
+    }
   }
 }

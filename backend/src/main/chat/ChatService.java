@@ -142,7 +142,8 @@ public class ChatService {
     SseEmitter emitter = new SseEmitter(SSE_TIMEOUT_MS);
 
     String normalizedText = ChatLexicon.normalize(text);
-    Set<String> observedFacts = new LinkedHashSet<>(lexicon.extractFacts(normalizedText));
+    Set<String> observedFacts =
+        extractSessionFacts(session.id(), userId, userMessage.id(), normalizedText);
     if (request.facts() != null) {
       for (String fact : request.facts()) {
         if (fact != null && !fact.isBlank()) {
@@ -174,12 +175,13 @@ public class ChatService {
       return emitter;
     }
 
+    String redactedText = PiiRedactor.redact(text);
     Map<String, Object> payload = new HashMap<>();
     payload.put("session_id", session.id().toString());
-    payload.put("message", text);
+    payload.put("message", redactedText);
     payload.put("facts", List.copyOf(observedFacts));
     payload.put("safety_decision", safetyDecision);
-    payload.put("chunks", retrieveChunks(text));
+    payload.put("chunks", retrieveChunks(redactedText));
 
     AtomicBoolean clientDisconnected = new AtomicBoolean(false);
     emitter.onTimeout(() -> clientDisconnected.set(true));
@@ -198,6 +200,18 @@ public class ChatService {
     }
 
     return emitter;
+  }
+
+  private Set<String> extractSessionFacts(
+      UUID sessionId, UUID userId, UUID currentUserMessageId, String currentNormalizedText) {
+    Set<String> facts = new LinkedHashSet<>();
+    for (ChatMessage msg : repository.listMessages(sessionId, userId)) {
+      if ("user".equals(msg.role()) && !msg.id().equals(currentUserMessageId)) {
+        lexicon.applyTurn(facts, msg.content());
+      }
+    }
+    lexicon.applyTurn(facts, currentNormalizedText);
+    return facts;
   }
 
   private ChatMessage resolveOrAddUserMessage(
