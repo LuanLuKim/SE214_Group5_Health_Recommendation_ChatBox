@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
@@ -88,6 +89,28 @@ class ChatLexiconReviewCasesTest {
                 + allConditions
                 + " any="
                 + anyConditions);
+  }
+
+  static Stream<Arguments> corrections() throws IOException {
+    Path cases = resolveReviewJson().getParent().resolve("../../../tests/fixtures/chat-corrections.json").normalize();
+    List<Arguments> result = new ArrayList<>();
+    for (JsonNode row : JSON.readTree(cases.toFile())) {
+      List<String> turns = new ArrayList<>();
+      Set<String> expected = new LinkedHashSet<>();
+      row.get("turns").forEach(value -> turns.add(value.asText()));
+      row.get("expected").forEach(value -> expected.add(value.asText()));
+      result.add(Arguments.of(turns, expected));
+    }
+    return result.stream();
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("corrections")
+  void directCorrectionsHaveTheSameScopeWithinAndAcrossTurns(List<String> turns, Set<String> expected) {
+    Set<String> facts = new LinkedHashSet<>();
+    turns.forEach(turn -> LEXICON.applyTurn(facts, turn));
+    assertEquals(expected, facts);
+    assertEquals(expected, LEXICON.extractFacts(String.join(". ", turns)));
   }
 
   static Stream<Arguments> compoundClauseCases() {
