@@ -1,0 +1,21 @@
+[
+  {"turns":["Tôi đau ngực","Tôi nói nhầm, tôi không bị đau ngực","Tôi khó thở"],"expected":["breathlessness"]},
+  {"turns":["Tôi đau ngực và khó thở","Tôi không đau ngực và không khó thở"],"expected":[]},
+  {"turns":["Toi sot va ho","Toi khong sot va cung khong ho"],"expected":[]},
+  {"turns":["Đau đầu, ho và sốt","Không đau đầu và không bị ho"],"expected":["fever"]},
+  {"turns":["Tôi đau bụng dữ dội","Tôi đã hết đau bụng"],"expected":[]},
+  {"turns":["Khó thở rất nặng","Không còn khó thở nữa"],"expected":[]},
+  {"turns":["Tôi sốt kéo dài","Tôi không còn sốt","Bây giờ tôi sốt"],"expected":["fever"]},
+  {"turns":["Đau ngực đột ngột","Tôi không đau ngực kéo dài"],"expected":["chest_pain","sudden_chest_pain"]},
+  {"turns":["Khó thở","Tôi không khó thở nặng"],"expected":["breathlessness"]},
+  {"turns":["Tôi sốt","Tôi không sốt kéo dài"],"expected":["fever"]},
+  {"turns":["Tôi đau ngực và khó thở","Nếu tôi không đau ngực và không khó thở thì sao?"],"expected":["chest_pain","breathlessness"]},
+  {"turns":["Đau đầu","Hôm qua tôi không đau đầu"],"expected":["headache"]},
+  {"turns":["Tôi ho","Không ho là gì?"],"expected":["cough"]},
+  {"turns":["Tôi sốt","Tôi chưa hết sốt"],"expected":["fever"]},
+  {"turns":["Tôi khó thở","Tôi không phải không khó thở"],"expected":["breathlessness"]},
+  {"turns":["Tôi sốt và ho","Tôi không sốt và không thở được"],"expected":["cough","unable_to_breathe"]},
+  {"turns":["Tôi đau ngực","❤️ Không đau ngực nhưng khó thở"],"expected":["breathlessness"]},
+  {"turns":["Tôi sốt","Tôi không sốt và lại sốt"],"expected":["fever"]},
+  {"turns":["Đau ngực kéo dài","Đã hết đau ngực","Đang đau ngực"],"expected":["chest_pain"]}
+]

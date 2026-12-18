@@ -22,7 +22,11 @@ public final class SafetyFacts {
   private final Set<String> ids;
   private final Map<String, String> keywords;
 
-  private SafetyFacts(Set<String> ids, Map<String, String> keywords) {
+  private final Map<String, Set<String>> qualifiers;
+
+  private SafetyFacts(Set<String> ids, Map<String, String> keywords, Map<String, Set<String>> qualifiers) {
+    qualifiers.replaceAll((base, children) -> Set.copyOf(children));
+    this.qualifiers = Map.copyOf(qualifiers);
     this.ids = Set.copyOf(ids);
     this.keywords = Collections.unmodifiableMap(keywords);
   }
@@ -51,10 +55,15 @@ public final class SafetyFacts {
       if (root == null || !root.isArray() || root.isEmpty()) throw invalid(path);
       Set<String> ids = new LinkedHashSet<>();
       Map<String, String> keywords = new LinkedHashMap<>();
+      Map<String, Set<String>> qualifiers = new LinkedHashMap<>();
       for (JsonNode item : root) {
         String id = item.path("id").asText("");
         JsonNode terms = item.path("keywords");
         if (!ID.matcher(id).matches() || !ids.add(id) || !terms.isArray()) throw invalid(path);
+        if (item.has("qualifies")) {
+          String base = item.get("qualifies").asText("");
+          qualifiers.computeIfAbsent(base, key -> new LinkedHashSet<>()).add(id);
+        }
         for (JsonNode term : terms) {
           if (!term.isTextual()) throw invalid(path);
           String keyword = Normalizer.normalize(term.textValue(), Normalizer.Form.NFC)
@@ -62,7 +71,11 @@ public final class SafetyFacts {
           if (keyword.isEmpty() || keywords.putIfAbsent(keyword, id) != null) throw invalid(path);
         }
       }
-      return new SafetyFacts(ids, keywords);
+      if (!ids.containsAll(qualifiers.keySet())
+          || qualifiers.values().stream().anyMatch(children -> !Collections.disjoint(children, qualifiers.keySet()))) {
+        throw invalid(path);
+      }
+      return new SafetyFacts(ids, keywords, qualifiers);
     } catch (IOException ex) {
       throw new IllegalStateException("Cannot read safety fact vocabulary: " + path, ex);
     }
@@ -70,6 +83,10 @@ public final class SafetyFacts {
 
   public boolean contains(String id) {
     return ids.contains(id);
+  }
+
+  public Map<String, Set<String>> qualifiers() {
+    return qualifiers;
   }
 
   public Map<String, String> keywords() {

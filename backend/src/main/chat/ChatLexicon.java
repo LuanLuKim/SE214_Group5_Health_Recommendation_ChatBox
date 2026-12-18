@@ -50,8 +50,10 @@ final class ChatLexicon {
       Pattern.compile("\\bhom qua\\b", Pattern.UNICODE_CHARACTER_CLASS);
   private static final Pattern CONDITIONAL =
       Pattern.compile("\\b(?:neu|gia su)\\b", Pattern.UNICODE_CHARACTER_CLASS);
-  private static final Set<String> CHEST_PAIN_VARIANTS =
-      Set.of("sudden_chest_pain", "persistent_chest_pain");
+  // Start a fresh assertion at a coordinated predicate, retaining outer history/condition scope.
+  private static final Pattern COORDINATOR =
+      Pattern.compile("\\b(?:va|hay|hoac) (?:cung )?(?=khong |chang |chua |da het |phu nhan |lai )",
+          Pattern.UNICODE_CHARACTER_CLASS);
 
   private static final Pattern EDUCATION =
       Pattern.compile(
@@ -101,6 +103,7 @@ final class ChatLexicon {
 
   private final List<FactPattern> patterns;
   private final boolean hasRecentAllergenExposure;
+  private final Map<String, Set<String>> qualifiers = SafetyFacts.configured().qualifiers();
 
   private ChatLexicon(List<FactPattern> patterns, boolean hasRecentAllergenExposure) {
     this.patterns = patterns;
@@ -159,7 +162,10 @@ final class ChatLexicon {
         && (mention.startsWith("khong ") || mention.startsWith("chua "))) {
       return Assertion.AFFIRMED;
     }
-    Matcher negation = NEGATION.matcher(currentPrefix);
+    Matcher coordinator = COORDINATOR.matcher(currentPrefix);
+    int start = 0;
+    while (coordinator.find()) start = coordinator.end();
+    Matcher negation = NEGATION.matcher(currentPrefix).region(start, currentPrefix.length());
     if (!negation.find()) {
       return Assertion.AFFIRMED;
     }
@@ -184,7 +190,6 @@ final class ChatLexicon {
       return;
     }
     String lower = normalize(normalizedText).toLowerCase(Locale.ROOT);
-    Set<String> affirmed = new LinkedHashSet<>();
 
     for (String clause : BREAK.split(lower, -1)) {
       if (clause.isBlank()) {
@@ -228,21 +233,20 @@ final class ChatLexicon {
         }
         Assertion assertion = classify(prefix, surface);
         if (assertion == Assertion.RETRACTED) {
-          if ("chest_pain".equals(mention.fact())) {
-            // "Không đau ngực kéo dài" only denies the longer match. A general
-            // denial also retracts both onset/duration codes from prior turns.
+          // Denying only a qualifier leaves the base sign intact. Denying the base
+          // retracts every configured qualifier, including those from earlier turns.
+          Set<String> variants = qualifiers.get(mention.fact());
+          if (variants != null) {
             if (mentions.stream().anyMatch(other -> other.start() == mention.start()
-                && CHEST_PAIN_VARIANTS.contains(other.fact()))) {
-              continue;
-            }
-            facts.removeAll(CHEST_PAIN_VARIANTS);
+                && variants.contains(other.fact()))) continue;
+            facts.removeAll(variants);
           }
           facts.remove(mention.fact());
         }
         if (assertion != Assertion.AFFIRMED) {
           continue;
         }
-        affirmed.add(mention.fact());
+        facts.add(mention.fact());
         context =
             context.substring(0, mention.start())
                 + " ".repeat(mention.end() - mention.start())
@@ -256,13 +260,10 @@ final class ChatLexicon {
         while (matcher.find()) {
           if (classify(sentence.substring(0, matcher.start()), "") == Assertion.AFFIRMED
               && !EDUCATION.matcher(sentence).find()) {
-            affirmed.add("recent_allergen_exposure");
+            facts.add("recent_allergen_exposure");
           }
         }
       }
     }
-
-    // Preserve all affirmed signs from this turn, as in Python's single-message extractor.
-    facts.addAll(affirmed);
   }
 }

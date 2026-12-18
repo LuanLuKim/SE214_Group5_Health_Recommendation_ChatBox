@@ -25,11 +25,16 @@ def test_catalog_has_unique_fact_ids_and_keyword_owners():
     ids = set()
     owners = {}
     for fact in entries:
-        assert set(fact) == {"id", "label_vi", "category", "keywords", "sources"}
+        assert set(fact) - {"qualifies"} == {"id", "label_vi", "category", "keywords", "sources"}
         fact_id = fact["id"]
         assert re.fullmatch(r"[a-z][a-z0-9_]*", fact_id)
         assert fact_id not in ids
         ids.add(fact_id)
+        if "qualifies" in fact:
+            base = next(entry for entry in entries if entry["id"] == fact["qualifies"])
+            assert "qualifies" not in base
+            assert all(any(term.startswith(prefix + " ") for prefix in base["keywords"])
+                       for term in fact["keywords"])
         assert fact["category"] in CATEGORIES
         assert fact["label_vi"].strip()
         assert fact["sources"]
