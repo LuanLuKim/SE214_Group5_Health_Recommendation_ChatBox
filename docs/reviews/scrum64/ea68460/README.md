@@ -8,7 +8,7 @@ Bộ 68 hình SVG ghi nhận thiết kế tại phiên bản thử. Sơ đồ tu
 
 ## Kết quả chạy tại máy phát triển
 
-- [9 nhóm kiểm thử](ket-qua.csv) có 1.783 ca đạt, 0 thất bại và 2 ca chuẩn hóa bỏ qua do thiếu bộ dữ liệu trích xuất. Trong đó [Maven verify](java.csv) đạt 682 ca. Build web đạt, Vite cảnh báo một số tệp JS lớn hơn 500 kB.
+- [9 nhóm kiểm thử](ket-qua.csv) có 1.785 ca đạt, 0 thất bại và 0 bỏ qua. Lần đầu bộ chuẩn hóa đạt 31 ca, bỏ qua 2 ca do bản sao thiếu dữ liệu. Lần chạy lại bằng dữ liệu trích xuất ở thư mục gốc đạt [33/33 ca](normalize.csv) với mã kiểm thử, công cụ và cấu hình trùng ea68460. Tổng chỉ tính lượt cuối. Trong đó [Maven verify](java.csv) đạt 682 ca. Build web đạt, Vite cảnh báo một số tệp JS lớn hơn 500 kB.
 - [4 bộ E2E](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/tree/ea684603bf8a9cca7148a0ad1ed68aae58c4706b/tests/browser/chat) đạt. Phạm vi gồm hội thoại, vòng đời quy tắc, 8 kiểm định agent giả và phản hồi cùng lịch sử. Bộ hội thoại có 266 lượt HTTP/SSE gồm [180 đối chiếu](replay.csv), [38 tình huống](draft.csv), [48 lượt đính chính](corrections-sse.csv). 42 lượt trình duyệt gồm [24 tắt LLM](ui.csv), [5 nhiều bước](multiturn.csv) và [13 đính chính](correction.csv).
 - [14 nhóm kiểm tra Nginx](smoke.json) đạt trên cụm Docker riêng gồm web, backend, AI, stats, PostgreSQL 17 và Mailpit. Stats dùng image 6aa20dc có mã services/stats trùng phiên bản thử. Cụm này tắt LLM, dùng dữ liệu giả và nhận OTP cục bộ. 38 quy tắc gốc vẫn chờ duyệt. Dữ liệu thử cho vòng đời và đánh giá dùng bản sao hoặc bản ghi tạm.
 - Các lượt E2E và kiểm tra Nginx được thống kê riêng. Chưa kiểm tra chuyển email thật, OAuth hay chất lượng mô hình trực tuyến. Các kết quả không xác nhận nghiệm thu đủ 19 UC, xác nhận y khoa hoặc điểm SUS.
