@@ -1,0 +1,199 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-label="M2 · Tra cứu tri thức và quản lý bản nháp">
+<title>M2 · Tra cứu tri thức và quản lý bản nháp</title>
+<desc>Các thao tác soạn thảo tách khỏi truy vấn công khai. ArticleDrafts dùng kho lưu trữ qua lớp nền DraftService.</desc>
+<defs>
+<marker id="arr0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#006E69" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#006E69" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#2054A2" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#9F451E" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#664697" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#466278" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#112E45" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+</defs>
+<g font-family="Segoe UI,Arial,sans-serif">
+<rect x="0" y="0" width="1600" height="900" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2">
+</rect>
+<rect x="58" y="36" width="8" height="25" rx="3" fill="#006E69" stroke="none" stroke-width="2">
+</rect>
+<text x="81" y="57" font-size="20" fill="#006E69" font-weight="700" text-anchor="start">TRỢ LÝ SỨC KHỎE AI     /     LỚP</text>
+<text x="1542" y="57" font-size="22" fill="#2054A2" font-weight="700" text-anchor="end">CL-02</text>
+<text x="56" y="114" font-size="42" fill="#112E45" font-weight="700" text-anchor="start">M2 · Tra cứu tri thức và quản lý bản nháp</text>
+<path d="M58 138L1542 138" fill="none" stroke="#D8E4E9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M58 837L1542 837" fill="none" stroke="#D8E4E9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="58" y="875" font-size="21" fill="#466278" font-weight="500" text-anchor="start">Các thao tác soạn thảo tách khỏi truy vấn công khai. ArticleDrafts dùng kho lưu trữ qua lớp nền DraftService.</text>
+<text x="1542" y="875" font-size="19" fill="#006E69" font-weight="700" text-anchor="end">SE214     /     NHÓM 5     •     52</text>
+<rect x="66" y="192" width="428" height="260" rx="8" fill="#FFFFFF" stroke="#2054A2" stroke-width="2.2">
+</rect>
+<rect x="67" y="193" width="426" height="73" rx="7" fill="#EAF2FF" stroke="none" stroke-width="2">
+</rect>
+<text x="280" y="217" font-size="17" fill="#2054A2" font-weight="600" text-anchor="middle">knowledge</text>
+<text x="280" y="247" font-size="23" fill="#112E45" font-weight="700" text-anchor="middle">KnowledgeController</text>
+<path d="M66 267L494 267" fill="none" stroke="#2054A2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="82" y="296" font-size="20" fill="#466278" font-weight="500" text-anchor="start">− search : KnowledgeSearch</text>
+<path d="M66 340L494 340" fill="none" stroke="#B4C5D2" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="82" y="371" font-size="21" fill="#112E45" font-weight="600" text-anchor="start">articles(…)</text>
+<text x="82" y="402" font-size="21" fill="#112E45" font-weight="600" text-anchor="start">article(…)</text>
+<text x="82" y="433" font-size="21" fill="#112E45" font-weight="600" text-anchor="start">facilities(…)</text>
+<rect x="586" y="192" width="428" height="260" rx="8" fill="#FFFFFF" stroke="#006E69" stroke-width="2.2">
+</rect>
+<rect x="587" y="193" width="426" height="73" rx="7" fill="#E3F6F1" stroke="none" stroke-width="2">
+</rect>
+<text x="800" y="217" font-size="17" fill="#006E69" font-weight="600" text-anchor="middle">«interface»</text>
+<text x="800" y="247" font-size="23" fill="#112E45" font-weight="700" text-anchor="middle">KnowledgeSearch</text>
+<path d="M586 267L1014 267" fill="none" stroke="#006E69" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="800" y="309" font-size="18" fill="#466278" font-weight="500" text-anchor="middle">Hợp đồng giao tiếp</text>
+<path d="M586 340L1014 340" fill="none" stroke="#B4C5D2" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="602" y="371" font-size="21" fill="#112E45" font-weight="600" text-anchor="start">articles(…)</text>
+<text x="602" y="402" font-size="21" fill="#112E45" font-weight="600" text-anchor="start">facilities(…)</text>
+<text x="602" y="433" font-size="21" fill="#112E45" font-weight="600" text-anchor="start">facility(…)</text>
+<path d="M494 311H586" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 6" marker-end="url(#open5)">
+</path>
+<text x="540" y="294" font-size="16" fill="#466278" font-weight="600" text-anchor="middle">dùng</text>
+<rect x="1106" y="192" width="428" height="260" rx="8" fill="#FFFFFF" stroke="#664697" stroke-width="2.2">
+</rect>
+<rect x="1107" y="193" width="426" height="73" rx="7" fill="#F0EBFC" stroke="none" stroke-width="2">
+</rect>
+<text x="1320" y="217" font-size="17" fill="#664697" font-weight="600" text-anchor="middle">knowledge</text>
+<text x="1320" y="247" font-size="23" fill="#112E45" font-weight="700" text-anchor="middle">JdbcKnowledgeSearch</text>
+<path d="M1106 267L1534 267" fill="none" stroke="#664697" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="1122" y="296" font-size="20" fill="#466278" font-weight="500" text-anchor="start">− jdbc : JdbcClient</text>
+<path d="M1106 340L1534 340" fill="none" stroke="#B4C5D2" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="1122" y="371" font-size="21" fill="#112E45" font-weight="600" text-anchor="start">articles(…)</text>
+<text x="1122" y="402" font-size="21" fill="#112E45" font-weight="600" text-anchor="start">article(…)</text>
+<text x="1122" y="433" font-size="21" fill="#112E45" font-weight="600" text-anchor="start">facility(…)</text>
+<path d="M1106 311H1014" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 6" marker-end="url(#uml0)">
+</path>
+<text x="1060" y="294" font-size="16" fill="#466278" font-weight="600" text-anchor="middle">hiện thực</text>
+<rect x="66" y="529" width="428" height="260" rx="8" fill="#FFFFFF" stroke="#2054A2" stroke-width="2.2">
+</rect>
+<rect x="67" y="530" width="426" height="73" rx="7" fill="#EAF2FF" stroke="none" stroke-width="2">
+</rect>
+<text x="280" y="554" font-size="17" fill="#2054A2" font-weight="600" text-anchor="middle">knowledge</text>
+<text x="280" y="584" font-size="23" fill="#112E45" font-weight="700" text-anchor="middle">ContentAuthoringController</text>
+<path d="M66 604L494 604" fill="none" stroke="#2054A2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="82" y="633" font-size="20" fill="#466278" font-weight="500" text-anchor="start">− articles : Optional&lt;ArticleDrafts&gt;</text>
+<text x="82" y="663" font-size="20" fill="#466278" font-weight="500" text-anchor="start">− templates : Optional&lt;TemplateDrafts&gt;</text>
+<path d="M66 677L494 677" fill="none" stroke="#B4C5D2" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="82" y="708" font-size="21" fill="#112E45" font-weight="600" text-anchor="start">listArticles(…)</text>
+<text x="82" y="739" font-size="21" fill="#112E45" font-weight="600" text-anchor="start">createArticle(…)</text>
+<rect x="586" y="529" width="428" height="260" rx="8" fill="#FFFFFF" stroke="#006E69" stroke-width="2.2">
+</rect>
+<rect x="587" y="530" width="426" height="73" rx="7" fill="#E3F6F1" stroke="none" stroke-width="2">
+</rect>
+<text x="800" y="554" font-size="17" fill="#006E69" font-weight="600" text-anchor="middle">knowledge</text>
+<text x="800" y="584" font-size="23" fill="#112E45" font-weight="700" text-anchor="middle">ArticleDrafts</text>
+<path d="M586 604L1014 604" fill="none" stroke="#006E69" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="800" y="646" font-size="18" fill="#466278" font-weight="500" text-anchor="middle">Không liệt kê thuộc tính</text>
+<path d="M586 677L1014 677" fill="none" stroke="#B4C5D2" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="602" y="708" font-size="21" fill="#112E45" font-weight="600" text-anchor="start">canUpdate(…)</text>
+<path d="M494 648H586" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 6" marker-end="url(#open5)">
+</path>
+<text x="540" y="631" font-size="16" fill="#466278" font-weight="600" text-anchor="middle">dùng</text>
+<rect x="1106" y="529" width="428" height="260" rx="8" fill="#FFFFFF" stroke="#664697" stroke-width="2.2">
+</rect>
+<rect x="1107" y="530" width="426" height="73" rx="7" fill="#F0EBFC" stroke="none" stroke-width="2">
+</rect>
+<text x="1320" y="554" font-size="17" fill="#664697" font-weight="600" text-anchor="middle">knowledge</text>
+<text x="1320" y="584" font-size="23" fill="#112E45" font-weight="700" text-anchor="middle">ArticleDraftRepository</text>
+<path d="M1106 604L1534 604" fill="none" stroke="#664697" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="1122" y="633" font-size="20" fill="#466278" font-weight="500" text-anchor="start">− jdbc : JdbcClient</text>
+<path d="M1106 677L1534 677" fill="none" stroke="#B4C5D2" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="1122" y="708" font-size="21" fill="#112E45" font-weight="600" text-anchor="start">create(…)</text>
+<text x="1122" y="739" font-size="21" fill="#112E45" font-weight="600" text-anchor="start">update(…)</text>
+<text x="1122" y="770" font-size="21" fill="#112E45" font-weight="600" text-anchor="start">submit(…)</text>
+<path d="M1014 648H1106" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 6" marker-end="url(#open5)">
+</path>
+<text x="1060" y="631" font-size="16" fill="#466278" font-weight="600" text-anchor="middle">dùng</text>
+</g>
+</svg>

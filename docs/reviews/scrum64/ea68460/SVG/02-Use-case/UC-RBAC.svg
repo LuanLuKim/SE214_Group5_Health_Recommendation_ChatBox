@@ -1,0 +1,301 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-label="Ma trận quyền theo vai trò">
+<title>Ma trận quyền theo vai trò</title>
+<desc>Dấu ✓ biểu thị quyền trong phạm vi được cấp. Dấu gạch ngang biểu thị không có quyền trực tiếp.</desc>
+<defs>
+<marker id="arr0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#006E69" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#006E69" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#2054A2" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#9F451E" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#664697" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#466278" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#112E45" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+</defs>
+<g font-family="Segoe UI,Arial,sans-serif">
+<rect x="0" y="0" width="1600" height="900" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2">
+</rect>
+<rect x="58" y="36" width="8" height="25" rx="3" fill="#006E69" stroke="none" stroke-width="2">
+</rect>
+<text x="81" y="57" font-size="20" fill="#006E69" font-weight="700" text-anchor="start">TRỢ LÝ SỨC KHỎE AI     /     USE CASE</text>
+<text x="1542" y="57" font-size="22" fill="#2054A2" font-weight="700" text-anchor="end">UC-RBAC</text>
+<text x="56" y="114" font-size="42" fill="#112E45" font-weight="700" text-anchor="start">Ma trận quyền theo vai trò</text>
+<path d="M58 138L1542 138" fill="none" stroke="#D8E4E9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M58 837L1542 837" fill="none" stroke="#D8E4E9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="58" y="875" font-size="21" fill="#466278" font-weight="500" text-anchor="start">Dấu ✓ biểu thị quyền trong phạm vi được cấp. Dấu gạch ngang biểu thị không có quyền trực tiếp.</text>
+<text x="1542" y="875" font-size="19" fill="#006E69" font-weight="700" text-anchor="end">SE214     /     NHÓM 5     •     06</text>
+<g transform="translate(838 199) scale(0.51)">
+<circle cx="0" cy="-44" r="16" fill="#FFFFFF" stroke="#006E69" stroke-width="5">
+</circle>
+<path d="M0 -27V18 M-32 -10H32 M-26 54L0 18L26 54" fill="none" stroke="#006E69" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+</g>
+<text x="838" y="260.53999999999996" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">Khách</text>
+<text x="838" y="287.53999999999996" font-size="19" fill="#006E69" font-weight="600" text-anchor="middle">R-01</text>
+<g transform="translate(1040 199) scale(0.51)">
+<circle cx="0" cy="-44" r="16" fill="#FFFFFF" stroke="#2054A2" stroke-width="5">
+</circle>
+<path d="M0 -27V18 M-32 -10H32 M-26 54L0 18L26 54" fill="none" stroke="#2054A2" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+</g>
+<text x="1040" y="260.53999999999996" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">Người dùng</text>
+<text x="1040" y="287.53999999999996" font-size="19" fill="#2054A2" font-weight="600" text-anchor="middle">R-02</text>
+<g transform="translate(1242 199) scale(0.51)">
+<circle cx="0" cy="-44" r="16" fill="#FFFFFF" stroke="#664697" stroke-width="5">
+</circle>
+<path d="M0 -27V18 M-32 -10H32 M-26 54L0 18L26 54" fill="none" stroke="#664697" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+</g>
+<text x="1242" y="260.53999999999996" font-size="19.3" fill="#112E45" font-weight="700" text-anchor="middle">Chuyên gia nội dung</text>
+<text x="1242" y="287.53999999999996" font-size="19" fill="#664697" font-weight="600" text-anchor="middle">R-03</text>
+<g transform="translate(1444 199) scale(0.51)">
+<circle cx="0" cy="-44" r="16" fill="#FFFFFF" stroke="#9F451E" stroke-width="5">
+</circle>
+<path d="M0 -27V18 M-32 -10H32 M-26 54L0 18L26 54" fill="none" stroke="#9F451E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+</g>
+<text x="1444" y="260.53999999999996" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">Quản trị viên</text>
+<text x="1444" y="287.53999999999996" font-size="19" fill="#9F451E" font-weight="600" text-anchor="middle">R-04</text>
+<text x="80" y="259" font-size="23" fill="#112E45" font-weight="700" text-anchor="start">Chức năng</text>
+<text x="654" y="259" font-size="21" fill="#466278" font-weight="700" text-anchor="middle">Mã UC</text>
+<rect x="58" y="289" width="1484" height="48" rx="3" fill="#F9FBFC" stroke="none" stroke-width="2">
+</rect>
+<text x="80" y="322" font-size="22" fill="#112E45" font-weight="600" text-anchor="start">Đăng ký tài khoản</text>
+<text x="654" y="322" font-size="21" fill="#466278" font-weight="600" text-anchor="middle">01</text>
+<circle cx="838" cy="315" r="17" fill="#E3F6F1" stroke="none" stroke-width="2">
+</circle>
+<path d="M829 315l6 7l13 -15" fill="none" stroke="#006E69" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1031 315L1049 315" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1233 315L1251 315" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1435 315L1453 315" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<rect x="58" y="340" width="1484" height="48" rx="3" fill="#F1F6F8" stroke="none" stroke-width="2">
+</rect>
+<text x="80" y="373" font-size="22" fill="#112E45" font-weight="600" text-anchor="start">Đăng nhập và quản lý tài khoản</text>
+<text x="654" y="373" font-size="21" fill="#466278" font-weight="600" text-anchor="middle">02, 03</text>
+<path d="M829 366L847 366" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1040" cy="366" r="17" fill="#E3F6F1" stroke="none" stroke-width="2">
+</circle>
+<path d="M1031 366l6 7l13 -15" fill="none" stroke="#006E69" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1242" cy="366" r="17" fill="#E3F6F1" stroke="none" stroke-width="2">
+</circle>
+<path d="M1233 366l6 7l13 -15" fill="none" stroke="#006E69" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1444" cy="366" r="17" fill="#E3F6F1" stroke="none" stroke-width="2">
+</circle>
+<path d="M1435 366l6 7l13 -15" fill="none" stroke="#006E69" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<rect x="58" y="391" width="1484" height="48" rx="3" fill="#F9FBFC" stroke="none" stroke-width="2">
+</rect>
+<text x="80" y="424" font-size="22" fill="#112E45" font-weight="600" text-anchor="start">Hồ sơ và chỉ số của mình</text>
+<text x="654" y="424" font-size="21" fill="#466278" font-weight="600" text-anchor="middle">04, 05</text>
+<path d="M829 417L847 417" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1040" cy="417" r="17" fill="#E3F6F1" stroke="none" stroke-width="2">
+</circle>
+<path d="M1031 417l6 7l13 -15" fill="none" stroke="#006E69" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1242" cy="417" r="17" fill="#E3F6F1" stroke="none" stroke-width="2">
+</circle>
+<path d="M1233 417l6 7l13 -15" fill="none" stroke="#006E69" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1444" cy="417" r="17" fill="#E3F6F1" stroke="none" stroke-width="2">
+</circle>
+<path d="M1435 417l6 7l13 -15" fill="none" stroke="#006E69" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<rect x="58" y="442" width="1484" height="48" rx="3" fill="#F1F6F8" stroke="none" stroke-width="2">
+</rect>
+<text x="80" y="475" font-size="22" fill="#112E45" font-weight="600" text-anchor="start">Chat, phản hồi và lịch sử của mình</text>
+<text x="654" y="475" font-size="21" fill="#466278" font-weight="600" text-anchor="middle">06–09</text>
+<path d="M829 468L847 468" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1040" cy="468" r="17" fill="#E3F6F1" stroke="none" stroke-width="2">
+</circle>
+<path d="M1031 468l6 7l13 -15" fill="none" stroke="#006E69" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1242" cy="468" r="17" fill="#E3F6F1" stroke="none" stroke-width="2">
+</circle>
+<path d="M1233 468l6 7l13 -15" fill="none" stroke="#006E69" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1444" cy="468" r="17" fill="#E3F6F1" stroke="none" stroke-width="2">
+</circle>
+<path d="M1435 468l6 7l13 -15" fill="none" stroke="#006E69" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<rect x="58" y="493" width="1484" height="48" rx="3" fill="#F9FBFC" stroke="none" stroke-width="2">
+</rect>
+<text x="80" y="526" font-size="22" fill="#112E45" font-weight="600" text-anchor="start">Tra cứu bài viết và cơ sở y tế</text>
+<text x="654" y="526" font-size="21" fill="#466278" font-weight="600" text-anchor="middle">10, 11</text>
+<circle cx="838" cy="519" r="17" fill="#E3F6F1" stroke="none" stroke-width="2">
+</circle>
+<path d="M829 519l6 7l13 -15" fill="none" stroke="#006E69" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1040" cy="519" r="17" fill="#E3F6F1" stroke="none" stroke-width="2">
+</circle>
+<path d="M1031 519l6 7l13 -15" fill="none" stroke="#006E69" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1242" cy="519" r="17" fill="#E3F6F1" stroke="none" stroke-width="2">
+</circle>
+<path d="M1233 519l6 7l13 -15" fill="none" stroke="#006E69" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1444" cy="519" r="17" fill="#E3F6F1" stroke="none" stroke-width="2">
+</circle>
+<path d="M1435 519l6 7l13 -15" fill="none" stroke="#006E69" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<rect x="58" y="544" width="1484" height="48" rx="3" fill="#F1F6F8" stroke="none" stroke-width="2">
+</rect>
+<text x="80" y="577" font-size="22" fill="#112E45" font-weight="600" text-anchor="start">Lộ trình, tiến độ và lịch nhắc</text>
+<text x="654" y="577" font-size="21" fill="#466278" font-weight="600" text-anchor="middle">12–14</text>
+<path d="M829 570L847 570" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1040" cy="570" r="17" fill="#E3F6F1" stroke="none" stroke-width="2">
+</circle>
+<path d="M1031 570l6 7l13 -15" fill="none" stroke="#006E69" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1242" cy="570" r="17" fill="#E3F6F1" stroke="none" stroke-width="2">
+</circle>
+<path d="M1233 570l6 7l13 -15" fill="none" stroke="#006E69" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1444" cy="570" r="17" fill="#E3F6F1" stroke="none" stroke-width="2">
+</circle>
+<path d="M1435 570l6 7l13 -15" fill="none" stroke="#006E69" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<rect x="58" y="595" width="1484" height="48" rx="3" fill="#F9FBFC" stroke="none" stroke-width="2">
+</rect>
+<text x="80" y="628" font-size="22" fill="#112E45" font-weight="600" text-anchor="start">Soạn bài viết và mẫu kế hoạch</text>
+<text x="654" y="628" font-size="21" fill="#466278" font-weight="600" text-anchor="middle">15</text>
+<path d="M829 621L847 621" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1031 621L1049 621" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1242" cy="621" r="17" fill="#E3F6F1" stroke="none" stroke-width="2">
+</circle>
+<path d="M1233 621l6 7l13 -15" fill="none" stroke="#006E69" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1444" cy="621" r="17" fill="#E3F6F1" stroke="none" stroke-width="2">
+</circle>
+<path d="M1435 621l6 7l13 -15" fill="none" stroke="#006E69" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<rect x="58" y="646" width="1484" height="48" rx="3" fill="#F1F6F8" stroke="none" stroke-width="2">
+</rect>
+<text x="80" y="679" font-size="22" fill="#112E45" font-weight="600" text-anchor="start">Quy tắc và kiểm duyệt nội dung</text>
+<text x="654" y="679" font-size="21" fill="#466278" font-weight="600" text-anchor="middle">16, 17</text>
+<path d="M829 672L847 672" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1031 672L1049 672" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1242" cy="672" r="17" fill="#E3F6F1" stroke="none" stroke-width="2">
+</circle>
+<path d="M1233 672l6 7l13 -15" fill="none" stroke="#006E69" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1435 672L1453 672" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<rect x="58" y="697" width="1484" height="48" rx="3" fill="#F9FBFC" stroke="none" stroke-width="2">
+</rect>
+<text x="80" y="730" font-size="22" fill="#112E45" font-weight="600" text-anchor="start">Phân quyền và thống kê hệ thống</text>
+<text x="654" y="730" font-size="21" fill="#466278" font-weight="600" text-anchor="middle">18, 19</text>
+<path d="M829 723L847 723" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1031 723L1049 723" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1233 723L1251 723" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1444" cy="723" r="17" fill="#E3F6F1" stroke="none" stroke-width="2">
+</circle>
+<path d="M1435 723l6 7l13 -15" fill="none" stroke="#006E69" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<rect x="58" y="748" width="1484" height="48" rx="3" fill="#F1F6F8" stroke="none" stroke-width="2">
+</rect>
+<text x="80" y="781" font-size="22" fill="#112E45" font-weight="600" text-anchor="start">Đọc hồ sơ hoặc lịch sử của người khác</text>
+<text x="654" y="781" font-size="21" fill="#466278" font-weight="600" text-anchor="middle">—</text>
+<path d="M829 774L847 774" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1031 774L1049 774" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1233 774L1251 774" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1435 774L1453 774" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+</g>
+</svg>

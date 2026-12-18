@@ -1,0 +1,111 @@
+# Sơ đồ và kết quả đối chiếu 19 use case
+
+Ngày 18/12/2026 · SE214 nhóm 5 · SCRUM-64, SCRUM-52, SCRUM-63 · [Bản thử ea68460](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/tree/ea684603bf8a9cca7148a0ad1ed68aae58c4706b) của [PR #276](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/pull/276).
+
+Bộ 68 hình SVG ghi nhận thiết kế tại phiên bản thử. Sơ đồ tuần tự mô tả kịch bản tiêu biểu, có gộp lời gọi nội bộ. Sơ đồ lớp chọn một số thành viên Java. ERD chọn các cột chính từ 30 bảng PostgreSQL, nối FK theo cặp bảng. Các hình này không thay đổi yêu cầu, mã hay hành vi.
+
+![Bốn tác nhân và phạm vi tương tác](SVG/02-Use-case/UC-00.svg)
+
+## Kết quả chạy tại máy phát triển
+
+- [9 nhóm kiểm thử](ket-qua.csv) có 1.783 ca đạt, 0 thất bại và 2 ca chuẩn hóa bỏ qua do thiếu bộ dữ liệu trích xuất. Trong đó [Maven verify](java.csv) đạt 682 ca. Build web đạt, Vite cảnh báo một số tệp JS lớn hơn 500 kB.
+- [4 bộ E2E](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/tree/ea684603bf8a9cca7148a0ad1ed68aae58c4706b/tests/browser/chat) đạt. Phạm vi gồm hội thoại, vòng đời quy tắc, 8 kiểm định agent giả và phản hồi cùng lịch sử. Bộ hội thoại có 266 lượt HTTP/SSE gồm [180 đối chiếu](replay.csv), [38 tình huống](draft.csv), [48 lượt đính chính](corrections-sse.csv). 42 lượt trình duyệt gồm [24 tắt LLM](ui.csv), [5 nhiều bước](multiturn.csv) và [13 đính chính](correction.csv).
+- [14 nhóm kiểm tra Nginx](smoke.json) đạt trên cụm Docker riêng gồm web, backend, AI, stats, PostgreSQL 17 và Mailpit. Stats dùng image 6aa20dc có mã services/stats trùng phiên bản thử. Cụm này tắt LLM, dùng dữ liệu giả và nhận OTP cục bộ. 38 quy tắc gốc vẫn chờ duyệt. Dữ liệu thử cho vòng đời và đánh giá dùng bản sao hoặc bản ghi tạm.
+- Các lượt E2E và kiểm tra Nginx được thống kê riêng. Chưa kiểm tra chuyển email thật, OAuth hay chất lượng mô hình trực tuyến. Các kết quả không xác nhận nghiệm thu đủ 19 UC, xác nhận y khoa hoặc điểm SUS.
+
+## Tra cứu sơ đồ
+
+| Nhóm | Mã | Nội dung |
+| --- | --- | --- |
+| Hệ thống | HT-01 | [Phạm vi hệ thống và các bên tương tác](SVG/01-He-thong/HT-01.svg) |
+| Hệ thống | HT-02 | [Kiến trúc ứng dụng và các dịch vụ](SVG/01-He-thong/HT-02.svg) |
+| Hệ thống | HT-03 | [Triển khai kiểm thử bằng Docker Compose](SVG/01-He-thong/HT-03.svg) |
+| Hệ thống | HT-04 | [Từ nội dung nguồn đến câu trả lời có dẫn chứng](SVG/01-He-thong/HT-04.svg) |
+| Use case | UC-00 | [Bốn vai trò và phạm vi tương tác](SVG/02-Use-case/UC-00.svg) |
+| Use case | UC-RBAC | [Ma trận quyền theo vai trò](SVG/02-Use-case/UC-RBAC.svg) |
+| Use case | UC-01-02-03-18 | [Đăng ký, phiên và phân quyền](SVG/02-Use-case/UC-01-02-03-18.svg) |
+| Use case | UC-04-05-19 | [Hồ sơ cá nhân và thống kê quản trị](SVG/02-Use-case/UC-04-05-19.svg) |
+| Use case | UC-06-07-08-09 | [Trò chuyện, cảnh báo và phản hồi](SVG/02-Use-case/UC-06-07-08-09.svg) |
+| Use case | UC-10-11 | [Tra cứu không cần đăng nhập](SVG/02-Use-case/UC-10-11.svg) |
+| Use case | UC-12-13-14 | [Lộ trình và lịch nhắc](SVG/02-Use-case/UC-12-13-14.svg) |
+| Use case | UC-15-16-17 | [Soạn thảo và duyệt nội dung](SVG/02-Use-case/UC-15-16-17.svg) |
+| Lưu đồ | UC-01 | [Đăng ký tài khoản](SVG/03-Flowchart/UC-01.svg) |
+| Lưu đồ | UC-02 | [Đăng nhập, đăng xuất](SVG/03-Flowchart/UC-02.svg) |
+| Lưu đồ | UC-03 | [Quản lý tài khoản cá nhân](SVG/03-Flowchart/UC-03.svg) |
+| Lưu đồ | UC-04 | [Quản lý hồ sơ sức khỏe](SVG/03-Flowchart/UC-04.svg) |
+| Lưu đồ | UC-05 | [Ghi nhận và xem thống kê chỉ số](SVG/03-Flowchart/UC-05.svg) |
+| Lưu đồ | UC-06 | [Trò chuyện với trợ lý AI](SVG/03-Flowchart/UC-06.svg) |
+| Lưu đồ | UC-07 | [Đánh giá mức độ cần chú ý](SVG/03-Flowchart/UC-07.svg) |
+| Lưu đồ | UC-08 | [Đánh giá câu trả lời](SVG/03-Flowchart/UC-08.svg) |
+| Lưu đồ | UC-09 | [Quản lý lịch sử hội thoại](SVG/03-Flowchart/UC-09.svg) |
+| Lưu đồ | UC-10 | [Tra cứu kiến thức sức khỏe](SVG/03-Flowchart/UC-10.svg) |
+| Lưu đồ | UC-11 | [Tra cứu cơ sở y tế](SVG/03-Flowchart/UC-11.svg) |
+| Lưu đồ | UC-12 | [Chọn lộ trình sinh hoạt](SVG/03-Flowchart/UC-12.svg) |
+| Lưu đồ | UC-13 | [Theo dõi thói quen](SVG/03-Flowchart/UC-13.svg) |
+| Lưu đồ | UC-14 | [Thiết lập nhắc nhở](SVG/03-Flowchart/UC-14.svg) |
+| Lưu đồ | UC-15 | [Quản lý bài viết và mẫu kế hoạch](SVG/03-Flowchart/UC-15.svg) |
+| Lưu đồ | UC-16 | [Quản lý quy tắc cảnh báo](SVG/03-Flowchart/UC-16.svg) |
+| Lưu đồ | UC-17 | [Rà soát và phê duyệt nội dung](SVG/03-Flowchart/UC-17.svg) |
+| Lưu đồ | UC-18 | [Quản lý người dùng và phân quyền](SVG/03-Flowchart/UC-18.svg) |
+| Lưu đồ | UC-19 | [Xem thống kê hệ thống](SVG/03-Flowchart/UC-19.svg) |
+| Tuần tự | UC-01 | [Đăng ký tài khoản](SVG/04-Sequence/UC-01.svg) |
+| Tuần tự | UC-02 | [Đăng nhập, đăng xuất](SVG/04-Sequence/UC-02.svg) |
+| Tuần tự | UC-03 | [Quản lý tài khoản cá nhân](SVG/04-Sequence/UC-03.svg) |
+| Tuần tự | UC-04 | [Quản lý hồ sơ sức khỏe](SVG/04-Sequence/UC-04.svg) |
+| Tuần tự | UC-05 | [Ghi nhận và xem thống kê chỉ số](SVG/04-Sequence/UC-05.svg) |
+| Tuần tự | UC-06 | [Trò chuyện với trợ lý AI](SVG/04-Sequence/UC-06.svg) |
+| Tuần tự | UC-07 | [Đánh giá mức độ cần chú ý](SVG/04-Sequence/UC-07.svg) |
+| Tuần tự | UC-08 | [Đánh giá câu trả lời](SVG/04-Sequence/UC-08.svg) |
+| Tuần tự | UC-09 | [Quản lý lịch sử hội thoại](SVG/04-Sequence/UC-09.svg) |
+| Tuần tự | UC-10 | [Tra cứu kiến thức sức khỏe](SVG/04-Sequence/UC-10.svg) |
+| Tuần tự | UC-11 | [Tra cứu cơ sở y tế](SVG/04-Sequence/UC-11.svg) |
+| Tuần tự | UC-12 | [Chọn lộ trình sinh hoạt](SVG/04-Sequence/UC-12.svg) |
+| Tuần tự | UC-13 | [Theo dõi thói quen](SVG/04-Sequence/UC-13.svg) |
+| Tuần tự | UC-14 | [Thiết lập nhắc nhở](SVG/04-Sequence/UC-14.svg) |
+| Tuần tự | UC-15 | [Quản lý bài viết và mẫu kế hoạch](SVG/04-Sequence/UC-15.svg) |
+| Tuần tự | UC-16 | [Quản lý quy tắc cảnh báo](SVG/04-Sequence/UC-16.svg) |
+| Tuần tự | UC-17 | [Rà soát và phê duyệt nội dung](SVG/04-Sequence/UC-17.svg) |
+| Tuần tự | UC-18 | [Quản lý người dùng và phân quyền](SVG/04-Sequence/UC-18.svg) |
+| Tuần tự | UC-19 | [Xem thống kê hệ thống](SVG/04-Sequence/UC-19.svg) |
+| Lớp | CL-01 | [M1 · Đánh giá và quản lý quy tắc](SVG/05-Class/CL-01.svg) |
+| Lớp | CL-02 | [M2 · Tra cứu tri thức và quản lý bản nháp](SVG/05-Class/CL-02.svg) |
+| Lớp | CL-03 | [M2 · Phê duyệt và kiểm định đầu ra](SVG/05-Class/CL-03.svg) |
+| Lớp | CL-04 | [M3 · Hồ sơ sức khỏe và chỉ số](SVG/05-Class/CL-04.svg) |
+| Lớp | CL-05 | [M4 · Quản lý hội thoại và lịch sử](SVG/05-Class/CL-05.svg) |
+| Lớp | CL-06 | [M5 · Phiên đăng nhập và phân quyền](SVG/05-Class/CL-06.svg) |
+| Lớp | CL-07 | [M6 · Lộ trình và lời nhắc](SVG/05-Class/CL-07.svg) |
+| Lớp | CL-08 | [M3 và M6 · Thống kê và tiến độ](SVG/05-Class/CL-08.svg) |
+| Dữ liệu | ER-01 | [Tài khoản, vai trò và quyền](SVG/06-ERD/ER-01.svg) |
+| Dữ liệu | ER-02 | [Phiên, xác thực và đồng ý](SVG/06-ERD/ER-02.svg) |
+| Dữ liệu | ER-03 | [Hồ sơ, chỉ số và xác minh tài khoản](SVG/06-ERD/ER-03.svg) |
+| Dữ liệu | ER-04 | [Lịch sử, chỉ số ngày và phản hồi](SVG/06-ERD/ER-04.svg) |
+| Dữ liệu | ER-05 | [Kho tri thức và lịch sử duyệt](SVG/06-ERD/ER-05.svg) |
+| Dữ liệu | ER-06 | [Quy tắc và các đối tượng cần duyệt](SVG/06-ERD/ER-06.svg) |
+| Dữ liệu | ER-07 | [Mẫu kế hoạch, tiến độ và lịch nhắc](SVG/06-ERD/ER-07.svg) |
+| Dữ liệu | ER-08 | [Hoàn thành hoạt động và gửi nhắc](SVG/06-ERD/ER-08.svg) |
+| Trạng thái | TT-01 | [Vòng đời một quy tắc cảnh báo](SVG/07-State/TT-01.svg) |
+| Trạng thái | TT-02 | [Các nhánh kết thúc của một lượt chat](SVG/07-State/TT-02.svg) |
+
+## Phạm vi kiểm tra theo UC
+
+| Mã | Chức năng | Cách kiểm tra | Quan sát |
+| --- | --- | --- | --- |
+| UC-01 | Đăng ký tài khoản | Nginx | Đăng ký, lấy OTP trong Mailpit và xác minh tài khoản. |
+| UC-02 | Đăng nhập, đăng xuất | Nginx · Edge | Đăng nhập bằng email và đăng xuất qua API. Đã mở giao diện ba vai trò đăng nhập. Chưa thử OAuth. |
+| UC-03 | Quản lý tài khoản cá nhân | Nginx | Đọc tài khoản hiện tại. Chưa chạy xóa tài khoản qua giao diện. |
+| UC-04 | Quản lý hồ sơ sức khỏe | Nginx · Edge | Lưu hồ sơ và mở lại giao diện bằng tài khoản mẫu. |
+| UC-05 | Ghi nhận và xem thống kê chỉ số | Nginx · Edge | Ghi chỉ số, đọc thống kê tuần và chụp biểu đồ với 7 ngày dữ liệu giả. |
+| UC-06 | Trò chuyện với trợ lý AI | E2E · Edge | Gửi câu hỏi qua SSE, theo dõi các nhánh trả lời, làm rõ và dừng sinh. |
+| UC-07 | Đánh giá mức độ cần chú ý | E2E · API | Đối chiếu khi quy tắc chờ duyệt và khi dùng bản sao trong cơ sở dữ liệu tạm. |
+| UC-08 | Đánh giá câu trả lời | E2E | Gửi phản hồi bật hoặc tắt chia sẻ và kiểm tra lọc nội dung. |
+| UC-09 | Quản lý lịch sử hội thoại | E2E | Kiểm tra quyền sở hữu, thứ tự lịch sử và xóa phiên. |
+| UC-10 | Tra cứu kiến thức sức khỏe | Nginx · Edge | Khách mở danh sách bài viết đã công bố. |
+| UC-11 | Tra cứu cơ sở y tế | Nginx · Edge | Khách mở danh sách cơ sở y tế mẫu. |
+| UC-12 | Chọn lộ trình sinh hoạt | Nginx | Đọc mẫu cho mục tiêu ngủ, chọn mẫu và kiểm tra kế hoạch đã lưu. |
+| UC-13 | Theo dõi thói quen | Nginx · Edge | Đánh dấu và hoàn tác, đối chiếu tiến độ trước và sau. |
+| UC-14 | Thiết lập nhắc nhở | Nginx | Tạo, sửa giờ và xóa lịch ở trạng thái tắt. Chưa kiểm tra gửi thư theo giờ. |
+| UC-15 | Quản lý bài viết và mẫu kế hoạch | Nginx · Edge | Chuyên gia mở danh sách nội dung soạn. Chưa thử trọn vòng biên tập và công bố bài. |
+| UC-16 | Quản lý quy tắc cảnh báo | E2E · Nginx | Đọc danh mục và thử tạo, kiểm tra, sửa, gửi lại quy tắc giả. |
+| UC-17 | Rà soát và phê duyệt nội dung | E2E · Nginx | Thử trả lại, chặn phiên bản cũ và duyệt một quy tắc thử. Vai trò sai nhận 403. |
+| UC-18 | Quản lý người dùng và phân quyền | Nginx | Quản trị xem danh sách tài khoản. Người dùng thường nhận 403. Chưa đổi vai trò qua giao diện. |
+| UC-19 | Xem thống kê hệ thống | Nginx · Edge | Đối chiếu tổng lượt chat với 7 ngày bằng API, chặn người dùng thường và mở trang thống kê quản trị. |

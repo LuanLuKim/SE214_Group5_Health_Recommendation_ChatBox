@@ -1,0 +1,224 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-label="Quản lý tài khoản cá nhân">
+<title>Quản lý tài khoản cá nhân</title>
+<desc>Nhánh xóa tài khoản. Mũi tên liền là yêu cầu hoặc thao tác. Nét đứt là kết quả trả về.</desc>
+<defs>
+<marker id="arr0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#006E69" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#006E69" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#2054A2" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#9F451E" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#664697" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#466278" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#112E45" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+</defs>
+<g font-family="Segoe UI,Arial,sans-serif">
+<rect x="0" y="0" width="1600" height="900" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2">
+</rect>
+<rect x="58" y="36" width="8" height="25" rx="3" fill="#006E69" stroke="none" stroke-width="2">
+</rect>
+<text x="81" y="57" font-size="20" fill="#006E69" font-weight="700" text-anchor="start">TRỢ LÝ SỨC KHỎE AI     /     TUẦN TỰ</text>
+<text x="1542" y="57" font-size="22" fill="#2054A2" font-weight="700" text-anchor="end">UC-03</text>
+<text x="56" y="114" font-size="42" fill="#112E45" font-weight="700" text-anchor="start">Quản lý tài khoản cá nhân</text>
+<path d="M58 138L1542 138" fill="none" stroke="#D8E4E9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M58 837L1542 837" fill="none" stroke="#D8E4E9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="58" y="875" font-size="21" fill="#466278" font-weight="500" text-anchor="start">Nhánh xóa tài khoản. Mũi tên liền là yêu cầu hoặc thao tác. Nét đứt là kết quả trả về.</text>
+<text x="1542" y="875" font-size="19" fill="#006E69" font-weight="700" text-anchor="end">SE214     /     NHÓM 5     •     34</text>
+<path d="M165 251L165 821" fill="none" stroke="#93AAB9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 7">
+</path>
+<g transform="translate(165 181) scale(0.49)">
+<circle cx="0" cy="-44" r="16" fill="#FFFFFF" stroke="#2054A2" stroke-width="5">
+</circle>
+<path d="M0 -27V18 M-32 -10H32 M-26 54L0 18L26 54" fill="none" stroke="#2054A2" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+</g>
+<text x="165" y="241.46" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">Chủ tài khoản</text>
+<path d="M482.5 235L482.5 821" fill="none" stroke="#93AAB9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 7">
+</path>
+<rect x="353.5" y="165" width="258" height="70" rx="9" fill="#EAF2FF" stroke="#2054A2" stroke-width="2">
+</rect>
+<text x="482.5" y="209" font-size="22" fill="#112E45" font-weight="700" text-anchor="middle">Giao diện web</text>
+<path d="M800 235L800 821" fill="none" stroke="#93AAB9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 7">
+</path>
+<rect x="671" y="165" width="258" height="70" rx="9" fill="#E3F6F1" stroke="#006E69" stroke-width="2">
+</rect>
+<text x="800" y="209" font-size="22" fill="#112E45" font-weight="700" text-anchor="middle">Tài khoản</text>
+<path d="M1117.5 235L1117.5 821" fill="none" stroke="#93AAB9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 7">
+</path>
+<rect x="988.5" y="165" width="258" height="70" rx="9" fill="#F0EBFC" stroke="#664697" stroke-width="2">
+</rect>
+<text x="1117.5" y="209" font-size="22" fill="#112E45" font-weight="700" text-anchor="middle">PostgreSQL</text>
+<path d="M1435 235L1435 821" fill="none" stroke="#93AAB9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 7">
+</path>
+<rect x="1306" y="165" width="258" height="70" rx="9" fill="#EAF2FF" stroke="#2054A2" stroke-width="2">
+</rect>
+<text x="1435" y="209" font-size="22" fill="#112E45" font-weight="700" text-anchor="middle">SMTP</text>
+<rect x="173" y="259" width="301.5" height="29" rx="1" fill="#FFFFFF" stroke="none" stroke-width="2">
+</rect>
+<text x="323.75" y="281" font-size="20" fill="#112E45" font-weight="600" text-anchor="middle">Chọn xóa tài khoản</text>
+<path d="M165 292H479.5" fill="none" stroke="#2054A2" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr2)">
+</path>
+<circle cx="165" cy="292" r="4.4" fill="#2054A2" stroke="none" stroke-width="2">
+</circle>
+<circle cx="68" cy="292" r="15" fill="#EAF2FF" stroke="none" stroke-width="2">
+</circle>
+<text x="68" y="298" font-size="16" fill="#2054A2" font-weight="700" text-anchor="middle">01</text>
+<rect x="490.5" y="324.75" width="301.5" height="29" rx="1" fill="#FFFFFF" stroke="none" stroke-width="2">
+</rect>
+<text x="641.25" y="346.75" font-size="20" fill="#112E45" font-weight="600" text-anchor="middle">Yêu cầu mã xác nhận</text>
+<path d="M482.5 357.75H797" fill="none" stroke="#2054A2" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr2)">
+</path>
+<circle cx="482.5" cy="357.75" r="4.4" fill="#2054A2" stroke="none" stroke-width="2">
+</circle>
+<circle cx="68" cy="357.75" r="15" fill="#EAF2FF" stroke="none" stroke-width="2">
+</circle>
+<text x="68" y="363.75" font-size="16" fill="#2054A2" font-weight="700" text-anchor="middle">02</text>
+<rect x="808" y="390.5" width="301.5" height="29" rx="1" fill="#FFFFFF" stroke="none" stroke-width="2">
+</rect>
+<text x="958.75" y="412.5" font-size="20" fill="#112E45" font-weight="600" text-anchor="middle">Ghi thử thách có hạn</text>
+<path d="M800 423.5H1114.5" fill="none" stroke="#2054A2" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr2)">
+</path>
+<circle cx="800" cy="423.5" r="4.4" fill="#2054A2" stroke="none" stroke-width="2">
+</circle>
+<circle cx="68" cy="423.5" r="15" fill="#EAF2FF" stroke="none" stroke-width="2">
+</circle>
+<text x="68" y="429.5" font-size="16" fill="#2054A2" font-weight="700" text-anchor="middle">03</text>
+<rect x="817.5" y="456.25" width="600" height="29" rx="1" fill="#FFFFFF" stroke="none" stroke-width="2">
+</rect>
+<text x="1117.5" y="478.25" font-size="20" fill="#112E45" font-weight="600" text-anchor="middle">Gửi mã xác nhận</text>
+<path d="M800 489.25H1432" fill="none" stroke="#2054A2" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr2)">
+</path>
+<circle cx="800" cy="489.25" r="4.4" fill="#2054A2" stroke="none" stroke-width="2">
+</circle>
+<circle cx="68" cy="489.25" r="15" fill="#EAF2FF" stroke="none" stroke-width="2">
+</circle>
+<text x="68" y="495.25" font-size="16" fill="#2054A2" font-weight="700" text-anchor="middle">04</text>
+<rect x="173" y="522" width="301.5" height="29" rx="1" fill="#FFFFFF" stroke="none" stroke-width="2">
+</rect>
+<text x="323.75" y="544" font-size="20" fill="#112E45" font-weight="600" text-anchor="middle">Nhập mã đã nhận</text>
+<path d="M165 555H479.5" fill="none" stroke="#2054A2" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr2)">
+</path>
+<circle cx="165" cy="555" r="4.4" fill="#2054A2" stroke="none" stroke-width="2">
+</circle>
+<circle cx="68" cy="555" r="15" fill="#EAF2FF" stroke="none" stroke-width="2">
+</circle>
+<text x="68" y="561" font-size="16" fill="#2054A2" font-weight="700" text-anchor="middle">05</text>
+<rect x="490.5" y="587.75" width="301.5" height="29" rx="1" fill="#FFFFFF" stroke="none" stroke-width="2">
+</rect>
+<text x="641.25" y="609.75" font-size="20" fill="#112E45" font-weight="600" text-anchor="middle">Xác nhận xóa</text>
+<path d="M482.5 620.75H797" fill="none" stroke="#2054A2" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr2)">
+</path>
+<circle cx="482.5" cy="620.75" r="4.4" fill="#2054A2" stroke="none" stroke-width="2">
+</circle>
+<circle cx="68" cy="620.75" r="15" fill="#EAF2FF" stroke="none" stroke-width="2">
+</circle>
+<text x="68" y="626.75" font-size="16" fill="#2054A2" font-weight="700" text-anchor="middle">06</text>
+<rect x="808" y="653.5" width="301.5" height="29" rx="1" fill="#FFFFFF" stroke="none" stroke-width="2">
+</rect>
+<text x="958.75" y="675.5" font-size="20" fill="#112E45" font-weight="600" text-anchor="middle">Xóa dữ liệu theo chính sách</text>
+<path d="M800 686.5H1114.5" fill="none" stroke="#2054A2" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr2)">
+</path>
+<circle cx="800" cy="686.5" r="4.4" fill="#2054A2" stroke="none" stroke-width="2">
+</circle>
+<circle cx="68" cy="686.5" r="15" fill="#EAF2FF" stroke="none" stroke-width="2">
+</circle>
+<text x="68" y="692.5" font-size="16" fill="#2054A2" font-weight="700" text-anchor="middle">07</text>
+<rect x="490.5" y="719.25" width="301.5" height="29" rx="1" fill="#FFFFFF" stroke="none" stroke-width="2">
+</rect>
+<text x="641.25" y="741.25" font-size="20" fill="#112E45" font-weight="600" text-anchor="middle">Kết thúc phiên hiện tại</text>
+<path d="M800 752.25H485.5" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 6" marker-end="url(#open0)">
+</path>
+<circle cx="800" cy="752.25" r="4.4" fill="#006E69" stroke="none" stroke-width="2">
+</circle>
+<circle cx="68" cy="752.25" r="15" fill="#E3F6F1" stroke="none" stroke-width="2">
+</circle>
+<text x="68" y="758.25" font-size="16" fill="#006E69" font-weight="700" text-anchor="middle">08</text>
+<rect x="173" y="785" width="301.5" height="29" rx="1" fill="#FFFFFF" stroke="none" stroke-width="2">
+</rect>
+<text x="323.75" y="807" font-size="20" fill="#112E45" font-weight="600" text-anchor="middle">Thông báo đã xóa</text>
+<path d="M482.5 818H168" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 6" marker-end="url(#open0)">
+</path>
+<circle cx="482.5" cy="818" r="4.4" fill="#006E69" stroke="none" stroke-width="2">
+</circle>
+<circle cx="68" cy="818" r="15" fill="#E3F6F1" stroke="none" stroke-width="2">
+</circle>
+<text x="68" y="824" font-size="16" fill="#006E69" font-weight="700" text-anchor="middle">09</text>
+</g>
+</svg>
