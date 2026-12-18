@@ -48,8 +48,12 @@ final class ChatLexicon {
           Pattern.UNICODE_CHARACTER_CLASS);
   private static final Pattern PAST =
       Pattern.compile("\\bhom qua\\b", Pattern.UNICODE_CHARACTER_CLASS);
-  private static final Pattern CONDITIONAL =
-      Pattern.compile("\\b(?:neu|gia su)\\b", Pattern.UNICODE_CHARACTER_CLASS);
+  // Remove hypothetical predicates before BREAK can split "nếu ... và tôi ...".
+  // Preserve a preceding report and any new clause after punctuation or contrast.
+  private static final Pattern HYPOTHETICAL =
+      Pattern.compile("\\b(?:nếu|neu|giả sử|gia su)\\b[^.,;:!?…\\n]*?"
+          + "(?=$|[.,;:!?…\\n]|\\b(?:nhưng|nhung|tuy nhiên|tuy nhien|mà|ma)\\b)",
+          Pattern.UNICODE_CHARACTER_CLASS);
   // Start a fresh assertion at a coordinated predicate, retaining outer history/condition scope.
   private static final Pattern COORDINATOR =
       Pattern.compile("\\b(?:va|hay|hoac) (?:cung )?(?=khong |chang |chua |da het |phu nhan |lai )",
@@ -170,8 +174,7 @@ final class ChatLexicon {
       return Assertion.AFFIRMED;
     }
     // Require a direct denial, not a hypothetical or a second, nested negation.
-    // A present marker can reset historical context but not an enclosing "nếu ...".
-    if (PAST.matcher(currentPrefix).find() || CONDITIONAL.matcher(prefix).find()
+    if (PAST.matcher(currentPrefix).find()
         || !CORRECTION.matcher(currentPrefix.substring(negation.start())).matches()) {
       return Assertion.IGNORED;
     }
@@ -189,7 +192,8 @@ final class ChatLexicon {
     if (normalizedText == null || normalizedText.isBlank()) {
       return;
     }
-    String lower = normalize(normalizedText).toLowerCase(Locale.ROOT);
+    String lower = HYPOTHETICAL.matcher(normalize(normalizedText).toLowerCase(Locale.ROOT))
+        .replaceAll(";");
 
     for (String clause : BREAK.split(lower, -1)) {
       if (clause.isBlank()) {
@@ -224,6 +228,7 @@ final class ChatLexicon {
       // Negation inside a sign ("không đáp ứng") belongs to that sign.
       // Mask its span for later mentions while keeping any preceding cues.
       String context = folded;
+      int deniedEnd = -1;
       for (Mention mention : mentions) {
         String prefix = context.substring(0, mention.start());
         String surface = folded.substring(mention.start(), mention.end());
@@ -232,7 +237,20 @@ final class ChatLexicon {
           continue;
         }
         Assertion assertion = classify(prefix, surface);
+        // A direct denial can cover a list. Do not propagate it through a
+        // new predicate or into a sign that starts with its own negation.
+        if (assertion == Assertion.IGNORED && deniedEnd >= 0 && deniedEnd <= mention.start()
+            && prefix.substring(deniedEnd).equals(" va ")) {
+          assertion = Assertion.RETRACTED;
+        }
         if (assertion == Assertion.RETRACTED) {
+          deniedEnd = mention.end();
+          if (mention.fact().equals("fever")) {
+            // "sốt cao" also has a standalone synonym, "thân nhiệt cao".
+            if (mentions.stream().anyMatch(other -> other.start() == mention.start()
+                && other.fact().equals("high_body_temperature"))) continue;
+            facts.remove("high_body_temperature");
+          }
           // Denying only a qualifier leaves the base sign intact. Denying the base
           // retracts every configured qualifier, including those from earlier turns.
           Set<String> variants = qualifiers.get(mention.fact());
