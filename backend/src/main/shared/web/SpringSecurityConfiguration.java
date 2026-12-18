@@ -135,7 +135,8 @@ public class SpringSecurityConfiguration {
                 .requestMatchers(
                     HttpMethod.POST,
                     "/api/v1/safety/rules",
-                    "/api/v1/safety/rules/*/submit")
+                    "/api/v1/safety/rules/*/submit",
+                    "/api/v1/safety/evaluate")
                 .hasAuthority("PERM_SAFETY_RULE_MANAGE")
                 .requestMatchers(HttpMethod.PATCH, "/api/v1/safety/rules/*")
                 .hasAuthority("PERM_SAFETY_RULE_MANAGE")

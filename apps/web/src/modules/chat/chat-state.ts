@@ -32,6 +32,11 @@ const SPECIALTY_LABELS: Record<string, string> = {
 };
 
 const FIELD_LABELS: Record<string, string> = {
+  explicit_no_acute_symptoms: 'Triệu chứng cấp tính',
+  explicit_no_current_symptoms: 'Triệu chứng hiện tại',
+  education_only: 'Mục đích câu hỏi',
+  accompanying_symptoms: 'Triệu chứng kèm theo',
+  pain_location: 'Vị trí đau',
   onset: 'Thời điểm bắt đầu',
   onset_time: 'Thời điểm bắt đầu',
   duration: 'Thời gian kéo dài',

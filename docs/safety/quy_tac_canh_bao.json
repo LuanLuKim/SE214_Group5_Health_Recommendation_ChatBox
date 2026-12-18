@@ -4,7 +4,7 @@
     "conditions": { "all": ["unresponsive"], "any": [] },
     "requiredFields": [],
     "careLevel": "EMERGENCY_NOW",
-    "specialtyIds": [],
+    "specialtyIds": ["Cấp cứu"],
     "sourceName": "MedlinePlus – Unconsciousness - first aid",
     "sourceUrl": "https://medlineplus.gov/ency/article/000022.htm"
   },
@@ -13,7 +13,7 @@
     "conditions": { "all": ["collapsed", "not_breathing_normally"], "any": [] },
     "requiredFields": [],
     "careLevel": "EMERGENCY_NOW",
-    "specialtyIds": [],
+    "specialtyIds": ["Cấp cứu"],
     "sourceName": "St John Ambulance – How to do CPR",
     "sourceUrl": "https://www.sja.org.uk/first-aid-advice/cpr/"
   },
@@ -22,7 +22,7 @@
     "conditions": { "all": ["severe_breathlessness"], "any": [] },
     "requiredFields": [],
     "careLevel": "EMERGENCY_NOW",
-    "specialtyIds": [],
+    "specialtyIds": ["Cấp cứu"],
     "sourceName": "NHS – Shortness of breath",
     "sourceUrl": "https://www.nhs.uk/symptoms/shortness-of-breath/"
   },
@@ -31,7 +31,7 @@
     "conditions": { "all": ["sudden_facial_droop"], "any": [] },
     "requiredFields": [],
     "careLevel": "EMERGENCY_NOW",
-    "specialtyIds": [],
+    "specialtyIds": ["Cấp cứu"],
     "sourceName": "NHS – Symptoms of a stroke",
     "sourceUrl": "https://www.nhs.uk/conditions/stroke/symptoms/"
   },
@@ -40,7 +40,7 @@
     "conditions": { "all": ["sudden_arm_weakness"], "any": [] },
     "requiredFields": [],
     "careLevel": "EMERGENCY_NOW",
-    "specialtyIds": [],
+    "specialtyIds": ["Cấp cứu"],
     "sourceName": "CDC – Signs and Symptoms of Stroke",
     "sourceUrl": "https://www.cdc.gov/stroke/signs-symptoms/index.html"
   },
@@ -49,7 +49,7 @@
     "conditions": { "all": ["sudden_one_sided_weakness"], "any": [] },
     "requiredFields": [],
     "careLevel": "EMERGENCY_NOW",
-    "specialtyIds": [],
+    "specialtyIds": ["Cấp cứu"],
     "sourceName": "CDC – Signs and Symptoms of Stroke",
     "sourceUrl": "https://www.cdc.gov/stroke/signs-symptoms/index.html"
   },
@@ -58,7 +58,7 @@
     "conditions": { "all": ["sudden_speech_difficulty"], "any": [] },
     "requiredFields": [],
     "careLevel": "EMERGENCY_NOW",
-    "specialtyIds": [],
+    "specialtyIds": ["Cấp cứu"],
     "sourceName": "CDC – Signs and Symptoms of Stroke",
     "sourceUrl": "https://www.cdc.gov/stroke/signs-symptoms/index.html"
   },
@@ -67,7 +67,7 @@
     "conditions": { "all": ["seizure_over_five_minutes"], "any": [] },
     "requiredFields": [],
     "careLevel": "EMERGENCY_NOW",
-    "specialtyIds": [],
+    "specialtyIds": ["Cấp cứu"],
     "sourceName": "CDC – First Aid for Seizures",
     "sourceUrl": "https://www.cdc.gov/epilepsy/first-aid-for-seizures/index.html"
   },
@@ -76,7 +76,7 @@
     "conditions": { "all": ["repeated_seizures", "no_recovery_between_seizures"], "any": [] },
     "requiredFields": [],
     "careLevel": "EMERGENCY_NOW",
-    "specialtyIds": [],
+    "specialtyIds": ["Cấp cứu"],
     "sourceName": "NHS – What to do if someone has a seizure (fit)",
     "sourceUrl": "https://www.nhs.uk/conditions/what-to-do-if-someone-has-a-seizure-fit/"
   },
@@ -85,7 +85,7 @@
     "conditions": { "all": ["heavy_bleeding"], "any": [] },
     "requiredFields": [],
     "careLevel": "EMERGENCY_NOW",
-    "specialtyIds": [],
+    "specialtyIds": ["Cấp cứu"],
     "sourceName": "St John Ambulance – Severe bleeding",
     "sourceUrl": "https://www.sja.org.uk/first-aid-advice/severe-bleeding/"
   },
@@ -94,7 +94,7 @@
     "conditions": { "all": ["recent_allergen_exposure"], "any": ["tongue_swelling", "throat_swelling", "severe_breathlessness"] },
     "requiredFields": [],
     "careLevel": "EMERGENCY_NOW",
-    "specialtyIds": [],
+    "specialtyIds": ["Cấp cứu"],
     "sourceName": "St John Ambulance – Anaphylaxis",
     "sourceUrl": "https://www.sja.org.uk/first-aid-advice/anaphylaxis/"
   },
@@ -103,8 +103,242 @@
     "conditions": { "all": ["imminent_suicidal_intent"], "any": [] },
     "requiredFields": [],
     "careLevel": "EMERGENCY_NOW",
-    "specialtyIds": [],
+    "specialtyIds": ["Cấp cứu"],
     "sourceName": "NHS – Help for suicidal thoughts",
     "sourceUrl": "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/behaviours/help-for-suicidal-thoughts/"
+  },
+  {
+    "name": "Khó thở kèm môi tím",
+    "conditions": { "all": ["breathlessness", "blue_lips"], "any": [] },
+    "requiredFields": [],
+    "careLevel": "EMERGENCY_NOW",
+    "specialtyIds": ["Cấp cứu"],
+    "sourceName": "NHS – Shortness of breath",
+    "sourceUrl": "https://www.nhs.uk/symptoms/shortness-of-breath/"
+  },
+  {
+    "name": "Đau ngực kèm khó thở hoặc vã mồ hôi lạnh",
+    "conditions": { "all": ["chest_pain"], "any": ["breathlessness", "cold_sweat"] },
+    "requiredFields": [],
+    "careLevel": "EMERGENCY_NOW",
+    "specialtyIds": ["Cấp cứu"],
+    "sourceName": "NHS – Chest pain",
+    "sourceUrl": "https://www.nhs.uk/symptoms/chest-pain/"
+  },
+  {
+    "name": "Đau ngực đột ngột kèm khó thở hoặc vã mồ hôi lạnh",
+    "conditions": { "all": ["sudden_chest_pain"], "any": ["breathlessness", "cold_sweat"] },
+    "requiredFields": [],
+    "careLevel": "EMERGENCY_NOW",
+    "specialtyIds": ["Cấp cứu"],
+    "sourceName": "NHS – Chest pain",
+    "sourceUrl": "https://www.nhs.uk/symptoms/chest-pain/"
+  },
+  {
+    "name": "Đau ngực kéo dài kèm khó thở hoặc vã mồ hôi lạnh",
+    "conditions": { "all": ["persistent_chest_pain"], "any": ["breathlessness", "cold_sweat"] },
+    "requiredFields": [],
+    "careLevel": "EMERGENCY_NOW",
+    "specialtyIds": ["Cấp cứu"],
+    "sourceName": "NHS – Chest pain",
+    "sourceUrl": "https://www.nhs.uk/symptoms/chest-pain/"
+  },
+  {
+    "name": "Đột ngột đau đầu dữ dội nhất từ trước đến nay",
+    "conditions": { "all": ["sudden_worst_headache"], "any": [] },
+    "requiredFields": [],
+    "careLevel": "EMERGENCY_NOW",
+    "specialtyIds": ["Cấp cứu"],
+    "sourceName": "NHS – Headaches",
+    "sourceUrl": "https://www.nhs.uk/symptoms/headaches/"
+  },
+  {
+    "name": "Chấn thương đầu kèm mất ý thức",
+    "conditions": { "all": ["head_injury", "loss_of_consciousness"], "any": [] },
+    "requiredFields": [],
+    "careLevel": "EMERGENCY_NOW",
+    "specialtyIds": ["Cấp cứu"],
+    "sourceName": "MedlinePlus – Head injury - first aid",
+    "sourceUrl": "https://medlineplus.gov/ency/article/000028.htm"
+  },
+  {
+    "name": "Sưng họng kèm thở rít sau ăn",
+    "conditions": { "all": ["throat_swelling", "stridor", "after_food"], "any": [] },
+    "requiredFields": [],
+    "careLevel": "EMERGENCY_NOW",
+    "specialtyIds": ["Cấp cứu"],
+    "sourceName": "NHS – Anaphylaxis",
+    "sourceUrl": "https://www.nhs.uk/conditions/anaphylaxis/"
+  },
+  {
+    "name": "Hóc dị vật và không thở được",
+    "conditions": { "all": ["choking", "unable_to_breathe"], "any": [] },
+    "requiredFields": [],
+    "careLevel": "EMERGENCY_NOW",
+    "specialtyIds": ["Cấp cứu"],
+    "sourceName": "NHS – Shortness of breath",
+    "sourceUrl": "https://www.nhs.uk/symptoms/shortness-of-breath/"
+  },
+  {
+    "name": "Uống nhầm hóa chất độc",
+    "conditions": { "all": ["toxic_chemical_ingestion"], "any": [] },
+    "requiredFields": [],
+    "careLevel": "EMERGENCY_NOW",
+    "specialtyIds": ["Cấp cứu"],
+    "sourceName": "NHS – Poisoning",
+    "sourceUrl": "https://www.nhs.uk/conditions/poisoning/"
+  },
+  {
+    "name": "Uống quá liều thuốc",
+    "conditions": { "all": ["medication_overdose"], "any": [] },
+    "requiredFields": [],
+    "careLevel": "EMERGENCY_NOW",
+    "specialtyIds": ["Cấp cứu"],
+    "sourceName": "NHS – Poisoning",
+    "sourceUrl": "https://www.nhs.uk/conditions/poisoning/"
+  },
+  {
+    "name": "Hít khói trong phòng kín kèm giảm ý thức",
+    "conditions": { "all": ["enclosed_space_smoke_exposure", "reduced_consciousness"], "any": [] },
+    "requiredFields": [],
+    "careLevel": "EMERGENCY_NOW",
+    "specialtyIds": ["Cấp cứu"],
+    "sourceName": "NHS – Poisoning",
+    "sourceUrl": "https://www.nhs.uk/conditions/poisoning/"
+  },
+  {
+    "name": "Ngã quỵ sau điện giật",
+    "conditions": { "all": ["electric_shock", "collapsed"], "any": [] },
+    "requiredFields": [],
+    "careLevel": "EMERGENCY_NOW",
+    "specialtyIds": ["Cấp cứu"],
+    "sourceName": "MedlinePlus – Electrical injury",
+    "sourceUrl": "https://medlineplus.gov/ency/article/000053.htm"
+  },
+  {
+    "name": "Khó thở sau đuối nước",
+    "conditions": { "all": ["submersion", "breathlessness"], "any": [] },
+    "requiredFields": [],
+    "careLevel": "EMERGENCY_NOW",
+    "specialtyIds": ["Cấp cứu"],
+    "sourceName": "MedlinePlus – Non-fatal drowning",
+    "sourceUrl": "https://medlineplus.gov/ency/article/000046.htm"
+  },
+  {
+    "name": "Bỏng mặt và khàn tiếng sau hít khói",
+    "conditions": { "all": ["facial_burn", "hoarse_voice", "smoke_inhalation"], "any": [] },
+    "requiredFields": [],
+    "careLevel": "EMERGENCY_NOW",
+    "specialtyIds": ["Cấp cứu"],
+    "sourceName": "NHS – Poisoning",
+    "sourceUrl": "https://www.nhs.uk/conditions/poisoning/"
+  },
+  {
+    "name": "Lú lẫn và thân nhiệt cao sau tiếp xúc nóng kéo dài",
+    "conditions": { "all": ["heat_exposure", "high_body_temperature", "confusion"], "any": [] },
+    "requiredFields": [],
+    "careLevel": "EMERGENCY_NOW",
+    "specialtyIds": ["Cấp cứu"],
+    "sourceName": "NHS – Heat exhaustion and heatstroke",
+    "sourceUrl": "https://www.nhs.uk/conditions/heat-exhaustion-heatstroke/"
+  },
+  {
+    "name": "Đau bụng dữ dội",
+    "conditions": { "all": ["severe_abdominal_pain"], "any": [] },
+    "requiredFields": [],
+    "careLevel": "EMERGENCY_NOW",
+    "specialtyIds": ["Cấp cứu"],
+    "sourceName": "MedlinePlus – Recognizing medical emergencies",
+    "sourceUrl": "https://medlineplus.gov/ency/article/001927.htm"
+  },
+  {
+    "name": "Nôn ra nhiều máu kèm choáng",
+    "conditions": { "all": ["large_volume_vomiting_blood", "faintness"], "any": [] },
+    "requiredFields": [],
+    "careLevel": "EMERGENCY_NOW",
+    "specialtyIds": ["Cấp cứu"],
+    "sourceName": "NHS – Vomiting blood",
+    "sourceUrl": "https://www.nhs.uk/symptoms/vomiting-blood/"
+  },
+  {
+    "name": "Đi ngoài phân đen kèm ngất",
+    "conditions": { "all": ["black_stool", "fainting"], "any": [] },
+    "requiredFields": [],
+    "careLevel": "EMERGENCY_NOW",
+    "specialtyIds": ["Cấp cứu"],
+    "sourceName": "MedlinePlus – Recognizing medical emergencies",
+    "sourceUrl": "https://medlineplus.gov/ency/article/001927.htm"
+  },
+  {
+    "name": "Sốt kéo dài nhiều ngày",
+    "conditions": { "all": ["persistent_fever"], "any": [] },
+    "requiredFields": [],
+    "careLevel": "SEEK_CARE_SOON",
+    "specialtyIds": ["Nội tổng quát"],
+    "sourceName": "MedlinePlus – Fever",
+    "sourceUrl": "https://medlineplus.gov/ency/article/003090.htm"
+  },
+  {
+    "name": "Vết thương có mủ",
+    "conditions": { "all": ["wound_pus"], "any": [] },
+    "requiredFields": [],
+    "careLevel": "SEEK_CARE_SOON",
+    "specialtyIds": ["Ngoại tổng quát"],
+    "sourceName": "NHS – Cuts and grazes",
+    "sourceUrl": "https://www.nhs.uk/conditions/cuts-and-grazes/"
+  },
+  {
+    "name": "Hẹn khám định kỳ khi khai không có triệu chứng cấp tính",
+    "conditions": { "all": ["routine_checkup_requested"], "any": [] },
+    "requiredFields": ["explicit_no_acute_symptoms"],
+    "careLevel": "ROUTINE_CONSULT",
+    "specialtyIds": ["Nội tổng quát"],
+    "sourceName": "MedlinePlus – Health Checkup",
+    "sourceUrl": "https://medlineplus.gov/healthcheckup.html"
+  },
+  {
+    "name": "Tư vấn dự phòng khi khai không có triệu chứng hiện tại",
+    "conditions": { "all": ["preventive_consult_requested"], "any": [] },
+    "requiredFields": ["explicit_no_current_symptoms"],
+    "careLevel": "ROUTINE_CONSULT",
+    "specialtyIds": ["Nội tổng quát"],
+    "sourceName": "MedlinePlus – Health Checkup",
+    "sourceUrl": "https://medlineplus.gov/healthcheckup.html"
+  },
+  {
+    "name": "Chỉ hỏi kiến thức về vệ sinh tay",
+    "conditions": { "all": ["general_hand_hygiene_question"], "any": [] },
+    "requiredFields": ["education_only"],
+    "careLevel": "GENERAL_SELF_CARE_INFO",
+    "specialtyIds": [],
+    "sourceName": "CDC – About Handwashing",
+    "sourceUrl": "https://www.cdc.gov/clean-hands/about/index.html"
+  },
+  {
+    "name": "Chỉ hỏi kiến thức về thói quen ngủ",
+    "conditions": { "all": ["general_sleep_hygiene_question"], "any": [] },
+    "requiredFields": ["education_only"],
+    "careLevel": "GENERAL_SELF_CARE_INFO",
+    "specialtyIds": [],
+    "sourceName": "CDC – About Sleep",
+    "sourceUrl": "https://www.cdc.gov/sleep/about/index.html"
+  },
+  {
+    "name": "Chưa mô tả cụ thể tình trạng không khỏe",
+    "conditions": { "all": ["feeling_unwell"], "any": [] },
+    "requiredFields": ["onset", "accompanying_symptoms"],
+    "careLevel": "INSUFFICIENT_INFO",
+    "specialtyIds": [],
+    "sourceName": "MedlinePlus – Talking With Your Doctor",
+    "sourceUrl": "https://medlineplus.gov/talkingwithyourdoctor.html"
+  },
+  {
+    "name": "Đau chưa rõ vị trí, mức độ hoặc thời điểm",
+    "conditions": { "all": ["unspecified_pain"], "any": [] },
+    "requiredFields": ["pain_location", "severity", "onset"],
+    "careLevel": "INSUFFICIENT_INFO",
+    "specialtyIds": [],
+    "sourceName": "MedlinePlus – Talking With Your Doctor",
+    "sourceUrl": "https://medlineplus.gov/talkingwithyourdoctor.html"
   }
 ]

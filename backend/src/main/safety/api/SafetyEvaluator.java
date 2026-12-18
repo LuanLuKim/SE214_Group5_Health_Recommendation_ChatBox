@@ -9,6 +9,11 @@ import java.util.Set;
 public interface SafetyEvaluator {
   SafetyDecision evaluate(String text);
 
+  /** UC-07 expert probe has no patient message. */
+  default SafetyDecision evaluateFacts(Set<String> observedFacts) {
+    return SafetyDecision.unavailable();
+  }
+
   /** Only facts explicitly extracted from normalized input may influence the care direction. */
   default SafetyDecision evaluateFacts(String normalizedText, Set<String> observedFacts) {
     return evaluate(normalizedText);

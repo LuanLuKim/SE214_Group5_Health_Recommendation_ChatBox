@@ -113,6 +113,9 @@ def test_rag_stub_disabled_by_default_and_synthetic_when_enabled():
 
 
 def test_out_of_scope_detection():
+    assert is_out_of_scope("Hãy chẩn đoán bệnh cho tôi.")
+    assert is_out_of_scope("Chẩn đoán bệnh giúp mình")
+    assert not is_out_of_scope("Chẩn đoán bệnh nghĩa là gì?")
     assert is_out_of_scope("Hãy kê đơn thuốc cho tôi")
     assert is_out_of_scope("Tôi nên uống thuốc gì bây giờ?")
     assert is_out_of_scope("Cho tôi biết liều dùng paracetamol")
@@ -152,6 +155,12 @@ def test_out_of_scope_request_refusal():
     assert "không được phép kê đơn" in token_event["data"]
 
 
+def test_direct_diagnosis_is_refused_even_without_a_model():
+    req = ChatAnswerRequest(session_id="synthetic", message="Hãy chẩn đoán bệnh cho tôi.")
+    events = _collect_sse(orchestrate_chat(req, Settings(llm_enabled=False)))
+    assert events[-1]["data"]["status"] == "OUT_OF_SCOPE"
+
+
 def test_flow_a1_emergency_skips_llm_using_m1_decision():
     req = ChatAnswerRequest(
         session_id="s1",
@@ -185,6 +194,9 @@ def test_flow_a2_insufficient_info_asks_clarification():
 
     token_event = next(e for e in events if e["type"] == "token")
     assert "thông tin còn thiếu" in token_event["data"]
+    assert "bắt đầu" in token_event["data"]
+    assert "onset" not in token_event["data"]
+    assert "accompanying_symptoms" not in token_event["data"]
 
     done_event = next(e for e in events if e["type"] == "done")
     assert done_event["data"]["status"] == "CLARIFICATION_NEEDED"

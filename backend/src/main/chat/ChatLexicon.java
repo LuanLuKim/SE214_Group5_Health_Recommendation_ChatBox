@@ -64,6 +64,8 @@ final class ChatLexicon {
           "\\b(?:(?:nghia )?la gi|la nhu the nao|la the nao|dinh nghia cua|tim hieu ve)\\b",
           Pattern.UNICODE_CHARACTER_CLASS);
 
+  private static final Pattern PAIN_TIME =
+      Pattern.compile(" (?:tu|hom|da|duoc|luc|sang|toi qua)\\b.*");
   private static final Pattern INTERNAL =
       Pattern.compile(
           " (?:o )?(?:trong (?:bung|o bung|noi tang|nao|long nguc)|noi tang)\\b",
@@ -99,6 +101,7 @@ final class ChatLexicon {
           Map.entry("repeated_seizures", "co giat nhieu con"),
           Map.entry("no_recovery_between_seizures", "chua tinh giua cac con"),
           Map.entry("heavy_bleeding", "chay (?:rat )?nhieu mau|chay mau rat nhieu"),
+          Map.entry("unspecified_pain", "(?<=khong con )bi dau|(?<=khong )bi dau|(?<=da het )dau"),
           Map.entry("imminent_suicidal_intent", "sap tu sat ngay"));
 
   private record FactPattern(Pattern pattern, String fact, boolean useFolded) {}
@@ -232,6 +235,11 @@ final class ChatLexicon {
       for (Mention mention : mentions) {
         String prefix = context.substring(0, mention.start());
         String surface = folded.substring(mention.start(), mention.end());
+        if ("unspecified_pain".equals(mention.fact())
+            && !folded.substring(mention.end()).isBlank()
+            && !PAIN_TIME.matcher(folded.substring(mention.end())).matches()) {
+          continue;
+        }
         if ("heavy_bleeding".equals(mention.fact())
             && INTERNAL.matcher(folded.substring(mention.end())).lookingAt()) {
           continue;
@@ -263,6 +271,9 @@ final class ChatLexicon {
         }
         if (assertion != Assertion.AFFIRMED) {
           continue;
+        }
+        if (Set.of("chest_pain", "abdominal_pain", "headache").contains(mention.fact())) {
+          facts.remove("unspecified_pain");
         }
         facts.add(mention.fact());
         context =

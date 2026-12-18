@@ -1,0 +1,14 @@
+group,turn,isolated,facts,evaluate,status,level,matched,missing,done
+same,1,chest_pain,chest_pain,1,UNAVAILABLE,,,,COMPLETED
+same,2,,,0,UNAVAILABLE,,,,COMPLETED
+same,3,breathlessness,breathlessness,1,UNAVAILABLE,,,,COMPLETED
+denied,1,chest_pain,chest_pain,1,UNAVAILABLE,,,,COMPLETED
+denied,2,,,0,UNAVAILABLE,,,,COMPLETED
+denied,3,breathlessness,breathlessness,1,UNAVAILABLE,,,,COMPLETED
+persistent,1,chest_pain persistent_chest_pain,chest_pain persistent_chest_pain,1,UNAVAILABLE,,,,COMPLETED
+persistent,2,,,0,UNAVAILABLE,,,,COMPLETED
+persistent,3,breathlessness,breathlessness,1,UNAVAILABLE,,,,COMPLETED
+sudden,1,chest_pain sudden_chest_pain,chest_pain sudden_chest_pain,1,UNAVAILABLE,,,,COMPLETED
+sudden,2,,,0,UNAVAILABLE,,,,COMPLETED
+sudden,3,breathlessness,breathlessness,1,UNAVAILABLE,,,,COMPLETED
+fresh,1,breathlessness,breathlessness,1,UNAVAILABLE,,,,COMPLETED

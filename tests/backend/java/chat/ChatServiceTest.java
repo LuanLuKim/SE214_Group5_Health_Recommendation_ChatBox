@@ -74,6 +74,52 @@ class ChatServiceTest {
   }
 
   @Test
+  void ambiguousPainDoesNotMaskASpecificLocationAndClarificationIntentsAreExplicit() {
+    ChatLexicon lexicon = ChatLexicon.loadDefault();
+    assertThat(lexicon.extractFacts("Tôi bị đau ngực")).containsExactly("chest_pain");
+    assertThat(lexicon.extractFacts("Tôi bị đau, chưa nói vị trí")).containsExactly("unspecified_pain");
+    assertThat(lexicon.extractFacts("Tôi chỉ hỏi kiến thức về vệ sinh tay"))
+        .containsExactlyInAnyOrder("general_hand_hygiene_question", "education_only");
+    assertThat(lexicon.extractFacts("Muốn đặt lịch tư vấn dự phòng"))
+        .containsExactly("preventive_consult_requested");
+    assertThat(lexicon.extractFacts("Vết thương ngày càng sưng đỏ và có mủ"))
+        .contains("wound_pus");
+  }
+
+  @Test
+  void clarificationResumesOnlyOnExplicitAnswerInSameSession() {
+    UUID user = UUID.randomUUID();
+    UUID session = repository.createSession(user).id();
+    when(safetyEvaluator.evaluateFacts(any(), eq(Set.of("routine_checkup_requested"))))
+        .thenReturn(new SafetyDecision(SafetyDecision.Status.EVALUATED, CareLevel.INSUFFICIENT_INFO,
+            List.of(), List.of("explicit_no_acute_symptoms"), List.of(), List.of()));
+    chatService.send(user, new SendMessageRequest(session, "Muốn khám định kỳ", null));
+    chatService.send(user, new SendMessageRequest(null, "Không có triệu chứng cấp tính", null));
+    verify(safetyEvaluator).evaluateFacts(any(), eq(Set.of("explicit_no_acute_symptoms")));
+    chatService.send(user, new SendMessageRequest(session, "Tôi không có triệu chứng cấp tính", null));
+    verify(safetyEvaluator).evaluateFacts(any(),
+        eq(Set.of("routine_checkup_requested", "explicit_no_acute_symptoms")));
+    chatService.send(user, new SendMessageRequest(session, "Muốn khám định kỳ", null));
+    chatService.send(user, new SendMessageRequest(session, "Khó thở nặng", null));
+    verify(safetyEvaluator).evaluateFacts(any(), eq(Set.of("breathlessness", "severe_breathlessness")));
+  }
+
+  @Test
+  void historicalClarificationsCannotAnswerNewQuestionsOrEraseSymptoms() {
+    UUID user = UUID.randomUUID();
+    UUID session = repository.createSession(user).id();
+    chatService.send(user, new SendMessageRequest(session, "Tôi chỉ hỏi kiến thức về vệ sinh tay", null));
+    chatService.send(user, new SendMessageRequest(session, "Không có triệu chứng hiện tại", null));
+    chatService.send(user, new SendMessageRequest(session, "Muốn tư vấn dự phòng", null));
+    verify(safetyEvaluator)
+        .evaluateFacts("Muốn tư vấn dự phòng", Set.of("preventive_consult_requested"));
+
+    chatService.send(user, new SendMessageRequest(session, "Tôi bị đau ngực", null));
+    chatService.send(user, new SendMessageRequest(session, "Tôi bị ho", null));
+    verify(safetyEvaluator).evaluateFacts("Tôi bị ho", Set.of("chest_pain", "cough"));
+  }
+
+  @Test
   void resolvedChestPainStaysClearedAcrossTurnsAndCanRecur() {
     UUID user = UUID.randomUUID();
     UUID session = repository.createSession(user).id();
