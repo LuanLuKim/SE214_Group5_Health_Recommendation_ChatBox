@@ -39,6 +39,20 @@ public class RuleRepository {
   record ImportCandidate(UUID id, String catalogName, boolean untouched, boolean pending,
                          RuleDraftInput current) {}
 
+  // A revised submission can change both its title and its conditions. Include
+  // the previous title in discovery only. UC-16/17 still own every reviewed row.
+  private static String previousTitle(String name) {
+    return switch (name) {
+      case "Lú lẫn hoặc thân nhiệt rất cao sau tiếp xúc nóng kéo dài" ->
+          "Lú lẫn và thân nhiệt cao sau tiếp xúc nóng kéo dài";
+      case "Người lớn còn sốt sau ba ngày" ->
+          "Sốt kéo dài nhiều ngày";
+      case "Vết cắt hoặc trầy xước có mủ" ->
+          "Vết thương có mủ";
+      default -> name;
+    };
+  }
+
   List<ImportCandidate> importCandidates(RuleDraftInput input) {
     // Matching the conditions as well as the name avoids creating a second copy of a renamed rule.
     return jdbc.sql("""
@@ -47,9 +61,11 @@ public class RuleRepository {
                r.review_status = 'PENDING_REVIEW' AND NOT r.is_active
                    AND r.source_verified_at IS NULL AS pending
           FROM safety.rules r LEFT JOIN safety.rule_imports i ON i.rule_id = r.id
-         WHERE NOT r.is_synthetic AND (i.catalog_name = ? OR r.name = ? OR r.conditions = ?::jsonb)
+         WHERE NOT r.is_synthetic
+           AND (i.catalog_name IN (?, ?) OR r.name IN (?, ?) OR r.conditions = ?::jsonb)
         """)
-        .params(input.name(), input.name(), toJson(input.conditions()))
+        .params(input.name(), previousTitle(input.name()), input.name(), previousTitle(input.name()),
+            toJson(input.conditions()))
         .query((rs, row) -> {
           SafetyRule rule = map(rs, row);
           return new ImportCandidate(UUID.fromString(rule.id()), rs.getString("catalog_name"),
