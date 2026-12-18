@@ -85,6 +85,7 @@ class SyntheticRagStub:
 @dataclass(frozen=True)
 class ChatLexicon:
     symptom_keywords: dict[str, str]
+    qualifiers: dict[str, set[str]]
     scope_refusal_patterns: tuple[re.Pattern[str], ...]
     synthetic_rag_chunks: tuple[SyntheticRagStub, ...]
 
@@ -100,12 +101,13 @@ def _facts_path() -> Path:
 
 
 @lru_cache(maxsize=4)
-def _load_fact_keywords(path: Path) -> dict[str, str]:
+def _load_vocabulary(path: Path) -> tuple[dict[str, str], dict[str, set[str]]]:
     entries = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(entries, list) or not entries:
         raise ValueError(f"Invalid safety fact vocabulary: {path}")
     keywords: dict[str, str] = {}
     ids: set[str] = set()
+    qualifiers: dict[str, set[str]] = {}
     for item in entries:
         if not isinstance(item, dict):
             raise ValueError(f"Invalid safety fact vocabulary: {path}")
@@ -119,12 +121,19 @@ def _load_fact_keywords(path: Path) -> dict[str, str]:
         ):
             raise ValueError(f"Invalid safety fact vocabulary: {path}")
         ids.add(fact_id)
+        if "qualifies" in item:
+            base = item["qualifies"]
+            if not isinstance(base, str):
+                raise ValueError(f"Invalid qualifier in {path}")
+            qualifiers.setdefault(base, set()).add(fact_id)
         for term in terms:
             keyword = _normalize_text(term).lower() if isinstance(term, str) else ""
             if not keyword or keyword in keywords:
                 raise ValueError(f"Invalid safety fact keyword in {path}")
             keywords[keyword] = fact_id
-    return keywords
+    if not ids.issuperset(qualifiers) or any(children.intersection(qualifiers) for children in qualifiers.values()):
+        raise ValueError(f"Unknown or nested qualifier in {path}")
+    return keywords, qualifiers
 
 
 def load_chat_lexicon(path: Path = LEXICON_PATH) -> ChatLexicon:
@@ -135,7 +144,7 @@ def load_chat_lexicon(path: Path = LEXICON_PATH) -> ChatLexicon:
 def _load_chat_lexicon(path: Path, facts_path: Path) -> ChatLexicon:
     """Load shared vocabulary and chat-specific settings."""
     raw = json.loads(path.read_text(encoding="utf-8"))
-    symptom_keywords = _load_fact_keywords(facts_path)
+    symptom_keywords, qualifiers = _load_vocabulary(facts_path)
     patterns = tuple(
         re.compile(pattern, re.IGNORECASE)
         for pattern in raw.get("scope_refusal_patterns", [])
@@ -152,6 +161,7 @@ def _load_chat_lexicon(path: Path, facts_path: Path) -> ChatLexicon:
     )
     return ChatLexicon(
         symptom_keywords=symptom_keywords,
+        qualifiers=qualifiers,
         scope_refusal_patterns=patterns,
         synthetic_rag_chunks=stubs,
     )
@@ -200,7 +210,8 @@ def extract_facts(text: str) -> set[str]:
     BR-01: An unmentioned sign is unknown, not absent. Only explicitly mentioned facts are returned.
     """
     normalized = _normalize_text(text.replace("\n", ";")).lower()
-    return current_facts(normalized, load_chat_lexicon().symptom_keywords)
+    lexicon = load_chat_lexicon()
+    return current_facts(normalized, lexicon.symptom_keywords, lexicon.qualifiers)
 
 
 def retrieve_relevant_chunks(query: str, *, enable_stub: bool = False) -> list[RagChunk]:

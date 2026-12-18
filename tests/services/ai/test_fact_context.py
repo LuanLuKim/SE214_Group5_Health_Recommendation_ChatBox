@@ -93,3 +93,11 @@ def test_isolated_rule(pending, text, expected):
 ])
 def test_only_current_affirmed_mentions(text, expected):
     assert extract_facts(text) == expected
+
+
+CORRECTIONS = Path(__file__).resolve().parents[2] / "fixtures/chat-corrections.json"
+
+
+@pytest.mark.parametrize("case", json.loads(CORRECTIONS.read_text(encoding="utf-8")))
+def test_direct_corrections_follow_mention_order(case):
+    assert extract_facts(". ".join(case["turns"])) == set(case["expected"])

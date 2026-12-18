@@ -143,6 +143,19 @@ def draft_cases(client, web, calls, ids):
     print("38 draft cases matched", flush=True)
 
 
+def correction_cases(client, web, calls, ids):
+    cases = json.loads((ROOT / "tests/fixtures/chat-corrections.json").read_text(encoding="utf-8"))
+    rows = []
+    for index, case in enumerate(cases, 1):
+        text = ". ".join(case["turns"])
+        _, result = send(client, web, calls, ids, text)
+        expected = set(case["expected"])
+        assert set(result["facts"].split()) == extract_facts(text) == expected, (index, result)
+        rows.append(dict(case=index, expected=" ".join(sorted(expected)), **result))
+    write_rows("corrections-sse.csv", rows)
+    print(f"{len(rows)} correction cases matched over HTTP/SSE", flush=True)
+
+
 def submit_ui(page, calls, ids, message, previous, stub):
     calls.clear()
     page.locator("#chat-message-input").fill(message)
@@ -258,6 +271,7 @@ def run(db, web, password, calls, stub=False):
                 verify_corrections(page, calls, ids)
             elif ids:
                 draft_cases(page.context.request, web, calls, ids)
+                correction_cases(page.context.request, web, calls, ids)
         browser.close()
     assert not errors, errors
     assert pending(db) == original

@@ -19,6 +19,10 @@ _BREAK = re.compile(
 _HISTORY = re.compile(r"\b(?:nam ngoai|truoc day|tien su|da tung|tung|hoi nho|nhieu nam truoc)\b")
 _PRESENT = re.compile(r"\b(?:hien nay|hien tai|bay gio|luc nay|hom nay|hien dang|van con)\b")
 _NEGATION = re.compile(r"\b(?:khong(?! (?:chi|biet|ro|chac)\b)|chua|chang|phu nhan|da het)\b")
+_COORDINATOR = re.compile(r"\b(?:va|hay|hoac) (?:cung )?(?=khong |chang |chua |da het |phu nhan |lai )")
+_CORRECTION = re.compile(r"\b(?:da het|phu nhan|(?:khong|chang)(?: he)?(?: con)?(?: bi| co| thay| phai)?) $")
+_CONDITIONAL = re.compile(r"\b(?:neu|gia su)\b")
+_PAST = re.compile(r"\bhom qua\b")
 _EDUCATION = re.compile(
     r"\b(?:(?:nghia )?la gi|la nhu the nao|la the nao|dinh nghia cua|tim hieu ve)\b"
 )
@@ -53,17 +57,25 @@ def _patterns(items: tuple[tuple[str, str], ...]):
             for pattern, fact, folded in literals + for_folded]
 
 
-def _affirmed(prefix: str, mention: str = "") -> bool:
-    prefix = _PRESENT.split(prefix)[-1]
-    if _HISTORY.search(prefix):
-        return False
-    # In a list, a new explicitly negative phrase can itself name a positive sign.
-    if prefix.endswith(" va ") and mention.startswith(("khong ", "chua ")):
+def _assertion(prefix: str, mention: str = "") -> bool | None:
+    """True affirms, False retracts, None leaves previous evidence unchanged."""
+    current = _PRESENT.split(prefix)[-1]
+    if _HISTORY.search(current):
+        return None
+    if current.endswith(" va ") and mention.startswith(("khong ", "chua ")):
         return True
-    return not _NEGATION.search(prefix)
+    predicate = _COORDINATOR.split(current)[-1]
+    negation = _NEGATION.search(predicate)
+    if not negation:
+        return True
+    if _PAST.search(current) or _CONDITIONAL.search(prefix):
+        return None
+    if _CORRECTION.fullmatch(predicate[negation.start():]):
+        return False
+    return None
 
 
-def current_facts(text: str, keywords: dict[str, str]) -> set[str]:
+def current_facts(text: str, keywords: dict[str, str], qualifiers: dict[str, set[str]]) -> set[str]:
     patterns = _patterns(tuple(keywords.items()))
     facts = set()
     for clause in _BREAK.split(text):
@@ -72,20 +84,33 @@ def current_facts(text: str, keywords: dict[str, str]) -> set[str]:
         folded = _fold(clause)
         if _EDUCATION.search(folded):
             continue
-        mentions = sorted(
-            (match.start(), match.end(), fact)
-            for pattern, fact, use_folded in patterns
-            for match in pattern.finditer(folded if use_folded else clause)
-        )
+        mentions = []
+        for pattern, fact, use_folded in patterns:
+            for match in pattern.finditer(folded if use_folded else clause):
+                start, end = match.span()
+                if not use_folded:
+                    # The original and folded offsets can differ after combining marks.
+                    start = len(_fold(clause[:start]))
+                    end = start + len(_fold(match.group()))
+                mentions.append((start, end, fact))
+        mentions.sort()
         # Negation inside a sign ("không đáp ứng") belongs to that sign.
         # Mask its span for later mentions while keeping any preceding cues.
         context = folded
         for start, end, fact in mentions:
-            if not _affirmed(context[:start], folded[start:end]):
-                continue
             if fact == "unspecified_pain" and folded[end:].strip():
                 continue
             if fact == "heavy_bleeding" and _INTERNAL.match(folded[end:]):
+                continue
+            assertion = _assertion(context[:start], folded[start:end])
+            if assertion is None:
+                continue
+            if not assertion:
+                variants = qualifiers.get(fact, set())
+                if variants and any(pos == start and other in variants for pos, _, other in mentions):
+                    continue
+                facts.difference_update(variants)
+                facts.discard(fact)
                 continue
             facts.add(fact)
             context = context[:start] + " " * (end - start) + context[end:]
@@ -94,6 +119,6 @@ def current_facts(text: str, keywords: dict[str, str]) -> set[str]:
     if "recent_allergen_exposure" in keywords.values():
         for sentence in re.split(r"[.;!?\n]", _fold(text)):
             for match in _ALLERGY.finditer(sentence):
-                if _affirmed(sentence[:match.start()]) and not _EDUCATION.search(sentence):
+                if _assertion(sentence[:match.start()]) and not _EDUCATION.search(sentence):
                     facts.add("recent_allergen_exposure")
     return facts
