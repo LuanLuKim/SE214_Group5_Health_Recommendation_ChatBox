@@ -1,5 +1,7 @@
 # SCRUM-52 · Bàn giao kiểm duyệt Safety Gate
 
+**Rà lại ngày 18/12, mã ứng dụng `eb78d58`.** Xem [kết quả kiểm tra #58, #63 và #268](review-2026-12-18.md), [38 mục kèm nguồn](uc17-rules-2026-12-18.csv) và [7 câu hỏi mẫu](agent-samples-2026-12-18.json). Các lần chạy tạm không ghi quyết định lên demo.
+
 **Đọc tệp này trước khi tiếp tục.** Đợt ngày 17/12/2026 có 38 đề xuất. [Kết quả kiểm thử chat](chat-safety-2026-12-17/README.md) dùng dữ liệu tổng hợp. Chưa có quyết định UC-17 cho đợt này trong thư mục. Trước khi tiếp tục, kiểm tra trạng thái thật của hai PR và hàng đợi trên môi trường cần duyệt.
 
 ## Hai việc cần tách riêng
@@ -37,6 +39,7 @@ Mở hàng đợi UC-17, lọc `RULE`, xem đủ các trang và mở lại chi t
 | ---------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
 | 17/12/2026 | PostgreSQL tạm, bản tích hợp #273 | [Kiểm thử Java → AI → SSE](chat-safety-2026-12-17/README.md). Chưa ghi quyết định UC-17 trên demo trong lần thử này. | Xác nhận phiên bản triển khai trước khi duyệt nội dung. |
 | 18/12/2026 | PostgreSQL tạm V027, Java và AI tại `440bd68` | [19 ca đính chính qua HTTP/SSE](corrections-sse-2026-12-18.csv). Không có quyết định UC-17 trong lần chạy này. | Rà độc lập trên phiên bản demo đã xác minh. |
+| 18/12/2026 | Demo V027 chỉ đọc, kiểm thử riêng tại `eb78d58` | [38 chờ, 0 bật, 0 trả lại trong đợt này](uc17-rules-2026-12-18.csv). [34 ca đính chính](corrections-sse-34-2026-12-18.csv). | Rà các giới hạn của nguồn và xác minh lại bản triển khai. |
 
 ### Kiểm thử hồi quy ngày 18/12
 
