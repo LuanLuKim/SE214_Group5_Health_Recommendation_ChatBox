@@ -21,7 +21,10 @@ _PRESENT = re.compile(r"\b(?:hien nay|hien tai|bay gio|luc nay|hom nay|hien dang
 _NEGATION = re.compile(r"\b(?:khong(?! (?:chi|biet|ro|chac)\b)|chua|chang|phu nhan|da het)\b")
 _COORDINATOR = re.compile(r"\b(?:va|hay|hoac) (?:cung )?(?=khong |chang |chua |da het |phu nhan |lai )")
 _CORRECTION = re.compile(r"\b(?:da het|phu nhan|(?:khong|chang)(?: he)?(?: con)?(?: bi| co| thay| phai)?) $")
-_CONDITIONAL = re.compile(r"\b(?:neu|gia su)\b")
+_HYPOTHETICAL = re.compile(
+    r"\b(?:nếu|neu|giả sử|gia su)\b[^.,;:!?…\n]*?"
+    r"(?=$|[.,;:!?…\n]|\b(?:nhưng|nhung|tuy nhiên|tuy nhien|mà|ma)\b)"
+)
 _PAST = re.compile(r"\bhom qua\b")
 _EDUCATION = re.compile(
     r"\b(?:(?:nghia )?la gi|la nhu the nao|la the nao|dinh nghia cua|tim hieu ve)\b"
@@ -43,6 +46,7 @@ _VARIANTS = {
     "repeated_seizures": r"co giat nhieu con",
     "no_recovery_between_seizures": r"chua tinh giua cac con",
     "heavy_bleeding": r"chay (?:rat )?nhieu mau|chay mau rat nhieu",
+    "unspecified_pain": r"(?<=khong con )bi dau|(?<=khong )bi dau|(?<=da het )dau",
     "imminent_suicidal_intent": r"sap tu sat ngay",
 }
 _ALLERGY = re.compile(r"\bdi ung (\w+(?: \w+){0,2}),? vua an \1(?= (?:xong|thi|va|nen)\b|,|$)")
@@ -68,7 +72,7 @@ def _assertion(prefix: str, mention: str = "") -> bool | None:
     negation = _NEGATION.search(predicate)
     if not negation:
         return True
-    if _PAST.search(current) or _CONDITIONAL.search(prefix):
+    if _PAST.search(current):
         return None
     if _CORRECTION.fullmatch(predicate[negation.start():]):
         return False
@@ -78,6 +82,8 @@ def _assertion(prefix: str, mention: str = "") -> bool | None:
 def current_facts(text: str, keywords: dict[str, str], qualifiers: dict[str, set[str]]) -> set[str]:
     patterns = _patterns(tuple(keywords.items()))
     facts = set()
+    # Preserve the scope of "nếu ... và tôi ..." across coordinated subjects.
+    text = _HYPOTHETICAL.sub(";", text)
     for clause in _BREAK.split(text):
         if not clause.strip():
             continue
@@ -97,21 +103,33 @@ def current_facts(text: str, keywords: dict[str, str], qualifiers: dict[str, set
         # Negation inside a sign ("không đáp ứng") belongs to that sign.
         # Mask its span for later mentions while keeping any preceding cues.
         context = folded
+        denied_end = None
         for start, end, fact in mentions:
-            if fact == "unspecified_pain" and folded[end:].strip():
+            if fact == "unspecified_pain" and not re.fullmatch(
+                r"(?: (?:tu|hom|da|duoc|luc|sang|toi qua)\b.*)?", folded[end:].rstrip()
+            ):
                 continue
             if fact == "heavy_bleeding" and _INTERNAL.match(folded[end:]):
                 continue
             assertion = _assertion(context[:start], folded[start:end])
+            if assertion is None and denied_end is not None and context[denied_end:start] == " va ":
+                assertion = False
             if assertion is None:
                 continue
             if not assertion:
+                denied_end = end
+                if fact == "fever":
+                    if any(pos == start and other == "high_body_temperature" for pos, _, other in mentions):
+                        continue
+                    facts.discard("high_body_temperature")
                 variants = qualifiers.get(fact, set())
                 if variants and any(pos == start and other in variants for pos, _, other in mentions):
                     continue
                 facts.difference_update(variants)
                 facts.discard(fact)
                 continue
+            if fact in {"chest_pain", "abdominal_pain", "headache"}:
+                facts.discard("unspecified_pain")
             facts.add(fact)
             context = context[:start] + " " * (end - start) + context[end:]
     # A known allergy alone or an unrelated meal is insufficient. Require the

@@ -27,5 +27,10 @@
   {"turns":["Tôi sốt","Tôi không sốt cao"],"expected":["fever"]},
   {"turns":["Tôi đau ngực","Nếu tôi bị sốt thì sao? Tôi đang khó thở"],"expected":["chest_pain","breathlessness"]},
   {"turns":["Tôi không đau ngực và đang khó thở"],"expected":["breathlessness"]},
-  {"turns":["Không đau ngực và không thở được"],"expected":["unable_to_breathe"]}
+  {"turns":["Không đau ngực và không thở được"],"expected":["unable_to_breathe"]},
+  {"turns":["Tôi bị đau","Tôi bị đau ngực"],"expected":["chest_pain"]},
+  {"turns":["Tôi bị đau từ hôm qua"],"expected":["unspecified_pain"]},
+  {"turns":["Tôi bị đau","Tôi không còn bị đau"],"expected":[]},
+  {"turns":["Tôi bị đau","Tôi không bị đau ngực"],"expected":["unspecified_pain"]},
+  {"turns":["Tôi thấy đau","Tôi bị đau bụng dữ dội"],"expected":["abdominal_pain","severe_abdominal_pain"]}
 ]
