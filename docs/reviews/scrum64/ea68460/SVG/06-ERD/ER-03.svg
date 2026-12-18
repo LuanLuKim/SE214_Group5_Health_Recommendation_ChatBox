@@ -100,8 +100,8 @@
 <path d="M58 837L1542 837" fill="none" stroke="#D8E4E9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
 </path>
 <text x="58" y="875" font-size="21" fill="#466278" font-weight="500" text-anchor="start">Mỗi tài khoản có tối đa một hồ sơ. Bảng usage_events chỉ lưu loại sự kiện và thời điểm, không chứa user_id.</text>
-<text x="1542" y="875" font-size="19" fill="#006E69" font-weight="700" text-anchor="end">SE214     /     NHÓM 5     •     61</text>
-<rect x="65" y="178" width="410" height="278" rx="10" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
+<text x="1542" y="875" font-size="19" fill="#006E69" font-weight="700" text-anchor="end">SE214     /     NHÓM 5     •     62</text>
+<rect x="65" y="178" width="410" height="278" rx="0" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
 </rect>
 <rect x="66" y="179" width="408" height="77" rx="9" fill="#EAF2FF" stroke="none" stroke-width="2">
 </rect>
@@ -113,7 +113,7 @@
 <text x="170" y="356" font-size="21" fill="#466278" font-weight="500" text-anchor="start">otp_hash</text>
 <text x="170" y="390" font-size="21" fill="#466278" font-weight="500" text-anchor="start">attempt_count</text>
 <text x="170" y="424" font-size="21" fill="#466278" font-weight="500" text-anchor="start">expires_at</text>
-<rect x="595" y="178" width="410" height="278" rx="10" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
+<rect x="595" y="178" width="410" height="278" rx="0" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
 </rect>
 <rect x="596" y="179" width="408" height="77" rx="9" fill="#EAF2FF" stroke="none" stroke-width="2">
 </rect>
@@ -125,7 +125,7 @@
 <text x="700" y="356" font-size="21" fill="#466278" font-weight="500" text-anchor="start">display_name</text>
 <text x="700" y="390" font-size="21" fill="#466278" font-weight="500" text-anchor="start">password_hash</text>
 <text x="700" y="424" font-size="21" fill="#466278" font-weight="500" text-anchor="start">status</text>
-<rect x="1125" y="178" width="410" height="278" rx="10" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
+<rect x="1125" y="178" width="410" height="278" rx="0" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
 </rect>
 <rect x="1126" y="179" width="408" height="77" rx="9" fill="#EAF2FF" stroke="none" stroke-width="2">
 </rect>
@@ -137,7 +137,7 @@
 <text x="1230" y="356" font-size="21" fill="#466278" font-weight="500" text-anchor="start">otp_hash</text>
 <text x="1230" y="390" font-size="21" fill="#466278" font-weight="500" text-anchor="start">attempt_count</text>
 <text x="1230" y="424" font-size="21" fill="#466278" font-weight="500" text-anchor="start">expires_at</text>
-<rect x="65" y="525" width="410" height="278" rx="10" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
+<rect x="65" y="525" width="410" height="278" rx="0" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
 </rect>
 <rect x="66" y="526" width="408" height="77" rx="9" fill="#EAF2FF" stroke="none" stroke-width="2">
 </rect>
@@ -147,7 +147,7 @@
 <text x="170" y="635" font-size="21" fill="#112E45" font-weight="650" text-anchor="start">id</text>
 <text x="170" y="669" font-size="21" fill="#466278" font-weight="500" text-anchor="start">event_type</text>
 <text x="170" y="703" font-size="21" fill="#466278" font-weight="500" text-anchor="start">occurred_at</text>
-<rect x="595" y="525" width="410" height="278" rx="10" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
+<rect x="595" y="525" width="410" height="278" rx="0" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
 </rect>
 <rect x="596" y="526" width="408" height="77" rx="9" fill="#EAF2FF" stroke="none" stroke-width="2">
 </rect>
@@ -159,14 +159,35 @@
 <text x="700" y="703" font-size="21" fill="#466278" font-weight="500" text-anchor="start">age</text>
 <text x="700" y="737" font-size="21" fill="#466278" font-weight="500" text-anchor="start">sex</text>
 <text x="700" y="771" font-size="21" fill="#466278" font-weight="500" text-anchor="start">food_allergies</text>
-<path d="M476 317L594 317" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#open0)">
+<path d="M476 317L594 317" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
 </path>
-<text x="535" y="305" font-size="17" fill="#006E69" font-weight="700" text-anchor="middle">0..1 : 1</text>
-<path d="M1124 317L1006 317" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#open0)">
+<path d="M484 307L484 327" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
 </path>
-<text x="1065" y="305" font-size="17" fill="#006E69" font-weight="700" text-anchor="middle">1 : 0..1</text>
-<path d="M800 524L800 457" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#open0)">
+<circle cx="499" cy="317" r="6.4" fill="#FFFFFF" stroke="#006E69" stroke-width="2.4">
+</circle>
+<path d="M586 327L586 307" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
 </path>
-<text x="858" y="496.5" font-size="17" fill="#006E69" font-weight="700" text-anchor="middle">0..1 : 1</text>
+<path d="M576 327L576 307" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1124 317L1006 317" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1116 327L1116 307" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1101" cy="317" r="6.4" fill="#FFFFFF" stroke="#006E69" stroke-width="2.4">
+</circle>
+<path d="M1014 307L1014 327" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1024 307L1024 327" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M800 524L800 457" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M790 516L810 516" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="800" cy="501" r="6.4" fill="#FFFFFF" stroke="#006E69" stroke-width="2.4">
+</circle>
+<path d="M810 465L790 465" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M810 475L790 475" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+</path>
 </g>
 </svg>

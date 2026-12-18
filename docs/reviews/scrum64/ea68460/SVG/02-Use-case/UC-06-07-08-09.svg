@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-label="Trò chuyện, cảnh báo và phản hồi">
 <title>Trò chuyện, cảnh báo và phản hồi</title>
-<desc>UC-06 luôn gọi UC-07. Người dùng có thể gửi phản hồi theo UC-08 sau khi nhận câu trả lời.</desc>
+<desc>UC-06 bao gồm bước đánh giá UC-07. Điểm mở rộng của UC-08 là lúc đã hiển thị câu trả lời.</desc>
 <defs>
 <marker id="arr0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
 <path d="M2 2 L18 10 L2 18 Z" fill="#006E69" stroke="#006E69" stroke-width="2.2">
@@ -99,9 +99,9 @@
 </path>
 <path d="M58 837L1542 837" fill="none" stroke="#D8E4E9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
 </path>
-<text x="58" y="875" font-size="21" fill="#466278" font-weight="500" text-anchor="start">UC-06 luôn gọi UC-07. Người dùng có thể gửi phản hồi theo UC-08 sau khi nhận câu trả lời.</text>
-<text x="1542" y="875" font-size="19" fill="#006E69" font-weight="700" text-anchor="end">SE214     /     NHÓM 5     •     09</text>
-<rect x="370" y="173" width="902" height="615" rx="10" fill="#FCFEFF" stroke="#B4C5D2" stroke-width="2">
+<text x="58" y="875" font-size="21" fill="#466278" font-weight="500" text-anchor="start">UC-06 bao gồm bước đánh giá UC-07. Điểm mở rộng của UC-08 là lúc đã hiển thị câu trả lời.</text>
+<text x="1542" y="875" font-size="19" fill="#006E69" font-weight="700" text-anchor="end">SE214     /     NHÓM 5     •     10</text>
+<rect x="370" y="173" width="902" height="615" rx="0" fill="#FCFEFF" stroke="#466278" stroke-width="2">
 </rect>
 <text x="401" y="213" font-size="23" fill="#112E45" font-weight="700" text-anchor="start">Trợ lý Sức khỏe AI</text>
 <g transform="translate(181 377) scale(1)">
@@ -112,20 +112,20 @@
 </g>
 <text x="181" y="465" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">Chủ tài khoản</text>
 <text x="181" y="492" font-size="19" fill="#2054A2" font-weight="600" text-anchor="middle">R-02 · R-03 · R-04</text>
-<path d="M213 367L458 326" fill="none" stroke="#466278" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M213 367L452 326" fill="none" stroke="#466278" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
 </path>
 <path d="M213 367L458 536" fill="none" stroke="#466278" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
 </path>
-<path d="M213 367L458 700" fill="none" stroke="#466278" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M213 367L307 496V615L458 700" fill="none" stroke="#466278" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
 </path>
-<ellipse cx="663" cy="326" rx="205" ry="62" fill="#F2F8FC" stroke="#2054A2" stroke-width="2.4">
+<ellipse cx="638" cy="326" rx="186" ry="62" fill="#F2F8FC" stroke="#2054A2" stroke-width="2.4">
 </ellipse>
-<text x="663" y="302.44" font-size="18" fill="#2054A2" font-weight="700" text-anchor="middle">UC-06</text>
-<text x="663" y="343.26" font-size="22" fill="#112E45" font-weight="600" text-anchor="middle">Trò chuyện với trợ lý AI</text>
-<ellipse cx="1072" cy="326" rx="166" ry="62" fill="#FFF0E4" stroke="#9F451E" stroke-width="2.4">
+<text x="638" y="302.44" font-size="18" fill="#2054A2" font-weight="700" text-anchor="middle">UC-06</text>
+<text x="638" y="343.26" font-size="22" fill="#112E45" font-weight="600" text-anchor="middle">Trò chuyện với trợ lý AI</text>
+<ellipse cx="1092" cy="326" rx="152" ry="62" fill="#FFF0E4" stroke="#9F451E" stroke-width="2.4">
 </ellipse>
-<text x="1072" y="302.44" font-size="18" fill="#9F451E" font-weight="700" text-anchor="middle">UC-07</text>
-<text x="1072" y="343.26" font-size="22" fill="#112E45" font-weight="600" text-anchor="middle">Đánh giá mức độ cần chú ý</text>
+<text x="1092" y="302.44" font-size="18" fill="#9F451E" font-weight="700" text-anchor="middle">UC-07</text>
+<text x="1092" y="343.26" font-size="21.1" fill="#112E45" font-weight="600" text-anchor="middle">Đánh giá mức độ cần chú ý</text>
 <ellipse cx="663" cy="536" rx="205" ry="62" fill="#F2F8FC" stroke="#2054A2" stroke-width="2.4">
 </ellipse>
 <text x="663" y="512.44" font-size="18" fill="#2054A2" font-weight="700" text-anchor="middle">UC-08</text>
@@ -134,12 +134,13 @@
 </ellipse>
 <text x="663" y="677.96" font-size="18" fill="#2054A2" font-weight="700" text-anchor="middle">UC-09</text>
 <text x="663" y="717.26" font-size="22" fill="#112E45" font-weight="600" text-anchor="middle">Quản lý lịch sử hội thoại</text>
-<path d="M868 326L906 326" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="9 6" marker-end="url(#open0)">
+<path d="M824 326L940 326" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="9 6" marker-end="url(#open0)">
 </path>
-<text x="887" y="255" font-size="21" fill="#006E69" font-weight="700" text-anchor="middle">«include»</text>
-<path d="M663 474L663 388" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="9 6" marker-end="url(#open0)">
+<text x="882" y="306" font-size="21" fill="#006E69" font-weight="700" text-anchor="middle">«include»</text>
+<path d="M638 475L638 388" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="9 6" marker-end="url(#open0)">
 </path>
-<text x="742" y="438" font-size="21" fill="#006E69" font-weight="700" text-anchor="middle">«extend»</text>
+<text x="718" y="428" font-size="21" fill="#006E69" font-weight="700" text-anchor="middle">«extend»</text>
+<text x="661" y="455" font-size="18" fill="#466278" font-weight="500" text-anchor="start">[chọn đánh giá]</text>
 <text x="1074" y="499.52" font-size="22" fill="#466278" font-weight="500" text-anchor="middle">UC-07 là thao tác</text>
 <text x="1074" y="529" font-size="22" fill="#466278" font-weight="500" text-anchor="middle">nội bộ của hệ thống.</text>
 </g>

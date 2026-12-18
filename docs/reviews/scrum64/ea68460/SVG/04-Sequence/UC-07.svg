@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-label="Đánh giá mức độ cần chú ý">
 <title>Đánh giá mức độ cần chú ý</title>
-<desc>Mũi tên liền là yêu cầu hoặc thao tác. Nét đứt là kết quả trả về.</desc>
+<desc>Nhánh có quy tắc đủ điều kiện. Nét đứt là hồi đáp. Đầu tên mở trên nét liền là thông điệp bất đồng bộ.</desc>
 <defs>
 <marker id="arr0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
 <path d="M2 2 L18 10 L2 18 Z" fill="#006E69" stroke="#006E69" stroke-width="2.2">
@@ -99,112 +99,88 @@
 </path>
 <path d="M58 837L1542 837" fill="none" stroke="#D8E4E9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
 </path>
-<text x="58" y="875" font-size="21" fill="#466278" font-weight="500" text-anchor="start">Mũi tên liền là yêu cầu hoặc thao tác. Nét đứt là kết quả trả về.</text>
-<text x="1542" y="875" font-size="19" fill="#006E69" font-weight="700" text-anchor="end">SE214     /     NHÓM 5     •     38</text>
-<path d="M165 235L165 821" fill="none" stroke="#93AAB9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 7">
+<text x="58" y="875" font-size="21" fill="#466278" font-weight="500" text-anchor="start">Nhánh có quy tắc đủ điều kiện. Nét đứt là hồi đáp. Đầu tên mở trên nét liền là thông điệp bất đồng bộ.</text>
+<text x="1542" y="875" font-size="19" fill="#006E69" font-weight="700" text-anchor="end">SE214     /     NHÓM 5     •     39</text>
+<path d="M176 232L176 826" fill="none" stroke="#466278" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 7">
 </path>
-<rect x="36" y="165" width="258" height="70" rx="9" fill="#EAF2FF" stroke="#2054A2" stroke-width="2">
+<rect x="53" y="166" width="246" height="66" rx="0" fill="#EAF2FF" stroke="#2054A2" stroke-width="2">
 </rect>
-<text x="165" y="209" font-size="22" fill="#112E45" font-weight="700" text-anchor="middle">ChatService</text>
-<path d="M482.5 235L482.5 821" fill="none" stroke="#93AAB9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 7">
+<text x="176" y="207" font-size="21" fill="#112E45" font-weight="700" text-anchor="middle">ChatService</text>
+<path d="M487.25 232L487.25 826" fill="none" stroke="#466278" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 7">
 </path>
-<rect x="353.5" y="165" width="258" height="70" rx="9" fill="#EAF2FF" stroke="#2054A2" stroke-width="2">
+<rect x="364.25" y="166" width="246" height="66" rx="0" fill="#EAF2FF" stroke="#2054A2" stroke-width="2">
 </rect>
-<text x="482.5" y="209" font-size="22" fill="#112E45" font-weight="700" text-anchor="middle">ChatLexicon</text>
-<path d="M800 235L800 821" fill="none" stroke="#93AAB9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 7">
+<text x="487.25" y="207" font-size="21" fill="#112E45" font-weight="700" text-anchor="middle">ChatLexicon</text>
+<path d="M798.5 232L798.5 826" fill="none" stroke="#466278" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 7">
 </path>
-<rect x="671" y="165" width="258" height="70" rx="9" fill="#E3F6F1" stroke="#006E69" stroke-width="2">
+<rect x="675.5" y="166" width="246" height="66" rx="0" fill="#E3F6F1" stroke="#006E69" stroke-width="2">
 </rect>
-<text x="800" y="209" font-size="22" fill="#112E45" font-weight="700" text-anchor="middle">Safety Gate</text>
-<path d="M1117.5 235L1117.5 821" fill="none" stroke="#93AAB9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 7">
+<text x="798.5" y="207" font-size="21" fill="#112E45" font-weight="700" text-anchor="middle">Safety Gate</text>
+<path d="M1109.75 232L1109.75 826" fill="none" stroke="#466278" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 7">
 </path>
-<rect x="988.5" y="165" width="258" height="70" rx="9" fill="#F0EBFC" stroke="#664697" stroke-width="2">
+<rect x="986.75" y="166" width="246" height="66" rx="0" fill="#F0EBFC" stroke="#664697" stroke-width="2">
 </rect>
-<text x="1117.5" y="209" font-size="22" fill="#112E45" font-weight="700" text-anchor="middle">PostgreSQL</text>
-<path d="M1435 235L1435 821" fill="none" stroke="#93AAB9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 7">
+<text x="1109.75" y="207" font-size="21" fill="#112E45" font-weight="700" text-anchor="middle">PostgreSQL</text>
+<path d="M1421 232L1421 826" fill="none" stroke="#466278" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 7">
 </path>
-<rect x="1306" y="165" width="258" height="70" rx="9" fill="#EAF2FF" stroke="#2054A2" stroke-width="2">
+<rect x="1298" y="166" width="246" height="66" rx="0" fill="#EAF2FF" stroke="#2054A2" stroke-width="2">
 </rect>
-<text x="1435" y="209" font-size="22" fill="#112E45" font-weight="700" text-anchor="middle">FastAPI</text>
-<rect x="173" y="259" width="301.5" height="29" rx="1" fill="#FFFFFF" stroke="none" stroke-width="2">
+<text x="1421" y="207" font-size="21" fill="#112E45" font-weight="700" text-anchor="middle">FastAPI</text>
+<rect x="480.25" y="297" width="14" height="77.28571428571428" rx="0" fill="#EAF2FF" stroke="#2054A2" stroke-width="1.5">
 </rect>
-<text x="323.75" y="281" font-size="20" fill="#112E45" font-weight="600" text-anchor="middle">Chuyển nội dung lượt hiện tại</text>
-<path d="M165 292H479.5" fill="none" stroke="#2054A2" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr2)">
+<rect x="791.5" y="443.57142857142856" width="14" height="370.42857142857144" rx="0" fill="#EAF2FF" stroke="#2054A2" stroke-width="1.5">
+</rect>
+<rect x="1102.75" y="516.8571428571429" width="14" height="77.28571428571422" rx="0" fill="#EAF2FF" stroke="#2054A2" stroke-width="1.5">
+</rect>
+<rect x="1414" y="663.4285714285714" width="14" height="77.28571428571433" rx="0" fill="#EAF2FF" stroke="#2054A2" stroke-width="1.5">
+</rect>
+<text x="331.625" y="287" font-size="19" fill="#112E45" font-weight="600" text-anchor="middle">Phân tích nội dung lượt chat</text>
+<path d="M176 297H479.25" fill="none" stroke="#2054A2" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr2)">
 </path>
-<circle cx="165" cy="292" r="4.4" fill="#2054A2" stroke="none" stroke-width="2">
+<circle cx="63" cy="297" r="15" fill="#EAF2FF" stroke="none" stroke-width="2">
 </circle>
-<circle cx="68" cy="292" r="15" fill="#EAF2FF" stroke="none" stroke-width="2">
-</circle>
-<text x="68" y="298" font-size="16" fill="#2054A2" font-weight="700" text-anchor="middle">01</text>
-<rect x="173" y="334.1428571428571" width="301.5" height="29" rx="1" fill="#FFFFFF" stroke="none" stroke-width="2">
-</rect>
-<text x="323.75" y="356.1428571428571" font-size="20" fill="#112E45" font-weight="600" text-anchor="middle">Trả tập mã dấu hiệu</text>
-<path d="M482.5 367.1428571428571H168" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 6" marker-end="url(#open0)">
+<text x="63" y="303" font-size="16" fill="#2054A2" font-weight="700" text-anchor="middle">01</text>
+<text x="331.625" y="360.2857142857143" font-size="19" fill="#112E45" font-weight="600" text-anchor="middle">Tập mã dấu hiệu</text>
+<path d="M480.25 370.2857142857143H177" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 5" marker-end="url(#open0)">
 </path>
-<circle cx="482.5" cy="367.1428571428571" r="4.4" fill="#006E69" stroke="none" stroke-width="2">
+<circle cx="63" cy="370.2857142857143" r="15" fill="#E3F6F1" stroke="none" stroke-width="2">
 </circle>
-<circle cx="68" cy="367.1428571428571" r="15" fill="#E3F6F1" stroke="none" stroke-width="2">
-</circle>
-<text x="68" y="373.1428571428571" font-size="16" fill="#006E69" font-weight="700" text-anchor="middle">02</text>
-<rect x="182.5" y="409.2857142857143" width="600" height="29" rx="1" fill="#FFFFFF" stroke="none" stroke-width="2">
-</rect>
-<text x="482.5" y="431.2857142857143" font-size="20" fill="#112E45" font-weight="600" text-anchor="middle">Yêu cầu đánh giá</text>
-<path d="M165 442.2857142857143H797" fill="none" stroke="#2054A2" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr2)">
+<text x="63" y="376.2857142857143" font-size="16" fill="#006E69" font-weight="700" text-anchor="middle">02</text>
+<text x="642.875" y="433.57142857142856" font-size="19" fill="#112E45" font-weight="600" text-anchor="middle">Đánh giá mã và ngữ cảnh</text>
+<path d="M176 443.57142857142856H790.5" fill="none" stroke="#2054A2" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr2)">
 </path>
-<circle cx="165" cy="442.2857142857143" r="4.4" fill="#2054A2" stroke="none" stroke-width="2">
+<circle cx="63" cy="443.57142857142856" r="15" fill="#EAF2FF" stroke="none" stroke-width="2">
 </circle>
-<circle cx="68" cy="442.2857142857143" r="15" fill="#EAF2FF" stroke="none" stroke-width="2">
-</circle>
-<text x="68" y="448.2857142857143" font-size="16" fill="#2054A2" font-weight="700" text-anchor="middle">03</text>
-<rect x="808" y="484.42857142857144" width="301.5" height="29" rx="1" fill="#FFFFFF" stroke="none" stroke-width="2">
-</rect>
-<text x="958.75" y="506.42857142857144" font-size="20" fill="#112E45" font-weight="600" text-anchor="middle">Đọc các quy tắc đang bật</text>
-<path d="M800 517.4285714285714H1114.5" fill="none" stroke="#2054A2" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr2)">
+<text x="63" y="449.57142857142856" font-size="16" fill="#2054A2" font-weight="700" text-anchor="middle">03</text>
+<text x="954.125" y="506.8571428571429" font-size="19" fill="#112E45" font-weight="600" text-anchor="middle">Đọc quy tắc đủ điều kiện</text>
+<path d="M805.5 516.8571428571429H1101.75" fill="none" stroke="#2054A2" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr2)">
 </path>
-<circle cx="800" cy="517.4285714285714" r="4.4" fill="#2054A2" stroke="none" stroke-width="2">
+<circle cx="63" cy="516.8571428571429" r="15" fill="#EAF2FF" stroke="none" stroke-width="2">
 </circle>
-<circle cx="68" cy="517.4285714285714" r="15" fill="#EAF2FF" stroke="none" stroke-width="2">
-</circle>
-<text x="68" y="523.4285714285714" font-size="16" fill="#2054A2" font-weight="700" text-anchor="middle">04</text>
-<rect x="808" y="559.5714285714286" width="301.5" height="29" rx="1" fill="#FFFFFF" stroke="none" stroke-width="2">
-</rect>
-<text x="958.75" y="581.5714285714286" font-size="19.3" fill="#112E45" font-weight="600" text-anchor="middle">Trả quy tắc có nguồn đã xác minh</text>
-<path d="M1117.5 592.5714285714286H803" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 6" marker-end="url(#open0)">
+<text x="63" y="522.8571428571429" font-size="16" fill="#2054A2" font-weight="700" text-anchor="middle">04</text>
+<text x="954.125" y="580.1428571428571" font-size="19" fill="#112E45" font-weight="600" text-anchor="middle">Quy tắc đã xác minh</text>
+<path d="M1102.75 590.1428571428571H806.5" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 5" marker-end="url(#open0)">
 </path>
-<circle cx="1117.5" cy="592.5714285714286" r="4.4" fill="#006E69" stroke="none" stroke-width="2">
+<circle cx="63" cy="590.1428571428571" r="15" fill="#E3F6F1" stroke="none" stroke-width="2">
 </circle>
-<circle cx="68" cy="592.5714285714286" r="15" fill="#E3F6F1" stroke="none" stroke-width="2">
-</circle>
-<text x="68" y="598.5714285714286" font-size="16" fill="#006E69" font-weight="700" text-anchor="middle">05</text>
-<rect x="817.5" y="634.7142857142857" width="600" height="29" rx="1" fill="#FFFFFF" stroke="none" stroke-width="2">
-</rect>
-<text x="1117.5" y="656.7142857142857" font-size="20" fill="#112E45" font-weight="600" text-anchor="middle">Gửi mã và điều kiện</text>
-<path d="M800 667.7142857142857H1432" fill="none" stroke="#2054A2" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr2)">
+<text x="63" y="596.1428571428571" font-size="16" fill="#006E69" font-weight="700" text-anchor="middle">05</text>
+<text x="1265.375" y="653.4285714285714" font-size="19" fill="#112E45" font-weight="600" text-anchor="middle">Gửi mã và quy tắc</text>
+<path d="M805.5 663.4285714285714H1413" fill="none" stroke="#2054A2" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr2)">
 </path>
-<circle cx="800" cy="667.7142857142857" r="4.4" fill="#2054A2" stroke="none" stroke-width="2">
+<circle cx="63" cy="663.4285714285714" r="15" fill="#EAF2FF" stroke="none" stroke-width="2">
 </circle>
-<circle cx="68" cy="667.7142857142857" r="15" fill="#EAF2FF" stroke="none" stroke-width="2">
-</circle>
-<text x="68" y="673.7142857142857" font-size="16" fill="#2054A2" font-weight="700" text-anchor="middle">06</text>
-<rect x="817.5" y="709.8571428571429" width="600" height="29" rx="1" fill="#FFFFFF" stroke="none" stroke-width="2">
-</rect>
-<text x="1117.5" y="731.8571428571429" font-size="20" fill="#112E45" font-weight="600" text-anchor="middle">Trả mức hoặc trường còn thiếu</text>
-<path d="M1435 742.8571428571429H803" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 6" marker-end="url(#open0)">
+<text x="63" y="669.4285714285714" font-size="16" fill="#2054A2" font-weight="700" text-anchor="middle">06</text>
+<text x="954.125" y="726.7142857142858" font-size="19" fill="#112E45" font-weight="600" text-anchor="middle">Mức hoặc trường còn thiếu</text>
+<path d="M1414 736.7142857142858H806.5" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 5" marker-end="url(#open0)">
 </path>
-<circle cx="1435" cy="742.8571428571429" r="4.4" fill="#006E69" stroke="none" stroke-width="2">
+<circle cx="63" cy="736.7142857142858" r="15" fill="#E3F6F1" stroke="none" stroke-width="2">
 </circle>
-<circle cx="68" cy="742.8571428571429" r="15" fill="#E3F6F1" stroke="none" stroke-width="2">
-</circle>
-<text x="68" y="748.8571428571429" font-size="16" fill="#006E69" font-weight="700" text-anchor="middle">07</text>
-<rect x="182.5" y="785" width="600" height="29" rx="1" fill="#FFFFFF" stroke="none" stroke-width="2">
-</rect>
-<text x="482.5" y="807" font-size="20" fill="#112E45" font-weight="600" text-anchor="middle">Trả quyết định cho điều phối chat</text>
-<path d="M800 818H168" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 6" marker-end="url(#open0)">
+<text x="63" y="742.7142857142858" font-size="16" fill="#006E69" font-weight="700" text-anchor="middle">07</text>
+<text x="331.625" y="800" font-size="19" fill="#112E45" font-weight="600" text-anchor="middle">Quyết định cho bộ điều phối</text>
+<path d="M791.5 810H177" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 5" marker-end="url(#open0)">
 </path>
-<circle cx="800" cy="818" r="4.4" fill="#006E69" stroke="none" stroke-width="2">
+<circle cx="63" cy="810" r="15" fill="#E3F6F1" stroke="none" stroke-width="2">
 </circle>
-<circle cx="68" cy="818" r="15" fill="#E3F6F1" stroke="none" stroke-width="2">
-</circle>
-<text x="68" y="824" font-size="16" fill="#006E69" font-weight="700" text-anchor="middle">08</text>
+<text x="63" y="816" font-size="16" fill="#006E69" font-weight="700" text-anchor="middle">08</text>
 </g>
 </svg>

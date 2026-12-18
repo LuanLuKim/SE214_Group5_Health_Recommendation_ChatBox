@@ -100,8 +100,8 @@
 <path d="M58 837L1542 837" fill="none" stroke="#D8E4E9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
 </path>
 <text x="58" y="875" font-size="21" fill="#466278" font-weight="500" text-anchor="start">Kế hoạch thuộc một tài khoản và bắt nguồn từ mẫu. Xem tiếp ER-08 để theo dõi hoạt động và từng lần gửi.</text>
-<text x="1542" y="875" font-size="19" fill="#006E69" font-weight="700" text-anchor="end">SE214     /     NHÓM 5     •     65</text>
-<rect x="65" y="178" width="410" height="278" rx="10" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
+<text x="1542" y="875" font-size="19" fill="#006E69" font-weight="700" text-anchor="end">SE214     /     NHÓM 5     •     66</text>
+<rect x="65" y="178" width="410" height="278" rx="0" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
 </rect>
 <rect x="66" y="179" width="408" height="77" rx="9" fill="#EAF2FF" stroke="none" stroke-width="2">
 </rect>
@@ -113,7 +113,7 @@
 <text x="170" y="356" font-size="21" fill="#466278" font-weight="500" text-anchor="start">display_name</text>
 <text x="170" y="390" font-size="21" fill="#466278" font-weight="500" text-anchor="start">password_hash</text>
 <text x="170" y="424" font-size="21" fill="#466278" font-weight="500" text-anchor="start">status</text>
-<rect x="595" y="178" width="410" height="278" rx="10" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
+<rect x="595" y="178" width="410" height="278" rx="0" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
 </rect>
 <rect x="596" y="179" width="408" height="77" rx="9" fill="#EAF2FF" stroke="none" stroke-width="2">
 </rect>
@@ -128,7 +128,7 @@
 <text x="617" y="390" font-size="16" fill="#006E69" font-weight="700" text-anchor="start">FK</text>
 <text x="700" y="390" font-size="21" fill="#466278" font-weight="500" text-anchor="start">submitted_by</text>
 <text x="700" y="424" font-size="21" fill="#466278" font-weight="500" text-anchor="start">title</text>
-<rect x="65" y="525" width="410" height="278" rx="10" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
+<rect x="65" y="525" width="410" height="278" rx="0" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
 </rect>
 <rect x="66" y="526" width="408" height="77" rx="9" fill="#EAF2FF" stroke="none" stroke-width="2">
 </rect>
@@ -141,7 +141,7 @@
 <text x="170" y="703" font-size="21" fill="#466278" font-weight="500" text-anchor="start">content</text>
 <text x="170" y="737" font-size="21" fill="#466278" font-weight="500" text-anchor="start">local_time</text>
 <text x="170" y="771" font-size="21" fill="#466278" font-weight="500" text-anchor="start">timezone</text>
-<rect x="595" y="525" width="410" height="278" rx="10" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
+<rect x="595" y="525" width="410" height="278" rx="0" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
 </rect>
 <rect x="596" y="526" width="408" height="77" rx="9" fill="#EAF2FF" stroke="none" stroke-width="2">
 </rect>
@@ -155,7 +155,7 @@
 <text x="700" y="703" font-size="21" fill="#466278" font-weight="500" text-anchor="start">template_id</text>
 <text x="700" y="737" font-size="21" fill="#466278" font-weight="500" text-anchor="start">started_on</text>
 <text x="700" y="771" font-size="21" fill="#466278" font-weight="500" text-anchor="start">ended_on</text>
-<rect x="1125" y="525" width="410" height="278" rx="10" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
+<rect x="1125" y="525" width="410" height="278" rx="0" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
 </rect>
 <rect x="1126" y="526" width="408" height="77" rx="9" fill="#EAF2FF" stroke="none" stroke-width="2">
 </rect>
@@ -167,17 +167,80 @@
 <text x="1230" y="669" font-size="21" fill="#112E45" font-weight="650" text-anchor="start">activity_id</text>
 <text x="1147" y="703" font-size="16" fill="#2054A2" font-weight="700" text-anchor="start">PK</text>
 <text x="1230" y="703" font-size="21" fill="#112E45" font-weight="650" text-anchor="start">completed_on</text>
-<path d="M594 317L476 317" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#open0)">
+<path d="M594 394L476 394" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
 </path>
-<text x="535" y="305" font-size="17" fill="#006E69" font-weight="700" text-anchor="middle">1 : N</text>
-<path d="M270 524L270 457" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#open0)">
+<path d="M594 405L579 394" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
 </path>
-<text x="328" y="496.5" font-size="17" fill="#006E69" font-weight="700" text-anchor="middle">N : 1</text>
-<path d="M800 524L800 457" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#open0)">
+<path d="M594 383L579 394" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
 </path>
-<text x="858" y="496.5" font-size="17" fill="#006E69" font-weight="700" text-anchor="middle">N : 1</text>
-<path d="M1124 664L1006 664" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#open0)">
+<circle cx="571" cy="394" r="6.4" fill="#FFFFFF" stroke="#006E69" stroke-width="2.4">
+</circle>
+<path d="M484 384L484 404" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
 </path>
-<text x="1065" y="652" font-size="17" fill="#006E69" font-weight="700" text-anchor="middle">1 : N</text>
+<circle cx="499" cy="394" r="6.4" fill="#FFFFFF" stroke="#006E69" stroke-width="2.4">
+</circle>
+<text x="535" y="377" font-size="16" fill="#466278" font-weight="650" text-anchor="middle">created_by</text>
+<path d="M594 317L476 317" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M594 328L579 317" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M594 306L579 317" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="571" cy="317" r="6.4" fill="#FFFFFF" stroke="#006E69" stroke-width="2.4">
+</circle>
+<path d="M484 307L484 327" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="499" cy="317" r="6.4" fill="#FFFFFF" stroke="#006E69" stroke-width="2.4">
+</circle>
+<text x="535" y="300" font-size="16" fill="#466278" font-weight="650" text-anchor="middle">submitted_by</text>
+<path d="M594 240L476 240" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M594 251L579 240" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M594 229L579 240" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="571" cy="240" r="6.4" fill="#FFFFFF" stroke="#006E69" stroke-width="2.4">
+</circle>
+<path d="M484 230L484 250" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="499" cy="240" r="6.4" fill="#FFFFFF" stroke="#006E69" stroke-width="2.4">
+</circle>
+<text x="535" y="223" font-size="16" fill="#466278" font-weight="650" text-anchor="middle">updated_by</text>
+<path d="M270 524L270 457" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M259 524L270 509" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M281 524L270 509" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="270" cy="501" r="6.4" fill="#FFFFFF" stroke="#006E69" stroke-width="2.4">
+</circle>
+<path d="M280 465L260 465" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M280 475L260 475" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M800 524L800 457" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M789 524L800 509" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M811 524L800 509" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="800" cy="501" r="6.4" fill="#FFFFFF" stroke="#006E69" stroke-width="2.4">
+</circle>
+<path d="M810 465L790 465" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M810 475L790 475" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1124 664L1006 664" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1124 675L1109 664" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1124 653L1109 664" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1101" cy="664" r="6.4" fill="#FFFFFF" stroke="#006E69" stroke-width="2.4">
+</circle>
+<path d="M1014 654L1014 674" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1024 654L1024 674" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+</path>
 </g>
 </svg>

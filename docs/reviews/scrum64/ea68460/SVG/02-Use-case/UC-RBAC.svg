@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-label="Ma trận quyền theo vai trò">
 <title>Ma trận quyền theo vai trò</title>
-<desc>Dấu ✓ biểu thị quyền trong phạm vi được cấp. Dấu gạch ngang biểu thị không có quyền trực tiếp.</desc>
+<desc>✓ là quyền trực tiếp. UC-07 là bước xử lý nội bộ của UC-06 nên không cấp quyền riêng.</desc>
 <defs>
 <marker id="arr0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
 <path d="M2 2 L18 10 L2 18 Z" fill="#006E69" stroke="#006E69" stroke-width="2.2">
@@ -99,8 +99,8 @@
 </path>
 <path d="M58 837L1542 837" fill="none" stroke="#D8E4E9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
 </path>
-<text x="58" y="875" font-size="21" fill="#466278" font-weight="500" text-anchor="start">Dấu ✓ biểu thị quyền trong phạm vi được cấp. Dấu gạch ngang biểu thị không có quyền trực tiếp.</text>
-<text x="1542" y="875" font-size="19" fill="#006E69" font-weight="700" text-anchor="end">SE214     /     NHÓM 5     •     06</text>
+<text x="58" y="875" font-size="21" fill="#466278" font-weight="500" text-anchor="start">✓ là quyền trực tiếp. UC-07 là bước xử lý nội bộ của UC-06 nên không cấp quyền riêng.</text>
+<text x="1542" y="875" font-size="19" fill="#006E69" font-weight="700" text-anchor="end">SE214     /     NHÓM 5     •     07</text>
 <g transform="translate(838 199) scale(0.51)">
 <circle cx="0" cy="-44" r="16" fill="#FFFFFF" stroke="#006E69" stroke-width="5">
 </circle>
@@ -188,7 +188,7 @@
 <rect x="58" y="442" width="1484" height="48" rx="3" fill="#F1F6F8" stroke="none" stroke-width="2">
 </rect>
 <text x="80" y="475" font-size="22" fill="#112E45" font-weight="600" text-anchor="start">Chat, phản hồi và lịch sử của mình</text>
-<text x="654" y="475" font-size="21" fill="#466278" font-weight="600" text-anchor="middle">06–09</text>
+<text x="654" y="475" font-size="21" fill="#466278" font-weight="600" text-anchor="middle">06, 08, 09</text>
 <path d="M829 468L847 468" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
 </path>
 <circle cx="1040" cy="468" r="17" fill="#E3F6F1" stroke="none" stroke-width="2">

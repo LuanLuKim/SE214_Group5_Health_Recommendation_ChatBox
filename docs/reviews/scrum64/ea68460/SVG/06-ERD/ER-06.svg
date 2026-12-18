@@ -100,8 +100,8 @@
 <path d="M58 837L1542 837" fill="none" stroke="#D8E4E9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
 </path>
 <text x="58" y="875" font-size="21" fill="#466278" font-weight="500" text-anchor="start">rule_imports lưu dấu vết đồng bộ. review_events tham chiếu nhiều loại đối tượng theo nghiệp vụ, không có FK chung.</text>
-<text x="1542" y="875" font-size="19" fill="#006E69" font-weight="700" text-anchor="end">SE214     /     NHÓM 5     •     64</text>
-<rect x="65" y="178" width="410" height="278" rx="10" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
+<text x="1542" y="875" font-size="19" fill="#006E69" font-weight="700" text-anchor="end">SE214     /     NHÓM 5     •     65</text>
+<rect x="65" y="178" width="410" height="278" rx="0" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
 </rect>
 <rect x="66" y="179" width="408" height="77" rx="9" fill="#EAF2FF" stroke="none" stroke-width="2">
 </rect>
@@ -109,10 +109,10 @@
 <text x="270" y="239" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">rule_imports</text>
 <text x="87" y="288" font-size="16" fill="#2054A2" font-weight="700" text-anchor="start">PK</text>
 <text x="170" y="288" font-size="21" fill="#112E45" font-weight="650" text-anchor="start">catalog_name</text>
-<text x="87" y="322" font-size="16" fill="#006E69" font-weight="700" text-anchor="start">FK</text>
+<text x="87" y="322" font-size="16" fill="#006E69" font-weight="700" text-anchor="start">UQ / FK</text>
 <text x="170" y="322" font-size="21" fill="#466278" font-weight="500" text-anchor="start">rule_id</text>
 <text x="170" y="356" font-size="21" fill="#466278" font-weight="500" text-anchor="start">last_snapshot</text>
-<rect x="595" y="178" width="410" height="278" rx="10" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
+<rect x="595" y="178" width="410" height="278" rx="0" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
 </rect>
 <rect x="596" y="179" width="408" height="77" rx="9" fill="#EAF2FF" stroke="none" stroke-width="2">
 </rect>
@@ -124,7 +124,7 @@
 <text x="700" y="356" font-size="21" fill="#466278" font-weight="500" text-anchor="start">conditions</text>
 <text x="700" y="390" font-size="21" fill="#466278" font-weight="500" text-anchor="start">care_level</text>
 <text x="700" y="424" font-size="21" fill="#466278" font-weight="500" text-anchor="start">source_url</text>
-<rect x="1125" y="178" width="410" height="278" rx="10" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
+<rect x="1125" y="178" width="410" height="278" rx="0" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
 </rect>
 <rect x="1126" y="179" width="408" height="77" rx="9" fill="#EAF2FF" stroke="none" stroke-width="2">
 </rect>
@@ -137,7 +137,7 @@
 <text x="1230" y="356" font-size="21" fill="#466278" font-weight="500" text-anchor="start">subject_type</text>
 <text x="1230" y="390" font-size="21" fill="#466278" font-weight="500" text-anchor="start">subject_id</text>
 <text x="1230" y="424" font-size="21" fill="#466278" font-weight="500" text-anchor="start">decision</text>
-<rect x="595" y="525" width="410" height="278" rx="10" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
+<rect x="595" y="525" width="410" height="278" rx="0" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
 </rect>
 <rect x="596" y="526" width="408" height="77" rx="9" fill="#EAF2FF" stroke="none" stroke-width="2">
 </rect>
@@ -152,7 +152,7 @@
 <text x="617" y="737" font-size="16" fill="#006E69" font-weight="700" text-anchor="start">FK</text>
 <text x="700" y="737" font-size="21" fill="#466278" font-weight="500" text-anchor="start">submitted_by</text>
 <text x="700" y="771" font-size="21" fill="#466278" font-weight="500" text-anchor="start">title</text>
-<rect x="1125" y="525" width="410" height="278" rx="10" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
+<rect x="1125" y="525" width="410" height="278" rx="0" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
 </rect>
 <rect x="1126" y="526" width="408" height="77" rx="9" fill="#EAF2FF" stroke="none" stroke-width="2">
 </rect>
@@ -167,9 +167,16 @@
 <text x="1147" y="737" font-size="16" fill="#006E69" font-weight="700" text-anchor="start">FK</text>
 <text x="1230" y="737" font-size="21" fill="#466278" font-weight="500" text-anchor="start">submitted_by</text>
 <text x="1230" y="771" font-size="21" fill="#466278" font-weight="500" text-anchor="start">title</text>
-<path d="M476 317L594 317" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#open0)">
+<path d="M476 317L594 317" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
 </path>
-<text x="535" y="305" font-size="17" fill="#006E69" font-weight="700" text-anchor="middle">0..1 : 1</text>
+<path d="M484 307L484 327" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="499" cy="317" r="6.4" fill="#FFFFFF" stroke="#006E69" stroke-width="2.4">
+</circle>
+<path d="M586 327L586 307" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M576 327L576 307" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+</path>
 <path d="M1125 317H1005" fill="none" stroke="#664697" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 6" marker-end="url(#open4)">
 </path>
 <path d="M1330 456V525" fill="none" stroke="#664697" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 6" marker-end="url(#open4)">

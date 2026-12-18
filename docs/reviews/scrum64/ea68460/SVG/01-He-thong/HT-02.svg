@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-label="Kiến trúc ứng dụng và các dịch vụ">
-<title>Kiến trúc ứng dụng và các dịch vụ</title>
-<desc>Spring Boot quản lý quyền và điều phối. FastAPI và Django chỉ nhận yêu cầu nội bộ từ backend.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-label="Kiến trúc hệ thống Trợ lý Sức khỏe AI">
+<title>Kiến trúc hệ thống Trợ lý Sức khỏe AI</title>
+<desc>C4 · Mức 2. Biên nét đứt bao các ứng dụng và kho dữ liệu. Khối xám là dịch vụ ngoài, sử dụng theo cấu hình.</desc>
 <defs>
 <marker id="arr0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
 <path d="M2 2 L18 10 L2 18 Z" fill="#006E69" stroke="#006E69" stroke-width="2.2">
@@ -94,67 +94,102 @@
 </rect>
 <text x="81" y="57" font-size="20" fill="#006E69" font-weight="700" text-anchor="start">TRỢ LÝ SỨC KHỎE AI     /     HỆ THỐNG</text>
 <text x="1542" y="57" font-size="22" fill="#2054A2" font-weight="700" text-anchor="end">HT-02</text>
-<text x="56" y="114" font-size="42" fill="#112E45" font-weight="700" text-anchor="start">Kiến trúc ứng dụng và các dịch vụ</text>
+<text x="56" y="114" font-size="42" fill="#112E45" font-weight="700" text-anchor="start">Kiến trúc hệ thống Trợ lý Sức khỏe AI</text>
 <path d="M58 138L1542 138" fill="none" stroke="#D8E4E9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
 </path>
 <path d="M58 837L1542 837" fill="none" stroke="#D8E4E9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
 </path>
-<text x="58" y="875" font-size="21" fill="#466278" font-weight="500" text-anchor="start">Spring Boot quản lý quyền và điều phối. FastAPI và Django chỉ nhận yêu cầu nội bộ từ backend.</text>
+<text x="58" y="875" font-size="21" fill="#466278" font-weight="500" text-anchor="start">C4 · Mức 2. Biên nét đứt bao các ứng dụng và kho dữ liệu. Khối xám là dịch vụ ngoài, sử dụng theo cấu hình.</text>
 <text x="1542" y="875" font-size="19" fill="#006E69" font-weight="700" text-anchor="end">SE214     /     NHÓM 5     •     02</text>
-<rect x="71" y="407" width="320" height="126" rx="13" fill="#EAF2FF" stroke="#2054A2" stroke-width="2">
+<rect x="52" y="308" width="1496" height="497" rx="9" fill="#FBFDFE" stroke="#466278" stroke-width="2.2" stroke-dasharray="11 7">
 </rect>
-<text x="231" y="452" font-size="25" fill="#2054A2" font-weight="700" text-anchor="middle">Web React</text>
-<text x="231" y="500.93" font-size="21" fill="#112E45" font-weight="500" text-anchor="middle">TypeScript và Vite</text>
-<path d="M391 470L537 470" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr5)">
+<text x="310" y="338" font-size="18" fill="#466278" font-weight="700" text-anchor="start">TRỢ LÝ SỨC KHỎE AI</text>
+<g transform="translate(202 197) scale(0.52)">
+<circle cx="0" cy="-44" r="16" fill="#FFFFFF" stroke="#2054A2" stroke-width="5">
+</circle>
+<path d="M0 -27V18 M-32 -10H32 M-26 54L0 18L26 54" fill="none" stroke="#2054A2" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
 </path>
-<text x="464" y="456" font-size="18" fill="#466278" font-weight="650" text-anchor="middle">API / SSE</text>
-<rect x="537" y="188" width="510" height="580" rx="15" fill="#F6FAFC" stroke="#B4C5D2" stroke-width="2">
+</g>
+<text x="202" y="259.08000000000004" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">Người sử dụng</text>
+<rect x="462" y="166.5" width="312" height="81" rx="8" fill="#F0F4F6" stroke="#466278" stroke-width="2">
 </rect>
-<text x="792" y="242" font-size="29" fill="#112E45" font-weight="700" text-anchor="middle">Spring Boot  •  Java 21</text>
-<rect x="565" y="286" width="454" height="56" rx="7" fill="#E3F6F1" stroke="none" stroke-width="2">
+<text x="618" y="195.5" font-size="17" fill="#466278" font-weight="600" text-anchor="middle">Hệ thống ngoài</text>
+<text x="618" y="227.5" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">Google và Facebook</text>
+<rect x="810" y="166.5" width="312" height="81" rx="8" fill="#F0F4F6" stroke="#466278" stroke-width="2">
 </rect>
-<text x="591" y="322" font-size="22" fill="#006E69" font-weight="700" text-anchor="start">M1</text>
-<text x="657" y="322" font-size="22" fill="#112E45" font-weight="600" text-anchor="start">Cảnh báo</text>
-<rect x="565" y="356" width="454" height="56" rx="7" fill="#EAF2FF" stroke="none" stroke-width="2">
+<text x="966" y="195.5" font-size="17" fill="#466278" font-weight="600" text-anchor="middle">Hệ thống ngoài</text>
+<text x="966" y="227.5" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">Dịch vụ email</text>
+<rect x="1202" y="166.5" width="312" height="81" rx="8" fill="#F0F4F6" stroke="#466278" stroke-width="2">
 </rect>
-<text x="591" y="392" font-size="22" fill="#2054A2" font-weight="700" text-anchor="start">M2</text>
-<text x="657" y="392" font-size="22" fill="#112E45" font-weight="600" text-anchor="start">Tri thức và kiểm duyệt</text>
-<rect x="565" y="426" width="454" height="56" rx="7" fill="#E3F6F1" stroke="none" stroke-width="2">
+<text x="1358" y="195.5" font-size="17" fill="#466278" font-weight="600" text-anchor="middle">Hệ thống ngoài</text>
+<text x="1358" y="227.5" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">Mô hình ngôn ngữ</text>
+<rect x="73.5" y="385" width="293" height="168" rx="8" fill="#EAF2FF" stroke="#2054A2" stroke-width="2">
 </rect>
-<text x="591" y="462" font-size="22" fill="#006E69" font-weight="700" text-anchor="start">M3</text>
-<text x="657" y="462" font-size="22" fill="#112E45" font-weight="600" text-anchor="start">Hồ sơ và thống kê</text>
-<rect x="565" y="496" width="454" height="56" rx="7" fill="#EAF2FF" stroke="none" stroke-width="2">
+<text x="220" y="414" font-size="17" fill="#2054A2" font-weight="600" text-anchor="middle">React · TypeScript</text>
+<text x="220" y="446" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">Giao diện web</text>
+<text x="220" y="491.72999999999996" font-size="19" fill="#112E45" font-weight="500" text-anchor="middle">Chạy trong trình duyệt</text>
+<text x="220" y="516.8100000000001" font-size="19" fill="#112E45" font-weight="500" text-anchor="middle">Nhận phản hồi trực tuyến</text>
+<rect x="562" y="385" width="462" height="168" rx="8" fill="#E3F6F1" stroke="#006E69" stroke-width="2">
 </rect>
-<text x="591" y="532" font-size="22" fill="#2054A2" font-weight="700" text-anchor="start">M4</text>
-<text x="657" y="532" font-size="22" fill="#112E45" font-weight="600" text-anchor="start">Hội thoại</text>
-<rect x="565" y="566" width="454" height="56" rx="7" fill="#E3F6F1" stroke="none" stroke-width="2">
+<text x="793" y="414" font-size="17" fill="#006E69" font-weight="600" text-anchor="middle">Spring Boot · Java 21</text>
+<text x="793" y="446" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">API và điều phối</text>
+<text x="793" y="491.72999999999996" font-size="19" fill="#112E45" font-weight="500" text-anchor="middle">Kiểm tra quyền, xử lý nghiệp vụ</text>
+<text x="793" y="516.8100000000001" font-size="19" fill="#112E45" font-weight="500" text-anchor="middle">và điều phối sáu mô-đun</text>
+<rect x="1201" y="385" width="314" height="168" rx="8" fill="#F0EBFC" stroke="#664697" stroke-width="2">
 </rect>
-<text x="591" y="602" font-size="22" fill="#006E69" font-weight="700" text-anchor="start">M5</text>
-<text x="657" y="602" font-size="22" fill="#112E45" font-weight="600" text-anchor="start">Tài khoản và phân quyền</text>
-<rect x="565" y="636" width="454" height="56" rx="7" fill="#EAF2FF" stroke="none" stroke-width="2">
+<text x="1358" y="414" font-size="17" fill="#664697" font-weight="600" text-anchor="middle">Python · FastAPI</text>
+<text x="1358" y="446" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">Dịch vụ AI</text>
+<text x="1358" y="491.72999999999996" font-size="19" fill="#112E45" font-weight="500" text-anchor="middle">Đánh giá điều kiện,</text>
+<text x="1358" y="516.8100000000001" font-size="19" fill="#112E45" font-weight="500" text-anchor="middle">xử lý luồng hội thoại</text>
+<rect x="1201" y="634" width="314" height="150" rx="8" fill="#F0EBFC" stroke="#664697" stroke-width="2">
 </rect>
-<text x="591" y="672" font-size="22" fill="#2054A2" font-weight="700" text-anchor="start">M6</text>
-<text x="657" y="672" font-size="22" fill="#112E45" font-weight="600" text-anchor="start">Lối sống</text>
-<rect x="1174" y="191" width="354" height="126" rx="13" fill="#E3F6F1" stroke="#006E69" stroke-width="2">
+<text x="1358" y="663" font-size="17" fill="#664697" font-weight="600" text-anchor="middle">Python · Django</text>
+<text x="1358" y="695" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">Dịch vụ thống kê</text>
+<text x="1358" y="744.27" font-size="19" fill="#112E45" font-weight="500" text-anchor="middle">Tổng hợp chỉ số cá nhân</text>
+<rect x="562" y="634" width="462" height="150" rx="8" fill="#FFF0E4" stroke="#9F451E" stroke-width="2">
 </rect>
-<text x="1351" y="236" font-size="25" fill="#006E69" font-weight="700" text-anchor="middle">FastAPI</text>
-<text x="1351" y="284.93" font-size="21" fill="#112E45" font-weight="500" text-anchor="middle">Đánh giá quy tắc và AI</text>
-<rect x="1174" y="408" width="354" height="126" rx="13" fill="#F0EBFC" stroke="#664697" stroke-width="2">
-</rect>
-<text x="1351" y="453" font-size="25" fill="#664697" font-weight="700" text-anchor="middle">Django</text>
-<text x="1351" y="501.93" font-size="21" fill="#112E45" font-weight="500" text-anchor="middle">Thống kê chỉ số</text>
-<rect x="1174" y="632" width="354" height="126" rx="13" fill="#FFF0E4" stroke="#9F451E" stroke-width="2">
-</rect>
-<text x="1351" y="677" font-size="25" fill="#9F451E" font-weight="700" text-anchor="middle">PostgreSQL</text>
-<text x="1351" y="725.93" font-size="21" fill="#112E45" font-weight="500" text-anchor="middle">Sáu schema nghiệp vụ</text>
-<path d="M1047 254L1174 254" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr5)">
+<text x="793" y="663" font-size="17" fill="#9F451E" font-weight="600" text-anchor="middle">PostgreSQL 17</text>
+<text x="793" y="695" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">Cơ sở dữ liệu</text>
+<text x="793" y="744.27" font-size="19" fill="#112E45" font-weight="500" text-anchor="middle">Lưu 30 bảng thuộc 6 schema</text>
+<path d="M202 268V385" fill="none" stroke="#2054A2" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr2)">
 </path>
-<text x="1110.5" y="240" font-size="18" fill="#466278" font-weight="650" text-anchor="middle">HTTP</text>
-<path d="M1047 471L1174 471" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr5)">
+<text x="217" y="362" font-size="18" fill="#2054A2" font-weight="650" text-anchor="start">Tương tác</text>
+<path d="M618 385V248" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr5)">
 </path>
-<text x="1110.5" y="457" font-size="18" fill="#466278" font-weight="650" text-anchor="middle">HTTP</text>
-<path d="M1047 695L1174 695" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr5)">
+<text x="632" y="290" font-size="18" fill="#466278" font-weight="650" text-anchor="start">Xác thực · HTTPS</text>
+<path d="M966 385V248" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr5)">
 </path>
-<text x="1110.5" y="681" font-size="18" fill="#466278" font-weight="650" text-anchor="middle">JDBC</text>
+<text x="981" y="290" font-size="18" fill="#466278" font-weight="650" text-anchor="start">Chuyển thư · SMTP</text>
+<path d="M1358 385V248" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr5)">
+</path>
+<text x="1372" y="289" font-size="18" fill="#466278" font-weight="650" text-anchor="start">Gọi API · HTTPS</text>
+<path d="M367 469L562 469" fill="none" stroke="#2054A2" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr2)">
+</path>
+<text x="464.5" y="455" font-size="18" fill="#2054A2" font-weight="650" text-anchor="middle">Gọi API</text>
+<text x="464" y="499" font-size="17" fill="#2054A2" font-weight="600" text-anchor="middle">HTTP · JSON / SSE</text>
+<path d="M1024 469L1201 469" fill="none" stroke="#664697" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr4)">
+</path>
+<text x="1112.5" y="455" font-size="18" fill="#664697" font-weight="650" text-anchor="middle">Gửi yêu cầu</text>
+<text x="1112" y="499" font-size="17" fill="#664697" font-weight="600" text-anchor="middle">HTTP · JSON / SSE</text>
+<path d="M793 553V634" fill="none" stroke="#9F451E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr3)">
+</path>
+<text x="810" y="600" font-size="18" fill="#9F451E" font-weight="650" text-anchor="start">Đọc, ghi · JDBC</text>
+<path d="M1024 521H1049V709H1201" fill="none" stroke="#664697" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr4)">
+</path>
+<text x="1063" y="625" font-size="18" fill="#664697" font-weight="650" text-anchor="start">Tính chỉ số</text>
+<text x="1063" y="651" font-size="17" fill="#664697" font-weight="600" text-anchor="start">HTTP · JSON</text>
+<text x="89" y="662" font-size="18" fill="#006E69" font-weight="700" text-anchor="start">M1</text>
+<text x="128" y="662" font-size="18" fill="#112E45" font-weight="500" text-anchor="start">Cảnh báo</text>
+<text x="281" y="662" font-size="18" fill="#006E69" font-weight="700" text-anchor="start">M2</text>
+<text x="320" y="662" font-size="18" fill="#112E45" font-weight="500" text-anchor="start">Tri thức và kiểm duyệt</text>
+<text x="89" y="701" font-size="18" fill="#006E69" font-weight="700" text-anchor="start">M3</text>
+<text x="128" y="701" font-size="17.6" fill="#112E45" font-weight="500" text-anchor="start">Hồ sơ và thống kê</text>
+<text x="281" y="701" font-size="18" fill="#006E69" font-weight="700" text-anchor="start">M4</text>
+<text x="320" y="701" font-size="18" fill="#112E45" font-weight="500" text-anchor="start">Hội thoại</text>
+<text x="89" y="740" font-size="18" fill="#006E69" font-weight="700" text-anchor="start">M5</text>
+<text x="128" y="740" font-size="18" fill="#112E45" font-weight="500" text-anchor="start">Tài khoản</text>
+<text x="281" y="740" font-size="18" fill="#006E69" font-weight="700" text-anchor="start">M6</text>
+<text x="320" y="740" font-size="18" fill="#112E45" font-weight="500" text-anchor="start">Lối sống</text>
+<text x="89" y="610" font-size="18" fill="#006E69" font-weight="700" text-anchor="start">CÁC MÔ-ĐUN BACKEND</text>
 </g>
 </svg>

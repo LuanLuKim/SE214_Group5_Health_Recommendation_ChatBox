@@ -100,66 +100,64 @@
 <path d="M58 837L1542 837" fill="none" stroke="#D8E4E9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
 </path>
 <text x="58" y="875" font-size="21" fill="#466278" font-weight="500" text-anchor="start">M2  ·  Tri thức và kiểm duyệt     /     Vai trò R-01, R-02, R-03, R-04     /     FR-2.5</text>
-<text x="1542" y="875" font-size="19" fill="#006E69" font-weight="700" text-anchor="end">SE214     /     NHÓM 5     •     22</text>
-<circle cx="534" cy="174" r="12" fill="#112E45" stroke="none" stroke-width="2">
-</circle>
-<rect x="209" y="205" width="650" height="68" rx="15" fill="#EAF2FF" stroke="#2054A2" stroke-width="2">
+<text x="1542" y="875" font-size="19" fill="#006E69" font-weight="700" text-anchor="end">SE214     /     NHÓM 5     •     23</text>
+<rect x="380" y="151" width="172" height="44" rx="22" fill="#112E45" stroke="none" stroke-width="2">
 </rect>
-<text x="534" y="246.59" font-size="23" fill="#112E45" font-weight="600" text-anchor="middle">Nhập từ khóa hoặc chọn chủ đề</text>
-<path d="M534 304l286 66l-286 66l-286 -66Z" fill="#E3F6F1" stroke="#006E69" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
-</path>
-<text x="534" y="377.26" font-size="22" fill="#006E69" font-weight="650" text-anchor="middle">Đầu vào phù hợp?</text>
-<path d="M820 370H950" fill="none" stroke="#9F451E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr3)">
-</path>
-<text x="885" y="356" font-size="21" fill="#9F451E" font-weight="700" text-anchor="middle">Không</text>
-<rect x="950" y="326" width="450" height="88" rx="15" fill="#FFF0E4" stroke="#9F451E" stroke-width="2">
+<text x="466" y="180" font-size="21" fill="#FFFFFF" font-weight="650" text-anchor="middle">Bắt đầu</text>
+<rect x="116" y="219" width="700" height="62" rx="0" fill="#EAF2FF" stroke="#2054A2" stroke-width="2">
 </rect>
-<text x="1175" y="377.26" font-size="22" fill="#112E45" font-weight="600" text-anchor="middle">Đề nghị sửa tiêu chí tìm kiếm</text>
-<path d="M1400 370H1470" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr5)">
+<text x="466" y="256.93" font-size="21" fill="#112E45" font-weight="600" text-anchor="middle">Nhập từ khóa hoặc chọn chủ đề</text>
+<path d="M466 311l302 60l-302 60l-302 -60Z" fill="#E3F6F1" stroke="#006E69" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
 </path>
-<circle cx="1486" cy="370" r="13" fill="#FFFFFF" stroke="#466278" stroke-width="2">
-</circle>
-<circle cx="1486" cy="370" r="7" fill="#466278" stroke="none" stroke-width="2">
-</circle>
-<text x="586" y="461" font-size="21" fill="#006E69" font-weight="700" text-anchor="middle">Có</text>
-<rect x="209" y="473" width="650" height="68" rx="15" fill="#EAF2FF" stroke="#2054A2" stroke-width="2">
+<text x="466" y="377.93" font-size="21" fill="#006E69" font-weight="650" text-anchor="middle">Đầu vào phù hợp?</text>
+<path d="M768 371H919" fill="none" stroke="#9F451E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr3)">
+</path>
+<text x="843" y="358" font-size="20" fill="#9F451E" font-weight="700" text-anchor="middle">Không</text>
+<rect x="919" y="327" width="420" height="88" rx="0" fill="#FFF0E4" stroke="#9F451E" stroke-width="2">
 </rect>
-<text x="534" y="514.59" font-size="23" fill="#112E45" font-weight="600" text-anchor="middle">Lọc bài đã duyệt và có thông tin nguồn</text>
-<path d="M534 573l286 66l-286 66l-286 -66Z" fill="#E3F6F1" stroke="#006E69" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+<text x="1129" y="377.93" font-size="21" fill="#112E45" font-weight="600" text-anchor="middle">Đề nghị sửa tiêu chí tìm kiếm</text>
+<path d="M1339 371H1381" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr5)">
 </path>
-<text x="534" y="646.26" font-size="22" fill="#006E69" font-weight="650" text-anchor="middle">Có kết quả phù hợp?</text>
-<path d="M820 639H950" fill="none" stroke="#9F451E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr3)">
-</path>
-<text x="885" y="625" font-size="21" fill="#9F451E" font-weight="700" text-anchor="middle">Không</text>
-<rect x="950" y="595" width="450" height="88" rx="15" fill="#FFF0E4" stroke="#9F451E" stroke-width="2">
+<rect x="1381" y="349" width="172" height="44" rx="22" fill="#112E45" stroke="none" stroke-width="2">
 </rect>
-<text x="1175" y="646.26" font-size="22" fill="#112E45" font-weight="600" text-anchor="middle">Thông báo kết quả trống</text>
-<path d="M1400 639H1470" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr5)">
-</path>
-<circle cx="1486" cy="639" r="13" fill="#FFFFFF" stroke="#466278" stroke-width="2">
-</circle>
-<circle cx="1486" cy="639" r="7" fill="#466278" stroke="none" stroke-width="2">
-</circle>
-<text x="586" y="730" font-size="21" fill="#006E69" font-weight="700" text-anchor="middle">Có</text>
-<rect x="209" y="746" width="650" height="63" rx="15" fill="#E3F6F1" stroke="#006E69" stroke-width="2">
+<text x="1467" y="378" font-size="21" fill="#FFFFFF" font-weight="650" text-anchor="middle">Kết thúc</text>
+<text x="487" y="456" font-size="20" fill="#006E69" font-weight="700" text-anchor="start">Có</text>
+<rect x="116" y="470" width="700" height="62" rx="0" fill="#EAF2FF" stroke="#2054A2" stroke-width="2">
 </rect>
-<text x="534" y="784.59" font-size="23" fill="#006E69" font-weight="650" text-anchor="middle">Mở bài và hiển thị nguồn, ngày xác minh</text>
-<path d="M534 187V204" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr0)">
+<text x="466" y="507.93" font-size="21" fill="#112E45" font-weight="600" text-anchor="middle">Lọc bài đã duyệt và có thông tin nguồn</text>
+<path d="M466 562l302 60l-302 60l-302 -60Z" fill="#E3F6F1" stroke="#006E69" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
 </path>
-<path d="M534 273V304" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr0)">
+<text x="466" y="628.93" font-size="21" fill="#006E69" font-weight="650" text-anchor="middle">Có kết quả phù hợp?</text>
+<path d="M768 622H919" fill="none" stroke="#9F451E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr3)">
 </path>
-<path d="M534 436V472" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr0)">
+<text x="843" y="609" font-size="20" fill="#9F451E" font-weight="700" text-anchor="middle">Không</text>
+<rect x="919" y="578" width="420" height="88" rx="0" fill="#FFF0E4" stroke="#9F451E" stroke-width="2">
+</rect>
+<text x="1129" y="628.93" font-size="21" fill="#112E45" font-weight="600" text-anchor="middle">Thông báo kết quả trống</text>
+<path d="M1339 622H1381" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr5)">
 </path>
-<path d="M534 541V573" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr0)">
+<rect x="1381" y="600" width="172" height="44" rx="22" fill="#112E45" stroke="none" stroke-width="2">
+</rect>
+<text x="1467" y="629" font-size="21" fill="#FFFFFF" font-weight="650" text-anchor="middle">Kết thúc</text>
+<text x="487" y="707" font-size="20" fill="#006E69" font-weight="700" text-anchor="start">Có</text>
+<rect x="116" y="724" width="700" height="70" rx="0" fill="#E3F6F1" stroke="#006E69" stroke-width="2">
+</rect>
+<text x="466" y="765.93" font-size="21" fill="#112E45" font-weight="600" text-anchor="middle">Mở bài và hiển thị nguồn, ngày xác minh</text>
+<path d="M466 195V219" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr0)">
 </path>
-<path d="M534 705V746" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr0)">
+<path d="M466 281V311" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr0)">
 </path>
-<path d="M859 777H913" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr0)">
+<path d="M466 431V470" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr0)">
 </path>
-<circle cx="929" cy="777" r="13" fill="#FFFFFF" stroke="#006E69" stroke-width="2.4">
-</circle>
-<circle cx="929" cy="777" r="7" fill="#006E69" stroke="none" stroke-width="2">
-</circle>
-<text x="949" y="225" font-size="18" fill="#466278" font-weight="700" text-anchor="start">NHÁNH XỬ LÝ KHÁC</text>
+<path d="M466 532V562" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr0)">
+</path>
+<path d="M466 682V724" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr0)">
+</path>
+<path d="M816 759H919" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr0)">
+</path>
+<rect x="919" y="737" width="172" height="44" rx="22" fill="#112E45" stroke="none" stroke-width="2">
+</rect>
+<text x="1005" y="766" font-size="21" fill="#FFFFFF" font-weight="650" text-anchor="middle">Kết thúc</text>
+<text x="920" y="217" font-size="18" fill="#466278" font-weight="700" text-anchor="start">NHÁNH THAY THẾ</text>
 </g>
 </svg>

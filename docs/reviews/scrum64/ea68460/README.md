@@ -2,7 +2,13 @@
 
 Ngày 18/12/2026 · SE214 nhóm 5 · SCRUM-64, SCRUM-52, SCRUM-63 · [Bản thử ea68460](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/tree/ea684603bf8a9cca7148a0ad1ed68aae58c4706b) của [PR #276](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/pull/276).
 
-Bộ 68 hình SVG ghi nhận thiết kế tại phiên bản thử. Sơ đồ tuần tự mô tả kịch bản tiêu biểu, có gộp lời gọi nội bộ. Sơ đồ lớp chọn một số thành viên Java. ERD chọn các cột chính từ 30 bảng PostgreSQL, nối FK theo cặp bảng. Các hình này không thay đổi yêu cầu, mã hay hành vi.
+Bộ 71 hình SVG ghi nhận thiết kế tại phiên bản thử. Các hình này không đổi yêu cầu, mã hay hành vi.
+
+- [CL-00 · Sơ đồ lớp dữ liệu tổng thể](SVG/08-Tong-the/CL-00.svg) ánh xạ 30 bảng thành lớp dữ liệu, đủ 248 trường và 29 quan hệ. Mỗi trường ghi kiểu PostgreSQL. [0..1] sau kiểu nghĩa là có thể rỗng. Các lớp Java và một số thao tác tiêu biểu ở CL-01 đến CL-08.
+- [ER-00 · Toàn bộ cơ sở dữ liệu](SVG/08-Tong-the/ER-00.svg) dùng Crow’s Foot. NN chỉ trường bắt buộc. Đường nối trên hai bản tổng thể chỉ biểu diễn FK vật lý. Tham chiếu bằng loại và mã đối tượng được chú thích ở ER-06.
+- [HT-02 · Kiến trúc hệ thống](SVG/01-He-thong/HT-02.svg) cùng [HT-05 · Thành phần backend](SVG/01-He-thong/HT-05.svg) và [HT-03 · Triển khai thử](SVG/01-He-thong/HT-03.svg). Kịch bản tuần tự minh họa luồng tiêu biểu và có lược bớt thông điệp trung gian.
+
+Quy ước tham khảo [OMG UML 2.5.1](https://www.omg.org/spec/UML/2.5.1), [C4](https://c4model.com/diagrams/container), [ISO 5807](https://www.iso.org/standard/11955.html) và [Crow’s Foot](https://support.microsoft.com/en-us/visio/create-a-diagram-with-crow-s-foot-database-notation).
 
 ![Bốn tác nhân và phạm vi tương tác](SVG/02-Use-case/UC-00.svg)
 
@@ -17,10 +23,11 @@ Bộ 68 hình SVG ghi nhận thiết kế tại phiên bản thử. Sơ đồ tu
 
 | Nhóm | Mã | Nội dung |
 | --- | --- | --- |
-| Hệ thống | HT-01 | [Phạm vi hệ thống và các bên tương tác](SVG/01-He-thong/HT-01.svg) |
-| Hệ thống | HT-02 | [Kiến trúc ứng dụng và các dịch vụ](SVG/01-He-thong/HT-02.svg) |
-| Hệ thống | HT-03 | [Triển khai kiểm thử bằng Docker Compose](SVG/01-He-thong/HT-03.svg) |
+| Hệ thống | HT-01 | [Bối cảnh hệ thống Trợ lý Sức khỏe AI](SVG/01-He-thong/HT-01.svg) |
+| Hệ thống | HT-02 | [Kiến trúc hệ thống Trợ lý Sức khỏe AI](SVG/01-He-thong/HT-02.svg) |
+| Hệ thống | HT-03 | [Triển khai Docker trên máy thử nghiệm](SVG/01-He-thong/HT-03.svg) |
 | Hệ thống | HT-04 | [Từ nội dung nguồn đến câu trả lời có dẫn chứng](SVG/01-He-thong/HT-04.svg) |
+| Hệ thống | HT-05 | [Kiến trúc thành phần của backend](SVG/01-He-thong/HT-05.svg) |
 | Use case | UC-00 | [Bốn vai trò và phạm vi tương tác](SVG/02-Use-case/UC-00.svg) |
 | Use case | UC-RBAC | [Ma trận quyền theo vai trò](SVG/02-Use-case/UC-RBAC.svg) |
 | Use case | UC-01-02-03-18 | [Đăng ký, phiên và phân quyền](SVG/02-Use-case/UC-01-02-03-18.svg) |
@@ -84,7 +91,9 @@ Bộ 68 hình SVG ghi nhận thiết kế tại phiên bản thử. Sơ đồ tu
 | Dữ liệu | ER-07 | [Mẫu kế hoạch, tiến độ và lịch nhắc](SVG/06-ERD/ER-07.svg) |
 | Dữ liệu | ER-08 | [Hoàn thành hoạt động và gửi nhắc](SVG/06-ERD/ER-08.svg) |
 | Trạng thái | TT-01 | [Vòng đời một quy tắc cảnh báo](SVG/07-State/TT-01.svg) |
-| Trạng thái | TT-02 | [Các nhánh kết thúc của một lượt chat](SVG/07-State/TT-02.svg) |
+| Trạng thái | TT-02 | [Trạng thái kết thúc lượt chat trên FastAPI](SVG/07-State/TT-02.svg) |
+| Tổng thể | CL-00 | [Sơ đồ lớp dữ liệu tổng thể](SVG/08-Tong-the/CL-00.svg) |
+| Tổng thể | ER-00 | [Sơ đồ thực thể và quan hệ tổng thể](SVG/08-Tong-the/ER-00.svg) |
 
 ## Phạm vi kiểm tra theo UC
 

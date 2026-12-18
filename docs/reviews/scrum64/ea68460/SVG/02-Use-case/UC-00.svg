@@ -100,8 +100,8 @@
 <path d="M58 837L1542 837" fill="none" stroke="#D8E4E9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
 </path>
 <text x="58" y="875" font-size="21" fill="#466278" font-weight="500" text-anchor="start">Các chức năng cá nhân chỉ truy cập dữ liệu của chính chủ. UC-07 do hệ thống gọi từ UC-06.</text>
-<text x="1542" y="875" font-size="19" fill="#006E69" font-weight="700" text-anchor="end">SE214     /     NHÓM 5     •     05</text>
-<rect x="322" y="163" width="956" height="648" rx="12" fill="#FBFDFE" stroke="#B4C5D2" stroke-width="2">
+<text x="1542" y="875" font-size="19" fill="#006E69" font-weight="700" text-anchor="end">SE214     /     NHÓM 5     •     06</text>
+<rect x="322" y="163" width="956" height="648" rx="0" fill="#FBFDFE" stroke="#466278" stroke-width="2">
 </rect>
 <text x="800" y="201" font-size="25" fill="#112E45" font-weight="700" text-anchor="middle">Hệ thống Trợ lý Sức khỏe AI</text>
 <g transform="translate(163 287) scale(0.91)">
@@ -148,7 +148,7 @@
 </path>
 <path d="M1403 278L1230 280" fill="none" stroke="#466278" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
 </path>
-<path d="M1403 278L1230 485" fill="none" stroke="#466278" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M1403 278L1290 342V448L1230 485" fill="none" stroke="#466278" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
 </path>
 <path d="M1403 596L1230 485" fill="none" stroke="#466278" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
 </path>
@@ -164,15 +164,15 @@
 <text x="564" y="307" font-size="19" fill="#006E69" font-weight="600" text-anchor="middle">UC-01</text>
 <ellipse cx="564" cy="591" rx="194" ry="59" stroke="#2054A2" stroke-width="2.5" fill="#EAF2FF">
 </ellipse>
-<text x="564" y="587" font-size="23" fill="#112E45" font-weight="650" text-anchor="middle">Tài khoản và sức khỏe</text>
+<text x="564" y="587" font-size="23" fill="#112E45" font-weight="650" text-anchor="middle">Quản lý tài khoản và sức khỏe</text>
 <text x="564" y="618" font-size="19" fill="#2054A2" font-weight="600" text-anchor="middle">UC-02–05, 12–14</text>
 <ellipse cx="564" cy="741" rx="194" ry="59" stroke="#2054A2" stroke-width="2.5" fill="#EAF2FF">
 </ellipse>
-<text x="564" y="737" font-size="23" fill="#112E45" font-weight="650" text-anchor="middle">Chat và phản hồi</text>
+<text x="564" y="737" font-size="23" fill="#112E45" font-weight="650" text-anchor="middle">Trò chuyện và phản hồi</text>
 <text x="564" y="768" font-size="19" fill="#2054A2" font-weight="600" text-anchor="middle">UC-06–09</text>
 <ellipse cx="1036" cy="280" rx="194" ry="59" stroke="#664697" stroke-width="2.5" fill="#F0EBFC">
 </ellipse>
-<text x="1036" y="276" font-size="23" fill="#112E45" font-weight="650" text-anchor="middle">Quy tắc và kiểm duyệt</text>
+<text x="1036" y="276" font-size="23" fill="#112E45" font-weight="650" text-anchor="middle">Kiểm duyệt và quản lý quy tắc</text>
 <text x="1036" y="307" font-size="19" fill="#664697" font-weight="600" text-anchor="middle">UC-16, 17</text>
 <ellipse cx="1036" cy="485" rx="194" ry="59" stroke="#664697" stroke-width="2.5" fill="#F0EBFC">
 </ellipse>

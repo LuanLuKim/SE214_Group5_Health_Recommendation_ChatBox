@@ -100,8 +100,8 @@
 <path d="M58 837L1542 837" fill="none" stroke="#D8E4E9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
 </path>
 <text x="58" y="875" font-size="21" fill="#466278" font-weight="500" text-anchor="start">Các cột người tạo, sửa và gửi bài cùng tham chiếu users. Bản ghi duyệt xác định đối tượng qua subject_type và subject_id.</text>
-<text x="1542" y="875" font-size="19" fill="#006E69" font-weight="700" text-anchor="end">SE214     /     NHÓM 5     •     63</text>
-<rect x="65" y="178" width="410" height="278" rx="10" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
+<text x="1542" y="875" font-size="19" fill="#006E69" font-weight="700" text-anchor="end">SE214     /     NHÓM 5     •     64</text>
+<rect x="65" y="178" width="410" height="278" rx="0" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
 </rect>
 <rect x="66" y="179" width="408" height="77" rx="9" fill="#EAF2FF" stroke="none" stroke-width="2">
 </rect>
@@ -114,7 +114,7 @@
 <text x="170" y="356" font-size="21" fill="#466278" font-weight="500" text-anchor="start">chunk_key</text>
 <text x="170" y="390" font-size="21" fill="#466278" font-weight="500" text-anchor="start">heading</text>
 <text x="170" y="424" font-size="21" fill="#466278" font-weight="500" text-anchor="start">heading_path</text>
-<rect x="595" y="178" width="410" height="278" rx="10" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
+<rect x="595" y="178" width="410" height="278" rx="0" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
 </rect>
 <rect x="596" y="179" width="408" height="77" rx="9" fill="#EAF2FF" stroke="none" stroke-width="2">
 </rect>
@@ -129,7 +129,7 @@
 <text x="617" y="390" font-size="16" fill="#006E69" font-weight="700" text-anchor="start">FK</text>
 <text x="700" y="390" font-size="21" fill="#466278" font-weight="500" text-anchor="start">submitted_by</text>
 <text x="700" y="424" font-size="21" fill="#466278" font-weight="500" text-anchor="start">title</text>
-<rect x="1125" y="178" width="410" height="278" rx="10" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
+<rect x="1125" y="178" width="410" height="278" rx="0" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
 </rect>
 <rect x="1126" y="179" width="408" height="77" rx="9" fill="#EAF2FF" stroke="none" stroke-width="2">
 </rect>
@@ -141,7 +141,7 @@
 <text x="1230" y="356" font-size="21" fill="#466278" font-weight="500" text-anchor="start">display_name</text>
 <text x="1230" y="390" font-size="21" fill="#466278" font-weight="500" text-anchor="start">password_hash</text>
 <text x="1230" y="424" font-size="21" fill="#466278" font-weight="500" text-anchor="start">status</text>
-<rect x="65" y="525" width="410" height="278" rx="10" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
+<rect x="65" y="525" width="410" height="278" rx="0" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
 </rect>
 <rect x="66" y="526" width="408" height="77" rx="9" fill="#EAF2FF" stroke="none" stroke-width="2">
 </rect>
@@ -153,7 +153,7 @@
 <text x="170" y="703" font-size="21" fill="#466278" font-weight="500" text-anchor="start">specialties</text>
 <text x="170" y="737" font-size="21" fill="#466278" font-weight="500" text-anchor="start">province</text>
 <text x="170" y="771" font-size="21" fill="#466278" font-weight="500" text-anchor="start">address</text>
-<rect x="1125" y="525" width="410" height="278" rx="10" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
+<rect x="1125" y="525" width="410" height="278" rx="0" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
 </rect>
 <rect x="1126" y="526" width="408" height="77" rx="9" fill="#EAF2FF" stroke="none" stroke-width="2">
 </rect>
@@ -166,14 +166,68 @@
 <text x="1230" y="703" font-size="21" fill="#466278" font-weight="500" text-anchor="start">subject_type</text>
 <text x="1230" y="737" font-size="21" fill="#466278" font-weight="500" text-anchor="start">subject_id</text>
 <text x="1230" y="771" font-size="21" fill="#466278" font-weight="500" text-anchor="start">decision</text>
-<path d="M476 317L594 317" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#open0)">
+<path d="M476 317L594 317" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
 </path>
-<text x="535" y="305" font-size="17" fill="#006E69" font-weight="700" text-anchor="middle">N : 1</text>
-<path d="M1006 317L1124 317" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#open0)">
+<path d="M476 306L491 317" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
 </path>
-<text x="1065" y="305" font-size="17" fill="#006E69" font-weight="700" text-anchor="middle">N : 1</text>
-<path d="M1330 524L1330 457" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#open0)">
+<path d="M476 328L491 317" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
 </path>
-<text x="1388" y="496.5" font-size="17" fill="#006E69" font-weight="700" text-anchor="middle">N : 1</text>
+<circle cx="499" cy="317" r="6.4" fill="#FFFFFF" stroke="#006E69" stroke-width="2.4">
+</circle>
+<path d="M586 327L586 307" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M576 327L576 307" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1006 240L1124 240" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1006 229L1021 240" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1006 251L1021 240" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1029" cy="240" r="6.4" fill="#FFFFFF" stroke="#006E69" stroke-width="2.4">
+</circle>
+<path d="M1116 250L1116 230" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1101" cy="240" r="6.4" fill="#FFFFFF" stroke="#006E69" stroke-width="2.4">
+</circle>
+<text x="1065" y="223" font-size="16" fill="#466278" font-weight="650" text-anchor="middle">created_by</text>
+<path d="M1006 317L1124 317" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1006 306L1021 317" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1006 328L1021 317" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1029" cy="317" r="6.4" fill="#FFFFFF" stroke="#006E69" stroke-width="2.4">
+</circle>
+<path d="M1116 327L1116 307" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1101" cy="317" r="6.4" fill="#FFFFFF" stroke="#006E69" stroke-width="2.4">
+</circle>
+<text x="1065" y="300" font-size="16" fill="#466278" font-weight="650" text-anchor="middle">submitted_by</text>
+<path d="M1006 394L1124 394" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1006 383L1021 394" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1006 405L1021 394" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1029" cy="394" r="6.4" fill="#FFFFFF" stroke="#006E69" stroke-width="2.4">
+</circle>
+<path d="M1116 404L1116 384" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1101" cy="394" r="6.4" fill="#FFFFFF" stroke="#006E69" stroke-width="2.4">
+</circle>
+<text x="1065" y="377" font-size="16" fill="#466278" font-weight="650" text-anchor="middle">updated_by</text>
+<path d="M1330 524L1330 457" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1319 524L1330 509" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1341 524L1330 509" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1330" cy="501" r="6.4" fill="#FFFFFF" stroke="#006E69" stroke-width="2.4">
+</circle>
+<path d="M1340 465L1320 465" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1330" cy="480" r="6.4" fill="#FFFFFF" stroke="#006E69" stroke-width="2.4">
+</circle>
 </g>
 </svg>

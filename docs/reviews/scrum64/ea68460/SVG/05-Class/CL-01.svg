@@ -100,100 +100,96 @@
 <path d="M58 837L1542 837" fill="none" stroke="#D8E4E9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
 </path>
 <text x="58" y="875" font-size="21" fill="#466278" font-weight="500" text-anchor="start">Hai đường gọi dùng chung kho quy tắc. Việc gửi duyệt không tự động kích hoạt quy tắc.</text>
-<text x="1542" y="875" font-size="19" fill="#006E69" font-weight="700" text-anchor="end">SE214     /     NHÓM 5     •     51</text>
-<rect x="66" y="192" width="428" height="260" rx="8" fill="#FFFFFF" stroke="#2054A2" stroke-width="2.2">
+<text x="1542" y="875" font-size="19" fill="#006E69" font-weight="700" text-anchor="end">SE214     /     NHÓM 5     •     52</text>
+<rect x="53" y="176" width="440" height="289" rx="0" fill="#FFFFFF" stroke="#2054A2" stroke-width="2.2">
 </rect>
-<rect x="67" y="193" width="426" height="73" rx="7" fill="#EAF2FF" stroke="none" stroke-width="2">
+<rect x="54" y="177" width="438" height="67" rx="0" fill="#EAF2FF" stroke="none" stroke-width="2">
 </rect>
-<text x="280" y="217" font-size="17" fill="#2054A2" font-weight="600" text-anchor="middle">safety</text>
-<text x="280" y="247" font-size="23" fill="#112E45" font-weight="700" text-anchor="middle">SafetyController</text>
-<path d="M66 267L494 267" fill="none" stroke="#2054A2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+<text x="273" y="200" font-size="17" fill="#2054A2" font-weight="600" text-anchor="middle">safety</text>
+<text x="273" y="230" font-size="22" fill="#112E45" font-weight="700" text-anchor="middle">SafetyController</text>
+<path d="M53 244L493 244" fill="none" stroke="#2054A2" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
 </path>
-<text x="82" y="296" font-size="20" fill="#466278" font-weight="500" text-anchor="start">− drafts : Optional&lt;RuleDraftService&gt;</text>
-<text x="82" y="326" font-size="20" fill="#466278" font-weight="500" text-anchor="start">− strictJson : ObjectMapper</text>
-<path d="M66 340L494 340" fill="none" stroke="#B4C5D2" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+<text x="65" y="274" font-size="19" fill="#466278" font-weight="500" text-anchor="start">- evaluator : SafetyEvaluator</text>
+<text x="65" y="305" font-size="19" fill="#466278" font-weight="500" text-anchor="start">- drafts : Optional&lt;RuleDraftService&gt;</text>
+<path d="M53 322L493 322" fill="none" stroke="#B4C5D2" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
 </path>
-<text x="82" y="371" font-size="21" fill="#112E45" font-weight="600" text-anchor="start">evaluate(…)</text>
-<text x="82" y="402" font-size="21" fill="#112E45" font-weight="600" text-anchor="start">listRules(…)</text>
-<rect x="586" y="192" width="428" height="260" rx="8" fill="#FFFFFF" stroke="#006E69" stroke-width="2.2">
+<text x="65" y="363.75" font-size="19" fill="#112E45" font-weight="600" text-anchor="start">+ evaluate(…) : Success&lt;SafetyDecision&gt;</text>
+<text x="65" y="435.25" font-size="19" fill="#112E45" font-weight="600" text-anchor="start">+ listRules() : Success&lt;List&lt;SafetyRule&gt;&gt;</text>
+<rect x="580" y="176" width="440" height="289" rx="0" fill="#FFFFFF" stroke="#006E69" stroke-width="2.2">
 </rect>
-<rect x="587" y="193" width="426" height="73" rx="7" fill="#E3F6F1" stroke="none" stroke-width="2">
+<rect x="581" y="177" width="438" height="67" rx="0" fill="#E3F6F1" stroke="none" stroke-width="2">
 </rect>
-<text x="800" y="217" font-size="17" fill="#006E69" font-weight="600" text-anchor="middle">«interface»</text>
-<text x="800" y="247" font-size="23" fill="#112E45" font-weight="700" text-anchor="middle">SafetyEvaluator</text>
-<path d="M586 267L1014 267" fill="none" stroke="#006E69" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+<text x="800" y="200" font-size="17" fill="#006E69" font-weight="600" text-anchor="middle">«interface»</text>
+<text x="800" y="230" font-size="22" fill="#112E45" font-weight="700" text-anchor="middle">SafetyEvaluator</text>
+<path d="M580 244L1020 244" fill="none" stroke="#006E69" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
 </path>
-<text x="800" y="309" font-size="18" fill="#466278" font-weight="500" text-anchor="middle">Hợp đồng giao tiếp</text>
-<path d="M586 340L1014 340" fill="none" stroke="#B4C5D2" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+<text x="592" y="360.5" font-size="19" fill="#112E45" font-weight="600" text-anchor="start">+ evaluate(…) : SafetyDecision</text>
+<path d="M493 309H580" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 6" marker-end="url(#open5)">
 </path>
-<text x="602" y="371" font-size="21" fill="#112E45" font-weight="600" text-anchor="start">evaluate(…)</text>
-<path d="M494 311H586" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 6" marker-end="url(#open5)">
-</path>
-<text x="540" y="294" font-size="16" fill="#466278" font-weight="600" text-anchor="middle">dùng</text>
-<rect x="1106" y="192" width="428" height="260" rx="8" fill="#FFFFFF" stroke="#664697" stroke-width="2.2">
+<text x="536.5" y="295" font-size="17" fill="#466278" font-weight="600" text-anchor="middle">«use»</text>
+<rect x="1107" y="176" width="440" height="289" rx="0" fill="#FFFFFF" stroke="#664697" stroke-width="2.2">
 </rect>
-<rect x="1107" y="193" width="426" height="73" rx="7" fill="#F0EBFC" stroke="none" stroke-width="2">
+<rect x="1108" y="177" width="438" height="67" rx="0" fill="#F0EBFC" stroke="none" stroke-width="2">
 </rect>
-<text x="1320" y="217" font-size="17" fill="#664697" font-weight="600" text-anchor="middle">safety</text>
-<text x="1320" y="247" font-size="23" fill="#112E45" font-weight="700" text-anchor="middle">RuleBasedSafetyEvaluator</text>
-<path d="M1106 267L1534 267" fill="none" stroke="#664697" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+<text x="1327" y="200" font-size="17" fill="#664697" font-weight="600" text-anchor="middle">safety</text>
+<text x="1327" y="230" font-size="22" fill="#112E45" font-weight="700" text-anchor="middle">RuleBasedSafetyEvaluator</text>
+<path d="M1107 244L1547 244" fill="none" stroke="#664697" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
 </path>
-<text x="1122" y="296" font-size="20" fill="#466278" font-weight="500" text-anchor="start">− repository : RuleRepository</text>
-<text x="1122" y="326" font-size="20" fill="#466278" font-weight="500" text-anchor="start">− ai : PythonServiceClient</text>
-<path d="M1106 340L1534 340" fill="none" stroke="#B4C5D2" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+<text x="1119" y="274" font-size="19" fill="#466278" font-weight="500" text-anchor="start">- repository : RuleRepository</text>
+<text x="1119" y="305" font-size="19" fill="#466278" font-weight="500" text-anchor="start">- ai : PythonServiceClient</text>
+<path d="M1107 322L1547 322" fill="none" stroke="#B4C5D2" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
 </path>
-<text x="1122" y="371" font-size="21" fill="#112E45" font-weight="600" text-anchor="start">evaluate(…)</text>
-<text x="1122" y="402" font-size="21" fill="#112E45" font-weight="600" text-anchor="start">evaluateFacts(…)</text>
-<path d="M1106 311H1014" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 6" marker-end="url(#uml0)">
+<text x="1119" y="363.75" font-size="19" fill="#112E45" font-weight="600" text-anchor="start">+ evaluate(…) : SafetyDecision</text>
+<text x="1119" y="435.25" font-size="19" fill="#112E45" font-weight="600" text-anchor="start">+ evaluateFacts(…) : SafetyDecision</text>
+<path d="M1107 309H1020" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 6" marker-end="url(#uml0)">
 </path>
-<text x="1060" y="294" font-size="16" fill="#466278" font-weight="600" text-anchor="middle">hiện thực</text>
-<rect x="66" y="529" width="428" height="260" rx="8" fill="#FFFFFF" stroke="#2054A2" stroke-width="2.2">
+<rect x="53" y="513" width="440" height="289" rx="0" fill="#FFFFFF" stroke="#2054A2" stroke-width="2.2">
 </rect>
-<rect x="67" y="530" width="426" height="73" rx="7" fill="#EAF2FF" stroke="none" stroke-width="2">
+<rect x="54" y="514" width="438" height="67" rx="0" fill="#EAF2FF" stroke="none" stroke-width="2">
 </rect>
-<text x="280" y="554" font-size="17" fill="#2054A2" font-weight="600" text-anchor="middle">safety</text>
-<text x="280" y="584" font-size="23" fill="#112E45" font-weight="700" text-anchor="middle">RuleDraftService</text>
-<path d="M66 604L494 604" fill="none" stroke="#2054A2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+<text x="273" y="537" font-size="17" fill="#2054A2" font-weight="600" text-anchor="middle">safety</text>
+<text x="273" y="567" font-size="22" fill="#112E45" font-weight="700" text-anchor="middle">RuleDraftService</text>
+<path d="M53 581L493 581" fill="none" stroke="#2054A2" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
 </path>
-<text x="82" y="633" font-size="20" fill="#466278" font-weight="500" text-anchor="start">− repository : RuleRepository</text>
-<path d="M66 677L494 677" fill="none" stroke="#B4C5D2" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+<text x="65" y="611" font-size="19" fill="#466278" font-weight="500" text-anchor="start">- repository : RuleRepository</text>
+<path d="M53 659L493 659" fill="none" stroke="#B4C5D2" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
 </path>
-<text x="82" y="708" font-size="21" fill="#112E45" font-weight="600" text-anchor="start">create(…)</text>
-<text x="82" y="739" font-size="21" fill="#112E45" font-weight="600" text-anchor="start">update(…)</text>
-<text x="82" y="770" font-size="21" fill="#112E45" font-weight="600" text-anchor="start">submit(…)</text>
-<rect x="586" y="529" width="428" height="260" rx="8" fill="#FFFFFF" stroke="#006E69" stroke-width="2.2">
+<text x="65" y="688.8333333333334" font-size="19" fill="#112E45" font-weight="600" text-anchor="start">+ create(…) : SafetyRule</text>
+<text x="65" y="736.5" font-size="19" fill="#112E45" font-weight="600" text-anchor="start">+ update(…) : Optional&lt;SafetyRule&gt;</text>
+<text x="65" y="784.1666666666666" font-size="19" fill="#112E45" font-weight="600" text-anchor="start">+ submit(…) : Optional&lt;SafetyRule&gt;</text>
+<rect x="580" y="513" width="440" height="289" rx="0" fill="#FFFFFF" stroke="#006E69" stroke-width="2.2">
 </rect>
-<rect x="587" y="530" width="426" height="73" rx="7" fill="#E3F6F1" stroke="none" stroke-width="2">
+<rect x="581" y="514" width="438" height="67" rx="0" fill="#E3F6F1" stroke="none" stroke-width="2">
 </rect>
-<text x="800" y="554" font-size="17" fill="#006E69" font-weight="600" text-anchor="middle">safety</text>
-<text x="800" y="584" font-size="23" fill="#112E45" font-weight="700" text-anchor="middle">RuleRepository</text>
-<path d="M586 604L1014 604" fill="none" stroke="#006E69" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+<text x="800" y="537" font-size="17" fill="#006E69" font-weight="600" text-anchor="middle">safety</text>
+<text x="800" y="567" font-size="22" fill="#112E45" font-weight="700" text-anchor="middle">RuleRepository</text>
+<path d="M580 581L1020 581" fill="none" stroke="#006E69" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
 </path>
-<text x="602" y="633" font-size="20" fill="#466278" font-weight="500" text-anchor="start">− jdbc : JdbcClient</text>
-<text x="602" y="663" font-size="20" fill="#466278" font-weight="500" text-anchor="start">− json : ObjectMapper</text>
-<path d="M586 677L1014 677" fill="none" stroke="#B4C5D2" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+<text x="592" y="611" font-size="19" fill="#466278" font-weight="500" text-anchor="start">- jdbc : JdbcClient</text>
+<text x="592" y="642" font-size="19" fill="#466278" font-weight="500" text-anchor="start">- json : ObjectMapper</text>
+<path d="M580 659L1020 659" fill="none" stroke="#B4C5D2" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
 </path>
-<text x="602" y="708" font-size="21" fill="#112E45" font-weight="600" text-anchor="start">get(…)</text>
-<text x="602" y="739" font-size="21" fill="#112E45" font-weight="600" text-anchor="start">create(…)</text>
-<text x="602" y="770" font-size="21" fill="#112E45" font-weight="600" text-anchor="start">applyReview(…)</text>
-<path d="M494 648H586" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 6" marker-end="url(#open5)">
+<text x="592" y="688.8333333333334" font-size="19" fill="#112E45" font-weight="600" text-anchor="start">+ get(…) : Optional&lt;SafetyRule&gt;</text>
+<text x="592" y="736.5" font-size="19" fill="#112E45" font-weight="600" text-anchor="start">+ create(…) : SafetyRule</text>
+<text x="592" y="784.1666666666666" font-size="19" fill="#112E45" font-weight="600" text-anchor="start">~ applyReview(…) : void</text>
+<path d="M493 646H580" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 6" marker-end="url(#open5)">
 </path>
-<text x="540" y="631" font-size="16" fill="#466278" font-weight="600" text-anchor="middle">dùng</text>
-<rect x="1106" y="529" width="428" height="260" rx="8" fill="#FFFFFF" stroke="#664697" stroke-width="2.2">
+<text x="536.5" y="632" font-size="17" fill="#466278" font-weight="600" text-anchor="middle">«use»</text>
+<rect x="1107" y="513" width="440" height="289" rx="0" fill="#FFFFFF" stroke="#664697" stroke-width="2.2">
 </rect>
-<rect x="1107" y="530" width="426" height="73" rx="7" fill="#F0EBFC" stroke="none" stroke-width="2">
+<rect x="1108" y="514" width="438" height="67" rx="0" fill="#F0EBFC" stroke="none" stroke-width="2">
 </rect>
-<text x="1320" y="554" font-size="17" fill="#664697" font-weight="600" text-anchor="middle">safety</text>
-<text x="1320" y="584" font-size="23" fill="#112E45" font-weight="700" text-anchor="middle">RuleReviewHandler</text>
-<path d="M1106 604L1534 604" fill="none" stroke="#664697" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+<text x="1327" y="537" font-size="17" fill="#664697" font-weight="600" text-anchor="middle">safety</text>
+<text x="1327" y="567" font-size="22" fill="#112E45" font-weight="700" text-anchor="middle">RuleReviewHandler</text>
+<path d="M1107 581L1547 581" fill="none" stroke="#664697" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
 </path>
-<text x="1122" y="633" font-size="20" fill="#466278" font-weight="500" text-anchor="start">− repository : RuleRepository</text>
-<path d="M1106 677L1534 677" fill="none" stroke="#B4C5D2" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+<text x="1119" y="611" font-size="19" fill="#466278" font-weight="500" text-anchor="start">- repository : RuleRepository</text>
+<path d="M1107 659L1547 659" fill="none" stroke="#B4C5D2" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
 </path>
-<text x="1122" y="708" font-size="21" fill="#112E45" font-weight="600" text-anchor="start">subjectType(…)</text>
-<text x="1122" y="739" font-size="21" fill="#112E45" font-weight="600" text-anchor="start">apply(…)</text>
-<path d="M1106 648H1014" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 6" marker-end="url(#open5)">
+<text x="1119" y="700.75" font-size="19" fill="#112E45" font-weight="600" text-anchor="start">+ subjectType() : ReviewSubjectType</text>
+<text x="1119" y="772.25" font-size="19" fill="#112E45" font-weight="600" text-anchor="start">+ apply(…) : void</text>
+<path d="M1107 646H1020" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 6" marker-end="url(#open5)">
 </path>
-<text x="1060" y="631" font-size="16" fill="#466278" font-weight="600" text-anchor="middle">dùng</text>
+<text x="1063.5" y="632" font-size="17" fill="#466278" font-weight="600" text-anchor="middle">«use»</text>
 </g>
 </svg>
