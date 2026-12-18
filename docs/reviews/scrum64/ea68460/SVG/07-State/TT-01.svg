@@ -112,7 +112,7 @@
 <rect x="595" y="315" width="354" height="126" rx="13" fill="#F0EBFC" stroke="#664697" stroke-width="2">
 </rect>
 <text x="772" y="360" font-size="25" fill="#664697" font-weight="700" text-anchor="middle">PENDING_REVIEW</text>
-<text x="772" y="408.93" font-size="21" fill="#112E45" font-weight="500" text-anchor="middle">Chờ chuyên gia xử lý</text>
+<text x="772" y="408.93" font-size="21" fill="#112E45" font-weight="500" text-anchor="middle">Chờ Content Expert xử lý</text>
 <path d="M479 378L595 378" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#open5)">
 </path>
 <text x="537" y="364" font-size="18" fill="#466278" font-weight="650" text-anchor="middle">Gửi duyệt</text>

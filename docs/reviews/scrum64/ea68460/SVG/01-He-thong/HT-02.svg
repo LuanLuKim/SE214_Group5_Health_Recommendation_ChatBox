@@ -110,7 +110,7 @@
 <path d="M0 -27V18 M-32 -10H32 M-26 54L0 18L26 54" fill="none" stroke="#2054A2" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
 </path>
 </g>
-<text x="202" y="259.08000000000004" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">Người sử dụng</text>
+<text x="202" y="259.08000000000004" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">Web users</text>
 <rect x="462" y="166.5" width="312" height="81" rx="8" fill="#F0F4F6" stroke="#466278" stroke-width="2">
 </rect>
 <text x="618" y="195.5" font-size="17" fill="#466278" font-weight="600" text-anchor="middle">Hệ thống ngoài</text>

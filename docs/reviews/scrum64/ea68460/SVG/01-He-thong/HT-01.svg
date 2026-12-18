@@ -107,7 +107,7 @@
 <path d="M0 -27V18 M-32 -10H32 M-26 54L0 18L26 54" fill="none" stroke="#006E69" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
 </path>
 </g>
-<text x="175" y="310.72" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">Khách</text>
+<text x="175" y="310.72" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">Guest</text>
 <path d="M205 233L510 233" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr5)">
 </path>
 <text x="357.5" y="219" font-size="18" fill="#466278" font-weight="650" text-anchor="middle">Đăng ký và tra cứu</text>
@@ -117,7 +117,7 @@
 <path d="M0 -27V18 M-32 -10H32 M-26 54L0 18L26 54" fill="none" stroke="#2054A2" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
 </path>
 </g>
-<text x="175" y="473.72" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">Người dùng</text>
+<text x="175" y="473.72" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">User</text>
 <path d="M205 396L510 396" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr5)">
 </path>
 <text x="357.5" y="382" font-size="18" fill="#466278" font-weight="650" text-anchor="middle">Quản lý sức khỏe và trò chuyện</text>
@@ -127,7 +127,7 @@
 <path d="M0 -27V18 M-32 -10H32 M-26 54L0 18L26 54" fill="none" stroke="#664697" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
 </path>
 </g>
-<text x="175" y="636.72" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">Chuyên gia nội dung</text>
+<text x="175" y="636.72" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">Content Expert</text>
 <path d="M205 559L510 559" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr5)">
 </path>
 <text x="357.5" y="545" font-size="18" fill="#466278" font-weight="650" text-anchor="middle">Soạn và kiểm duyệt nội dung</text>
@@ -137,7 +137,7 @@
 <path d="M0 -27V18 M-32 -10H32 M-26 54L0 18L26 54" fill="none" stroke="#9F451E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
 </path>
 </g>
-<text x="175" y="799.72" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">Quản trị viên</text>
+<text x="175" y="799.72" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">Admin</text>
 <path d="M205 722L510 722" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr5)">
 </path>
 <text x="357.5" y="708" font-size="18" fill="#466278" font-weight="650" text-anchor="middle">Phân quyền và xem thống kê</text>

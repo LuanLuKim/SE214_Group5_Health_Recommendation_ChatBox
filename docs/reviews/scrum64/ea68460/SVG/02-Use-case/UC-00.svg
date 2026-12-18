@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-label="Bốn vai trò và phạm vi tương tác">
-<title>Bốn vai trò và phạm vi tương tác</title>
-<desc>Các chức năng cá nhân chỉ truy cập dữ liệu của chính chủ. UC-07 do hệ thống gọi từ UC-06.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-label="Use case overview by role">
+<title>Use case overview by role</title>
+<desc>Personal features are limited to the current user’s own data. UC-06 invokes UC-07 internally.</desc>
 <defs>
 <marker id="arr0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
 <path d="M2 2 L18 10 L2 18 Z" fill="#006E69" stroke="#006E69" stroke-width="2.2">
@@ -92,25 +92,25 @@
 </rect>
 <rect x="58" y="36" width="8" height="25" rx="3" fill="#006E69" stroke="none" stroke-width="2">
 </rect>
-<text x="81" y="57" font-size="20" fill="#006E69" font-weight="700" text-anchor="start">TRỢ LÝ SỨC KHỎE AI     /     USE CASE</text>
+<text x="81" y="57" font-size="20" fill="#006E69" font-weight="700" text-anchor="start">AI HEALTH ASSISTANT     /     USE CASE</text>
 <text x="1542" y="57" font-size="22" fill="#2054A2" font-weight="700" text-anchor="end">UC-00</text>
-<text x="56" y="114" font-size="42" fill="#112E45" font-weight="700" text-anchor="start">Bốn vai trò và phạm vi tương tác</text>
+<text x="56" y="114" font-size="42" fill="#112E45" font-weight="700" text-anchor="start">Use case overview by role</text>
 <path d="M58 138L1542 138" fill="none" stroke="#D8E4E9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
 </path>
 <path d="M58 837L1542 837" fill="none" stroke="#D8E4E9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
 </path>
-<text x="58" y="875" font-size="21" fill="#466278" font-weight="500" text-anchor="start">Các chức năng cá nhân chỉ truy cập dữ liệu của chính chủ. UC-07 do hệ thống gọi từ UC-06.</text>
-<text x="1542" y="875" font-size="19" fill="#006E69" font-weight="700" text-anchor="end">SE214     /     NHÓM 5     •     06</text>
+<text x="58" y="875" font-size="21" fill="#466278" font-weight="500" text-anchor="start">Personal features are limited to the current user’s own data. UC-06 invokes UC-07 internally.</text>
+<text x="1542" y="875" font-size="19" fill="#006E69" font-weight="700" text-anchor="end">SE214     /     TEAM 5     •     06</text>
 <rect x="322" y="163" width="956" height="648" rx="0" fill="#FBFDFE" stroke="#466278" stroke-width="2">
 </rect>
-<text x="800" y="201" font-size="25" fill="#112E45" font-weight="700" text-anchor="middle">Hệ thống Trợ lý Sức khỏe AI</text>
+<text x="800" y="201" font-size="25" fill="#112E45" font-weight="700" text-anchor="middle">AI Health Assistant</text>
 <g transform="translate(163 287) scale(0.91)">
 <circle cx="0" cy="-44" r="16" fill="#FFFFFF" stroke="#006E69" stroke-width="5">
 </circle>
 <path d="M0 -27V18 M-32 -10H32 M-26 54L0 18L26 54" fill="none" stroke="#006E69" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
 </path>
 </g>
-<text x="163" y="370.14" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">Khách</text>
+<text x="163" y="370.14" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">Guest</text>
 <text x="163" y="397.14" font-size="19" fill="#006E69" font-weight="600" text-anchor="middle">R-01</text>
 <g transform="translate(163 605) scale(0.91)">
 <circle cx="0" cy="-44" r="16" fill="#FFFFFF" stroke="#2054A2" stroke-width="5">
@@ -118,7 +118,7 @@
 <path d="M0 -27V18 M-32 -10H32 M-26 54L0 18L26 54" fill="none" stroke="#2054A2" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
 </path>
 </g>
-<text x="163" y="688.14" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">Người dùng</text>
+<text x="163" y="688.14" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">User</text>
 <text x="163" y="715.14" font-size="19" fill="#2054A2" font-weight="600" text-anchor="middle">R-02</text>
 <g transform="translate(1434 287) scale(0.91)">
 <circle cx="0" cy="-44" r="16" fill="#FFFFFF" stroke="#664697" stroke-width="5">
@@ -126,7 +126,7 @@
 <path d="M0 -27V18 M-32 -10H32 M-26 54L0 18L26 54" fill="none" stroke="#664697" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
 </path>
 </g>
-<text x="1434" y="370.14" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">Chuyên gia nội dung</text>
+<text x="1434" y="370.14" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">Content Expert</text>
 <text x="1434" y="397.14" font-size="19" fill="#664697" font-weight="600" text-anchor="middle">R-03</text>
 <g transform="translate(1434 605) scale(0.91)">
 <circle cx="0" cy="-44" r="16" fill="#FFFFFF" stroke="#9F451E" stroke-width="5">
@@ -134,7 +134,7 @@
 <path d="M0 -27V18 M-32 -10H32 M-26 54L0 18L26 54" fill="none" stroke="#9F451E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
 </path>
 </g>
-<text x="1434" y="688.14" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">Quản trị viên</text>
+<text x="1434" y="688.14" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">Admin</text>
 <text x="1434" y="715.14" font-size="19" fill="#9F451E" font-weight="600" text-anchor="middle">R-04</text>
 <path d="M194 278L370 436" fill="none" stroke="#466278" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
 </path>
@@ -156,32 +156,32 @@
 </path>
 <ellipse cx="564" cy="436" rx="194" ry="59" stroke="#006E69" stroke-width="2.5" fill="#E3F6F1">
 </ellipse>
-<text x="564" y="432" font-size="23" fill="#112E45" font-weight="650" text-anchor="middle">Tra cứu công khai</text>
+<text x="564" y="432" font-size="23" fill="#112E45" font-weight="650" text-anchor="middle">Browse public resources</text>
 <text x="564" y="463" font-size="19" fill="#006E69" font-weight="600" text-anchor="middle">UC-10, 11</text>
 <ellipse cx="564" cy="280" rx="194" ry="59" stroke="#006E69" stroke-width="2.5" fill="#E3F6F1">
 </ellipse>
-<text x="564" y="276" font-size="23" fill="#112E45" font-weight="650" text-anchor="middle">Đăng ký tài khoản</text>
+<text x="564" y="276" font-size="23" fill="#112E45" font-weight="650" text-anchor="middle">Register an account</text>
 <text x="564" y="307" font-size="19" fill="#006E69" font-weight="600" text-anchor="middle">UC-01</text>
 <ellipse cx="564" cy="591" rx="194" ry="59" stroke="#2054A2" stroke-width="2.5" fill="#EAF2FF">
 </ellipse>
-<text x="564" y="587" font-size="23" fill="#112E45" font-weight="650" text-anchor="middle">Quản lý tài khoản và sức khỏe</text>
+<text x="564" y="587" font-size="23" fill="#112E45" font-weight="650" text-anchor="middle">Manage account and health</text>
 <text x="564" y="618" font-size="19" fill="#2054A2" font-weight="600" text-anchor="middle">UC-02–05, 12–14</text>
 <ellipse cx="564" cy="741" rx="194" ry="59" stroke="#2054A2" stroke-width="2.5" fill="#EAF2FF">
 </ellipse>
-<text x="564" y="737" font-size="23" fill="#112E45" font-weight="650" text-anchor="middle">Trò chuyện và phản hồi</text>
+<text x="564" y="737" font-size="23" fill="#112E45" font-weight="650" text-anchor="middle">Chat and give feedback</text>
 <text x="564" y="768" font-size="19" fill="#2054A2" font-weight="600" text-anchor="middle">UC-06–09</text>
 <ellipse cx="1036" cy="280" rx="194" ry="59" stroke="#664697" stroke-width="2.5" fill="#F0EBFC">
 </ellipse>
-<text x="1036" y="276" font-size="23" fill="#112E45" font-weight="650" text-anchor="middle">Kiểm duyệt và quản lý quy tắc</text>
+<text x="1036" y="276" font-size="21.3" fill="#112E45" font-weight="650" text-anchor="middle">Manage rules and review content</text>
 <text x="1036" y="307" font-size="19" fill="#664697" font-weight="600" text-anchor="middle">UC-16, 17</text>
 <ellipse cx="1036" cy="485" rx="194" ry="59" stroke="#664697" stroke-width="2.5" fill="#F0EBFC">
 </ellipse>
-<text x="1036" y="481" font-size="23" fill="#112E45" font-weight="650" text-anchor="middle">Soạn nội dung</text>
+<text x="1036" y="481" font-size="23" fill="#112E45" font-weight="650" text-anchor="middle">Manage content</text>
 <text x="1036" y="512" font-size="19" fill="#664697" font-weight="600" text-anchor="middle">UC-15</text>
 <ellipse cx="1036" cy="693" rx="194" ry="59" stroke="#9F451E" stroke-width="2.5" fill="#FFF0E4">
 </ellipse>
-<text x="1036" y="689" font-size="23" fill="#112E45" font-weight="650" text-anchor="middle">Quản trị hệ thống</text>
+<text x="1036" y="689" font-size="23" fill="#112E45" font-weight="650" text-anchor="middle">Administer the system</text>
 <text x="1036" y="720" font-size="19" fill="#9F451E" font-weight="600" text-anchor="middle">UC-18, 19</text>
-<text x="1035" y="792" font-size="18" fill="#466278" font-weight="500" text-anchor="middle">R-03 và R-04 có quyền cá nhân như R-02.</text>
+<text x="1035" y="792" font-size="18" fill="#466278" font-weight="500" text-anchor="middle">Content Expert and Admin inherit User features.</text>
 </g>
 </svg>
