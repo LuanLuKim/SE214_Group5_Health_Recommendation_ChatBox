@@ -66,6 +66,14 @@ final class ChatLexicon {
 
   private static final Pattern PAIN_TIME =
       Pattern.compile(" (?:tu|hom|da|duoc|luc|sang|toi qua)\\b.*");
+  // Time belongs to a vague symptom or its direct follow-up, not an unrelated sign.
+  private static final Pattern START_TIME = Pattern.compile(
+      "(?:bat dau )?tu (?:hom qua|hom nay|sang nay|toi qua|trua nay|chieu nay|[0-9]{1,2} gio)"
+          + "(?: den (?:gio|nay))?");
+  private static final Pattern AGE_COMMA = Pattern.compile(
+      "\\b((?:tôi|toi) [0-9]{2,3} (?:tuổi|tuoi)), *(?=(?:bị |bi )?(?:sốt|sot)\\b)",
+      Pattern.UNICODE_CHARACTER_CLASS);
+  private static final Pattern SURGERY = Pattern.compile("\\b(?:phau thuat|sau mo|vet mo)\\b");
   private static final Pattern INTERNAL =
       Pattern.compile(
           " (?:o )?(?:trong (?:bung|o bung|noi tang|nao|long nguc)|noi tang)\\b",
@@ -85,6 +93,9 @@ final class ChatLexicon {
       Map.ofEntries(
           Map.entry("unresponsive", "khong dap ung"),
           Map.entry("collapsed", "do guc"),
+          Map.entry("adult_fever_over_three_days",
+              "(?:nguoi lon|toi (?:1[89]|[2-9][0-9]|1[01][0-9]) tuoi)"
+                  + " (?:bi )?sot (?:keo dai |lien tuc )?(?:da )?(?:(?:hon|tren) (?:3|ba)|[4-9]|[1-9][0-9]) ngay"),
           Map.entry("not_breathing_normally", "tho ngap ca"),
           Map.entry("severe_breathlessness", "kho tho rat (?:nang|du doi)"),
           Map.entry("sudden_facial_droop", ONSET + "meo (?:mot ben )?mat"),
@@ -195,8 +206,9 @@ final class ChatLexicon {
     if (normalizedText == null || normalizedText.isBlank()) {
       return;
     }
-    String lower = HYPOTHETICAL.matcher(normalize(normalizedText).toLowerCase(Locale.ROOT))
-        .replaceAll(";");
+    // Keep the age with an immediately following fever, never with another subject.
+    String normalized = normalize(normalizedText).toLowerCase(Locale.ROOT);
+    String lower = HYPOTHETICAL.matcher(AGE_COMMA.matcher(normalized).replaceAll("$1 ")).replaceAll(";");
 
     for (String clause : BREAK.split(lower, -1)) {
       if (clause.isBlank()) {
@@ -244,6 +256,9 @@ final class ChatLexicon {
             && INTERNAL.matcher(folded.substring(mention.end())).lookingAt()) {
           continue;
         }
+        if ("cut_or_graze_pus".equals(mention.fact()) && SURGERY.matcher(folded).find()) {
+          continue;
+        }
         Assertion assertion = classify(prefix, surface);
         // A direct denial can cover a list. Do not propagate it through a
         // new predicate or into a sign that starts with its own negation.
@@ -258,6 +273,11 @@ final class ChatLexicon {
             if (mentions.stream().anyMatch(other -> other.start() == mention.start()
                 && other.fact().equals("high_body_temperature"))) continue;
             facts.remove("high_body_temperature");
+            facts.remove("very_high_body_temperature");
+            facts.remove("adult_fever_over_three_days");
+          }
+          if ("persistent_fever".equals(mention.fact())) {
+            facts.remove("adult_fever_over_three_days");
           }
           // Denying only a qualifier leaves the base sign intact. Denying the base
           // retracts every configured qualifier, including those from earlier turns.
@@ -275,11 +295,22 @@ final class ChatLexicon {
         if (Set.of("chest_pain", "abdominal_pain", "headache").contains(mention.fact())) {
           facts.remove("unspecified_pain");
         }
+        if ("unspecified_pain".equals(mention.fact()) || "feeling_unwell".equals(mention.fact())) {
+          if (!facts.contains(mention.fact())) facts.remove("onset");
+          if (START_TIME.matcher(folded.substring(mention.end()).strip()).matches()) {
+            facts.add("onset");
+          }
+        }
         facts.add(mention.fact());
         context =
             context.substring(0, mention.start())
                 + " ".repeat(mention.end() - mention.start())
                 + context.substring(mention.end());
+      }
+      if (!facts.contains("unspecified_pain") && !facts.contains("feeling_unwell")) {
+        facts.remove("onset");
+      } else if (START_TIME.matcher(folded.strip()).matches()) {
+        facts.add("onset");
       }
     }
 

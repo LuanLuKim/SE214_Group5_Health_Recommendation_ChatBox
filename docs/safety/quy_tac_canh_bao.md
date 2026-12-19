@@ -1,6 +1,6 @@
 # M1 – Quy tắc cảnh báo Safety Gate (Refs #91)
 
-**Bản nháp chờ duyệt độc lập, cập nhật 16/12/2026.** [Bộ 38 quy tắc](quy_tac_canh_bao.json) bao gồm 30 quy tắc cấp cứu và 2 quy tắc cho mỗi mức còn lại. Quy tắc chỉ định hướng chăm sóc trong phạm vi đã nêu. Kết quả không khớp không xác nhận người dùng an toàn.
+**Bản đề xuất cập nhật 18/12/2026.** [Danh mục 38 quy tắc](quy_tac_canh_bao.json) dành cho demo học phần. Mỗi phiên bản phải đi qua UC-17. Chưa thẩm định lâm sàng. Không khớp quy tắc không đồng nghĩa với an toàn.
 
 ## 26 đề xuất bổ sung cho UC-17
 
@@ -13,14 +13,16 @@ Số thứ tự theo tệp JSON, bắt đầu từ 1. Người duyệt đối ch
 | 17 | Đau đầu cực kỳ dữ dội khởi phát đột ngột. | [NHS về đau đầu](https://www.nhs.uk/symptoms/headaches/) |
 | 18 | Mất ý thức sau chấn thương đầu, kể cả thoáng qua. | [MedlinePlus về chấn thương đầu](https://medlineplus.gov/ency/article/000028.htm) |
 | 19 | Sưng họng kèm thở rít sau ăn. Chưa biết dị nguyên vẫn có thể gặp tình huống cấp cứu. | [NHS về phản vệ](https://www.nhs.uk/conditions/anaphylaxis/) |
-| 21–23, 26 | Uống hóa chất độc, quá liều thuốc hoặc hít khói có dấu hiệu nặng. Hai tổ hợp hít khói chỉ bao phủ một phần biểu hiện có thể có. | [NHS về ngộ độc và hít chất có hại](https://www.nhs.uk/conditions/poisoning/) |
+| 21–23 | Uống hóa chất độc, quá liều thuốc hoặc hít khói trong phòng kín kèm giảm ý thức. | [NHS về ngộ độc](https://www.nhs.uk/conditions/poisoning/) |
 | 24–25 | Ngã quỵ sau điện giật hoặc khó thở sau đuối nước. | [MedlinePlus về điện giật](https://medlineplus.gov/ency/article/000053.htm), [đuối nước](https://medlineplus.gov/ency/article/000046.htm) |
-| 27 | Lú lẫn, thân nhiệt cao sau tiếp xúc nóng kéo dài. | [NHS về say nóng](https://www.nhs.uk/conditions/heat-exhaustion-heatstroke/) |
+| 26 | Nhận cả “bỏng mặt” và “bỏng vùng mặt”. Khàn tiếng sau hít khói là căn cứ trong nguồn. Điều kiện bỏng mặt giới hạn phạm vi của đề xuất này. | [NSW Emergency Care Institute](https://aci.health.nsw.gov.au/networks/eci/clinical/ed-factsheets/smoke-inhalation) |
+| 27 | Sau tiếp xúc nóng kéo dài, xét riêng hai nhánh lú lẫn hoặc thân nhiệt rất cao. Cụm “sốt cao” tự nó không thỏa nhánh “rất cao”. | [NHS về say nóng](https://www.nhs.uk/conditions/heat-exhaustion-heatstroke/) |
 | 28–30 | Đau bụng dữ dội, nôn ra nhiều máu kèm choáng hoặc phân đen kèm ngất. | [MedlinePlus về tình huống cấp cứu](https://medlineplus.gov/ency/article/001927.htm), [NHS về nôn ra máu](https://www.nhs.uk/symptoms/vomiting-blood/) |
-| 31–32 | Đề xuất khám sớm khi sốt kéo dài hoặc vết thương có mủ. Mã `persistent_fever` chưa phân biệt tuổi và thời lượng. Cần rà lại mốc 48–72 giờ của nguồn và các ngoại lệ cho trẻ trước khi bật. | [MedlinePlus về sốt](https://medlineplus.gov/ency/article/003090.htm), [NHS về vết thương](https://www.nhs.uk/conditions/cuts-and-grazes/) |
+| 31 | Chỉ xét cụm nêu rõ người lớn còn sốt sau ba ngày. Bộ trích xuất nhận “người lớn” hoặc “tôi” kèm tuổi từ 18 đến 119, cùng cụm sốt trên ba ngày. Không suy ra tuổi của con từ người hỏi. Chỉ dùng tiêu chí thời lượng của nguồn. Chưa xử lý ngưỡng nhiệt độ đo được, thai kỳ hay trẻ em bằng quy tắc này. | [HSE về sốt ở người lớn](https://www.hse.ie/conditions/fever-adults/) |
+| 32 | Chỉ khớp cụm trực tiếp nêu vết cắt hoặc trầy xước có mủ. Loại cụm có ngữ cảnh phẫu thuật trong cùng vế. Mã vết thương chung không đủ điều kiện. | [NHS về vết cắt và trầy xước](https://www.nhs.uk/conditions/cuts-and-grazes/) |
 | 33–34 | Khám định kỳ hoặc tư vấn dự phòng chỉ khi người dùng xác nhận tình trạng không có triệu chứng tương ứng. | [MedlinePlus về khám định kỳ](https://medlineplus.gov/healthcheckup.html) |
 | 35–36 | Kiến thức vệ sinh tay và thói quen ngủ, cần xác nhận chỉ hỏi kiến thức. | [CDC về vệ sinh tay](https://www.cdc.gov/clean-hands/about/index.html), [CDC về giấc ngủ](https://www.cdc.gov/sleep/about/index.html) |
-| 37–38 | Khi chưa rõ triệu chứng, hỏi thêm thời điểm, triệu chứng kèm theo hoặc vị trí và mức độ đau. Đây là câu hỏi thu thập thông tin. | [MedlinePlus về mô tả triệu chứng](https://medlineplus.gov/talkingwithyourdoctor.html) |
+| 37–38 | Nhận mốc “từ hôm qua”, “từ sáng nay” và một số cụm thời gian trực tiếp khác ngay sau dấu hiệu hoặc trong câu trả lời riêng. Chỉ hỏi phần còn thiếu. Không quy mốc của một triệu chứng khác cho cơn đau. | [MedlinePlus về mô tả triệu chứng](https://medlineplus.gov/talkingwithyourdoctor.html) |
 
 ## Điều kiện đánh giá và bàn giao
 
@@ -51,7 +53,7 @@ Ngày trong bảng là ngày hiển thị trên trang nguồn. Các đoạn ti�
 | Tên quy tắc | Câu trong nguồn làm căn cứ (trích nguyên văn) | URL | Ngày bản nguồn | Áp dụng / không áp dụng cho ai |
 |---|---|---|---|---|
 | Hiện bất tỉnh hoặc không đáp ứng | “Unconsciousness or any other sudden unexplained change in mental status must be treated as a medical emergency.” | <https://medlineplus.gov/ency/article/000022.htm> | 08/01/2025 (duyệt) | Người đang bất tỉnh hoặc không đáp ứng khi được gọi/chạm; không đồng nhất với ngủ bình thường, phản ứng chậm hay một lần ngất đã hồi phục. Không chờ xác nhận kiểu thở mới cảnh báo. |
-| Ngã quỵ và không thở bình thường | “If an adult is unresponsive and not breathing normally, you need to call 999 or 112 for emergency help” | <https://www.sja.org.uk/first-aid-advice/cpr/> | 18/09/2026 (duyệt lâm sàng) | Dành cho tình huống ngã quỵ hiện tại kèm thở bất thường; không dùng `collapsed` một mình để suy ra mất ý thức hay chẩn đoán ngừng tim. Nguồn dùng hướng dẫn người lớn; người duyệt cần kiểm tra nguồn nhi khoa trước khi khẳng định độ bao phủ cho trẻ. |
+| Ngã quỵ và không thở bình thường | “difficulty in breathing” | <https://www.londonambulance.nhs.uk/our-services/emergency-care/calling-999/> | Đối chiếu 18/12/2026 | Căn cứ cảnh báo là thở bất thường trong bối cảnh ngã quỵ. Không suy ra mất đáp ứng, ngừng tim hoặc chỉ định CPR. |
 | Khó thở nặng | “Call 999 or go to A&E immediately if:” […] “you have severe difficulty breathing – you’re gasping, choking or not able to get words out” | <https://www.nhs.uk/symptoms/shortness-of-breath/> | 30/01/2024 (duyệt) | Khó thở được mô tả rõ là nặng; không bắt buộc phải báo không nói được. Không dùng khó thở không rõ mức độ hoặc nói khó đơn độc để suy ra khó thở nặng. Nguồn có tiêu chí riêng cho trẻ em, chưa mô hình hóa đầy đủ ở đây. |
 | Đột ngột méo một bên mặt | “The main symptoms of a stroke can happen suddenly.” […] “one side of your face may droop (fall)” […] “Call 999 now if:” | <https://www.nhs.uk/conditions/stroke/symptoms/> | 12/09/2024 (duyệt) | Méo mặt khởi phát đột ngột; không đợi yếu tay hay nói khó. Không quy đồng với bất đối xứng mạn tính không thay đổi. |
 | Đột ngột yếu một tay | “Sudden numbness or weakness in the face, arm, or leg, especially on one side of the body.” […] “Call 9-1-1 right away if you or someone else has any of these symptoms.” | <https://www.cdc.gov/stroke/signs-symptoms/index.html> | 19/05/2026 (ngày trên trang) | Yếu một tay mới xuất hiện đột ngột; không đợi dấu hiệu FAST khác. Không suy ra thời điểm khởi phát từ câu chỉ nói “yếu một tay”. |

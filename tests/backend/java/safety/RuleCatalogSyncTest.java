@@ -43,6 +43,19 @@ class RuleCatalogSyncTest {
   }
 
   @Test
+  void changedTitleAndConditionsDoNotCreateADuplicateOrOverwriteAnExistingSubmission() {
+    var old = new RuleDraftInput("Sốt kéo dài nhiều ngày", FIRST.conditions(), FIRST.requiredFields(),
+        FIRST.careLevel(), FIRST.specialtyIds(), FIRST.sourceName(), FIRST.sourceUrl());
+    var revised = new RuleDraftInput("Người lớn còn sốt sau ba ngày", NEXT.conditions(), NEXT.requiredFields(),
+        NEXT.careLevel(), NEXT.specialtyIds(), NEXT.sourceName(), NEXT.sourceUrl());
+    sync(old);
+    var before = rules.list();
+    sync(revised);
+    sync(revised);
+    assertThat(rules.list()).isEqualTo(before);
+  }
+
+  @Test
   void newCatalogRevisesPendingContentOnceWithoutChangingIdentity() {
     sync(FIRST);
     var old = rules.list().getFirst();
