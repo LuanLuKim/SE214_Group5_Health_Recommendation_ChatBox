@@ -46,13 +46,15 @@ Người dùng cần chọn hoạt động vừa sức, đặt lời nhắc theo
 
 ### Đối chiếu ba câu hỏi với thư viện Hello Bacsi
 
-Ngày 19/12/2026, nhóm đối chiếu ba câu hỏi trên bản tích hợp cục bộ với các bài công khai tìm được trên website Hello Bacsi. [Trang giới thiệu ứng dụng](https://hellobacsi.com/tai-app/) mô tả chatbot tiếng Việt. Nhóm chưa nhận câu trả lời trực tiếp từ chatbot này. Phía SE214 tắt mô hình ngôn ngữ nên chỉ so sánh chủ đề và nguồn tìm được.
+Ngày 19/12/2026, nhóm đối chiếu ba câu hỏi trên bản tích hợp cục bộ với các bài công khai tìm được trên website Hello Bacsi. [Trang giới thiệu ứng dụng](https://hellobacsi.com/tai-app/) mô tả chatbot tiếng Việt. Nhóm chưa nhận câu trả lời trực tiếp từ chatbot này. Trong lượt đầu, phía SE214 tắt mô hình ngôn ngữ nên chỉ so sánh chủ đề và nguồn tìm được.
 
 | Câu hỏi | Bài viết công khai của Hello Bacsi | Nguồn SE214 trả về |
 |---|---|---|
 | K09. Tôi làm việc bàn giấy, có bài tập nào khi ngồi? | [Bài về ngồi nhiều](https://hellobacsi.com/the-duc-the-thao/ngoi-nhieu/) bàn về tình trạng ít vận động và cách tăng vận động. | [Bài tập khi ngồi của NHS](https://www.nhs.uk/live-well/exercise/sitting-exercises/) đứng thứ ba, sau hai tài liệu khác. |
 | K17. Tôi muốn ngủ đúng giờ hơn, có thể đọc gì về mất ngủ? | [Bài về vệ sinh giấc ngủ](https://hellobacsi.com/giac-ngu/giac-ngu-ngon/ve-sinh-giac-ngu/) tập trung vào thói quen trước và trong giờ ngủ. | [Thông tin về mất ngủ của NHS](https://www.nhs.uk/conditions/insomnia/) đứng đầu danh sách. |
 | K19. Làm sao để đọc nhãn thực phẩm? | [Bài về đọc thành phần dinh dưỡng](https://hellobacsi.com/an-uong-lanh-manh/thong-tin-dinh-duong/cach-doc-thanh-phan-dinh-duong-khi-mua-thuc-pham/) hướng dẫn xem thông tin khi mua thực phẩm. | [Hướng dẫn đọc nhãn của NHS](https://www.nhs.uk/live-well/eat-well/food-guidelines-and-food-labels/how-to-read-food-labels/) đứng đầu danh sách. |
+
+Lượt thứ hai bật mô hình qua 9Router trên localhost. K09, K17 và K19 đều trả COMPLETED. Câu trả lời dẫn nguồn [3] ở K09 và [1] ở K17, K19. Các số này khớp vị trí tài liệu dự kiến trong danh sách nguồn. Việc dẫn đúng số chưa xác nhận tài liệu hỗ trợ từng nhận định.
 
 Ở K09, người dùng phải xem đến nguồn thứ ba mới gặp đúng bài tập khi ngồi. Đây là trường hợp cần xem lại thứ tự hiển thị tài liệu. Ba câu trên chưa đủ để so sánh độ chính xác của hai chatbot.
 
