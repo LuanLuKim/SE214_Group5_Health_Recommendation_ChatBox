@@ -243,6 +243,14 @@ export function OAuthAccess({
   }
 
   const facebookReady = Boolean(facebookAppId && facebookSdkReady);
+  if (oauthConfigState === 'error') {
+    return (
+      <p className="auth-provider-status" role="alert">
+        {oauthConfigError}
+      </p>
+    );
+  }
+  if (!googleClientId && !(login && facebookAppId)) return null;
 
   return (
     <>
@@ -252,28 +260,24 @@ export function OAuthAccess({
         inert={disabled || oauthBusy || !!pendingOAuth}
         aria-busy={oauthBusy}
       >
-        <div className="auth-provider-button-shell">
-          {googleSdkLoaded && googleClientId && !googleUnavailable ? (
-            <div
-              ref={googleButtonRef}
-              className={`auth-google-button${!googleButtonReady || oauthBusy || disabled ? ' is-disabled' : ''}`}
-              aria-label="Tiếp tục với Google"
-              aria-disabled={!googleButtonReady || oauthBusy || disabled}
-            />
-          ) : (
-            <button type="button" disabled>
-              <img src={googleIcon} alt="" />
-              {oauthConfigState === 'loading'
-                ? 'Đang tải Google…'
-                : googleUnavailable
-                  ? 'Google tạm thời không khả dụng'
-                  : googleClientId
-                    ? 'Đang kết nối với Google…'
-                    : 'Google chưa được cấu hình'}
-            </button>
-          )}
-        </div>
-        {login && (
+        {googleClientId && (
+          <div className="auth-provider-button-shell">
+            {googleSdkLoaded && googleClientId && !googleUnavailable ? (
+              <div
+                ref={googleButtonRef}
+                className={`auth-google-button${!googleButtonReady || oauthBusy || disabled ? ' is-disabled' : ''}`}
+                aria-label="Tiếp tục với Google"
+                aria-disabled={!googleButtonReady || oauthBusy || disabled}
+              />
+            ) : (
+              <button type="button" disabled>
+                <img src={googleIcon} alt="" />
+                {googleUnavailable ? 'Google tạm thời không khả dụng' : 'Đang kết nối với Google…'}
+              </button>
+            )}
+          </div>
+        )}
+        {login && facebookAppId && (
           <button
             type="button"
             onClick={startFacebookSignIn}
@@ -282,19 +286,15 @@ export function OAuthAccess({
             <span className="auth-facebook-mark">
               <img src={facebookIcon} alt="" />
             </span>
-            {oauthConfigState === 'loading'
-              ? 'Đang tải Facebook…'
-              : facebookAppId
-                ? 'Tiếp tục với Facebook'
-                : 'Facebook chưa được cấu hình'}
+            {facebookReady ? 'Tiếp tục với Facebook' : 'Đang kết nối với Facebook…'}
           </button>
         )}
       </div>
-      {oauthConfigState === 'error' && (
-        <p className="auth-provider-status" role="alert">
-          {oauthConfigError}
-        </p>
-      )}
+      <div className="auth-divider">
+        <span />
+        <p>{login ? 'hoặc đăng nhập bằng email' : 'hoặc đăng ký bằng email'}</p>
+        <span />
+      </div>
       {oauthProviderError && (
         <p className="auth-error auth-provider-status" role="alert">
           {oauthProviderError}

@@ -307,11 +307,6 @@ export default function RegistrationPage({
             onBusyChange={setProviderBusy}
             onAuthenticated={onAuthenticated}
           />
-          <div className="auth-divider">
-            <span />
-            <p>hoặc đăng ký bằng email</p>
-            <span />
-          </div>
           <form
             inert={providerBusy}
             className="registration-form"

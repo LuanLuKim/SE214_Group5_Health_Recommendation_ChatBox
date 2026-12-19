@@ -13,6 +13,7 @@ import AuthoringPage from './modules/knowledge/AuthoringPage';
 import type { CustomerSection } from './components/CustomerHeader';
 import {
   canAccessCustomerView,
+  canUsePersonalWorkspace,
   isCustomerView,
   requiredBackOfficeRole,
   requiresCustomerSession,
@@ -116,13 +117,16 @@ export function App() {
   useEffect(() => {
     const requiredRole = requiredBackOfficeRole(view);
     if (
-      requiredRole &&
       sessionState === 'ready' &&
       sessionCheckedFor === view &&
       session &&
-      !session.roles.includes(requiredRole)
+      ((requiredRole && !session.roles.includes(requiredRole)) ||
+        !canUsePersonalWorkspace(view, session.roles))
     ) {
-      window.location.hash = `#${roleLandingView(session.roles)}`;
+      const landing = roleLandingView(session.roles);
+      window.location.hash = canUsePersonalWorkspace(landing, session.roles)
+        ? `#${landing}`
+        : '#accounts';
     }
   }, [session, sessionCheckedFor, sessionState, view]);
   useEffect(() => {
@@ -230,6 +234,9 @@ export function App() {
   }
   if (requiresCustomerSession(view) && !canAccessCustomerView(view, Boolean(session))) {
     return <LoginPage initialMessage={authMessage} onAuthenticated={handleAuthenticated} />;
+  }
+  if (session && !canUsePersonalWorkspace(view, session.roles)) {
+    return <SessionMessage message="Đang chuyển đến không gian phù hợp với vai trò của bạn…" />;
   }
   if (staffRole && session) {
     if (!session.roles.includes(staffRole)) {

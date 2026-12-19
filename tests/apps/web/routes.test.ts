@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   canAccessCustomerView,
+  canUsePersonalWorkspace,
   isCustomerView,
   requiredBackOfficeRole,
   requiresCustomerSession,
@@ -11,6 +12,27 @@ import {
 } from '../../../apps/web/src/routes';
 
 describe('customer and workspace routes', () => {
+  it('keeps personal data out of staff workspaces even with USER and a direct link', () => {
+    for (const roles of [
+      ['ADMIN'],
+      ['CONTENT_EXPERT'],
+      ['ADMIN', 'USER'],
+      ['USER', 'CONTENT_EXPERT'],
+      ['CONTENT_EXPERT', 'ADMIN'],
+      ['USER', 'ADMIN', 'CONTENT_EXPERT'],
+    ]) {
+      for (const hash of ['#health', '#home', '#chat?session=1', '#lifestyle?tab=reminders']) {
+        assert.equal(canUsePersonalWorkspace(resolveView(hash), roles), false, hash);
+        assert.equal(canUsePersonalWorkspace(resolveView(hash), ['USER']), true, hash);
+      }
+      for (const hash of ['#accounts', '#knowledge', '#knowledge?tab=facilities']) {
+        assert.equal(canUsePersonalWorkspace(resolveView(hash), roles), true, hash);
+      }
+    }
+    assert.equal(canUsePersonalWorkspace('chat', []), false);
+    assert.equal(requiredBackOfficeRole(resolveView('#health?view=statistics')), 'ADMIN');
+  });
+
   it('keeps the main overview as the root and fallback route', () => {
     assert.equal(resolveView(''), 'overview');
     assert.equal(resolveView('#not-a-route'), 'overview');
