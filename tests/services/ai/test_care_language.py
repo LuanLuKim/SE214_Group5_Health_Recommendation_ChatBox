@@ -128,3 +128,22 @@ def test_new_evidence_or_negation_does_not_trigger_a_conflict():
                  "Không thể xác nhận nicotine có trong thuốc lá. [1]",
                  "Tôi có nên tránh sữa chưa tiệt trùng? [1]"):
         assert preserve_qualifiers(text, {1: text + " Nicotine rất dễ gây nghiện và có hại."}) == text
+
+
+def test_additional_precaution_is_not_an_alternative():
+    from app.grounding import preserve_qualifiers
+    evidence = "Rửa trái cây và rau quả cẩn thận. Nếu có thể, nên gọt vỏ rau quả và trái cây."
+    body = "Khi đi xa, rửa hoặc gọt vỏ trái cây, rau quả. [1]"
+    result = preserve_qualifiers(body, {1: evidence})
+    assert "rửa kỹ" in result and "nếu có thể" in result and "hoặc" not in result
+    assert preserve_qualifiers(body, {1: "Rửa hoặc gọt vỏ trái cây."}) == body
+
+
+def test_clean_unsubstantiated_clause_without_losing_safety_warning():
+    from app.grounding import preserve_qualifiers
+    evidence = "Nicotine rất dễ gây nghiện và có hại."
+    warning = "Nếu triệu chứng kéo dài, hãy đi khám."
+    body = "Nicotine là chất có trong thuốc lá. [1] " + warning
+    result = preserve_qualifiers(body, {1: evidence})
+    assert "có trong" not in result and "[1]" in result and warning in result
+    assert preserve_qualifiers(body, {1: evidence + " Nicotine có trong thuốc lá."}) == body

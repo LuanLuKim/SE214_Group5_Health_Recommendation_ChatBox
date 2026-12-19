@@ -15,8 +15,30 @@ def preserve_qualifiers(answer: str, excerpts: dict[int, str]) -> str:
         return answer
     number = int(citations.pop())
     evidence = " ".join(excerpts.get(number, "").lower().split())
-    if not evidence or re.search(r"cấp cứu|đi khám|gọi 115|liên hệ bác sĩ|khẩn cấp", answer, re.I):
+    if not evidence:
         return answer
+
+    # Apply checks to the educational part only. Retain the complete warning
+    # sentence and all following text, even if the model did not separate it.
+    warning = re.search(r"[^.!?\n]*(?:cấp cứu|đi khám|gọi 115|liên hệ bác sĩ|khẩn cấp)", answer, re.I)
+    if warning:
+        start = warning.start()
+        leading = re.match(r"(?:\s*\[\d+\])*", answer[start:])
+        if leading:
+            start += leading.end()
+        return _qualify(answer[:start], evidence, number) + answer[start:]
+    return _qualify(answer, evidence, number)
+
+
+def _qualify(answer: str, evidence: str, number: int) -> str:
+
+    # Conditional extra steps must not replace the required action.
+    if ("rửa trái cây và rau quả cẩn thận" in evidence
+            and "nếu có thể, nên gọt vỏ rau quả và trái cây" in evidence):
+        answer = re.sub(
+            r"\b([Rr])ửa hoặc gọt vỏ (trái cây(?:,| và) rau quả|rau quả(?:,| và) trái cây)\b",
+            r"\1ửa kỹ \2 và gọt vỏ nếu có thể", answer,
+        )
 
     # Distinguish raw, pasteurised and sterilised milk. These are not synonyms.
     if ("tránh dùng sữa tươi chưa qua xử lý" in evidence and "tiệt trùng" not in evidence
