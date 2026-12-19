@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-label="Trạng thái kết thúc lượt chat trên FastAPI">
+<title>Trạng thái kết thúc lượt chat trên FastAPI</title>
+<desc>UML · Các điều kiện tại nút rẽ nhánh mô tả kết quả loại trừ nhau. Trạng thái ứng với trường status của sự kiện done.</desc>
+<defs>
+<marker id="arr0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#006E69" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#006E69" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#2054A2" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#9F451E" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#664697" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#466278" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#112E45" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+</defs>
+<g font-family="Segoe UI,Arial,sans-serif">
+<rect x="0" y="0" width="1600" height="900" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2">
+</rect>
+<rect x="58" y="36" width="8" height="25" rx="3" fill="#006E69" stroke="none" stroke-width="2">
+</rect>
+<text x="81" y="57" font-size="20" fill="#006E69" font-weight="700" text-anchor="start">TRỢ LÝ SỨC KHỎE AI     /     TRẠNG THÁI</text>
+<text x="1542" y="57" font-size="22" fill="#2054A2" font-weight="700" text-anchor="end">TT-02</text>
+<text x="56" y="114" font-size="42" fill="#112E45" font-weight="700" text-anchor="start">Trạng thái kết thúc lượt chat trên FastAPI</text>
+<path d="M58 138L1542 138" fill="none" stroke="#D8E4E9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M58 837L1542 837" fill="none" stroke="#D8E4E9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="58" y="875" font-size="21" fill="#466278" font-weight="500" text-anchor="start">UML · Các điều kiện tại nút rẽ nhánh mô tả kết quả loại trừ nhau. Trạng thái ứng với trường status của sự kiện done.</text>
+<text x="1542" y="875" font-size="19" fill="#006E69" font-weight="700" text-anchor="end">SE214     /     NHÓM 5     •     69</text>
+<circle cx="76" cy="490" r="11" fill="#112E45" stroke="none" stroke-width="2">
+</circle>
+<rect x="143" y="430" width="272" height="120" rx="13" fill="#E3F6F1" stroke="#006E69" stroke-width="2">
+</rect>
+<text x="279" y="472" font-size="25" fill="#006E69" font-weight="700" text-anchor="middle">Xử lý yêu cầu</text>
+<text x="279" y="520.93" font-size="21" fill="#112E45" font-weight="500" text-anchor="middle">Bộ xử lý hội thoại</text>
+<path d="M87 490H143" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#open5)">
+</path>
+<path d="M415 490H466" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#open5)">
+</path>
+<path d="M490 466L514 490L490 514L466 490Z" fill="#FFFFFF" stroke="#112E45" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M490 466L595 211H967" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#open5)">
+</path>
+<text x="780" y="197" font-size="19" fill="#112E45" font-weight="550" text-anchor="middle">[đã xử lý cảnh báo khẩn]</text>
+<rect x="967" y="174" width="442" height="74" rx="19" fill="#FFF0E4" stroke="#9F451E" stroke-width="2">
+</rect>
+<text x="1188" y="219" font-size="22" fill="#9F451E" font-weight="700" text-anchor="middle">EMERGENCY_HANDLED</text>
+<path d="M1409 211H1495" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#open5)">
+</path>
+<circle cx="1510" cy="211" r="14" fill="#FFFFFF" stroke="#112E45" stroke-width="2.3">
+</circle>
+<circle cx="1510" cy="211" r="8" fill="#112E45" stroke="none" stroke-width="2">
+</circle>
+<path d="M502 478L595 323H967" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#open5)">
+</path>
+<text x="780" y="309" font-size="19" fill="#112E45" font-weight="550" text-anchor="middle">[đã từ chối yêu cầu ngoài phạm vi]</text>
+<rect x="967" y="286" width="442" height="74" rx="19" fill="#FFF0E4" stroke="#9F451E" stroke-width="2">
+</rect>
+<text x="1188" y="331" font-size="22" fill="#9F451E" font-weight="700" text-anchor="middle">OUT_OF_SCOPE</text>
+<path d="M1409 323H1495" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#open5)">
+</path>
+<circle cx="1510" cy="323" r="14" fill="#FFFFFF" stroke="#112E45" stroke-width="2.3">
+</circle>
+<circle cx="1510" cy="323" r="8" fill="#112E45" stroke="none" stroke-width="2">
+</circle>
+<path d="M509 485L595 435H967" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#open5)">
+</path>
+<text x="780" y="421" font-size="19" fill="#112E45" font-weight="550" text-anchor="middle">[đã yêu cầu bổ sung dữ kiện]</text>
+<rect x="967" y="398" width="442" height="74" rx="19" fill="#F0EBFC" stroke="#664697" stroke-width="2">
+</rect>
+<text x="1188" y="443" font-size="22" fill="#664697" font-weight="700" text-anchor="middle">CLARIFICATION_NEEDED</text>
+<path d="M1409 435H1495" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#open5)">
+</path>
+<circle cx="1510" cy="435" r="14" fill="#FFFFFF" stroke="#112E45" stroke-width="2.3">
+</circle>
+<circle cx="1510" cy="435" r="8" fill="#112E45" stroke="none" stroke-width="2">
+</circle>
+<path d="M509 495L595 547H967" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#open5)">
+</path>
+<text x="780" y="533" font-size="19" fill="#112E45" font-weight="550" text-anchor="middle">[đã trả lời và kiểm tra đầu ra]</text>
+<rect x="967" y="510" width="442" height="74" rx="19" fill="#E3F6F1" stroke="#006E69" stroke-width="2">
+</rect>
+<text x="1188" y="555" font-size="22" fill="#006E69" font-weight="700" text-anchor="middle">COMPLETED</text>
+<path d="M1409 547H1495" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#open5)">
+</path>
+<circle cx="1510" cy="547" r="14" fill="#FFFFFF" stroke="#112E45" stroke-width="2.3">
+</circle>
+<circle cx="1510" cy="547" r="8" fill="#112E45" stroke="none" stroke-width="2">
+</circle>
+<path d="M502 502L595 659H967" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#open5)">
+</path>
+<text x="780" y="645" font-size="19" fill="#112E45" font-weight="550" text-anchor="middle">[lỗi mô hình, giữ kết quả an toàn]</text>
+<rect x="967" y="622" width="442" height="74" rx="19" fill="#EAF2FF" stroke="#2054A2" stroke-width="2">
+</rect>
+<text x="1188" y="667" font-size="22" fill="#2054A2" font-weight="700" text-anchor="middle">FALLBACK_SAFETY_RETAINED</text>
+<path d="M1409 659H1495" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#open5)">
+</path>
+<circle cx="1510" cy="659" r="14" fill="#FFFFFF" stroke="#112E45" stroke-width="2.3">
+</circle>
+<circle cx="1510" cy="659" r="8" fill="#112E45" stroke="none" stroke-width="2">
+</circle>
+<path d="M490 514L595 771H967" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#open5)">
+</path>
+<text x="780" y="757" font-size="19" fill="#112E45" font-weight="550" text-anchor="middle">[lỗi khác dẫn tới thất bại]</text>
+<rect x="967" y="734" width="442" height="74" rx="19" fill="#EDF2F4" stroke="#466278" stroke-width="2">
+</rect>
+<text x="1188" y="779" font-size="22" fill="#466278" font-weight="700" text-anchor="middle">FAILED</text>
+<path d="M1409 771H1495" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#open5)">
+</path>
+<circle cx="1510" cy="771" r="14" fill="#FFFFFF" stroke="#112E45" stroke-width="2.3">
+</circle>
+<circle cx="1510" cy="771" r="8" fill="#112E45" stroke="none" stroke-width="2">
+</circle>
+</g>
+</svg>
