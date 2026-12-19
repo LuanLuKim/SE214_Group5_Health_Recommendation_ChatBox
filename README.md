@@ -96,7 +96,7 @@ Chạy cả stack trong Docker để demo trên máy: mặc định không tạo
 
 ## Điền API key
 
-Mở **`.env` ở gốc repo**, điền `AI_LLM_API_KEY`, `AI_LLM_MODEL`, `AI_LLM_BASE_URL` và đặt `AI_LLM_ENABLED=true`. Backend và AI cùng đọc `AI_SERVICE_KEY` từ file này. Dịch dùng `TRANSLATE_LLM_*`, review dùng `REVIEW_LLM_*`. Không đặt key trong frontend hoặc biến `VITE_*`. Chi tiết: [docs/SETUP.md](docs/SETUP.md#llm).
+Mở **`.env` ở gốc repo**, điền `AI_LLM_API_KEY`, `AI_LLM_MODEL`, `AI_LLM_BASE_URL` và đặt `AI_LLM_ENABLED=true`. Backend và AI cùng đọc `AI_SERVICE_KEY` từ file này. Dịch dùng `TRANSLATE_LLM_*`, review dùng `REVIEW_LLM_*`. Không đặt key trong frontend hoặc biến `VITE_*`. Chi tiết: [docs/SETUP.md](docs/SETUP.md#llm). Nếu dùng router cục bộ, xem [cách cài và kết nối 9Router](docs/SETUP_9ROUTER.md).
 
 ## Kiểm tra trước khi push
 
