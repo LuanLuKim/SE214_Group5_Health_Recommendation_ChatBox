@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-label="Manage articles and plan templates">
+<title>Manage articles and plan templates</title>
+<desc>M2  ·  Knowledge and review     /     Roles R-03, R-04     /     FR-3.1</desc>
+<defs>
+<marker id="arr0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#006E69" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#006E69" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#2054A2" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#9F451E" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#664697" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#466278" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#112E45" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+</defs>
+<g font-family="Segoe UI,Arial,sans-serif">
+<rect x="0" y="0" width="1600" height="900" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2">
+</rect>
+<rect x="58" y="36" width="8" height="25" rx="3" fill="#006E69" stroke="none" stroke-width="2">
+</rect>
+<text x="81" y="57" font-size="20" fill="#006E69" font-weight="700" text-anchor="start">AI HEALTH ASSISTANT     /     FLOWCHART</text>
+<text x="1542" y="57" font-size="22" fill="#2054A2" font-weight="700" text-anchor="end">UC-15</text>
+<text x="56" y="114" font-size="42" fill="#112E45" font-weight="700" text-anchor="start">Manage articles and plan templates</text>
+<path d="M58 138L1542 138" fill="none" stroke="#D8E4E9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M58 837L1542 837" fill="none" stroke="#D8E4E9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="58" y="875" font-size="21" fill="#466278" font-weight="500" text-anchor="start">M2  ·  Knowledge and review     /     Roles R-03, R-04     /     FR-3.1</text>
+<text x="1542" y="875" font-size="19" fill="#006E69" font-weight="700" text-anchor="end">SE214     /     TEAM 5     •     28</text>
+<rect x="380" y="151" width="172" height="44" rx="22" fill="#112E45" stroke="none" stroke-width="2">
+</rect>
+<text x="466" y="180" font-size="21" fill="#FFFFFF" font-weight="650" text-anchor="middle">Start</text>
+<rect x="116" y="219" width="700" height="62" rx="0" fill="#EAF2FF" stroke="#2054A2" stroke-width="2">
+</rect>
+<text x="466" y="256.93" font-size="21" fill="#112E45" font-weight="600" text-anchor="middle">Draft an article or a plan template</text>
+<path d="M466 311l302 60l-302 60l-302 -60Z" fill="#E3F6F1" stroke="#006E69" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="466" y="377.93" font-size="21" fill="#006E69" font-weight="650" text-anchor="middle">Allowed to edit content?</text>
+<path d="M768 371H919" fill="none" stroke="#9F451E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr3)">
+</path>
+<text x="843" y="358" font-size="20" fill="#9F451E" font-weight="700" text-anchor="middle">No</text>
+<rect x="919" y="327" width="420" height="88" rx="0" fill="#FFF0E4" stroke="#9F451E" stroke-width="2">
+</rect>
+<text x="1129" y="377.93" font-size="21" fill="#112E45" font-weight="600" text-anchor="middle">Deny editing access</text>
+<path d="M1339 371H1381" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr5)">
+</path>
+<rect x="1381" y="349" width="172" height="44" rx="22" fill="#112E45" stroke="none" stroke-width="2">
+</rect>
+<text x="1467" y="378" font-size="21" fill="#FFFFFF" font-weight="650" text-anchor="middle">End</text>
+<text x="487" y="456" font-size="20" fill="#006E69" font-weight="700" text-anchor="start">Yes</text>
+<rect x="116" y="470" width="700" height="62" rx="0" fill="#EAF2FF" stroke="#2054A2" stroke-width="2">
+</rect>
+<text x="466" y="507.93" font-size="21" fill="#112E45" font-weight="600" text-anchor="middle">Validate required fields and sources</text>
+<path d="M466 562l302 60l-302 60l-302 -60Z" fill="#E3F6F1" stroke="#006E69" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="466" y="628.93" font-size="21" fill="#006E69" font-weight="650" text-anchor="middle">Ready to submit?</text>
+<path d="M768 622H919" fill="none" stroke="#9F451E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr3)">
+</path>
+<text x="843" y="609" font-size="20" fill="#9F451E" font-weight="700" text-anchor="middle">No</text>
+<rect x="919" y="578" width="420" height="88" rx="0" fill="#FFF0E4" stroke="#9F451E" stroke-width="2">
+</rect>
+<text x="1129" y="628.93" font-size="21" fill="#112E45" font-weight="600" text-anchor="middle">Keep the draft for editing</text>
+<path d="M1339 622H1381" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr5)">
+</path>
+<rect x="1381" y="600" width="172" height="44" rx="22" fill="#112E45" stroke="none" stroke-width="2">
+</rect>
+<text x="1467" y="629" font-size="21" fill="#FFFFFF" font-weight="650" text-anchor="middle">End</text>
+<text x="487" y="707" font-size="20" fill="#006E69" font-weight="700" text-anchor="start">Yes</text>
+<rect x="116" y="724" width="700" height="70" rx="0" fill="#E3F6F1" stroke="#006E69" stroke-width="2">
+</rect>
+<text x="466" y="765.93" font-size="21" fill="#112E45" font-weight="600" text-anchor="middle">Move to the UC-17 review queue</text>
+<path d="M466 195V219" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr0)">
+</path>
+<path d="M466 281V311" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr0)">
+</path>
+<path d="M466 431V470" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr0)">
+</path>
+<path d="M466 532V562" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr0)">
+</path>
+<path d="M466 682V724" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr0)">
+</path>
+<path d="M816 759H919" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr0)">
+</path>
+<rect x="919" y="737" width="172" height="44" rx="22" fill="#112E45" stroke="none" stroke-width="2">
+</rect>
+<text x="1005" y="766" font-size="21" fill="#FFFFFF" font-weight="650" text-anchor="middle">End</text>
+<text x="920" y="217" font-size="18" fill="#466278" font-weight="700" text-anchor="start">ALTERNATIVE PATHS</text>
+</g>
+</svg>
