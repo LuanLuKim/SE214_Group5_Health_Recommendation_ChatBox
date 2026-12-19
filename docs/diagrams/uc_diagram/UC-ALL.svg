@@ -1,0 +1,275 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="3394" viewBox="0 0 2400 3394" role="img" aria-label="All 19 use cases by role">
+<title>All 19 use cases by role</title>
+<desc>Role permissions · UC-01 to UC-19</desc>
+<defs>
+<marker id="arr0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#006E69" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#006E69" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#2054A2" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#9F451E" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#664697" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#466278" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#112E45" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+</defs>
+<g font-family="Segoe UI,Arial,sans-serif">
+<rect x="0" y="0" width="2400" height="3394" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2">
+</rect>
+<rect x="0" y="0" width="2400" height="175" rx="0" fill="#112E45" stroke="none" stroke-width="2">
+</rect>
+<text x="65" y="60" font-size="28" fill="#94E4D8" font-weight="700" text-anchor="start">SE214    /    TEAM 5     •     AI HEALTH ASSISTANT</text>
+<text x="63" y="133" font-size="53" fill="#FFFFFF" font-weight="700" text-anchor="start">All 19 use cases by role</text>
+<text x="2332" y="110" font-size="40" fill="#94E4D8" font-weight="700" text-anchor="end">UC-ALL</text>
+<rect x="414" y="240" width="1572" height="2784" rx="0" fill="#FBFDFE" stroke="#112E45" stroke-width="3.3">
+</rect>
+<text x="449" y="302" font-size="33" fill="#112E45" font-weight="700" text-anchor="start">AI Health Assistant</text>
+<g transform="translate(2188 595) scale(1.47)">
+<circle cx="0" cy="-44" r="16" fill="#FFFFFF" stroke="#006E69" stroke-width="4.4">
+</circle>
+<path d="M0 -27V18 M-32 -10H32 M-26 54L0 18L26 54" fill="none" stroke="#006E69" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+</g>
+<text x="2188" y="722" font-size="32" fill="#112E45" font-weight="700" text-anchor="middle">Guest</text>
+<text x="2188" y="764" font-size="26" fill="#006E69" font-weight="650" text-anchor="middle">R-01</text>
+<path d="M2141 580L1573 380" fill="none" stroke="#466278" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M2141 580L1573 580" fill="none" stroke="#466278" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M2141 580L1573 780" fill="none" stroke="#466278" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<g transform="translate(182 1750) scale(1.47)">
+<circle cx="0" cy="-44" r="16" fill="#FFFFFF" stroke="#2054A2" stroke-width="4.4">
+</circle>
+<path d="M0 -27V18 M-32 -10H32 M-26 54L0 18L26 54" fill="none" stroke="#2054A2" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+</g>
+<text x="178" y="1877" font-size="32" fill="#112E45" font-weight="700" text-anchor="middle">User</text>
+<text x="178" y="1919" font-size="26" fill="#2054A2" font-weight="650" text-anchor="middle">R-02</text>
+<path d="M229 1735L308 580H827" fill="none" stroke="#466278" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M229 1735L376 780H827" fill="none" stroke="#466278" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M229 1735L483 987" fill="none" stroke="#466278" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M229 1735L483 1201" fill="none" stroke="#466278" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M229 1735L483 1415" fill="none" stroke="#466278" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M229 1735L483 1629" fill="none" stroke="#466278" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M229 1735L462 1778L483 1843" fill="none" stroke="#466278" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M229 1735L440 1864L483 2057" fill="none" stroke="#466278" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M229 1735L418 1949L483 2271" fill="none" stroke="#466278" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M229 1735L396 2035L483 2485" fill="none" stroke="#466278" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M229 1735L373 2121L483 2699" fill="none" stroke="#466278" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M229 1735L351 2206L483 2913" fill="none" stroke="#466278" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<g transform="translate(2188 1930) scale(1.47)">
+<circle cx="0" cy="-44" r="16" fill="#FFFFFF" stroke="#664697" stroke-width="4.4">
+</circle>
+<path d="M0 -27V18 M-32 -10H32 M-26 54L0 18L26 54" fill="none" stroke="#664697" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+</g>
+<text x="2188" y="2057" font-size="32" fill="#112E45" font-weight="700" text-anchor="middle">Content Expert</text>
+<text x="2188" y="2099" font-size="26" fill="#664697" font-weight="650" text-anchor="middle">R-03</text>
+<g transform="translate(2188 2530) scale(1.47)">
+<circle cx="0" cy="-44" r="16" fill="#FFFFFF" stroke="#9F451E" stroke-width="4.4">
+</circle>
+<path d="M0 -27V18 M-32 -10H32 M-26 54L0 18L26 54" fill="none" stroke="#9F451E" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+</g>
+<text x="2188" y="2657" font-size="32" fill="#112E45" font-weight="700" text-anchor="middle">Admin</text>
+<text x="2188" y="2699" font-size="26" fill="#9F451E" font-weight="650" text-anchor="middle">R-04</text>
+<path d="M2141 1915L2010 1991L1921 2190" fill="none" stroke="#466278" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M2141 1915L1921 1710" fill="none" stroke="#466278" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M2141 1915L1921 1950" fill="none" stroke="#466278" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M2141 2515L1921 2190" fill="none" stroke="#466278" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M2141 2515L1921 2515" fill="none" stroke="#466278" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M2141 2515L1921 2755" fill="none" stroke="#466278" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M2235 1915H2370V3088H30V1735H135 M2235 2515H2370" fill="none" stroke="#2054A2" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M135 1735L100 1716V1754Z" fill="#FFFFFF" stroke="#2054A2" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<ellipse cx="1200" cy="380" rx="373" ry="82" stroke="#006E69" fill="#E3F6F1" stroke-width="3">
+</ellipse>
+<text x="1200" y="348" font-size="25" fill="#006E69" font-weight="700" text-anchor="middle">UC-01</text>
+<text x="1200" y="410.56" font-size="32" fill="#112E45" font-weight="650" text-anchor="middle">Register an account</text>
+<ellipse cx="1200" cy="580" rx="373" ry="82" stroke="#006E69" fill="#E3F6F1" stroke-width="3">
+</ellipse>
+<text x="1200" y="548" font-size="25" fill="#006E69" font-weight="700" text-anchor="middle">UC-10</text>
+<text x="1200" y="610.56" font-size="32" fill="#112E45" font-weight="650" text-anchor="middle">Browse health articles</text>
+<ellipse cx="1200" cy="780" rx="373" ry="82" stroke="#006E69" fill="#E3F6F1" stroke-width="3">
+</ellipse>
+<text x="1200" y="748" font-size="25" fill="#006E69" font-weight="700" text-anchor="middle">UC-11</text>
+<text x="1200" y="810.56" font-size="32" fill="#112E45" font-weight="650" text-anchor="middle">Find healthcare facilities</text>
+<ellipse cx="805" cy="987" rx="322" ry="85" stroke="#2054A2" fill="#EAF2FF" stroke-width="3">
+</ellipse>
+<text x="805" y="955" font-size="25" fill="#2054A2" font-weight="700" text-anchor="middle">UC-02</text>
+<text x="805" y="1017.56" font-size="32" fill="#112E45" font-weight="650" text-anchor="middle">Log in and log out</text>
+<ellipse cx="805" cy="1201" rx="322" ry="85" stroke="#2054A2" fill="#EAF2FF" stroke-width="3">
+</ellipse>
+<text x="805" y="1169" font-size="25" fill="#2054A2" font-weight="700" text-anchor="middle">UC-03</text>
+<text x="805" y="1231.56" font-size="32" fill="#112E45" font-weight="650" text-anchor="middle">Manage personal account</text>
+<ellipse cx="805" cy="1415" rx="322" ry="85" stroke="#2054A2" fill="#EAF2FF" stroke-width="3">
+</ellipse>
+<text x="805" y="1383" font-size="25" fill="#2054A2" font-weight="700" text-anchor="middle">UC-06</text>
+<text x="805" y="1445.56" font-size="32" fill="#112E45" font-weight="650" text-anchor="middle">Chat with the AI assistant</text>
+<ellipse cx="805" cy="1629" rx="322" ry="85" stroke="#2054A2" fill="#EAF2FF" stroke-width="3">
+</ellipse>
+<text x="805" y="1597" font-size="25" fill="#2054A2" font-weight="700" text-anchor="middle">UC-08</text>
+<text x="805" y="1659.56" font-size="32" fill="#112E45" font-weight="650" text-anchor="middle">Rate a response</text>
+<ellipse cx="805" cy="1843" rx="322" ry="85" stroke="#2054A2" fill="#EAF2FF" stroke-width="3">
+</ellipse>
+<text x="805" y="1811" font-size="25" fill="#2054A2" font-weight="700" text-anchor="middle">UC-09</text>
+<text x="805" y="1873.56" font-size="32" fill="#112E45" font-weight="650" text-anchor="middle">Manage chat history</text>
+<ellipse cx="805" cy="2057" rx="322" ry="85" stroke="#2054A2" fill="#EAF2FF" stroke-width="3">
+</ellipse>
+<text x="805" y="2025" font-size="25" fill="#2054A2" font-weight="700" text-anchor="middle">UC-04</text>
+<text x="805" y="2087.56" font-size="32" fill="#112E45" font-weight="650" text-anchor="middle">Manage health profile</text>
+<ellipse cx="805" cy="2271" rx="322" ry="85" stroke="#2054A2" fill="#EAF2FF" stroke-width="3">
+</ellipse>
+<text x="805" y="2239" font-size="25" fill="#2054A2" font-weight="700" text-anchor="middle">UC-05</text>
+<text x="805" y="2301.56" font-size="32" fill="#112E45" font-weight="650" text-anchor="middle">Log and track health metrics</text>
+<ellipse cx="805" cy="2485" rx="322" ry="85" stroke="#2054A2" fill="#EAF2FF" stroke-width="3">
+</ellipse>
+<text x="805" y="2453" font-size="25" fill="#2054A2" font-weight="700" text-anchor="middle">UC-12</text>
+<text x="805" y="2515.56" font-size="32" fill="#112E45" font-weight="650" text-anchor="middle">Choose a lifestyle plan</text>
+<ellipse cx="805" cy="2699" rx="322" ry="85" stroke="#2054A2" fill="#EAF2FF" stroke-width="3">
+</ellipse>
+<text x="805" y="2667" font-size="25" fill="#2054A2" font-weight="700" text-anchor="middle">UC-13</text>
+<text x="805" y="2729.56" font-size="32" fill="#112E45" font-weight="650" text-anchor="middle">Track habits</text>
+<ellipse cx="805" cy="2913" rx="322" ry="85" stroke="#2054A2" fill="#EAF2FF" stroke-width="3">
+</ellipse>
+<text x="805" y="2881" font-size="25" fill="#2054A2" font-weight="700" text-anchor="middle">UC-14</text>
+<text x="805" y="2943.56" font-size="32" fill="#112E45" font-weight="650" text-anchor="middle">Set reminders</text>
+<ellipse cx="1595" cy="1415" rx="326" ry="91" stroke="#9F451E" fill="#FFF0E4" stroke-width="3">
+</ellipse>
+<text x="1595" y="1383" font-size="25" fill="#9F451E" font-weight="700" text-anchor="middle">UC-07</text>
+<text x="1595" y="1445.56" font-size="32" fill="#112E45" font-weight="650" text-anchor="middle">Assess care urgency</text>
+<ellipse cx="1595" cy="1710" rx="326" ry="91" stroke="#664697" fill="#F0EBFC" stroke-width="3">
+</ellipse>
+<text x="1595" y="1678" font-size="25" fill="#664697" font-weight="700" text-anchor="middle">UC-16</text>
+<text x="1595" y="1740.56" font-size="32" fill="#112E45" font-weight="650" text-anchor="middle">Manage safety rules</text>
+<ellipse cx="1595" cy="1950" rx="326" ry="91" stroke="#664697" fill="#F0EBFC" stroke-width="3">
+</ellipse>
+<text x="1595" y="1918" font-size="25" fill="#664697" font-weight="700" text-anchor="middle">UC-17</text>
+<text x="1595" y="1980.56" font-size="32" fill="#112E45" font-weight="650" text-anchor="middle">Review and approve content</text>
+<ellipse cx="1595" cy="2190" rx="326" ry="91" stroke="#112E45" fill="#E9F0F4" stroke-width="3">
+</ellipse>
+<text x="1595" y="2158" font-size="25" fill="#112E45" font-weight="700" text-anchor="middle">UC-15</text>
+<text x="1595" y="2201.04" font-size="32" fill="#112E45" font-weight="650" text-anchor="middle">Manage articles</text>
+<text x="1595" y="2240.08" font-size="32" fill="#112E45" font-weight="650" text-anchor="middle">and plan templates</text>
+<ellipse cx="1595" cy="2515" rx="326" ry="91" stroke="#9F451E" fill="#FFF0E4" stroke-width="3">
+</ellipse>
+<text x="1595" y="2483" font-size="25" fill="#9F451E" font-weight="700" text-anchor="middle">UC-18</text>
+<text x="1595" y="2545.56" font-size="32" fill="#112E45" font-weight="650" text-anchor="middle">Manage users and roles</text>
+<ellipse cx="1595" cy="2755" rx="326" ry="91" stroke="#9F451E" fill="#FFF0E4" stroke-width="3">
+</ellipse>
+<text x="1595" y="2723" font-size="25" fill="#9F451E" font-weight="700" text-anchor="middle">UC-19</text>
+<text x="1595" y="2785.56" font-size="32" fill="#112E45" font-weight="650" text-anchor="middle">View system statistics</text>
+<path d="M1127 1415H1269" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="11 8" marker-end="url(#open0)">
+</path>
+<text x="1198" y="1392" font-size="26" fill="#006E69" font-weight="700" text-anchor="middle">«include»</text>
+<path d="M805 1544V1500" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 6" marker-end="url(#open0)">
+</path>
+<text x="838" y="1532" font-size="25" fill="#006E69" font-weight="700" text-anchor="start">«extend»</text>
+<text x="773" y="1532" font-size="24" fill="#466278" font-weight="550" text-anchor="end">[User chooses to rate]</text>
+<path d="M1275 942H1878L1927 991V1214H1275Z M1878 942V991H1927" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="1310" y="995" font-size="24" fill="#006E69" font-weight="700" text-anchor="start">SCOPE AND PERMISSIONS</text>
+<text x="1310" y="1047" font-size="28" fill="#112E45" font-weight="500" text-anchor="start">Each chat turn includes UC-07.</text>
+<text x="1310" y="1088" font-size="28" fill="#112E45" font-weight="500" text-anchor="start">A response can be rated once displayed.</text>
+<text x="1310" y="1129" font-size="28" fill="#112E45" font-weight="500" text-anchor="start">Content Expert and Admin can edit drafts.</text>
+<text x="1310" y="1170" font-size="28" fill="#112E45" font-weight="500" text-anchor="start">Only Content Expert can approve them.</text>
+<text x="63" y="3175" font-size="26" fill="#006E69" font-weight="700" text-anchor="start">HOW TO READ THIS DIAGRAM</text>
+<text x="63" y="3235" font-size="31" fill="#112E45" font-weight="550" text-anchor="start">The hollow triangle points to User. Content Expert and Admin inherit personal features for their own data.</text>
+<text x="63" y="3286" font-size="30" fill="#466278" font-weight="500" text-anchor="start">«include» indicates a required step. «extend» adds optional behavior when the stated condition is met.</text>
+<text x="63" y="3338" font-size="29" fill="#466278" font-weight="500" text-anchor="start">This view shows human roles. The detailed diagrams also show the Email Service and OAuth Provider.</text>
+</g>
+</svg>
