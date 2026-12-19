@@ -71,8 +71,11 @@ final class ChatLexicon {
       "(?:bat dau )?tu (?:hom qua|hom nay|sang nay|toi qua|trua nay|chieu nay|[0-9]{1,2} gio)"
           + "(?: den (?:gio|nay))?");
   private static final Pattern AGE_COMMA = Pattern.compile(
-      "\\b((?:tôi|toi) [0-9]{2,3} (?:tuổi|tuoi)), *(?=(?:bị |bi )?(?:sốt|sot)\\b)",
-      Pattern.UNICODE_CHARACTER_CLASS);
+      "\\b((?:tôi|toi) [0-9]{2,3} (?:tuổi|tuoi))(?:, *| (?:và|va) )(?=(?:bị |bi |đã |da |vẫn còn |van con )?(?:sốt|sot)\\b)", Pattern.UNICODE_CHARACTER_CLASS);
+  private static final Pattern NO_SYMPTOMS = Pattern.compile("(?:(?:hien gio|hien tai|bay gio|hien) )?(?:toi )?khong co trieu chung(?: gi| nao)?");
+  private static final Pattern PAIN_SITE = Pattern.compile(" (?:o )?(?:dau goi|co tay|co chan|ban tay|ban chan|canh tay|tay|chan|vai|lung|khuyu tay)(?: trai| phai)?(?= *(?:$|tu |hom |da |duoc |luc |sang |toi qua ))");
+  private static final Set<String> EDUCATION_FACTS = Set.of(
+      "general_hand_hygiene_question", "general_sleep_hygiene_question", "education_only");
   private static final Pattern SURGERY = Pattern.compile("\\b(?:phau thuat|sau mo|vet mo)\\b");
   private static final Pattern INTERNAL =
       Pattern.compile(
@@ -95,7 +98,19 @@ final class ChatLexicon {
           Map.entry("collapsed", "do guc"),
           Map.entry("adult_fever_over_three_days",
               "(?:nguoi lon|toi (?:1[89]|[2-9][0-9]|1[01][0-9]) tuoi)"
-                  + " (?:bi )?sot (?:keo dai |lien tuc )?(?:da )?(?:(?:hon|tren) (?:3|ba)|[4-9]|[1-9][0-9]) ngay"),
+                  + " (?:da |van con |bi )?sot (?:keo dai |lien tuc |suot )?(?:da |sau )?"
+                  + "(?:(?:(?:hon|tren) (?:3|ba)|[4-9]|[1-9][0-9]|bon|nam|sau|bay|tam|chin|muoi) ngay|"
+                  + "tu (?:thu hai den (?:thu (?:sau|bay)|chu nhat)|thu ba den (?:thu bay|chu nhat)|thu tu den chu nhat))"),
+          Map.entry("cut_or_graze_pus",
+              "vet (?:cat|tray xuoc|tray|xuoc)(?: (?:o )?(?:dau goi|co tay|co chan|ban tay|ban chan|canh tay|tay|chan|vai|lung|khuyu tay)(?: trai| phai)?)?(?: cua toi)? (?:dang )?(?:co|chay) mu"),
+          Map.entry("routine_checkup_requested",
+              "(?:kiem tra|kham) suc khoe dinh ky"),
+          Map.entry("general_hand_hygiene_question",
+              "ve sinh tay la gi"),
+          Map.entry("general_sleep_hygiene_question",
+              "(?:tai lieu|thong tin|kien thuc|tim hieu) ve giac ngu"),
+          Map.entry("education_only",
+              "chi (?:can thong tin chung|muon tim hieu ve(?= thoi quen ngu| giac ngu| ve sinh tay| cach rua tay))"),
           Map.entry("not_breathing_normally", "tho ngap ca"),
           Map.entry("severe_breathlessness", "kho tho rat (?:nang|du doi)"),
           Map.entry("sudden_facial_droop", ONSET + "meo (?:mot ben )?mat"),
@@ -210,17 +225,19 @@ final class ChatLexicon {
     String normalized = normalize(normalizedText).toLowerCase(Locale.ROOT);
     String lower = HYPOTHETICAL.matcher(AGE_COMMA.matcher(normalized).replaceAll("$1 ")).replaceAll(";");
 
+    boolean noSymptoms = false;
     for (String clause : BREAK.split(lower, -1)) {
       if (clause.isBlank()) {
         continue;
       }
       String folded = fold(clause);
-      if (EDUCATION.matcher(folded).find()) {
-        continue;
-      }
+      // Preserve only the educational intent of definition questions, not symptom mentions.
+      noSymptoms |= NO_SYMPTOMS.matcher(folded.strip()).matches();
+      boolean educational = EDUCATION.matcher(folded).find();
 
       List<Mention> mentions = new ArrayList<>();
       for (FactPattern fp : patterns) {
+        if (educational && !EDUCATION_FACTS.contains(fp.fact())) continue;
         String target = fp.useFolded() ? folded : clause;
         Matcher matcher = fp.pattern().matcher(target);
         while (matcher.find()) {
@@ -247,7 +264,9 @@ final class ChatLexicon {
       for (Mention mention : mentions) {
         String prefix = context.substring(0, mention.start());
         String surface = folded.substring(mention.start(), mention.end());
-        if ("unspecified_pain".equals(mention.fact())
+        Matcher location = PAIN_SITE.matcher(folded.substring(mention.end()));
+        boolean hasSite = "unspecified_pain".equals(mention.fact()) && location.lookingAt();
+        if ("unspecified_pain".equals(mention.fact()) && !hasSite
             && !folded.substring(mention.end()).isBlank()
             && !PAIN_TIME.matcher(folded.substring(mention.end())).matches()) {
           continue;
@@ -288,16 +307,23 @@ final class ChatLexicon {
             facts.removeAll(variants);
           }
           facts.remove(mention.fact());
+          if ("unspecified_pain".equals(mention.fact())) facts.remove("pain_location");
         }
         if (assertion != Assertion.AFFIRMED) {
           continue;
         }
         if (Set.of("chest_pain", "abdominal_pain", "headache").contains(mention.fact())) {
           facts.remove("unspecified_pain");
+          facts.remove("pain_location");
         }
         if ("unspecified_pain".equals(mention.fact()) || "feeling_unwell".equals(mention.fact())) {
           if (!facts.contains(mention.fact())) facts.remove("onset");
-          if (START_TIME.matcher(folded.substring(mention.end()).strip()).matches()) {
+          if (hasSite) facts.add("pain_location");
+          int afterSite = mention.end() + (hasSite ? location.end() : 0);
+          String beforeSign = folded.substring(0, mention.start()).strip()
+              .replaceFirst(" (?:toi(?: bi| thay)?|bi|thay)$", "").strip();
+          if (START_TIME.matcher(folded.substring(afterSite).strip()).matches()
+              || START_TIME.matcher(beforeSign).matches()) {
             facts.add("onset");
           }
         }
@@ -314,6 +340,10 @@ final class ChatLexicon {
       }
     }
 
+    if (noSymptoms) {
+      if (facts.contains("routine_checkup_requested")) facts.add("explicit_no_acute_symptoms");
+      else if (facts.contains("preventive_consult_requested")) facts.add("explicit_no_current_symptoms");
+    }
     if (hasRecentAllergenExposure) {
       for (String sentence : SENTENCE_SPLIT.split(fold(lower), -1)) {
         Matcher matcher = ALLERGY.matcher(sentence);
