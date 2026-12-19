@@ -57,6 +57,19 @@ EMERGENCY_INSTRUCTIONS = (
     "3. Không tự ý dùng thuốc hoặc trì hoãn việc đến cơ sở y tế."
 )
 
+CARE_DIRECTION_TEXT = {
+    "SEEK_CARE_SOON": "Định hướng chăm sóc: Bạn nên sắp xếp đi khám sớm.",
+    "ROUTINE_CONSULT": "Định hướng chăm sóc: Bạn nên đặt lịch khám thông thường.",
+}
+
+
+def _with_care_direction(text: str, decision: SafetyDecision) -> str:
+    if decision.status != "EVALUATED" or decision.careLevel is None:
+        return text
+    direction = CARE_DIRECTION_TEXT.get(decision.careLevel)
+    return f"{direction}\n\n{text}" if direction else text
+
+
 CLARIFICATION_QUESTIONS = {
     "onset": "Triệu chứng bắt đầu khi nào?",
     "pain_location": "Bạn đau ở vị trí nào?",
@@ -302,7 +315,7 @@ def orchestrate_chat(
     # Check for direct out-of-scope request (prescription, dosage, diagnosis demand)
     if is_out_of_scope(raw_message):
         yield _format_sse("safety", decision.model_dump())
-        yield _format_sse("token", OUT_OF_SCOPE_REFUSAL)
+        yield _format_sse("token", _with_care_direction(OUT_OF_SCOPE_REFUSAL, decision))
         yield _format_sse("sources", [])
         yield _format_sse("done", {"careLevel": decision.careLevel, "status": "OUT_OF_SCOPE"})
         return
@@ -406,7 +419,11 @@ def orchestrate_chat(
             "Kết quả đánh giá an toàn ban đầu vẫn được lưu giữ. "
             "Vui lòng nhấn nút thử lại sau giây lát."
         )
-        yield _format_sse("error", {"code": "LLM_SERVICE_UNAVAILABLE", "message": error_msg, "canRetry": True})
+        yield _format_sse("error", {
+            "code": "LLM_SERVICE_UNAVAILABLE",
+            "message": _with_care_direction(error_msg, decision),
+            "canRetry": True,
+        })
         yield _format_sse("sources", [s.model_dump() for s in combined_sources])
         yield _format_sse(
             "done",
@@ -422,7 +439,9 @@ def orchestrate_chat(
             "error",
             {
                 "code": "INTERNAL_ERROR",
-                "message": "Đã xảy ra lỗi khi tạo câu trả lời. Vui lòng thử lại.",
+                "message": _with_care_direction(
+                    "Đã xảy ra lỗi khi tạo câu trả lời. Vui lòng thử lại.", decision
+                ),
                 "canRetry": True,
             },
         )
@@ -446,7 +465,7 @@ def orchestrate_chat(
     # 7. Emit response
     yield _format_sse("safety", decision.model_dump())
 
-    tokens = re.split(r"(\s+)", final_text)
+    tokens = re.split(r"(\s+)", _with_care_direction(final_text, decision))
     for tok in tokens:
         if tok:
             yield _format_sse("token", tok)
