@@ -16,24 +16,45 @@ Theo DataReportal, tỷ lệ sử dụng Internet tại Việt Nam vào cuối n
 
 Nhóm định vị sản phẩm ở bước trước khi người dùng liên hệ cơ sở y tế. Tài và Giang đồng ý ưu tiên cảnh báo trước khi sinh câu trả lời và dẫn nguồn cho thông tin sức khỏe. Khi dùng thử Ada, Tài tra cứu được triệu chứng nhưng chưa thấy trích dẫn trong những câu trả lời đã xem. Quan sát này chỉ áp dụng cho các câu đã thử. [Góp ý M5 và M2](https://kimluanlu95.atlassian.net/browse/SCRUM-62)
 
-Ngày 11/12, nhóm mở bài về máy tạo ẩm từ trang chủ Hello Bacsi. Bài viết nêu tên tác giả, bác sĩ tham vấn, lịch sử cập nhật, danh sách tài liệu tham khảo và ngày truy cập. Người đọc có thể lần từ bài viết đến nguồn như EPA hoặc Mayo Clinic. Điểm đối chiếu cho UC-10 là khả năng nhận biết nguồn và thời điểm xác minh ngay khi đọc bài. Phép thử chatbot Hello Bacsi với ba câu mẫu giao cho Giang vẫn chờ biên bản riêng. [Trang chủ Hello Bacsi](https://hellobacsi.com/) · [Bài viết đã kiểm tra](https://hellobacsi.com/ho-va-benh-duong-ho-hap/cac-van-de-ho-hap-khac/may-phun-suong-tao-am/)
+Ngày 11/12, nhóm mở bài về máy tạo ẩm từ trang chủ Hello Bacsi. Bài viết nêu tên tác giả, bác sĩ tham vấn, lịch sử cập nhật, danh sách tài liệu tham khảo và ngày truy cập. Người đọc có thể lần từ bài viết đến nguồn như EPA hoặc Mayo Clinic. Điểm đối chiếu cho UC-10 là khả năng nhận biết nguồn và thời điểm xác minh ngay khi đọc bài. Phần 3 đối chiếu ba chủ đề với bài viết công khai trên website. [Trang chủ Hello Bacsi](https://hellobacsi.com/) · [Bài viết đã kiểm tra](https://hellobacsi.com/ho-va-benh-duong-ho-hap/cac-van-de-ho-hap-khac/may-phun-suong-tao-am/)
 
 ## 2. Người dùng mục tiêu
 
-Đối tượng chính là người từ 18 tuổi sử dụng tiếng Việt, có nhu cầu tự tìm hiểu một vấn đề sức khỏe hoặc theo dõi sinh hoạt. Hai tình huống giả định trong phạm vi đề tài là người chưa biết nên theo dõi hay đi khám và người muốn theo dõi cân nặng, giấc ngủ hoặc duy trì một thói quen. Khách có thể tra cứu thông tin công khai. Hỏi đáp và theo dõi cá nhân cần tài khoản và sự đồng ý xử lý dữ liệu theo đặc tả. Chuyên gia nội dung duyệt tài liệu và quy tắc cảnh báo. Quản trị viên quản lý tài khoản, phân quyền và xem thống kê tổng hợp. [Đặc tả dự án](../../docs/requirements/PROJECT_CONTEXT.md)
+Ứng dụng hướng đến người từ 18 tuổi sử dụng tiếng Việt để tìm hiểu thông tin sức khỏe và theo dõi sinh hoạt hằng ngày. Khách có thể đọc bài viết và tra cứu cơ sở y tế. Người dùng cần đăng nhập và đồng ý cho hệ thống xử lý dữ liệu sức khỏe trước khi trò chuyện hoặc sử dụng hồ sơ cá nhân.
 
-Nhóm chưa có kết quả khảo sát để xác nhận hai tình huống trên. Đề cương dự kiến hai phép khảo sát riêng biệt.
-
-- **Nhu cầu sử dụng.** Hỏi 5 người về cách họ tìm thông tin sức khỏe và những khó khăn họ gặp phải.
-- **Độ dễ sử dụng.** Dũng phụ trách tổ chức cho 5 người ngoài nhóm thử UC-12, UC-13, UC-14 và UC-19. Mỗi người trả lời 10 câu theo thang đo System Usability Scale (SUS). Điểm này chỉ phản ánh trải nghiệm với bốn tác vụ đã thử.
-
-Xem [SCRUM-62](https://kimluanlu95.atlassian.net/browse/SCRUM-62) · [Khảo sát SUS #238](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/issues/238)
+Chuyên gia nội dung kiểm tra tài liệu, quy tắc cảnh báo và phản hồi mà người dùng chọn chia sẻ. Quản trị viên quản lý tài khoản, phân quyền và xem thống kê tổng hợp. [Đặc tả dự án](../../docs/requirements/PROJECT_CONTEXT.md)
 
 ## 3. Nhu cầu cần giải quyết
 
-Trong khảo sát trực tuyến năm 2025 về nhu cầu tra cứu trên Báo Sức khỏe & Đời sống, hơn **70%** trong **385 người được chọn thuận tiện** cho biết họ tìm thông tin sức khỏe ít nhất mỗi tháng một lần. Người trả lời cũng ưu tiên thông tin từ chuyên gia hoặc nghiên cứu khoa học và cách trình bày dễ hiểu. Nghiên cứu trực tuyến khác trên người trưởng thành Việt Nam ghi nhận chênh lệch về khả năng hiểu và sử dụng thông tin sức khỏe giữa các nhóm dân cư. [Tạp chí Y học Cộng đồng](https://tapchiyhcd.vn/index.php/yhcd/en/article/view/2717) · [Nguyen và cộng sự, *Patient Education and Counseling*](https://pubmed.ncbi.nlm.nih.gov/41830724/)
+### Kiểm tra căn cứ của một lời khuyên
 
-Do người tham gia được chọn theo phương pháp thuận tiện, tỷ lệ trên chỉ mô tả mẫu khảo sát. Từ các kết quả này, nhóm ưu tiên câu trả lời ngắn, có nguồn để đối chiếu. Khi người dùng mô tả một vấn đề sức khỏe, hệ thống cần giải thích bước chăm sóc tiếp theo hoặc yêu cầu thêm thông tin. Với nhu cầu dài hạn, hệ thống cho phép ghi nhật ký chỉ số và đặt nhắc nhở theo mẫu đã duyệt. Mức độ hữu ích của từng chức năng vẫn cần được kiểm tra trực tiếp trên bản mẫu. [Đặc tả dự án](../../docs/requirements/PROJECT_CONTEXT.md)
+Khi xem một video giới thiệu mẹo ăn uống hoặc ngủ ngon, người xem có thể chỉ thấy lời kể về kết quả của người đăng. Nếu video thiếu nguồn hoặc bỏ qua điều kiện áp dụng, người xem khó biết lời khuyên đó có phù hợp với mình hay không. Khi hai bài viết đưa ra ý kiến trái ngược, họ cần lần lại tài liệu gốc để xem mỗi bên dựa vào đâu.
+
+Vì vậy, người dùng cần đặt câu hỏi bằng tiếng Việt, đọc phần giải thích ngắn và mở được nguồn liên quan ngay trong câu trả lời. Với bài viết trong thư viện, tên nguồn và ngày xác minh giúp người đọc biết ai cung cấp thông tin và nội dung đã được kiểm tra khi nào. Khi chưa đủ dữ kiện, trợ lý cần hỏi thêm hoặc nêu rõ giới hạn của câu trả lời.
+
+### Lựa chọn thực phẩm trong sinh hoạt hằng ngày
+
+Một người đi học hoặc đi làm có thể chọn bữa sáng ngay ở cửa hàng tiện lợi. Khi hai sản phẩm ghi thành phần dinh dưỡng theo khẩu phần khác nhau, việc nhìn vào một con số trên bao bì dễ khiến họ so sánh nhầm. Điều họ cần ngay lúc đó là biết cách đọc nhãn, phân biệt một khẩu phần với cả gói và tìm hiểu ý nghĩa của thành phần mình quan tâm.
+
+Ứng dụng hỗ trợ nhu cầu này bằng bài viết có nguồn và chức năng hỏi đáp. Khi người dùng chọn lộ trình sinh hoạt, hệ thống cần xét điều kiện của mẫu đã duyệt và thông tin dị ứng mà người dùng đã khai báo. Phạm vi đồ án dừng ở hỗ trợ tra cứu và lựa chọn thói quen phù hợp, không xây dựng thực đơn điều trị cá nhân.
+
+### Duy trì thói quen khi lịch học và làm việc thay đổi
+
+Một sinh viên có thể dự định ngủ đúng giờ nhưng liên tục thức khuya vào những ngày làm đồ án. Người làm việc trước máy tính cũng có thể quên nghỉ giữa các buổi họp. Trong cả hai trường hợp, đọc một bài hướng dẫn mới chỉ giúp họ biết mình muốn thay đổi điều gì. Khó khăn tiếp theo là nhớ thực hiện vào thời điểm phù hợp và nhận ra khi kế hoạch không còn vừa với lịch cá nhân.
+
+Người dùng cần chọn hoạt động vừa sức, đặt lời nhắc theo từng ngày và đổi giờ khi lịch sinh hoạt thay đổi. Việc đánh dấu hoàn thành, sửa thao tác nhầm và xem lại nhật ký giấc ngủ theo tuần giúp họ tự điều chỉnh kế hoạch. Hiệu quả duy trì thói quen dài hạn cần được đánh giá riêng với người sử dụng.
+
+### Đối chiếu ba câu hỏi với thư viện Hello Bacsi
+
+Ngày 19/12/2026, nhóm đối chiếu ba câu hỏi trên bản tích hợp cục bộ với các bài công khai tìm được trên website Hello Bacsi. [Trang giới thiệu ứng dụng](https://hellobacsi.com/tai-app/) mô tả chatbot tiếng Việt. Nhóm chưa nhận câu trả lời trực tiếp từ chatbot này. Phía SE214 tắt mô hình ngôn ngữ nên chỉ so sánh chủ đề và nguồn tìm được.
+
+| Câu hỏi | Bài viết công khai của Hello Bacsi | Nguồn SE214 trả về |
+|---|---|---|
+| K09. Tôi làm việc bàn giấy, có bài tập nào khi ngồi? | [Bài về ngồi nhiều](https://hellobacsi.com/the-duc-the-thao/ngoi-nhieu/) bàn về tình trạng ít vận động và cách tăng vận động. | [Bài tập khi ngồi của NHS](https://www.nhs.uk/live-well/exercise/sitting-exercises/) đứng thứ ba, sau hai tài liệu khác. |
+| K17. Tôi muốn ngủ đúng giờ hơn, có thể đọc gì về mất ngủ? | [Bài về vệ sinh giấc ngủ](https://hellobacsi.com/giac-ngu/giac-ngu-ngon/ve-sinh-giac-ngu/) tập trung vào thói quen trước và trong giờ ngủ. | [Thông tin về mất ngủ của NHS](https://www.nhs.uk/conditions/insomnia/) đứng đầu danh sách. |
+| K19. Làm sao để đọc nhãn thực phẩm? | [Bài về đọc thành phần dinh dưỡng](https://hellobacsi.com/an-uong-lanh-manh/thong-tin-dinh-duong/cach-doc-thanh-phan-dinh-duong-khi-mua-thuc-pham/) hướng dẫn xem thông tin khi mua thực phẩm. | [Hướng dẫn đọc nhãn của NHS](https://www.nhs.uk/live-well/eat-well/food-guidelines-and-food-labels/how-to-read-food-labels/) đứng đầu danh sách. |
+
+Ở K09, người dùng phải xem đến nguồn thứ ba mới gặp đúng bài tập khi ngồi. Đây là trường hợp cần xem lại thứ tự hiển thị tài liệu. Ba câu trên chưa đủ để so sánh độ chính xác của hai chatbot.
 
 ## 4. Tính khả thi
 
@@ -120,6 +141,6 @@ Trong [38 lượt thử qua API](https://github.com/LuanLuKim/SE214_Group5_Healt
 
 [38 lượt gọi API](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/blob/e6a4a1eb7a1cf1476f06ff48902d15a39be3ce60/docs/reviews/scrum52/uc17-after-ea68460.csv) ghi nhận 30 ca khẩn cấp và hai ca cho mỗi mức còn lại. [Bảy lượt chat trên Edge](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/blob/e6a4a1eb7a1cf1476f06ff48902d15a39be3ce60/docs/reviews/scrum52/demo-uc17-ea68460.md) xác nhận ba cảnh báo, hai khuyến nghị khám sớm và hai yêu cầu bổ sung dữ kiện. Hai câu cuối không hỏi lại thời điểm đã có. Các tình huống dùng dữ liệu tổng hợp và hai câu mẫu khám sớm đã được sửa để nêu rõ phạm vi. Không suy ra độ chính xác lâm sàng từ các kết quả này.
 
-Trước khi nộp, Luân cần bổ sung kết quả khảo sát nhu cầu, biên bản thử ba câu trên Hello Bacsi, năm phiếu SUS ẩn danh và kết quả đánh giá theo SRS sau khi duyệt quy tắc. Nhóm cùng rà soát bản cuối để hoàn tất [#71](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/issues/71).
+Trước khi nộp, nhóm cần bổ sung kết quả thử trực tiếp chatbot Hello Bacsi, năm phiếu SUS ẩn danh và kết quả đánh giá theo SRS sau khi duyệt quy tắc. Nhóm cùng rà soát bản cuối để hoàn tất [#71](https://github.com/LuanLuKim/SE214_Group5_Health_Recommendation_ChatBox/issues/71).
 
-Nguồn công khai trong bản thảo được đối chiếu ngày 07/12/2026. Phần quan sát Hello Bacsi được bổ sung ngày 11/12/2026. Đo giao diện ngày 15/12, đối chiếu dữ liệu ngày 17/12 và kiểm tra lại demo ngày 18/12/2026.
+Nhóm đối chiếu nguồn công khai ngày 07/12/2026 và ba bài viết ở phần 3 ngày 19/12/2026. Phần quan sát Hello Bacsi được bổ sung ngày 11/12/2026. Đo giao diện ngày 15/12, đối chiếu dữ liệu ngày 17/12 và kiểm tra lại demo ngày 18/12/2026.
