@@ -192,13 +192,13 @@ export default function BackOfficeShellPage({
           </div>
           <a
             className="backoffice-customer-link"
-            href="#home"
+            href="#knowledge"
             onClick={() => setMobileNavOpen(false)}
           >
             <span aria-hidden="true">
               {view === 'expert-review' ? <img src={reviewIcons.home} alt="" /> : '⌂'}
             </span>
-            Trang khách hàng
+            Tra cứu kiến thức
           </a>
         </div>
       </aside>
@@ -244,8 +244,8 @@ export default function BackOfficeShellPage({
                   {item.label}
                 </a>
               ))}
-              <a href="#home" onClick={closeMenu}>
-                Trang khách hàng
+              <a href="#knowledge?tab=facilities" onClick={closeMenu}>
+                Tra cứu cơ sở y tế
               </a>
               <button
                 type="button"

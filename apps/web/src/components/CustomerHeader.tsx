@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { canUsePersonalWorkspace, roleLandingView } from '../routes';
 import { CustomerAccountMenu, useCustomerAccount } from './CustomerAccountMenu';
 
 const brandIcon = new URL('../assets/customer/logo-plus.svg', import.meta.url).href;
@@ -18,8 +19,10 @@ export function CustomerHeader({ active }: { active: CustomerSection }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const account = useCustomerAccount();
 
-  const homeHref =
-    !account.session && (active === 'articles' || active === 'facilities') ? '#overview' : '#home';
+  const personal = account.session && canUsePersonalWorkspace('home', account.session.roles);
+  const homeHref = account.session
+    ? `#${roleLandingView(account.session.roles)}`
+    : active === 'articles' || active === 'facilities' ? '#overview' : '#home';
   const closeMenu = () => setMenuOpen(false);
 
   return (
@@ -58,7 +61,7 @@ export function CustomerHeader({ active }: { active: CustomerSection }) {
             {item.label}
           </a>
         ))}
-        {account.session && (
+        {personal && (
           <>
             <a
               href="#health"

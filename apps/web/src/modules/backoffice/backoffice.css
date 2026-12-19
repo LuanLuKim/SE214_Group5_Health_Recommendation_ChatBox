@@ -9,9 +9,10 @@
   position: sticky;
   top: 0;
   display: flex;
-  width: 208px;
+  width: 236px;
+  overflow-y: auto;
   height: 100vh;
-  flex: 0 0 208px;
+  flex: 0 0 236px;
   flex-direction: column;
   padding: 20px 12px 0;
   border-right: 1px solid #dfe7e3;
@@ -49,14 +50,14 @@
   display: block;
   margin-top: 2px;
   color: #687c76;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 500;
 }
 
 .backoffice-nav-label {
   margin: 18px 7px 10px;
   color: #687c76;
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 600;
 }
 
@@ -69,7 +70,7 @@
   border: 1px solid #dfe7e3;
   border-radius: 8px;
   background: #f8faf9;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -96,7 +97,7 @@
 .backoffice-nav-group-label {
   margin: 0 7px 3px;
   color: #687c76;
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 650;
   text-transform: uppercase;
 }
@@ -104,13 +105,13 @@
 .backoffice-nav a,
 .backoffice-customer-link {
   display: flex;
-  min-height: 34px;
+  min-height: 40px;
   align-items: center;
   gap: 9px;
   padding: 0 10px;
   border-radius: 8px;
   color: #395c51;
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .backoffice-nav a:hover,
@@ -147,7 +148,7 @@
   gap: 6px;
   padding: 0 12px;
   color: #446258;
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .backoffice-disclaimer > span {
@@ -156,7 +157,7 @@
 }
 
 .backoffice-disclaimer strong {
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .backoffice-disclaimer p {
@@ -165,7 +166,7 @@
 }
 
 .backoffice-customer-link {
-  min-height: 34px;
+  min-height: 40px;
   background: #fff;
   font-weight: 600;
 }
@@ -194,7 +195,7 @@
 .backoffice-topbar > p {
   flex: 1;
   color: #526a62;
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .backoffice-topbar > p span {
@@ -215,7 +216,7 @@
   border: 1px solid #dfe7e3;
   border-radius: 10px;
   background: white;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 600;
   list-style: none;
   cursor: pointer;
@@ -234,7 +235,7 @@
   border-radius: 50%;
   background: #226657;
   color: white;
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .backoffice-user-menu summary > span:nth-child(2) {
@@ -263,7 +264,7 @@
 .backoffice-user-menu-panel p {
   padding: 4px 8px;
   color: #687c76;
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .backoffice-user-menu-divider {
@@ -274,14 +275,14 @@
 
 .backoffice-user-menu-panel a,
 .backoffice-user-menu-panel button {
-  min-height: 34px;
+  min-height: 40px;
   padding: 8px;
   border: 0;
   border-radius: 6px;
   background: transparent;
   color: #213c38;
   font: inherit;
-  font-size: 10px;
+  font-size: 13px;
   text-align: left;
 }
 
@@ -324,7 +325,7 @@
 .backoffice-eyebrow {
   margin-bottom: 6px;
   color: #226657;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -336,7 +337,7 @@
 .backoffice-description {
   margin-top: 3px;
   color: #687c76;
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .backoffice-role-badge {
@@ -348,7 +349,7 @@
   border-radius: 20px;
   background: #e6f2ee;
   color: #226657;
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 650;
 }
 
@@ -414,12 +415,14 @@
     left: 0;
     width: min(280px, 85vw);
     height: calc(100vh - 62px);
+    visibility: hidden;
     transform: translateX(-105%);
     transition: transform 160ms ease;
     box-shadow: 10px 0 24px rgb(33 60 56 / 10%);
   }
 
   .backoffice-sidebar.is-open {
+    visibility: visible;
     transform: translateX(0);
   }
 
@@ -430,9 +433,9 @@
 
   .backoffice-menu-toggle {
     display: grid;
-    width: 36px;
-    height: 36px;
-    flex: 0 0 36px;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
     place-items: center;
     border: 1px solid #dfe7e3;
     border-radius: 8px;
@@ -442,11 +445,13 @@
   }
 
   .backoffice-topbar > p {
-    font-size: 9px;
+    font-size: 12px;
   }
 
   .backoffice-user-menu summary {
-    min-width: 38px;
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
     padding-right: 4px;
   }
 

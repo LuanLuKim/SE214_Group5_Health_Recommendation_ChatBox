@@ -87,6 +87,11 @@ export function canAccessCustomerView(view: View, hasSession: boolean): boolean 
   return !requiresCustomerSession(view) || hasSession;
 }
 
+export function canUsePersonalWorkspace(view: View, roles: readonly string[]): boolean {
+  if (!requiresCustomerSession(view) || view === 'accounts') return true;
+  return roles.includes('USER') && roleLandingView(roles) === 'home';
+}
+
 export function requiredBackOfficeRole(view: View): 'ADMIN' | 'CONTENT_EXPERT' | null {
   if (
     view === 'admin' ||

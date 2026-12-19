@@ -56,11 +56,6 @@ export default function LoginPage({
             onBusyChange={setProviderBusy}
             onAuthenticated={onAuthenticated}
           />
-          <div className="auth-divider">
-            <span />
-            <p>hoặc đăng nhập bằng email</p>
-            <span />
-          </div>
 
           <form inert={providerBusy} className="auth-form auth-login-form" onSubmit={submit}>
             <div className="auth-field">

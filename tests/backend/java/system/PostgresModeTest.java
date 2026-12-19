@@ -542,6 +542,13 @@ class PostgresModeTest {
     jdbc.update(
         "UPDATE accounts.consents SET health_data_processing_accepted = false WHERE user_id = ?",
         userId);
+    // The staff restriction takes precedence over the personal consent check.
+    mvc.perform(signedAs(userId, post("/api/v1/chat/messages"))
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("{\"message\":\"[TEST] Hello\"}"))
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.error.code").value("ACCESS_DENIED"));
+    jdbc.update("DELETE FROM accounts.user_roles WHERE user_id = ? AND role = 'CONTENT_EXPERT'", userId);
     mvc.perform(
             signedAs(userId, post("/api/v1/chat/messages"))
                 .contentType(MediaType.APPLICATION_JSON)
