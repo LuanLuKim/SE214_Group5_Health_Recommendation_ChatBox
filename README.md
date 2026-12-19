@@ -115,4 +115,6 @@ Xem [cách chạy crawler, chuẩn hóa và thử với JSON mẫu](tools/crawl/
 
 ## Tài liệu yêu cầu
 
+[Sơ đồ hệ thống và 19 use case](docs/diagrams/README.md).
+
 [PROJECT_CONTEXT.md](docs/requirements/PROJECT_CONTEXT.md) tổng hợp ý tưởng và các điểm còn mở. SRS Word gốc của nhóm là tài liệu ưu tiên khi có xung đột. Phân chia sáu module mới nhất được ghi trong `docs/MODULES.md`.
