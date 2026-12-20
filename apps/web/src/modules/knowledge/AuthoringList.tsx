@@ -89,8 +89,8 @@ export function AuthoringList({
                 Đăng nhập
               </a>
             ) : state.status === 'forbidden' ? (
-              <a className="authoring-action" href="#home">
-                Về trang khách hàng
+              <a className="authoring-action" href="#knowledge">
+                Tra cứu kiến thức
               </a>
             ) : (
               <button type="button" onClick={() => dispatch({ type: 'retry' })}>

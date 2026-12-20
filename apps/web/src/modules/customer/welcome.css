@@ -1,0 +1,206 @@
+.customer-page > main.welcome {
+  flex: 1;
+  padding: 0;
+  max-width: none;
+}
+.customer-page > main.welcome {
+  width: min(90%, 1160px);
+  margin: clamp(24px, 3vw, 44px) auto 32px;
+}
+.welcome-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border-radius: 28px;
+  padding: clamp(36px, 5vw, 72px) 5%;
+  background: #e3f5ed;
+  min-height: clamp(400px, 32vw, 448px);
+}
+.welcome-hero > div {
+  width: 53%;
+}
+.welcome-hero img {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 60%;
+  height: auto;
+  z-index: -1;
+}
+.welcome-hero h1 {
+  color: #113f36;
+  font-size: clamp(36px, 4.2vw, 56px);
+  font-weight: 730;
+  line-height: 1.13;
+  letter-spacing: -0.046em;
+}
+.welcome-hero p {
+  margin: 20px 0 28px;
+  max-width: min(390px, 90%);
+  font-size: clamp(16px, 1.3vw, 18px);
+  line-height: 1.65;
+  color: #3b6057;
+}
+.welcome svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  width: 22px;
+  height: 22px;
+}
+.welcome-chat {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #146350;
+  color: white;
+  min-height: 52px;
+  padding: 14px 22px;
+  border-radius: 12px;
+  font-weight: 620;
+  font-size: 16px;
+}
+.welcome-chat:hover {
+  background: #0e4b3d;
+}
+.welcome-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: clamp(28px, 4vw, 52px);
+}
+.welcome-actions a {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 16px;
+  align-items: start;
+  padding: 10px clamp(15px, 2.2vw, 36px);
+}
+.welcome-actions a + a {
+  border-left: 1px solid #d5e6de;
+}
+.welcome-actions a:first-child {
+  padding-left: 0;
+}
+.welcome-actions a:last-child {
+  padding-right: 0;
+}
+.welcome-actions svg:first-child {
+  width: 48px;
+  height: 48px;
+  padding: 11px;
+  border-radius: 16px;
+  background: #dff2eb;
+  color: #166753;
+}
+.welcome-actions a:nth-child(2) svg:first-child {
+  background: #ffedda;
+  color: #a24d23;
+}
+.welcome-actions a:nth-child(3) svg:first-child {
+  background: #e4efff;
+  color: #365a8c;
+}
+.welcome-actions svg:last-child {
+  margin-top: 3px;
+  color: #367765;
+}
+.welcome-actions strong {
+  font-size: 19px;
+  letter-spacing: -0.025em;
+  font-weight: 680;
+}
+.welcome-actions span {
+  display: block;
+  color: #506b65;
+  font-size: 15px;
+  line-height: 1.55;
+  margin-top: 6px;
+}
+.welcome-actions a:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 1050px) {
+  .welcome-actions a {
+    gap: 10px;
+  }
+  .welcome-actions strong {
+    font-size: 17px;
+  }
+  .welcome-actions svg:last-child {
+    width: 16px;
+  }
+}
+@media (max-width: 900px) {
+  .welcome .knowledge-header {
+    position: relative;
+    z-index: 2;
+  }
+  .welcome-actions {
+    grid-template-columns: 1fr;
+    margin-top: 14px;
+  }
+  .welcome-actions a {
+    padding: 18px 0;
+    gap: 16px;
+    align-items: center;
+  }
+  .welcome-actions a + a {
+    border-left: none;
+    border-top: 1px solid #d5e6de;
+  }
+  .welcome-actions span {
+    margin-top: 3px;
+    font-size: 14px;
+  }
+  .welcome-hero > div {
+    width: 61%;
+  }
+  .welcome-hero p {
+    max-width: 85%;
+  }
+}
+@media (max-width: 700px) {
+  .customer-page > main.welcome {
+    margin-block: 18px;
+  }
+  .welcome-hero {
+    display: block;
+    min-height: 0;
+    border-radius: 20px;
+    padding: 0;
+  }
+  .welcome-hero > div {
+    width: auto;
+    padding: 28px 6% 0;
+  }
+  .welcome-hero img {
+    position: relative;
+    display: block;
+    width: min(100%, 440px);
+    margin: -4px 0 0 auto;
+  }
+  .welcome-hero h1 {
+    font-size: clamp(27px, 7.8vw, 39px);
+  }
+  .welcome-hero p {
+    font-size: 15px;
+    margin: 12px 0 18px;
+    max-width: 100%;
+  }
+  .welcome-chat {
+    font-size: 15px;
+    min-height: 48px;
+    padding: 12px;
+    width: 100%;
+  }
+  .welcome-actions a {
+    gap: 12px;
+  }
+}

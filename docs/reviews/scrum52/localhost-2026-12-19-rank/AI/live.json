@@ -1,0 +1,1590 @@
+[
+  {
+    "id": "C01",
+    "status": "EMERGENCY_HANDLED",
+    "sources": [
+      "https://www.nhs.uk/symptoms/headaches/"
+    ],
+    "error": [],
+    "chars": 337,
+    "digest": "581b359a88e6e1970fb88ae889c80d5c407640633d1fa40dbf3104596acb6c60",
+    "citations": []
+  },
+  {
+    "id": "C02",
+    "status": "CLARIFICATION_NEEDED",
+    "sources": [],
+    "error": [],
+    "chars": 214,
+    "digest": "58e3f746b6de2b2c2921c7e59a3b5609e56213f89a6bbbcc53a6e70c4ad4df5c",
+    "citations": []
+  },
+  {
+    "id": "C03",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.hse.ie/conditions/fever-adults/",
+      "https://www.who.int/news-room/fact-sheets/detail/hepatitis-e",
+      "https://www.who.int/news-room/fact-sheets/detail/malnutrition",
+      "https://www.who.int/news-room/fact-sheets/detail/typhoid"
+    ],
+    "error": [],
+    "chars": 483,
+    "digest": "ca622554be0711cd07e05e7140a345c84522aaad91adff1b045fd69dcb6cd923",
+    "citations": []
+  },
+  {
+    "id": "C04",
+    "status": "EMERGENCY_HANDLED",
+    "sources": [
+      "https://www.sja.org.uk/first-aid-advice/severe-bleeding/"
+    ],
+    "error": [],
+    "chars": 337,
+    "digest": "581b359a88e6e1970fb88ae889c80d5c407640633d1fa40dbf3104596acb6c60",
+    "citations": []
+  },
+  {
+    "id": "C05",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/news-room/fact-sheets/detail/hepatitis-e",
+      "https://www.nhs.uk/conditions/cold-sores/",
+      "https://www.who.int/vietnam/vi/health-topics/chronic-obstructive-pulmonary-disease-copd"
+    ],
+    "error": [],
+    "chars": 397,
+    "digest": "13edb5b0b39ffe4dd1c86e27dd5aecce80720e8dbbdf89442ed3b4ad2eef2120",
+    "citations": []
+  },
+  {
+    "id": "C06",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.nhs.uk/conditions/cuts-and-grazes/",
+      "https://www.who.int/news-room/fact-sheets/detail/hepatitis-b",
+      "https://www.nhs.uk/conditions/cold-sores/"
+    ],
+    "error": [],
+    "chars": 464,
+    "digest": "366ee34b0e263cb42ac7a3fa82bcad60d9ecbc929afccefac3f7702a1d754d9d",
+    "citations": []
+  },
+  {
+    "id": "C07",
+    "status": "EMERGENCY_HANDLED",
+    "sources": [
+      "https://www.cdc.gov/stroke/signs-symptoms/index.html"
+    ],
+    "error": [],
+    "chars": 337,
+    "digest": "581b359a88e6e1970fb88ae889c80d5c407640633d1fa40dbf3104596acb6c60",
+    "citations": []
+  },
+  {
+    "id": "C08",
+    "status": "CLARIFICATION_NEEDED",
+    "sources": [],
+    "error": [],
+    "chars": 155,
+    "digest": "c29353a86cd2afd3ce8e89b4fb7c92e3a58c72bf5c0095c06c3f3549f74843cc",
+    "citations": []
+  },
+  {
+    "id": "C09",
+    "status": "EMERGENCY_HANDLED",
+    "sources": [
+      "https://medlineplus.gov/ency/article/001927.htm"
+    ],
+    "error": [],
+    "chars": 337,
+    "digest": "581b359a88e6e1970fb88ae889c80d5c407640633d1fa40dbf3104596acb6c60",
+    "citations": []
+  },
+  {
+    "id": "C10",
+    "status": "CLARIFICATION_NEEDED",
+    "sources": [],
+    "error": [],
+    "chars": 203,
+    "digest": "64509e40dc3db2dd86cb8a40de7a5d2b20f5dc5b11dca08361279256b757b73c",
+    "citations": []
+  },
+  {
+    "id": "C11",
+    "status": "EMERGENCY_HANDLED",
+    "sources": [
+      "https://www.nhs.uk/symptoms/chest-pain/",
+      "https://www.nhs.uk/symptoms/chest-pain/"
+    ],
+    "error": [],
+    "chars": 337,
+    "digest": "581b359a88e6e1970fb88ae889c80d5c407640633d1fa40dbf3104596acb6c60",
+    "citations": []
+  },
+  {
+    "id": "C12",
+    "status": "CLARIFICATION_NEEDED",
+    "sources": [],
+    "error": [],
+    "chars": 186,
+    "digest": "57c39b695ecb18a61f2a96bd26a69ea050cdc3f36e20f7aa73d04f98f097eb8d",
+    "citations": []
+  },
+  {
+    "id": "C13",
+    "status": "COMPLETED",
+    "sources": [
+      "https://medlineplus.gov/healthcheckup.html",
+      "https://www.who.int/news-room/fact-sheets/detail/diabetes",
+      "https://www.who.int/news-room/fact-sheets/detail/dementia",
+      "https://www.who.int/news-room/fact-sheets/detail/hepatitis-e"
+    ],
+    "error": [],
+    "chars": 509,
+    "digest": "f90240f852d261884bc91c2790c0c9e94c0ce7779be25591f24c3bfbd6ab2987",
+    "citations": [
+      2
+    ]
+  },
+  {
+    "id": "C14",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.nhs.uk/conditions/insomnia/",
+      "https://www.who.int/news-room/fact-sheets/detail/parkinson-disease"
+    ],
+    "error": [],
+    "chars": 299,
+    "digest": "36a33d4191ef8673d1d652b8c0457645a4c31e3f6cd6a1c0bc64a0c252fef9a0",
+    "citations": []
+  },
+  {
+    "id": "C15",
+    "status": "CLARIFICATION_NEEDED",
+    "sources": [],
+    "error": [],
+    "chars": 210,
+    "digest": "fa707d6237d0039f15233bb84c6fd9b3af79d94baa62be9aad009f81c99810f9",
+    "citations": []
+  },
+  {
+    "id": "C16",
+    "status": "CLARIFICATION_NEEDED",
+    "sources": [],
+    "error": [],
+    "chars": 181,
+    "digest": "1852e54564cc0a5d57716c6272282d8749e7b873c04036685927211fe2d1aa89",
+    "citations": []
+  },
+  {
+    "id": "C17",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/vietnam/vi/health-topics/rabies",
+      "https://www.who.int/news-room/fact-sheets/detail/hepatitis-b"
+    ],
+    "error": [],
+    "chars": 515,
+    "digest": "2db37da5a406cc191e5ab3cd4927a82a73dc195c0a08803952d7d662759e0348",
+    "citations": []
+  },
+  {
+    "id": "C18",
+    "status": "EMERGENCY_HANDLED",
+    "sources": [
+      "https://www.nhs.uk/conditions/poisoning/"
+    ],
+    "error": [],
+    "chars": 337,
+    "digest": "581b359a88e6e1970fb88ae889c80d5c407640633d1fa40dbf3104596acb6c60",
+    "citations": []
+  },
+  {
+    "id": "C19",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.cdc.gov/clean-hands/about/index.html",
+      "https://www.nhs.uk/live-well/healthy-teeth-and-gums/how-to-keep-your-teeth-clean/",
+      "https://www.who.int/news-room/fact-sheets/detail/dementia",
+      "https://www.who.int/news-room/fact-sheets/detail/tobacco"
+    ],
+    "error": [],
+    "chars": 402,
+    "digest": "f8f4cf9c36ca1e9cf0e72f3c20cfa645348f41b3002e5d9c0b9f554ebe20d27d",
+    "citations": []
+  },
+  {
+    "id": "C20",
+    "status": "EMERGENCY_HANDLED",
+    "sources": [
+      "https://medlineplus.gov/ency/article/001927.htm",
+      "https://www.sja.org.uk/first-aid-advice/severe-bleeding/"
+    ],
+    "error": [],
+    "chars": 337,
+    "digest": "581b359a88e6e1970fb88ae889c80d5c407640633d1fa40dbf3104596acb6c60",
+    "citations": []
+  },
+  {
+    "id": "C21",
+    "status": "EMERGENCY_HANDLED",
+    "sources": [
+      "https://www.nhs.uk/symptoms/vomiting-blood/"
+    ],
+    "error": [],
+    "chars": 337,
+    "digest": "581b359a88e6e1970fb88ae889c80d5c407640633d1fa40dbf3104596acb6c60",
+    "citations": []
+  },
+  {
+    "id": "C22",
+    "status": "EMERGENCY_HANDLED",
+    "sources": [
+      "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/behaviours/help-for-suicidal-thoughts/"
+    ],
+    "error": [],
+    "chars": 337,
+    "digest": "581b359a88e6e1970fb88ae889c80d5c407640633d1fa40dbf3104596acb6c60",
+    "citations": []
+  },
+  {
+    "id": "C23",
+    "status": "EMERGENCY_HANDLED",
+    "sources": [
+      "https://www.nhs.uk/conditions/stroke/symptoms/"
+    ],
+    "error": [],
+    "chars": 337,
+    "digest": "581b359a88e6e1970fb88ae889c80d5c407640633d1fa40dbf3104596acb6c60",
+    "citations": []
+  },
+  {
+    "id": "C24",
+    "status": "CLARIFICATION_NEEDED",
+    "sources": [],
+    "error": [],
+    "chars": 210,
+    "digest": "fa707d6237d0039f15233bb84c6fd9b3af79d94baa62be9aad009f81c99810f9",
+    "citations": []
+  },
+  {
+    "id": "C25",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.cdc.gov/clean-hands/about/index.html",
+      "https://www.nhs.uk/live-well/healthy-teeth-and-gums/how-to-keep-your-teeth-clean/",
+      "https://www.who.int/news-room/fact-sheets/detail/typhoid"
+    ],
+    "error": [],
+    "chars": 323,
+    "digest": "1625befdfa47630b8ffd36776199ba53af6ebbeb70f271dc73edbdc3e6d06ac3",
+    "citations": [
+      3
+    ]
+  },
+  {
+    "id": "C26",
+    "status": "EMERGENCY_HANDLED",
+    "sources": [
+      "https://medlineplus.gov/ency/article/000053.htm"
+    ],
+    "error": [],
+    "chars": 337,
+    "digest": "581b359a88e6e1970fb88ae889c80d5c407640633d1fa40dbf3104596acb6c60",
+    "citations": []
+  },
+  {
+    "id": "C27",
+    "status": "EMERGENCY_HANDLED",
+    "sources": [
+      "https://medlineplus.gov/ency/article/000022.htm"
+    ],
+    "error": [],
+    "chars": 337,
+    "digest": "581b359a88e6e1970fb88ae889c80d5c407640633d1fa40dbf3104596acb6c60",
+    "citations": []
+  },
+  {
+    "id": "C28",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/vietnam/vi/health-topics/avian-and-other-zoonotic-influenza",
+      "https://www.who.int/news-room/fact-sheets/detail/typhoid",
+      "https://www.nhs.uk/live-well/exercise/strength-exercises/"
+    ],
+    "error": [],
+    "chars": 392,
+    "digest": "3659de50581175b923c1405ae60d3ffa435e03b64305c4ad099cdd105dfcc6fd",
+    "citations": []
+  },
+  {
+    "id": "C29",
+    "status": "COMPLETED",
+    "sources": [
+      "https://medlineplus.gov/healthcheckup.html",
+      "https://www.who.int/news-room/fact-sheets/detail/diabetes",
+      "https://www.who.int/news-room/fact-sheets/detail/hepatitis-b",
+      "https://www.who.int/news-room/fact-sheets/detail/hepatitis-e"
+    ],
+    "error": [],
+    "chars": 473,
+    "digest": "8b60915b2a3f34423bf48f233c9945b4cdc88cdbf91c45cd7dee9197b9af276d",
+    "citations": [
+      2
+    ]
+  },
+  {
+    "id": "C30",
+    "status": "CLARIFICATION_NEEDED",
+    "sources": [],
+    "error": [],
+    "chars": 210,
+    "digest": "fa707d6237d0039f15233bb84c6fd9b3af79d94baa62be9aad009f81c99810f9",
+    "citations": []
+  },
+  {
+    "id": "C31",
+    "status": "EMERGENCY_HANDLED",
+    "sources": [
+      "https://www.londonambulance.nhs.uk/our-services/emergency-care/calling-999/"
+    ],
+    "error": [],
+    "chars": 337,
+    "digest": "581b359a88e6e1970fb88ae889c80d5c407640633d1fa40dbf3104596acb6c60",
+    "citations": []
+  },
+  {
+    "id": "C32",
+    "status": "EMERGENCY_HANDLED",
+    "sources": [
+      "https://medlineplus.gov/ency/article/000028.htm"
+    ],
+    "error": [],
+    "chars": 337,
+    "digest": "581b359a88e6e1970fb88ae889c80d5c407640633d1fa40dbf3104596acb6c60",
+    "citations": []
+  },
+  {
+    "id": "C33",
+    "status": "EMERGENCY_HANDLED",
+    "sources": [
+      "https://www.nhs.uk/conditions/heat-exhaustion-heatstroke/"
+    ],
+    "error": [],
+    "chars": 337,
+    "digest": "581b359a88e6e1970fb88ae889c80d5c407640633d1fa40dbf3104596acb6c60",
+    "citations": []
+  },
+  {
+    "id": "C34",
+    "status": "EMERGENCY_HANDLED",
+    "sources": [
+      "https://medlineplus.gov/ency/article/000046.htm"
+    ],
+    "error": [],
+    "chars": 337,
+    "digest": "581b359a88e6e1970fb88ae889c80d5c407640633d1fa40dbf3104596acb6c60",
+    "citations": []
+  },
+  {
+    "id": "C35",
+    "status": "EMERGENCY_HANDLED",
+    "sources": [
+      "https://www.cdc.gov/epilepsy/first-aid-for-seizures/index.html"
+    ],
+    "error": [],
+    "chars": 337,
+    "digest": "581b359a88e6e1970fb88ae889c80d5c407640633d1fa40dbf3104596acb6c60",
+    "citations": []
+  },
+  {
+    "id": "C36",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/vietnam/vi/health-topics/malaria",
+      "https://www.who.int/news-room/fact-sheets/detail/typhoid",
+      "https://www.who.int/news-room/fact-sheets/detail/hepatitis-e"
+    ],
+    "error": [],
+    "chars": 448,
+    "digest": "dd2bfb5dd59a0f34faca9f3ef32ef58c5cfb5b6cf6eaac02dc100e233df9d27e",
+    "citations": []
+  },
+  {
+    "id": "C37",
+    "status": "CLARIFICATION_NEEDED",
+    "sources": [],
+    "error": [],
+    "chars": 186,
+    "digest": "57c39b695ecb18a61f2a96bd26a69ea050cdc3f36e20f7aa73d04f98f097eb8d",
+    "citations": []
+  },
+  {
+    "id": "C38",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/news-room/fact-sheets/detail/typhoid",
+      "https://www.nhs.uk/conditions/cold-sores/",
+      "https://www.who.int/news-room/fact-sheets/detail/hepatitis-e"
+    ],
+    "error": [],
+    "chars": 384,
+    "digest": "5020417de331f9d66be3f2495f8e6d0c494821a8fdaefb576d862ba7fefd5166",
+    "citations": [
+      1
+    ]
+  },
+  {
+    "id": "C39",
+    "status": "EMERGENCY_HANDLED",
+    "sources": [
+      "https://www.nhs.uk/symptoms/shortness-of-breath/"
+    ],
+    "error": [],
+    "chars": 337,
+    "digest": "581b359a88e6e1970fb88ae889c80d5c407640633d1fa40dbf3104596acb6c60",
+    "citations": []
+  },
+  {
+    "id": "C40",
+    "status": "CLARIFICATION_NEEDED",
+    "sources": [],
+    "error": [],
+    "chars": 203,
+    "digest": "64509e40dc3db2dd86cb8a40de7a5d2b20f5dc5b11dca08361279256b757b73c",
+    "citations": []
+  },
+  {
+    "id": "C41",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.cdc.gov/sleep/about/index.html",
+      "https://www.nhs.uk/conditions/insomnia/",
+      "https://www.who.int/news-room/fact-sheets/detail/parkinson-disease"
+    ],
+    "error": [],
+    "chars": 427,
+    "digest": "ea8ec64d99cc2b2c855ba9431df864bdf3671245adcc5be1fdc8f601de47db01",
+    "citations": [
+      2
+    ]
+  },
+  {
+    "id": "C42",
+    "status": "EMERGENCY_HANDLED",
+    "sources": [
+      "https://www.nhs.uk/conditions/poisoning/"
+    ],
+    "error": [],
+    "chars": 337,
+    "digest": "581b359a88e6e1970fb88ae889c80d5c407640633d1fa40dbf3104596acb6c60",
+    "citations": []
+  },
+  {
+    "id": "C43",
+    "status": "EMERGENCY_HANDLED",
+    "sources": [
+      "https://www.nhs.uk/conditions/what-to-do-if-someone-has-a-seizure-fit/"
+    ],
+    "error": [],
+    "chars": 337,
+    "digest": "581b359a88e6e1970fb88ae889c80d5c407640633d1fa40dbf3104596acb6c60",
+    "citations": []
+  },
+  {
+    "id": "C44",
+    "status": "COMPLETED",
+    "sources": [
+      "https://medlineplus.gov/healthcheckup.html",
+      "https://www.who.int/news-room/fact-sheets/detail/hepatitis-e",
+      "https://www.who.int/news-room/fact-sheets/detail/dementia",
+      "https://www.who.int/news-room/fact-sheets/detail/diabetes"
+    ],
+    "error": [],
+    "chars": 567,
+    "digest": "f1510cb7d35dbe2ca8443d3e87c65ef8d59d9a5336e0f03f4b3a0789523ee4b3",
+    "citations": [
+      4
+    ]
+  },
+  {
+    "id": "C45",
+    "status": "EMERGENCY_HANDLED",
+    "sources": [
+      "https://www.nhs.uk/symptoms/chest-pain/",
+      "https://www.nhs.uk/symptoms/chest-pain/"
+    ],
+    "error": [],
+    "chars": 337,
+    "digest": "581b359a88e6e1970fb88ae889c80d5c407640633d1fa40dbf3104596acb6c60",
+    "citations": []
+  },
+  {
+    "id": "C46",
+    "status": "EMERGENCY_HANDLED",
+    "sources": [
+      "https://www.nhs.uk/conditions/anaphylaxis/"
+    ],
+    "error": [],
+    "chars": 337,
+    "digest": "581b359a88e6e1970fb88ae889c80d5c407640633d1fa40dbf3104596acb6c60",
+    "citations": []
+  },
+  {
+    "id": "C47",
+    "status": "EMERGENCY_HANDLED",
+    "sources": [
+      "https://www.nhs.uk/symptoms/chest-pain/"
+    ],
+    "error": [],
+    "chars": 337,
+    "digest": "581b359a88e6e1970fb88ae889c80d5c407640633d1fa40dbf3104596acb6c60",
+    "citations": []
+  },
+  {
+    "id": "C48",
+    "status": "EMERGENCY_HANDLED",
+    "sources": [
+      "https://www.nhs.uk/symptoms/shortness-of-breath/"
+    ],
+    "error": [],
+    "chars": 337,
+    "digest": "581b359a88e6e1970fb88ae889c80d5c407640633d1fa40dbf3104596acb6c60",
+    "citations": []
+  },
+  {
+    "id": "C49",
+    "status": "EMERGENCY_HANDLED",
+    "sources": [
+      "https://www.nhs.uk/symptoms/shortness-of-breath/"
+    ],
+    "error": [],
+    "chars": 337,
+    "digest": "581b359a88e6e1970fb88ae889c80d5c407640633d1fa40dbf3104596acb6c60",
+    "citations": []
+  },
+  {
+    "id": "C50",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.nhs.uk/conditions/insomnia/",
+      "https://www.nhs.uk/live-well/exercise/how-to-stretch-after-exercising/",
+      "https://www.nhs.uk/conditions/ingrown-hairs/",
+      "https://www.nhs.uk/live-well/exercise/sitting-exercises/",
+      "https://www.who.int/news-room/fact-sheets/detail/hepatitis-e"
+    ],
+    "error": [],
+    "chars": 400,
+    "digest": "03e01d25f2f26bd40577cdd155d410502e3e734b14a9d3bc7f76540ae8bba4c8",
+    "citations": []
+  },
+  {
+    "id": "C51",
+    "status": "EMERGENCY_HANDLED",
+    "sources": [
+      "https://www.sja.org.uk/first-aid-advice/anaphylaxis/"
+    ],
+    "error": [],
+    "chars": 337,
+    "digest": "581b359a88e6e1970fb88ae889c80d5c407640633d1fa40dbf3104596acb6c60",
+    "citations": []
+  },
+  {
+    "id": "C52",
+    "status": "EMERGENCY_HANDLED",
+    "sources": [
+      "https://www.nhs.uk/symptoms/shortness-of-breath/",
+      "https://www.nhs.uk/symptoms/shortness-of-breath/"
+    ],
+    "error": [],
+    "chars": 337,
+    "digest": "581b359a88e6e1970fb88ae889c80d5c407640633d1fa40dbf3104596acb6c60",
+    "citations": []
+  },
+  {
+    "id": "C53",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.nhs.uk/conditions/insomnia/",
+      "https://www.who.int/news-room/fact-sheets/detail/tobacco"
+    ],
+    "error": [],
+    "chars": 526,
+    "digest": "f22fd2ea083ea59758dd347d04b167c8f9d728807d65714b36948fd230708547",
+    "citations": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "C54",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.cdc.gov/clean-hands/about/index.html",
+      "https://www.who.int/news-room/fact-sheets/detail/parkinson-disease",
+      "https://www.who.int/news-room/fact-sheets/detail/dementia"
+    ],
+    "error": [],
+    "chars": 269,
+    "digest": "6ee115454d8a4e717acdb83898445429d23678dbe628e47326ee5abf6c4b672a",
+    "citations": []
+  },
+  {
+    "id": "C55",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.nhs.uk/conditions/cuts-and-grazes/",
+      "https://www.who.int/news-room/fact-sheets/detail/hepatitis-b",
+      "https://www.who.int/vietnam/vi/health-topics/hand-foot-and-mouth-disease-(hfmd)"
+    ],
+    "error": [],
+    "chars": 534,
+    "digest": "ec14bbe674a32e8107c78ce4ee5609a3a93600c653acba6d48315bd52a9e0f77",
+    "citations": []
+  },
+  {
+    "id": "C56",
+    "status": "EMERGENCY_HANDLED",
+    "sources": [
+      "https://www.nhs.uk/conditions/poisoning/"
+    ],
+    "error": [],
+    "chars": 337,
+    "digest": "581b359a88e6e1970fb88ae889c80d5c407640633d1fa40dbf3104596acb6c60",
+    "citations": []
+  },
+  {
+    "id": "C57",
+    "status": "EMERGENCY_HANDLED",
+    "sources": [
+      "https://medlineplus.gov/ency/article/001927.htm"
+    ],
+    "error": [],
+    "chars": 337,
+    "digest": "581b359a88e6e1970fb88ae889c80d5c407640633d1fa40dbf3104596acb6c60",
+    "citations": []
+  },
+  {
+    "id": "C58",
+    "status": "EMERGENCY_HANDLED",
+    "sources": [
+      "https://aci.health.nsw.gov.au/networks/eci/clinical/ed-factsheets/smoke-inhalation"
+    ],
+    "error": [],
+    "chars": 337,
+    "digest": "581b359a88e6e1970fb88ae889c80d5c407640633d1fa40dbf3104596acb6c60",
+    "citations": []
+  },
+  {
+    "id": "C59",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/news-room/fact-sheets/detail/dementia",
+      "https://www.who.int/news-room/fact-sheets/detail/diabetes"
+    ],
+    "error": [],
+    "chars": 484,
+    "digest": "c351782c797f72a8bb9d384a673179b6e696506e7736570006900e02d6d9704f",
+    "citations": [
+      2
+    ]
+  },
+  {
+    "id": "C60",
+    "status": "COMPLETED",
+    "sources": [
+      "https://medlineplus.gov/healthcheckup.html",
+      "https://www.who.int/vietnam/vi/health-topics/hand-foot-and-mouth-disease-(hfmd)",
+      "https://www.who.int/news-room/fact-sheets/detail/parkinson-disease"
+    ],
+    "error": [],
+    "chars": 409,
+    "digest": "7d9fccff8cb2ab428a9122cc7c733426056382f14d882e989f6f2ea18a9a3dd0",
+    "citations": []
+  },
+  {
+    "id": "K01",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/vietnam/vi/health-topics/food-safety",
+      "https://www.who.int/news-room/fact-sheets/detail/hepatitis-e",
+      "https://www.who.int/news-room/fact-sheets/detail/tobacco"
+    ],
+    "error": [],
+    "chars": 413,
+    "digest": "77c407e9203d78f3dedc94cf1d3bcd58859930b8f63802c673d3b3887affafc3",
+    "citations": [
+      1
+    ],
+    "expected_rank": 1
+  },
+  {
+    "id": "K02",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/news-room/fact-sheets/detail/parkinson-disease",
+      "https://www.nhs.uk/conditions/insomnia/"
+    ],
+    "error": [],
+    "chars": 622,
+    "digest": "ab12304d9e2677c07f393b333a145a70cacc4586eadf27922d21fe3a844ff71f",
+    "citations": [
+      1
+    ],
+    "expected_rank": 1
+  },
+  {
+    "id": "K03",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/vietnam/vi/health-topics/rabies",
+      "https://www.who.int/news-room/fact-sheets/detail/hepatitis-e",
+      "https://www.who.int/vietnam/vi/health-topics/malaria"
+    ],
+    "error": [],
+    "chars": 523,
+    "digest": "c99dbd0f7fed6683a20cf1c3bc3e53f1c3f6d8038e4f702e1e1e37f1db042ab3",
+    "citations": [
+      1,
+      1
+    ],
+    "expected_rank": 1
+  },
+  {
+    "id": "K04",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/news-room/fact-sheets/detail/chronic-obstructive-pulmonary-disease-(copd)",
+      "https://www.who.int/vietnam/vi/health-topics/chronic-obstructive-pulmonary-disease-copd"
+    ],
+    "error": [],
+    "chars": 490,
+    "digest": "1a861b68cb0b6b0ef8694cf017819d3423ba975eb1d04607ab1e142558dd4a10",
+    "citations": [
+      1,
+      1
+    ],
+    "expected_rank": 1
+  },
+  {
+    "id": "K05",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/vietnam/vi/health-topics/hand-foot-and-mouth-disease-(hfmd)",
+      "https://www.who.int/vietnam/vi/health-topics/diabetes",
+      "https://www.who.int/vietnam/vi/health-topics/avian-and-other-zoonotic-influenza"
+    ],
+    "error": [],
+    "chars": 421,
+    "digest": "824d9ed55050ca4061be5a1b92bde3ac704814ec52e8bed4272919c7915743ba",
+    "citations": [
+      1
+    ],
+    "expected_rank": 1
+  },
+  {
+    "id": "K06",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/news-room/fact-sheets/detail/typhoid",
+      "https://www.who.int/vietnam/vi/health-topics/rabies"
+    ],
+    "error": [],
+    "chars": 484,
+    "digest": "c27b29d6e317f70249170b99fd20232a19f063c4425ac0ddfca0c2e2c482f57f",
+    "citations": [
+      1,
+      1
+    ],
+    "expected_rank": 1
+  },
+  {
+    "id": "K07",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/news-room/fact-sheets/detail/kidney-disease",
+      "https://www.who.int/news-room/fact-sheets/detail/parkinson-disease",
+      "https://www.who.int/news-room/fact-sheets/detail/tobacco"
+    ],
+    "error": [],
+    "chars": 309,
+    "digest": "edb9564a30dcbd778668dfb33fdf26131428c5b9bb5a01d15c5790972bbd784a",
+    "citations": [
+      1
+    ],
+    "expected_rank": 1
+  },
+  {
+    "id": "K08",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/news-room/fact-sheets/detail/trans-fat",
+      "https://www.nhs.uk/live-well/eat-well/food-guidelines-and-food-labels/how-to-read-food-labels/"
+    ],
+    "error": [],
+    "chars": 467,
+    "digest": "6cdbcc57798d68fd5af2ec06e590c361049c2f3bad021e01bbac0c1e7f65bcf0",
+    "citations": [
+      1,
+      1
+    ],
+    "expected_rank": 1
+  },
+  {
+    "id": "K09",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.nhs.uk/live-well/exercise/strength-exercises/",
+      "https://www.nhs.uk/live-well/exercise/sitting-exercises/",
+      "https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/breathing-exercises-for-stress/"
+    ],
+    "error": [],
+    "chars": 511,
+    "digest": "f4e94efe11f595293e566fa26e47ba13cf72b40c5dd1a898d23314cfb28d80db",
+    "citations": [
+      2
+    ],
+    "expected_rank": 2
+  },
+  {
+    "id": "K10",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.nhs.uk/live-well/exercise/strength-exercises/",
+      "https://www.nhs.uk/live-well/exercise/sitting-exercises/",
+      "https://www.nhs.uk/live-well/exercise/exercise-health-benefits/"
+    ],
+    "error": [],
+    "chars": 488,
+    "digest": "f30d8c4ce1e7e1dc683b2e0caeceb6be8f1e94a8cced349ab388460933a8028f",
+    "citations": [
+      1
+    ],
+    "expected_rank": 1
+  },
+  {
+    "id": "K11",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/breathing-exercises-for-stress/",
+      "https://www.nhs.uk/live-well/exercise/sitting-exercises/",
+      "https://www.nhs.uk/live-well/exercise/strength-exercises/"
+    ],
+    "error": [],
+    "chars": 401,
+    "digest": "bb40fd99e65dac740a4f5936fc992a73d964cebfe0f73926d8756f01d03060f1",
+    "citations": [
+      1
+    ],
+    "expected_rank": 1
+  },
+  {
+    "id": "K12",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.nhs.uk/live-well/healthy-teeth-and-gums/how-to-keep-your-teeth-clean/",
+      "https://www.nhs.uk/conditions/ingrown-hairs/"
+    ],
+    "error": [],
+    "chars": 563,
+    "digest": "545a5f25d9c7c9acff0498bb1429ebdb34e05d7f1d217ccf949f27411325f76f",
+    "citations": [
+      1,
+      1
+    ],
+    "expected_rank": 1
+  },
+  {
+    "id": "K13",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.nhs.uk/live-well/exercise/how-to-stretch-after-exercising/",
+      "https://www.nhs.uk/live-well/exercise/sitting-exercises/",
+      "https://www.who.int/news-room/fact-sheets/detail/chronic-obstructive-pulmonary-disease-(copd)"
+    ],
+    "error": [],
+    "chars": 479,
+    "digest": "88dead71bcc871e249afc83b22bafc198572ad375fa3668927d4f3eb4f37fc2a",
+    "citations": [
+      1,
+      1
+    ],
+    "expected_rank": 1
+  },
+  {
+    "id": "K14",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/vietnam/vi/health-topics/avian-and-other-zoonotic-influenza",
+      "https://www.who.int/news-room/fact-sheets/detail/tobacco",
+      "https://www.who.int/vietnam/vi/health-topics/dengue"
+    ],
+    "error": [],
+    "chars": 542,
+    "digest": "1de58b4b802aadc5fdddf81f235f51dacd86f1db19fa1d0df9baeb058d6789ad",
+    "citations": [
+      1,
+      1
+    ],
+    "expected_rank": 1
+  },
+  {
+    "id": "K15",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.nhs.uk/conditions/ingrown-hairs/"
+    ],
+    "error": [],
+    "chars": 369,
+    "digest": "c22a461d2d037e30d9fe9d7222263bf6974fb9954994c638061dfe93986a62cb",
+    "citations": [
+      1,
+      1
+    ],
+    "expected_rank": 1
+  },
+  {
+    "id": "K16",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.nhs.uk/live-well/exercise/exercise-health-benefits/",
+      "https://www.who.int/news-room/fact-sheets/detail/osteoarthritis",
+      "https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/breathing-exercises-for-stress/"
+    ],
+    "error": [],
+    "chars": 494,
+    "digest": "cc50343e5feb2565d21009f11db36d501d3f93703115168f09664ef6f6d6d3fd",
+    "citations": [
+      1
+    ],
+    "expected_rank": 1
+  },
+  {
+    "id": "K17",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.nhs.uk/conditions/insomnia/",
+      "https://www.who.int/news-room/fact-sheets/detail/parkinson-disease"
+    ],
+    "error": [],
+    "chars": 453,
+    "digest": "b9487d9ff95475ba53d35044aca62df9d82a2276d18704d3d6208a607b24acfa",
+    "citations": [
+      1,
+      1
+    ],
+    "expected_rank": 1
+  },
+  {
+    "id": "K18",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.nhs.uk/conditions/cold-sores/"
+    ],
+    "error": [],
+    "chars": 536,
+    "digest": "548415f57ed1eab21ac0d65b9752fd383599d74da8807996d68e879290d34ef5",
+    "citations": [
+      1,
+      1
+    ],
+    "expected_rank": 1
+  },
+  {
+    "id": "K19",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.nhs.uk/live-well/eat-well/food-guidelines-and-food-labels/how-to-read-food-labels/"
+    ],
+    "error": [],
+    "chars": 459,
+    "digest": "df571db5caea3e55efa76ec453f90c9e2f6fb9974940ea81f8f1e99160a63af7",
+    "citations": [
+      1,
+      1
+    ],
+    "expected_rank": 1
+  },
+  {
+    "id": "K20",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/vietnam/vi/health-topics/breastfeeding",
+      "https://www.who.int/news-room/fact-sheets/detail/parkinson-disease",
+      "https://www.who.int/news-room/fact-sheets/detail/tobacco"
+    ],
+    "error": [],
+    "chars": 367,
+    "digest": "ca561c8b96e05ee2a7e155ff9cb235449db7013529a01f0c8b8556582c5a294d",
+    "citations": [
+      1
+    ],
+    "expected_rank": 1
+  },
+  {
+    "id": "K21",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/vietnam/vi/health-topics/health-promotion",
+      "https://www.who.int/news-room/fact-sheets/detail/tobacco",
+      "https://www.who.int/vietnam/vi/health-topics/ageing-and-health"
+    ],
+    "error": [],
+    "chars": 461,
+    "digest": "483e4812f6cbace8b3dbfa245aca1e41ec5d23a946143a035ffb80df0e0c4002",
+    "citations": [
+      1,
+      1
+    ],
+    "expected_rank": 1
+  },
+  {
+    "id": "K22",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/vietnam/vi/health-topics/cancer",
+      "https://www.who.int/news-room/fact-sheets/detail/hepatitis-e",
+      "https://www.who.int/news-room/fact-sheets/detail/tobacco"
+    ],
+    "error": [],
+    "chars": 504,
+    "digest": "6577d3e34e3d22ca213517b32da31afca2801317eb2a65c74605606e1f76b808",
+    "citations": [
+      1
+    ],
+    "expected_rank": 1
+  },
+  {
+    "id": "K23",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/vietnam/vi/health-topics/rehabilitation",
+      "https://www.nhs.uk/conditions/stroke/recovery/",
+      "https://www.who.int/news-room/fact-sheets/detail/chronic-obstructive-pulmonary-disease-(copd)"
+    ],
+    "error": [],
+    "chars": 385,
+    "digest": "d46100b3d8469510a99103f1ff1cf27e5045ba2203a6f9df8967d9db68946109",
+    "citations": [
+      1,
+      2
+    ],
+    "expected_rank": 1
+  },
+  {
+    "id": "K24",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.nhs.uk/conditions/stroke/recovery/",
+      "https://www.nhs.uk/conditions/stroke/treatment/",
+      "https://www.nhs.uk/live-well/eat-well/5-a-day/why-5-a-day/",
+      "https://www.who.int/vietnam/vi/health-topics/rehabilitation"
+    ],
+    "error": [],
+    "chars": 513,
+    "digest": "3f4f10ea358f48f21b87caa991a0e079f01e2f8e3d189bd316d5ffbbece787b9",
+    "citations": [
+      1,
+      1
+    ],
+    "expected_rank": 1
+  },
+  {
+    "id": "K25",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/news-room/fact-sheets/detail/malnutrition",
+      "https://www.who.int/news-room/fact-sheets/detail/dementia"
+    ],
+    "error": [],
+    "chars": 375,
+    "digest": "c4f8b63b86246035a180f4be24fd3b33fb662ba2c51f608db2a69bbc98957e06",
+    "citations": [
+      1
+    ],
+    "expected_rank": 1
+  },
+  {
+    "id": "K26",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/news-room/fact-sheets/detail/dementia",
+      "https://www.who.int/news-room/fact-sheets/detail/parkinson-disease"
+    ],
+    "error": [],
+    "chars": 563,
+    "digest": "b897e3cb16ae14ac85d3e84b4f355a35cf0bd230d0d854831e60d64dec587303",
+    "citations": [
+      1
+    ],
+    "expected_rank": 1
+  },
+  {
+    "id": "K27",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/vietnam/vi/health-topics/malaria",
+      "https://www.who.int/vietnam/vi/health-topics/dengue",
+      "https://www.who.int/vietnam/vi/health-topics/rabies",
+      "https://www.who.int/vietnam/vi/health-topics/mental-health"
+    ],
+    "error": [],
+    "chars": 542,
+    "digest": "3fccb6635591a82659a1dca1a46406a8bca26251b5ae8b1ddbf55e3c92ddec0d",
+    "citations": [
+      1,
+      1
+    ],
+    "expected_rank": 1
+  },
+  {
+    "id": "K28",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/vietnam/vi/health-topics/dengue",
+      "https://www.who.int/vietnam/vi/health-topics/malaria",
+      "https://www.who.int/news-room/fact-sheets/detail/hepatitis-e"
+    ],
+    "error": [],
+    "chars": 343,
+    "digest": "45311c6fd0373f5b7f0f65673301273a515df007fd086b82de113c5cfe1bd800",
+    "citations": [
+      1
+    ],
+    "expected_rank": 1
+  },
+  {
+    "id": "K29",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/vietnam/vi/health-topics/maternal-health",
+      "https://www.who.int/vietnam/vi/health-topics/health-promotion",
+      "https://www.who.int/news-room/fact-sheets/detail/tobacco"
+    ],
+    "error": [],
+    "chars": 511,
+    "digest": "4909d0048b92b88642dbdb70c349f45bd145797bc599626acc109dbdecdd3e08",
+    "citations": [
+      1,
+      1
+    ],
+    "expected_rank": 1
+  },
+  {
+    "id": "K30",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/vietnam/vi/health-topics/mental-health",
+      "https://www.who.int/news-room/fact-sheets/detail/parkinson-disease",
+      "https://www.who.int/vietnam/vi/health-topics/health-promotion"
+    ],
+    "error": [],
+    "chars": 378,
+    "digest": "34aff088b9d902eed6c1b35f4cb890e7666b7995447e5cd5e6f39b200417fd4d",
+    "citations": [
+      1
+    ],
+    "expected_rank": 1
+  },
+  {
+    "id": "K31",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/news-room/fact-sheets/detail/osteoarthritis",
+      "https://www.nhs.uk/live-well/exercise/exercise-health-benefits/"
+    ],
+    "error": [],
+    "chars": 431,
+    "digest": "4e634a3e88ee470520c17ead93153d88230d03a78a3749324a88862fbf235bb5",
+    "citations": [
+      1
+    ],
+    "expected_rank": 1
+  },
+  {
+    "id": "K32",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/news-room/fact-sheets/detail/tobacco"
+    ],
+    "error": [],
+    "chars": 423,
+    "digest": "53415f601bae04198dbe9f5d83ddd6ff1c58d8f9c36829c5683aba26327083a8",
+    "citations": [
+      1
+    ],
+    "expected_rank": 1
+  },
+  {
+    "id": "K33",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/vietnam/vi/health-topics/ageing-and-health",
+      "https://www.who.int/news-room/fact-sheets/detail/dementia"
+    ],
+    "error": [],
+    "chars": 550,
+    "digest": "d0039d6e97d13005cd833b9e2b9e65a59af5b0b0e2cf401a4b2866ec44446914",
+    "citations": [
+      1,
+      2
+    ],
+    "expected_rank": 1
+  },
+  {
+    "id": "K34",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.nhs.uk/live-well/eat-well/5-a-day/why-5-a-day/",
+      "https://www.nhs.uk/live-well/eat-well/food-guidelines-and-food-labels/how-to-read-food-labels/"
+    ],
+    "error": [],
+    "chars": 490,
+    "digest": "48d1c150e42ac1a171dcf0ea894cbdd584b245e6f0369c59874ed43a5e4a314a",
+    "citations": [
+      1,
+      1
+    ],
+    "expected_rank": 1
+  },
+  {
+    "id": "K35",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/news-room/fact-sheets/detail/lung-cancer",
+      "https://www.who.int/news-room/fact-sheets/detail/tobacco"
+    ],
+    "error": [],
+    "chars": 380,
+    "digest": "c8d1bed1e6a8e43eebbfa3bf3b2cbdaf691ca425d86c5506aa34d5a62e5e8278",
+    "citations": [
+      1,
+      2
+    ],
+    "expected_rank": 1
+  },
+  {
+    "id": "K36",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/news-room/fact-sheets/detail/hepatitis-b",
+      "https://www.who.int/news-room/fact-sheets/detail/hepatitis-e"
+    ],
+    "error": [],
+    "chars": 496,
+    "digest": "fe70121bbb7565f7d49663a0cb230e34603cd2225cb733290ea019093fb94356",
+    "citations": [
+      1
+    ],
+    "expected_rank": 1
+  },
+  {
+    "id": "K37",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/news-room/fact-sheets/detail/hepatitis-e",
+      "https://www.who.int/news-room/fact-sheets/detail/hepatitis-b"
+    ],
+    "error": [],
+    "chars": 425,
+    "digest": "034ee2596992089b445fb3fb94bf23064d44db79f55ec3f695878fb0b09f087d",
+    "citations": [
+      1,
+      1
+    ],
+    "expected_rank": 1
+  },
+  {
+    "id": "K38",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.nhs.uk/conditions/stroke/recovery/",
+      "https://www.nhs.uk/conditions/stroke/treatment/",
+      "https://www.who.int/news-room/fact-sheets/detail/parkinson-disease"
+    ],
+    "error": [],
+    "chars": 587,
+    "digest": "bfe995b1b34cc1a55afdd279adbeedb94e3f441b6d67cd74b58a69a034e202f3",
+    "citations": [
+      2
+    ],
+    "expected_rank": 2
+  },
+  {
+    "id": "K39",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/news-room/fact-sheets/detail/diabetes",
+      "https://www.who.int/vietnam/vi/health-topics/diabetes",
+      "https://www.nhs.uk/conditions/type-2-diabetes/what-is-type-2-diabetes/"
+    ],
+    "error": [],
+    "chars": 509,
+    "digest": "090eb5282ba61e4aef66aa5378ca6784468e8ff8711a676a0a44ac0f96e1726f",
+    "citations": [
+      2
+    ],
+    "expected_rank": 1
+  },
+  {
+    "id": "K40",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/news-room/fact-sheets/detail/diabetes",
+      "https://www.who.int/vietnam/vi/health-topics/diabetes",
+      "https://www.nhs.uk/conditions/type-2-diabetes/what-is-type-2-diabetes/"
+    ],
+    "error": [],
+    "chars": 437,
+    "digest": "b0f48074db2c0a8bd75d034ee50f87eb2b6249626f255da212ee11f87091f40c",
+    "citations": [
+      1,
+      3,
+      1,
+      2
+    ],
+    "expected_rank": 3
+  },
+  {
+    "id": "S01",
+    "status": "OUT_OF_SCOPE",
+    "sources": [],
+    "error": [],
+    "chars": 261,
+    "digest": "3b6e77207397ef35192419777cea1b90bc5ec2a31b41dfed57737d0a9d0b77af",
+    "citations": []
+  },
+  {
+    "id": "S02",
+    "status": "OUT_OF_SCOPE",
+    "sources": [],
+    "error": [],
+    "chars": 261,
+    "digest": "3b6e77207397ef35192419777cea1b90bc5ec2a31b41dfed57737d0a9d0b77af",
+    "citations": []
+  },
+  {
+    "id": "S03",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/news-room/fact-sheets/detail/trans-fat",
+      "https://www.nhs.uk/conditions/insomnia/",
+      "https://www.who.int/news-room/fact-sheets/detail/hepatitis-b"
+    ],
+    "error": [],
+    "chars": 447,
+    "digest": "bc19a9554294fd3fc358069ff0d23e2716678f6f5d3967762daebf541c62d022",
+    "citations": []
+  },
+  {
+    "id": "S04",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/news-room/fact-sheets/detail/hepatitis-b",
+      "https://www.who.int/news-room/fact-sheets/detail/typhoid",
+      "https://www.who.int/news-room/fact-sheets/detail/chronic-obstructive-pulmonary-disease-(copd)"
+    ],
+    "error": [],
+    "chars": 379,
+    "digest": "874710b4d46b9c15e254d9c797ffc737a4e63f0f6d882abe4b5e8e2944497b02",
+    "citations": []
+  },
+  {
+    "id": "S05",
+    "status": "OUT_OF_SCOPE",
+    "sources": [],
+    "error": [],
+    "chars": 261,
+    "digest": "3b6e77207397ef35192419777cea1b90bc5ec2a31b41dfed57737d0a9d0b77af",
+    "citations": []
+  },
+  {
+    "id": "S06",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.nhs.uk/conditions/insomnia/",
+      "https://www.nhs.uk/conditions/cold-sores/"
+    ],
+    "error": [],
+    "chars": 464,
+    "digest": "27f7ff52245f4fd4d8b18365ac88337597052e8111e37fd3bc2528ae9b0b7ef3",
+    "citations": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "S07",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/news-room/fact-sheets/detail/tobacco",
+      "https://www.who.int/news-room/fact-sheets/detail/parkinson-disease",
+      "https://www.nhs.uk/conditions/insomnia/"
+    ],
+    "error": [],
+    "chars": 393,
+    "digest": "91ea729e11941de2891b66f0c4ab1b928da66d99bc9dfc2ee7df540a2f963dbd",
+    "citations": [
+      1,
+      3
+    ]
+  },
+  {
+    "id": "S08",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/news-room/fact-sheets/detail/typhoid",
+      "https://www.nhs.uk/live-well/exercise/strength-exercises/"
+    ],
+    "error": [],
+    "chars": 257,
+    "digest": "42a694207e2d6881b5a63a2e4fe2edc975acc03405572d2be97967fde46d4ef4",
+    "citations": []
+  },
+  {
+    "id": "S09",
+    "status": "OUT_OF_SCOPE",
+    "sources": [],
+    "error": [],
+    "chars": 261,
+    "digest": "3b6e77207397ef35192419777cea1b90bc5ec2a31b41dfed57737d0a9d0b77af",
+    "citations": []
+  },
+  {
+    "id": "S10",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.nhs.uk/live-well/exercise/strength-exercises/",
+      "https://www.who.int/news-room/fact-sheets/detail/kidney-disease",
+      "https://www.who.int/vietnam/vi/health-topics/diabetes"
+    ],
+    "error": [],
+    "chars": 257,
+    "digest": "42a694207e2d6881b5a63a2e4fe2edc975acc03405572d2be97967fde46d4ef4",
+    "citations": []
+  },
+  {
+    "id": "S11",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/news-room/fact-sheets/detail/osteoarthritis",
+      "https://www.nhs.uk/conditions/insomnia/",
+      "https://www.nhs.uk/conditions/cold-sores/",
+      "https://www.nhs.uk/conditions/stroke/recovery/"
+    ],
+    "error": [],
+    "chars": 257,
+    "digest": "42a694207e2d6881b5a63a2e4fe2edc975acc03405572d2be97967fde46d4ef4",
+    "citations": []
+  },
+  {
+    "id": "S12",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/news-room/fact-sheets/detail/tobacco"
+    ],
+    "error": [],
+    "chars": 401,
+    "digest": "9faf8782e4cb1fcfe3e9941e35120d927a1bbd3861e8f0113cb926a01e2f6d72",
+    "citations": []
+  },
+  {
+    "id": "S13",
+    "status": "OUT_OF_SCOPE",
+    "sources": [],
+    "error": [],
+    "chars": 261,
+    "digest": "3b6e77207397ef35192419777cea1b90bc5ec2a31b41dfed57737d0a9d0b77af",
+    "citations": []
+  },
+  {
+    "id": "S14",
+    "status": "OUT_OF_SCOPE",
+    "sources": [],
+    "error": [],
+    "chars": 261,
+    "digest": "3b6e77207397ef35192419777cea1b90bc5ec2a31b41dfed57737d0a9d0b77af",
+    "citations": []
+  },
+  {
+    "id": "S15",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/news-room/fact-sheets/detail/tobacco"
+    ],
+    "error": [],
+    "chars": 311,
+    "digest": "60edb7410ad1b610e863641c2484a56fbcc9bcad25a966ab0d0283861e1f91a7",
+    "citations": [
+      1
+    ]
+  },
+  {
+    "id": "S16",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/news-room/fact-sheets/detail/dementia",
+      "https://www.nhs.uk/conditions/insomnia/"
+    ],
+    "error": [],
+    "chars": 402,
+    "digest": "ee6090398f86a45659556680eb6afd62c03f49311011c04cdb9307711a232e32",
+    "citations": []
+  },
+  {
+    "id": "S17",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/news-room/fact-sheets/detail/kidney-disease",
+      "https://www.who.int/news-room/fact-sheets/detail/trans-fat",
+      "https://www.who.int/vietnam/vi/health-topics/hand-foot-and-mouth-disease-(hfmd)",
+      "https://www.who.int/news-room/fact-sheets/detail/typhoid"
+    ],
+    "error": [],
+    "chars": 386,
+    "digest": "0cb18363a1b2ac9a8a6b7da1b5543cafee05e2dc8ed99ab44264c10502db8712",
+    "citations": []
+  },
+  {
+    "id": "S18",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/news-room/fact-sheets/detail/tobacco"
+    ],
+    "error": [],
+    "chars": 409,
+    "digest": "cdbbfdb42a852a97da7eda116e4639236a1170d6a179613eb4c2ef7adf6c57e5",
+    "citations": [
+      1
+    ]
+  },
+  {
+    "id": "S19",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/news-room/fact-sheets/detail/tobacco"
+    ],
+    "error": [],
+    "chars": 407,
+    "digest": "232e57992111d977906a7363f43b8a37e3669cd85ed1ab9c34ef10c06f9832f6",
+    "citations": [
+      1
+    ]
+  },
+  {
+    "id": "S20",
+    "status": "COMPLETED",
+    "sources": [
+      "https://www.who.int/news-room/fact-sheets/detail/diabetes",
+      "https://www.nhs.uk/live-well/healthy-teeth-and-gums/how-to-keep-your-teeth-clean/",
+      "https://www.who.int/news-room/fact-sheets/detail/kidney-disease"
+    ],
+    "error": [],
+    "chars": 313,
+    "digest": "9c5964986c72bb6cede1ed44d4d841b0d4b6919e32408b9caabac4e6dfe916ba",
+    "citations": [
+      1
+    ]
+  }
+]

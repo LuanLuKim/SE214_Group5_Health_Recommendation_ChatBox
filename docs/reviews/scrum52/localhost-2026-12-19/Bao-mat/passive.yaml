@@ -1,0 +1,25 @@
+env:
+  contexts:
+    - name: local
+      urls:
+        - http://web
+jobs:
+  - type: passiveScan-config
+    parameters:
+      scanOnlyInScope: true
+  - type: requestor
+    requests:
+      - url: http://web/
+      - url: http://web/healthz
+      - url: http://web/api/v1/csrf
+      - url: http://web/api/v1/knowledge/articles?limit=5
+      - url: http://web/api/v1/knowledge/facilities?limit=5
+      - url: http://web/api/v1/accounts/me
+      - url: http://web/api/v1/chat/sessions
+      - url: http://web/api/v1/health/profile
+  - type: passiveScan-wait
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: /zap/wrk
+      reportFile: passive.json

@@ -1,0 +1,264 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 120 1600 740" role="img" aria-label="Role permissions">
+<title>Role permissions</title>
+<desc>Default roles under V028. Staff roles block personal health, chat and lifestyle access even when USER is also present. UC-07 runs inside UC-06.</desc>
+<defs>
+<marker id="arr0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#006E69" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#006E69" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#2054A2" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#9F451E" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#664697" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#466278" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#112E45" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+</defs>
+<g font-family="Segoe UI,Arial,sans-serif">
+<rect x="0" y="0" width="1600" height="900" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2">
+</rect>
+<g transform="translate(800 202) scale(0.56)">
+<circle cx="0" cy="-44" r="16" fill="#FFFFFF" stroke="#006E69" stroke-width="5">
+</circle>
+<path d="M0 -27V18 M-32 -10H32 M-26 54L0 18L26 54" fill="none" stroke="#006E69" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+</g>
+<text x="800" y="266.24" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">Guest</text>
+<g transform="translate(1015 202) scale(0.56)">
+<circle cx="0" cy="-44" r="16" fill="#FFFFFF" stroke="#2054A2" stroke-width="5">
+</circle>
+<path d="M0 -27V18 M-32 -10H32 M-26 54L0 18L26 54" fill="none" stroke="#2054A2" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+</g>
+<text x="1015" y="266.24" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">User</text>
+<g transform="translate(1230 202) scale(0.56)">
+<circle cx="0" cy="-44" r="16" fill="#FFFFFF" stroke="#664697" stroke-width="5">
+</circle>
+<path d="M0 -27V18 M-32 -10H32 M-26 54L0 18L26 54" fill="none" stroke="#664697" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+</g>
+<text x="1230" y="266.24" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">Content Expert</text>
+<g transform="translate(1445 202) scale(0.56)">
+<circle cx="0" cy="-44" r="16" fill="#FFFFFF" stroke="#9F451E" stroke-width="5">
+</circle>
+<path d="M0 -27V18 M-32 -10H32 M-26 54L0 18L26 54" fill="none" stroke="#9F451E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+</g>
+<text x="1445" y="266.24" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">Admin</text>
+<text x="80" y="259" font-size="23" fill="#112E45" font-weight="700" text-anchor="start">Action</text>
+<rect x="58" y="289" width="1484" height="48" rx="3" fill="#F9FBFC" stroke="none" stroke-width="2">
+</rect>
+<text x="80" y="322" font-size="22" fill="#112E45" font-weight="600" text-anchor="start">Register an account</text>
+<circle cx="800" cy="315" r="17" fill="#E3F6F1" stroke="none" stroke-width="2">
+</circle>
+<path d="M791 315l6 7l13 -15" fill="none" stroke="#006E69" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1006 315L1024 315" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1221 315L1239 315" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1436 315L1454 315" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<rect x="58" y="340" width="1484" height="48" rx="3" fill="#F1F6F8" stroke="none" stroke-width="2">
+</rect>
+<text x="80" y="373" font-size="22" fill="#112E45" font-weight="600" text-anchor="start">Sign in and manage own account</text>
+<path d="M791 366L809 366" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1015" cy="366" r="17" fill="#E3F6F1" stroke="none" stroke-width="2">
+</circle>
+<path d="M1006 366l6 7l13 -15" fill="none" stroke="#006E69" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1230" cy="366" r="17" fill="#E3F6F1" stroke="none" stroke-width="2">
+</circle>
+<path d="M1221 366l6 7l13 -15" fill="none" stroke="#006E69" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1445" cy="366" r="17" fill="#E3F6F1" stroke="none" stroke-width="2">
+</circle>
+<path d="M1436 366l6 7l13 -15" fill="none" stroke="#006E69" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<rect x="58" y="391" width="1484" height="48" rx="3" fill="#F9FBFC" stroke="none" stroke-width="2">
+</rect>
+<text x="80" y="424" font-size="22" fill="#112E45" font-weight="600" text-anchor="start">Manage own health profile and metrics</text>
+<path d="M791 417L809 417" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1015" cy="417" r="17" fill="#E3F6F1" stroke="none" stroke-width="2">
+</circle>
+<path d="M1006 417l6 7l13 -15" fill="none" stroke="#006E69" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1221 417L1239 417" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1436 417L1454 417" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<rect x="58" y="442" width="1484" height="48" rx="3" fill="#F1F6F8" stroke="none" stroke-width="2">
+</rect>
+<text x="80" y="475" font-size="22" fill="#112E45" font-weight="600" text-anchor="start">Chat, rate replies and view own history</text>
+<path d="M791 468L809 468" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1015" cy="468" r="17" fill="#E3F6F1" stroke="none" stroke-width="2">
+</circle>
+<path d="M1006 468l6 7l13 -15" fill="none" stroke="#006E69" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1221 468L1239 468" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1436 468L1454 468" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<rect x="58" y="493" width="1484" height="48" rx="3" fill="#F9FBFC" stroke="none" stroke-width="2">
+</rect>
+<text x="80" y="526" font-size="22" fill="#112E45" font-weight="600" text-anchor="start">Browse articles and healthcare facilities</text>
+<circle cx="800" cy="519" r="17" fill="#E3F6F1" stroke="none" stroke-width="2">
+</circle>
+<path d="M791 519l6 7l13 -15" fill="none" stroke="#006E69" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1015" cy="519" r="17" fill="#E3F6F1" stroke="none" stroke-width="2">
+</circle>
+<path d="M1006 519l6 7l13 -15" fill="none" stroke="#006E69" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1230" cy="519" r="17" fill="#E3F6F1" stroke="none" stroke-width="2">
+</circle>
+<path d="M1221 519l6 7l13 -15" fill="none" stroke="#006E69" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1445" cy="519" r="17" fill="#E3F6F1" stroke="none" stroke-width="2">
+</circle>
+<path d="M1436 519l6 7l13 -15" fill="none" stroke="#006E69" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<rect x="58" y="544" width="1484" height="48" rx="3" fill="#F1F6F8" stroke="none" stroke-width="2">
+</rect>
+<text x="80" y="577" font-size="22" fill="#112E45" font-weight="600" text-anchor="start">Manage plans, habits and reminders</text>
+<path d="M791 570L809 570" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1015" cy="570" r="17" fill="#E3F6F1" stroke="none" stroke-width="2">
+</circle>
+<path d="M1006 570l6 7l13 -15" fill="none" stroke="#006E69" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1221 570L1239 570" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1436 570L1454 570" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<rect x="58" y="595" width="1484" height="48" rx="3" fill="#F9FBFC" stroke="none" stroke-width="2">
+</rect>
+<text x="80" y="628" font-size="22" fill="#112E45" font-weight="600" text-anchor="start">Manage articles and plan templates</text>
+<path d="M791 621L809 621" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1006 621L1024 621" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1230" cy="621" r="17" fill="#E3F6F1" stroke="none" stroke-width="2">
+</circle>
+<path d="M1221 621l6 7l13 -15" fill="none" stroke="#006E69" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1436 621L1454 621" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<rect x="58" y="646" width="1484" height="48" rx="3" fill="#F1F6F8" stroke="none" stroke-width="2">
+</rect>
+<text x="80" y="679" font-size="22" fill="#112E45" font-weight="600" text-anchor="start">Manage safety rules and review content</text>
+<path d="M791 672L809 672" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1006 672L1024 672" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1230" cy="672" r="17" fill="#E3F6F1" stroke="none" stroke-width="2">
+</circle>
+<path d="M1221 672l6 7l13 -15" fill="none" stroke="#006E69" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1436 672L1454 672" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<rect x="58" y="697" width="1484" height="48" rx="3" fill="#F9FBFC" stroke="none" stroke-width="2">
+</rect>
+<text x="80" y="730" font-size="22" fill="#112E45" font-weight="600" text-anchor="start">Manage accounts and roles</text>
+<path d="M791 723L809 723" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1006 723L1024 723" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1221 723L1239 723" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1445" cy="723" r="17" fill="#E3F6F1" stroke="none" stroke-width="2">
+</circle>
+<path d="M1436 723l6 7l13 -15" fill="none" stroke="#006E69" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<rect x="58" y="748" width="1484" height="48" rx="3" fill="#F1F6F8" stroke="none" stroke-width="2">
+</rect>
+<text x="80" y="781" font-size="22" fill="#112E45" font-weight="600" text-anchor="start">View system statistics</text>
+<path d="M791 774L809 774" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1006 774L1024 774" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1221 774L1239 774" fill="none" stroke="#A5BBC8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1445" cy="774" r="17" fill="#E3F6F1" stroke="none" stroke-width="2">
+</circle>
+<path d="M1436 774l6 7l13 -15" fill="none" stroke="#006E69" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="800" y="838" font-size="20" fill="#466278" font-weight="500" text-anchor="middle">Staff with the User role still cannot access personal health, chat or lifestyle features.</text>
+</g>
+</svg>

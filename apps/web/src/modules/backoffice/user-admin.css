@@ -89,8 +89,10 @@
 }
 
 .user-admin-user-panel {
-  height: 506px;
-  overflow: hidden;
+  height: auto;
+  min-height: 380px;
+  overflow: visible;
+  padding-bottom: 18px;
   border: 1px solid #dfe7e3;
   border-radius: 12px;
   background: #fff;
@@ -102,11 +104,12 @@
 
 .user-admin-filters {
   display: grid;
-  height: 105px;
-  grid-template-columns: 230px 160px 160px 240px;
+  height: auto;
+  min-height: 96px;
+  grid-template-columns: minmax(190px, 1.4fr) repeat(2, minmax(140px, 1fr)) auto;
   align-items: end;
   gap: 16px;
-  padding: 12px 24px 21px;
+  padding: 16px 24px 20px;
   border-bottom: 1px solid #e4ebe7;
 }
 
@@ -154,12 +157,14 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  margin-left: 18px;
+  margin-left: 0;
+  padding: 0 16px;
   border: 1px solid #226657;
   border-radius: 8px;
   background: #226657;
   color: #fff;
   font-size: 12px;
+  white-space: nowrap;
 }
 
 .user-admin-create-trigger span {
@@ -200,7 +205,7 @@
 }
 
 .user-admin-table-wrap {
-  width: calc(100% - 52px);
+  width: 100%;
   margin: 6px 0 0;
   overflow-x: auto;
 }
@@ -224,7 +229,7 @@
   height: 44px;
   padding: 0 12px;
   color: #526a62;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 650;
   white-space: nowrap;
 }
@@ -262,10 +267,10 @@
 }
 
 .user-admin-table td {
-  height: 66px;
-  padding: 9px 12px;
+  min-height: 66px;
+  padding: 12px;
   color: #29473f;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.45;
 }
 
@@ -946,7 +951,7 @@
 
 @media (max-width: 900px) {
   .user-admin-filters {
-    grid-template-columns: minmax(180px, 1.5fr) repeat(2, minmax(130px, 1fr)) 200px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .user-admin .user-admin-create-trigger {
@@ -954,7 +959,7 @@
   }
 
   .user-admin-table-wrap {
-    width: calc(100% - 32px);
+    width: 100%;
   }
 
   .user-admin-permission-grid {

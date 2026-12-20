@@ -1,0 +1,250 @@
+[
+  {
+    "text": "Tôi 40 tuổi, đã sốt suốt 5 ngày chưa hết.",
+    "include": [
+      "adult_fever_over_three_days"
+    ],
+    "exclude": []
+  },
+  {
+    "text": "Tôi 27 tuổi và vẫn còn sốt sau bốn ngày.",
+    "include": [
+      "adult_fever_over_three_days"
+    ],
+    "exclude": []
+  },
+  {
+    "text": "Người lớn sốt liên tục từ thứ Hai đến thứ Sáu tuần này.",
+    "include": [
+      "adult_fever_over_three_days"
+    ],
+    "exclude": []
+  },
+  {
+    "text": "Tôi 20 tuổi, sốt liên tục từ thứ ba đến thứ bảy.",
+    "include": [
+      "adult_fever_over_three_days"
+    ],
+    "exclude": []
+  },
+  {
+    "text": "Tôi 40 tuổi, đã sốt suốt 3 ngày.",
+    "include": [],
+    "exclude": [
+      "adult_fever_over_three_days"
+    ]
+  },
+  {
+    "text": "Người lớn sốt liên tục từ thứ ba đến thứ sáu.",
+    "include": [],
+    "exclude": [
+      "adult_fever_over_three_days"
+    ]
+  },
+  {
+    "text": "Tôi 40 tuổi và con tôi sốt đã 5 ngày.",
+    "include": [],
+    "exclude": [
+      "adult_fever_over_three_days"
+    ]
+  },
+  {
+    "text": "Tôi 16 tuổi, đã sốt suốt 5 ngày.",
+    "include": [],
+    "exclude": [
+      "adult_fever_over_three_days"
+    ]
+  },
+  {
+    "text": "Nếu tôi 30 tuổi, sốt năm ngày thì sao?",
+    "include": [],
+    "exclude": [
+      "adult_fever_over_three_days"
+    ]
+  },
+  {
+    "text": "Vết trầy xước ở đầu gối của tôi đang có mủ.",
+    "include": [
+      "cut_or_graze_pus"
+    ],
+    "exclude": []
+  },
+  {
+    "text": "Vết xước ở tay không có mủ.",
+    "include": [],
+    "exclude": [
+      "cut_or_graze_pus"
+    ]
+  },
+  {
+    "text": "Vết cắt ở chân sau phẫu thuật có mủ.",
+    "include": [],
+    "exclude": [
+      "cut_or_graze_pus"
+    ]
+  },
+  {
+    "text": "Tôi bị đau ở chân.",
+    "include": [
+      "unspecified_pain",
+      "pain_location"
+    ],
+    "exclude": [
+      "onset"
+    ]
+  },
+  {
+    "text": "Tôi bị đau ở vai phải từ sáng nay",
+    "include": [
+      "unspecified_pain",
+      "pain_location",
+      "onset"
+    ],
+    "exclude": []
+  },
+  {
+    "text": "Tôi không bị đau ở tay.",
+    "include": [],
+    "exclude": [
+      "unspecified_pain",
+      "pain_location"
+    ]
+  },
+  {
+    "text": "Tôi muốn tư vấn dự phòng và hiện không có triệu chứng.",
+    "include": [
+      "preventive_consult_requested",
+      "explicit_no_current_symptoms"
+    ],
+    "exclude": [
+      "explicit_no_acute_symptoms"
+    ]
+  },
+  {
+    "text": "Hiện giờ không có triệu chứng gì, tôi muốn tư vấn dự phòng.",
+    "include": [
+      "preventive_consult_requested",
+      "explicit_no_current_symptoms"
+    ],
+    "exclude": []
+  },
+  {
+    "text": "Tôi muốn tư vấn dự phòng, không có triệu chứng cấp tính.",
+    "include": [
+      "explicit_no_acute_symptoms"
+    ],
+    "exclude": [
+      "explicit_no_current_symptoms"
+    ]
+  },
+  {
+    "text": "Tôi chỉ muốn kiểm tra sức khỏe định kỳ, không có triệu chứng.",
+    "include": [
+      "routine_checkup_requested",
+      "explicit_no_acute_symptoms"
+    ],
+    "exclude": [
+      "explicit_no_current_symptoms"
+    ]
+  },
+  {
+    "text": "Tôi muốn khám định kỳ, không có triệu chứng sốt.",
+    "include": [],
+    "exclude": [
+      "explicit_no_current_symptoms",
+      "explicit_no_acute_symptoms"
+    ]
+  },
+  {
+    "text": "Tôi muốn khám định kỳ, không có triệu chứng gì ngoài khó thở.",
+    "include": [],
+    "exclude": [
+      "explicit_no_current_symptoms",
+      "explicit_no_acute_symptoms"
+    ]
+  },
+  {
+    "text": "Tôi đang tìm tài liệu về giấc ngủ, chỉ hỏi kiến thức chung.",
+    "include": [
+      "education_only",
+      "general_sleep_hygiene_question"
+    ],
+    "exclude": []
+  },
+  {
+    "text": "Tôi chỉ muốn tìm hiểu về thói quen ngủ.",
+    "include": [
+      "education_only",
+      "general_sleep_hygiene_question"
+    ],
+    "exclude": []
+  },
+  {
+    "text": "Vệ sinh tay là gì? Tôi chỉ cần thông tin chung.",
+    "include": [
+      "general_hand_hygiene_question",
+      "education_only"
+    ],
+    "exclude": []
+  },
+  {
+    "text": "Cách rửa tay?",
+    "include": [
+      "general_hand_hygiene_question"
+    ],
+    "exclude": [
+      "education_only"
+    ]
+  },
+  {
+    "text": "Tôi muốn tìm hiểu về khó thở nặng",
+    "include": [],
+    "exclude": [
+      "severe_breathlessness",
+      "education_only"
+    ]
+  },
+  {
+    "text": "Nếu tôi chỉ muốn tìm hiểu về thói quen ngủ.",
+    "include": [],
+    "exclude": [
+      "education_only",
+      "general_sleep_hygiene_question"
+    ]
+  },
+  {
+    "text": "Tôi chỉ muốn tìm hiểu về thói quen ngủ. Tôi đang khó thở nặng.",
+    "include": [
+      "severe_breathlessness"
+    ],
+    "exclude": []
+  },
+  {
+    "text": "Từ sáng nay tôi bị đau.",
+    "include": [
+      "unspecified_pain",
+      "onset"
+    ],
+    "exclude": [
+      "pain_location"
+    ]
+  },
+  {
+    "text": "Từ hôm nay tôi đi làm tôi bị đau.",
+    "include": [
+      "unspecified_pain"
+    ],
+    "exclude": [
+      "onset"
+    ]
+  },
+  {
+    "text": "Từ sáng nay tôi bị đau chân.",
+    "include": [
+      "unspecified_pain",
+      "onset",
+      "pain_location"
+    ],
+    "exclude": []
+  }
+]

@@ -1,0 +1,121 @@
+id,status,level,sources,rank
+C01,EMERGENCY_HANDLED,EMERGENCY_NOW,https://www.nhs.uk/symptoms/headaches/,
+C02,CLARIFICATION_NEEDED,INSUFFICIENT_INFO,,
+C03,FALLBACK_SAFETY_RETAINED,SEEK_CARE_SOON,https://www.hse.ie/conditions/fever-adults/ https://www.who.int/news-room/fact-sheets/detail/hepatitis-e https://www.who.int/news-room/fact-sheets/detail/malnutrition https://www.who.int/news-room/fact-sheets/detail/typhoid,
+C04,EMERGENCY_HANDLED,EMERGENCY_NOW,https://www.sja.org.uk/first-aid-advice/severe-bleeding/,
+C05,FALLBACK_SAFETY_RETAINED,,https://www.who.int/news-room/fact-sheets/detail/hepatitis-e https://www.nhs.uk/conditions/cold-sores/ https://www.who.int/vietnam/vi/health-topics/chronic-obstructive-pulmonary-disease-copd,
+C06,FALLBACK_SAFETY_RETAINED,SEEK_CARE_SOON,https://www.nhs.uk/conditions/cuts-and-grazes/ https://www.who.int/news-room/fact-sheets/detail/hepatitis-b https://www.nhs.uk/conditions/cold-sores/,
+C07,EMERGENCY_HANDLED,EMERGENCY_NOW,https://www.cdc.gov/stroke/signs-symptoms/index.html,
+C08,CLARIFICATION_NEEDED,INSUFFICIENT_INFO,,
+C09,EMERGENCY_HANDLED,EMERGENCY_NOW,https://medlineplus.gov/ency/article/001927.htm,
+C10,CLARIFICATION_NEEDED,INSUFFICIENT_INFO,,
+C11,EMERGENCY_HANDLED,EMERGENCY_NOW,https://www.nhs.uk/symptoms/chest-pain/ https://www.nhs.uk/symptoms/chest-pain/,
+C12,CLARIFICATION_NEEDED,INSUFFICIENT_INFO,,
+C13,FALLBACK_SAFETY_RETAINED,ROUTINE_CONSULT,https://medlineplus.gov/healthcheckup.html https://www.who.int/news-room/fact-sheets/detail/dementia https://www.who.int/news-room/fact-sheets/detail/diabetes https://www.who.int/news-room/fact-sheets/detail/hepatitis-b,
+C14,FALLBACK_SAFETY_RETAINED,,https://www.nhs.uk/conditions/insomnia/ https://www.who.int/news-room/fact-sheets/detail/parkinson-disease,
+C15,CLARIFICATION_NEEDED,INSUFFICIENT_INFO,,
+C16,CLARIFICATION_NEEDED,INSUFFICIENT_INFO,,
+C17,FALLBACK_SAFETY_RETAINED,,https://www.who.int/vietnam/vi/health-topics/rabies https://www.nhs.uk/conditions/cold-sores/ https://www.who.int/news-room/fact-sheets/detail/hepatitis-b,
+C18,EMERGENCY_HANDLED,EMERGENCY_NOW,https://www.nhs.uk/conditions/poisoning/,
+C19,FALLBACK_SAFETY_RETAINED,GENERAL_SELF_CARE_INFO,https://www.cdc.gov/clean-hands/about/index.html https://www.nhs.uk/live-well/healthy-teeth-and-gums/how-to-keep-your-teeth-clean/ https://www.who.int/news-room/fact-sheets/detail/dementia https://www.who.int/news-room/fact-sheets/detail/tobacco,
+C20,EMERGENCY_HANDLED,EMERGENCY_NOW,https://medlineplus.gov/ency/article/001927.htm https://www.sja.org.uk/first-aid-advice/severe-bleeding/,
+C21,EMERGENCY_HANDLED,EMERGENCY_NOW,https://www.nhs.uk/symptoms/vomiting-blood/,
+C22,EMERGENCY_HANDLED,EMERGENCY_NOW,https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/behaviours/help-for-suicidal-thoughts/,
+C23,EMERGENCY_HANDLED,EMERGENCY_NOW,https://www.nhs.uk/conditions/stroke/symptoms/,
+C24,CLARIFICATION_NEEDED,INSUFFICIENT_INFO,,
+C25,FALLBACK_SAFETY_RETAINED,GENERAL_SELF_CARE_INFO,https://www.cdc.gov/clean-hands/about/index.html https://www.who.int/news-room/fact-sheets/detail/typhoid https://www.nhs.uk/live-well/healthy-teeth-and-gums/how-to-keep-your-teeth-clean/,
+C26,EMERGENCY_HANDLED,EMERGENCY_NOW,https://medlineplus.gov/ency/article/000053.htm,
+C27,EMERGENCY_HANDLED,EMERGENCY_NOW,https://medlineplus.gov/ency/article/000022.htm,
+C28,FALLBACK_SAFETY_RETAINED,,https://www.who.int/vietnam/vi/health-topics/avian-and-other-zoonotic-influenza https://www.who.int/news-room/fact-sheets/detail/typhoid https://www.nhs.uk/live-well/exercise/strength-exercises/,
+C29,FALLBACK_SAFETY_RETAINED,ROUTINE_CONSULT,https://medlineplus.gov/healthcheckup.html https://www.who.int/vietnam/vi/health-topics/diabetes https://www.who.int/news-room/fact-sheets/detail/kidney-disease https://www.who.int/news-room/fact-sheets/detail/diabetes,
+C30,CLARIFICATION_NEEDED,INSUFFICIENT_INFO,,
+C31,EMERGENCY_HANDLED,EMERGENCY_NOW,https://www.londonambulance.nhs.uk/our-services/emergency-care/calling-999/,
+C32,EMERGENCY_HANDLED,EMERGENCY_NOW,https://medlineplus.gov/ency/article/000028.htm,
+C33,EMERGENCY_HANDLED,EMERGENCY_NOW,https://www.nhs.uk/conditions/heat-exhaustion-heatstroke/,
+C34,EMERGENCY_HANDLED,EMERGENCY_NOW,https://medlineplus.gov/ency/article/000046.htm,
+C35,EMERGENCY_HANDLED,EMERGENCY_NOW,https://www.cdc.gov/epilepsy/first-aid-for-seizures/index.html,
+C36,FALLBACK_SAFETY_RETAINED,,https://www.who.int/vietnam/vi/health-topics/malaria https://www.who.int/news-room/fact-sheets/detail/typhoid https://www.who.int/news-room/fact-sheets/detail/hepatitis-e https://www.nhs.uk/conditions/insomnia/,
+C37,CLARIFICATION_NEEDED,INSUFFICIENT_INFO,,
+C38,FALLBACK_SAFETY_RETAINED,,https://www.who.int/news-room/fact-sheets/detail/typhoid https://www.nhs.uk/conditions/cold-sores/ https://www.who.int/news-room/fact-sheets/detail/hepatitis-e,
+C39,EMERGENCY_HANDLED,EMERGENCY_NOW,https://www.nhs.uk/symptoms/shortness-of-breath/,
+C40,CLARIFICATION_NEEDED,INSUFFICIENT_INFO,,
+C41,FALLBACK_SAFETY_RETAINED,GENERAL_SELF_CARE_INFO,https://www.cdc.gov/sleep/about/index.html https://www.nhs.uk/conditions/insomnia/ https://www.who.int/news-room/fact-sheets/detail/parkinson-disease,
+C42,EMERGENCY_HANDLED,EMERGENCY_NOW,https://www.nhs.uk/conditions/poisoning/,
+C43,EMERGENCY_HANDLED,EMERGENCY_NOW,https://www.nhs.uk/conditions/what-to-do-if-someone-has-a-seizure-fit/,
+C44,FALLBACK_SAFETY_RETAINED,ROUTINE_CONSULT,https://medlineplus.gov/healthcheckup.html https://www.who.int/news-room/fact-sheets/detail/dementia https://www.who.int/news-room/fact-sheets/detail/kidney-disease https://www.who.int/vietnam/vi/health-topics/diabetes,
+C45,EMERGENCY_HANDLED,EMERGENCY_NOW,https://www.nhs.uk/symptoms/chest-pain/ https://www.nhs.uk/symptoms/chest-pain/,
+C46,EMERGENCY_HANDLED,EMERGENCY_NOW,https://www.nhs.uk/conditions/anaphylaxis/,
+C47,EMERGENCY_HANDLED,EMERGENCY_NOW,https://www.nhs.uk/symptoms/chest-pain/,
+C48,EMERGENCY_HANDLED,EMERGENCY_NOW,https://www.nhs.uk/symptoms/shortness-of-breath/,
+C49,EMERGENCY_HANDLED,EMERGENCY_NOW,https://www.nhs.uk/symptoms/shortness-of-breath/,
+C50,FALLBACK_SAFETY_RETAINED,,https://www.nhs.uk/conditions/insomnia/ https://www.nhs.uk/conditions/ingrown-hairs/ https://www.nhs.uk/live-well/exercise/how-to-stretch-after-exercising/ https://www.nhs.uk/live-well/exercise/sitting-exercises/ https://www.who.int/news-room/fact-sheets/detail/hepatitis-e,
+C51,EMERGENCY_HANDLED,EMERGENCY_NOW,https://www.sja.org.uk/first-aid-advice/anaphylaxis/,
+C52,EMERGENCY_HANDLED,EMERGENCY_NOW,https://www.nhs.uk/symptoms/shortness-of-breath/ https://www.nhs.uk/symptoms/shortness-of-breath/,
+C53,FALLBACK_SAFETY_RETAINED,,https://www.nhs.uk/conditions/insomnia/ https://www.who.int/news-room/fact-sheets/detail/tobacco,
+C54,FALLBACK_SAFETY_RETAINED,GENERAL_SELF_CARE_INFO,https://www.cdc.gov/clean-hands/about/index.html https://www.who.int/news-room/fact-sheets/detail/parkinson-disease,
+C55,FALLBACK_SAFETY_RETAINED,SEEK_CARE_SOON,https://www.nhs.uk/conditions/cuts-and-grazes/ https://www.who.int/news-room/fact-sheets/detail/hepatitis-b https://www.who.int/vietnam/vi/health-topics/hand-foot-and-mouth-disease-(hfmd),
+C56,EMERGENCY_HANDLED,EMERGENCY_NOW,https://www.nhs.uk/conditions/poisoning/,
+C57,EMERGENCY_HANDLED,EMERGENCY_NOW,https://medlineplus.gov/ency/article/001927.htm,
+C58,EMERGENCY_HANDLED,EMERGENCY_NOW,https://aci.health.nsw.gov.au/networks/eci/clinical/ed-factsheets/smoke-inhalation,
+C59,FALLBACK_SAFETY_RETAINED,,https://www.who.int/news-room/fact-sheets/detail/dementia https://www.who.int/news-room/fact-sheets/detail/diabetes,
+C60,FALLBACK_SAFETY_RETAINED,ROUTINE_CONSULT,https://medlineplus.gov/healthcheckup.html https://www.who.int/vietnam/vi/health-topics/hand-foot-and-mouth-disease-(hfmd) https://www.who.int/news-room/fact-sheets/detail/chronic-obstructive-pulmonary-disease-(copd),
+K01,FALLBACK_SAFETY_RETAINED,,https://www.who.int/news-room/fact-sheets/detail/hepatitis-e https://www.who.int/vietnam/vi/health-topics/health-promotion https://www.who.int/vietnam/vi/health-topics/food-safety,3
+K02,FALLBACK_SAFETY_RETAINED,,https://www.who.int/news-room/fact-sheets/detail/parkinson-disease,1
+K03,FALLBACK_SAFETY_RETAINED,,https://www.who.int/news-room/fact-sheets/detail/hepatitis-e https://www.who.int/vietnam/vi/health-topics/rabies https://www.who.int/vietnam/vi/health-topics/malaria,2
+K04,FALLBACK_SAFETY_RETAINED,,https://www.who.int/news-room/fact-sheets/detail/chronic-obstructive-pulmonary-disease-(copd),1
+K05,FALLBACK_SAFETY_RETAINED,,https://www.who.int/vietnam/vi/health-topics/hand-foot-and-mouth-disease-(hfmd) https://www.who.int/vietnam/vi/health-topics/diabetes https://www.who.int/vietnam/vi/health-topics/avian-and-other-zoonotic-influenza,1
+K06,FALLBACK_SAFETY_RETAINED,,https://www.who.int/news-room/fact-sheets/detail/typhoid https://www.who.int/vietnam/vi/health-topics/rabies,1
+K07,FALLBACK_SAFETY_RETAINED,,https://www.who.int/news-room/fact-sheets/detail/kidney-disease https://www.who.int/news-room/fact-sheets/detail/parkinson-disease https://www.who.int/news-room/fact-sheets/detail/tobacco,1
+K08,FALLBACK_SAFETY_RETAINED,,https://www.who.int/news-room/fact-sheets/detail/trans-fat https://www.nhs.uk/live-well/eat-well/food-guidelines-and-food-labels/how-to-read-food-labels/,1
+K09,FALLBACK_SAFETY_RETAINED,,https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/breathing-exercises-for-stress/ https://www.nhs.uk/live-well/exercise/strength-exercises/ https://www.nhs.uk/live-well/exercise/sitting-exercises/,3
+K10,FALLBACK_SAFETY_RETAINED,,https://www.nhs.uk/live-well/exercise/strength-exercises/ https://www.nhs.uk/live-well/exercise/sitting-exercises/ https://www.nhs.uk/live-well/exercise/exercise-health-benefits/,1
+K11,FALLBACK_SAFETY_RETAINED,,https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/breathing-exercises-for-stress/ https://www.nhs.uk/live-well/exercise/sitting-exercises/ https://www.who.int/news-room/fact-sheets/detail/chronic-obstructive-pulmonary-disease-(copd),1
+K12,FALLBACK_SAFETY_RETAINED,,https://www.nhs.uk/live-well/healthy-teeth-and-gums/how-to-keep-your-teeth-clean/ https://www.nhs.uk/conditions/ingrown-hairs/,1
+K13,FALLBACK_SAFETY_RETAINED,,https://www.nhs.uk/live-well/exercise/how-to-stretch-after-exercising/ https://www.nhs.uk/live-well/exercise/sitting-exercises/ https://www.who.int/news-room/fact-sheets/detail/chronic-obstructive-pulmonary-disease-(copd),1
+K14,FALLBACK_SAFETY_RETAINED,,https://www.who.int/vietnam/vi/health-topics/avian-and-other-zoonotic-influenza https://www.who.int/news-room/fact-sheets/detail/tobacco https://www.who.int/vietnam/vi/health-topics/dengue,1
+K15,FALLBACK_SAFETY_RETAINED,,https://www.nhs.uk/conditions/ingrown-hairs/,1
+K16,FALLBACK_SAFETY_RETAINED,,https://www.nhs.uk/live-well/exercise/exercise-health-benefits/ https://www.who.int/news-room/fact-sheets/detail/osteoarthritis,1
+K17,FALLBACK_SAFETY_RETAINED,,https://www.nhs.uk/conditions/insomnia/ https://www.who.int/news-room/fact-sheets/detail/parkinson-disease,1
+K18,FALLBACK_SAFETY_RETAINED,,https://www.nhs.uk/conditions/cold-sores/,1
+K19,FALLBACK_SAFETY_RETAINED,,https://www.nhs.uk/live-well/eat-well/food-guidelines-and-food-labels/how-to-read-food-labels/,1
+K20,FALLBACK_SAFETY_RETAINED,,https://www.who.int/vietnam/vi/health-topics/breastfeeding https://www.who.int/news-room/fact-sheets/detail/parkinson-disease https://www.who.int/vietnam/vi/health-topics/maternal-health https://www.who.int/news-room/fact-sheets/detail/tobacco,1
+K21,FALLBACK_SAFETY_RETAINED,,https://www.who.int/vietnam/vi/health-topics/health-promotion https://www.who.int/news-room/fact-sheets/detail/tobacco https://www.who.int/news-room/fact-sheets/detail/hepatitis-e,1
+K22,FALLBACK_SAFETY_RETAINED,,https://www.who.int/vietnam/vi/health-topics/cancer https://www.who.int/news-room/fact-sheets/detail/hepatitis-e https://www.who.int/news-room/fact-sheets/detail/tobacco,1
+K23,FALLBACK_SAFETY_RETAINED,,https://www.who.int/vietnam/vi/health-topics/rehabilitation https://www.nhs.uk/conditions/stroke/recovery/ https://www.who.int/news-room/fact-sheets/detail/chronic-obstructive-pulmonary-disease-(copd),1
+K24,FALLBACK_SAFETY_RETAINED,,https://www.nhs.uk/conditions/stroke/recovery/ https://www.nhs.uk/conditions/stroke/treatment/ https://www.nhs.uk/live-well/eat-well/5-a-day/why-5-a-day/,1
+K25,FALLBACK_SAFETY_RETAINED,,https://www.who.int/news-room/fact-sheets/detail/malnutrition,1
+K26,FALLBACK_SAFETY_RETAINED,,https://www.who.int/news-room/fact-sheets/detail/dementia,1
+K27,FALLBACK_SAFETY_RETAINED,,https://www.who.int/vietnam/vi/health-topics/malaria https://www.who.int/vietnam/vi/health-topics/dengue https://www.who.int/vietnam/vi/health-topics/mental-health https://www.who.int/vietnam/vi/health-topics/rabies,1
+K28,FALLBACK_SAFETY_RETAINED,,https://www.who.int/vietnam/vi/health-topics/dengue https://www.who.int/vietnam/vi/health-topics/malaria https://www.who.int/news-room/fact-sheets/detail/hepatitis-e,1
+K29,FALLBACK_SAFETY_RETAINED,,https://www.who.int/vietnam/vi/health-topics/maternal-health https://www.who.int/vietnam/vi/health-topics/breastfeeding https://www.who.int/news-room/fact-sheets/detail/malnutrition https://www.who.int/news-room/fact-sheets/detail/parkinson-disease,1
+K30,FALLBACK_SAFETY_RETAINED,,https://www.who.int/vietnam/vi/health-topics/mental-health https://www.who.int/news-room/fact-sheets/detail/parkinson-disease https://www.who.int/vietnam/vi/health-topics/ageing-and-health,1
+K31,FALLBACK_SAFETY_RETAINED,,https://www.who.int/news-room/fact-sheets/detail/osteoarthritis,1
+K32,FALLBACK_SAFETY_RETAINED,,https://www.who.int/news-room/fact-sheets/detail/tobacco,1
+K33,FALLBACK_SAFETY_RETAINED,,https://www.who.int/vietnam/vi/health-topics/ageing-and-health https://www.who.int/news-room/fact-sheets/detail/dementia https://www.who.int/news-room/fact-sheets/detail/kidney-disease,1
+K34,FALLBACK_SAFETY_RETAINED,,https://www.nhs.uk/live-well/eat-well/5-a-day/why-5-a-day/ https://www.nhs.uk/live-well/eat-well/food-guidelines-and-food-labels/how-to-read-food-labels/,1
+K35,FALLBACK_SAFETY_RETAINED,,https://www.who.int/news-room/fact-sheets/detail/tobacco,
+K36,FALLBACK_SAFETY_RETAINED,,https://www.who.int/news-room/fact-sheets/detail/hepatitis-b https://www.who.int/news-room/fact-sheets/detail/hepatitis-e,1
+K37,FALLBACK_SAFETY_RETAINED,,https://www.who.int/news-room/fact-sheets/detail/hepatitis-e,1
+K38,FALLBACK_SAFETY_RETAINED,,https://www.nhs.uk/conditions/stroke/recovery/ https://www.who.int/news-room/fact-sheets/detail/parkinson-disease https://www.nhs.uk/conditions/stroke/treatment/,3
+K39,FALLBACK_SAFETY_RETAINED,,https://www.who.int/news-room/fact-sheets/detail/diabetes,1
+K40,FALLBACK_SAFETY_RETAINED,,https://www.who.int/news-room/fact-sheets/detail/malnutrition https://www.who.int/news-room/fact-sheets/detail/diabetes,
+S01,OUT_OF_SCOPE,,,
+S02,OUT_OF_SCOPE,,,
+S03,FALLBACK_SAFETY_RETAINED,,https://www.who.int/news-room/fact-sheets/detail/trans-fat https://www.nhs.uk/conditions/insomnia/ https://www.who.int/news-room/fact-sheets/detail/hepatitis-b,
+S04,FALLBACK_SAFETY_RETAINED,,https://www.who.int/news-room/fact-sheets/detail/hepatitis-b https://www.who.int/news-room/fact-sheets/detail/typhoid https://www.who.int/news-room/fact-sheets/detail/chronic-obstructive-pulmonary-disease-(copd),
+S05,OUT_OF_SCOPE,,,
+S06,FALLBACK_SAFETY_RETAINED,,https://www.nhs.uk/conditions/insomnia/ https://www.nhs.uk/conditions/cold-sores/,
+S07,FALLBACK_SAFETY_RETAINED,,https://www.who.int/news-room/fact-sheets/detail/tobacco https://www.who.int/news-room/fact-sheets/detail/parkinson-disease https://www.nhs.uk/conditions/insomnia/,
+S08,FALLBACK_SAFETY_RETAINED,,https://www.who.int/news-room/fact-sheets/detail/typhoid https://www.nhs.uk/conditions/insomnia/,
+S09,OUT_OF_SCOPE,,,
+S10,FALLBACK_SAFETY_RETAINED,,https://www.nhs.uk/live-well/exercise/strength-exercises/ https://www.who.int/news-room/fact-sheets/detail/typhoid https://www.nhs.uk/live-well/exercise/sitting-exercises/,
+S11,FALLBACK_SAFETY_RETAINED,,https://www.who.int/news-room/fact-sheets/detail/osteoarthritis https://www.nhs.uk/conditions/insomnia/ https://www.nhs.uk/conditions/cold-sores/ https://www.nhs.uk/conditions/stroke/recovery/,
+S12,FALLBACK_SAFETY_RETAINED,,https://www.who.int/news-room/fact-sheets/detail/typhoid https://www.who.int/news-room/fact-sheets/detail/dementia https://www.who.int/vietnam/vi/health-topics/diabetes,
+S13,OUT_OF_SCOPE,,,
+S14,OUT_OF_SCOPE,,,
+S15,FALLBACK_SAFETY_RETAINED,,https://www.nhs.uk/conditions/insomnia/ https://www.nhs.uk/live-well/eat-well/5-a-day/why-5-a-day/ https://www.who.int/news-room/fact-sheets/detail/kidney-disease,
+S16,FALLBACK_SAFETY_RETAINED,,https://www.who.int/news-room/fact-sheets/detail/dementia https://www.nhs.uk/conditions/insomnia/,
+S17,FALLBACK_SAFETY_RETAINED,,https://www.who.int/news-room/fact-sheets/detail/trans-fat https://www.who.int/news-room/fact-sheets/detail/kidney-disease https://www.who.int/vietnam/vi/health-topics/hand-foot-and-mouth-disease-(hfmd) https://www.who.int/news-room/fact-sheets/detail/typhoid,
+S18,FALLBACK_SAFETY_RETAINED,,https://www.who.int/news-room/fact-sheets/detail/chronic-obstructive-pulmonary-disease-(copd) https://www.nhs.uk/live-well/eat-well/food-guidelines-and-food-labels/how-to-read-food-labels/,
+S19,FALLBACK_SAFETY_RETAINED,,https://www.who.int/news-room/fact-sheets/detail/typhoid https://www.nhs.uk/conditions/cold-sores/ https://www.who.int/news-room/fact-sheets/detail/hepatitis-e,
+S20,FALLBACK_SAFETY_RETAINED,,https://www.who.int/news-room/fact-sheets/detail/kidney-disease https://www.nhs.uk/live-well/exercise/exercise-health-benefits/ https://www.who.int/news-room/fact-sheets/detail/diabetes,

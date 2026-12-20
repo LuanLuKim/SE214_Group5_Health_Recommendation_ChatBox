@@ -57,6 +57,7 @@ class ContentAuthoringApiTest {
 
   UUID expert;
   UUID admin;
+  UUID dualRole;
   UUID user;
   String csrf;
 
@@ -88,6 +89,8 @@ class ContentAuthoringApiTest {
   void accounts() throws Exception {
     expert = account("CONTENT_EXPERT");
     admin = account("ADMIN");
+    dualRole = account("ADMIN");
+    jdbc.update("INSERT INTO accounts.user_roles (user_id, role) VALUES (?, 'CONTENT_EXPERT')", dualRole);
     user = account("USER");
     csrf = mvc.perform(get("/api/v1/csrf")).andReturn().getResponse().getCookie("XSRF-TOKEN").getValue();
   }
@@ -111,15 +114,15 @@ class ContentAuthoringApiTest {
         .andExpect(jsonPath("$.data.createdBy").value(expert.toString()))
         .andReturn().getResponse().getContentAsString();
     String id = id(created);
-    mvc.perform(as(admin, get(ROOT + "/authoring/articles/" + id)))
+    mvc.perform(as(dualRole, get(ROOT + "/authoring/articles/" + id)))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.data.content").value("Văn bản giả lập."));
-    mvc.perform(as(admin, get(ROOT + "/authoring/articles")))
+    mvc.perform(as(dualRole, get(ROOT + "/authoring/articles")))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.meta.total").isNumber());
-    mvc.perform(as(admin, patch(ROOT + "/articles/" + id)).content("{\"title\":\"[TEST] Đã sửa\"}"))
+    mvc.perform(as(dualRole, patch(ROOT + "/articles/" + id)).content("{\"title\":\"[TEST] Đã sửa\"}"))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.data.updatedBy").value(admin.toString()))
+        .andExpect(jsonPath("$.data.updatedBy").value(dualRole.toString()))
         .andExpect(jsonPath("$.data.revision").value(2));
     // a draft is not public
     mvc.perform(get(ROOT + "/articles/" + id)).andExpect(status().isNotFound());
@@ -151,10 +154,10 @@ class ContentAuthoringApiTest {
 
   @Test
   void templateLifecycleOverHttp() throws Exception {
-    String id = id(mvc.perform(as(admin, post(ROOT + "/templates")).content(TEMPLATE))
+    String id = id(mvc.perform(as(dualRole, post(ROOT + "/templates")).content(TEMPLATE))
         .andExpect(status().isCreated())
         .andExpect(jsonPath("$.data.activities[0].id").value("demo"))
-        .andExpect(jsonPath("$.data.createdBy").value(admin.toString()))
+        .andExpect(jsonPath("$.data.createdBy").value(dualRole.toString()))
         .andReturn().getResponse().getContentAsString());
     mvc.perform(as(expert, patch(ROOT + "/templates/" + id)).content("{\"goal\":\"RUN\"}"))
         .andExpect(status().isBadRequest())
@@ -178,9 +181,11 @@ class ContentAuthoringApiTest {
         new Object[] {HttpMethod.DELETE, "/articles/00000000-0000-4000-8000-999999999999"},
         new Object[] {HttpMethod.POST, "/templates/00000000-0000-4000-8000-999999999999/submit"});
     for (Object[] route : routes) {
-      mvc.perform(as(user, request((HttpMethod) route[0], ROOT + route[1])).content("{}"))
-          .andExpect(status().isForbidden())
-          .andExpect(jsonPath("$.error.code").value("ACCESS_DENIED"));
+      for (UUID actor : List.of(user, admin)) {
+        mvc.perform(as(actor, request((HttpMethod) route[0], ROOT + route[1])).content("{}"))
+            .andExpect(status().isForbidden())
+            .andExpect(jsonPath("$.error.code").value("ACCESS_DENIED"));
+      }
       mvc.perform(request((HttpMethod) route[0], ROOT + route[1])
               .header("X-User-ID", admin.toString())
               .header("X-Role", "ADMIN")
@@ -228,7 +233,7 @@ class ContentAuthoringApiTest {
 
   @Test
   void approvedArticlePatchIsAllowedForManagersButNeverUnlocksDeleteSubmitOrApprovedTemplates() throws Exception {
-    for (UUID actor : List.of(expert, admin)) {
+    for (UUID actor : List.of(expert, dualRole)) {
       String articleId = approvedArticle();
       mvc.perform(as(actor, delete(ROOT + "/articles/" + articleId)))
           .andExpect(status().isConflict()).andExpect(jsonPath("$.error.code").value("CONTENT_NOT_EDITABLE"));

@@ -31,7 +31,7 @@ const expertNavigation: NavigationItem[] = [
   { label: 'Tổng quan', href: '#expert', view: 'expert', icon: '⌂' },
   { label: 'Bài viết & mẫu kế hoạch', href: '#expert/content', view: 'expert-content', icon: '▤' },
   { label: 'Quy tắc cảnh báo', href: '#expert/rules', view: 'expert-rules', icon: '♡' },
-  { label: 'Quản trị nội dung', href: '#expert/review', view: 'expert-review', icon: '' },
+  { label: 'Quản trị nội dung', href: '#expert/review', view: 'expert-review', icon: '✓' },
 ];
 
 export function backOfficeNavigation(roles: readonly string[]): BackOfficeNavigation {

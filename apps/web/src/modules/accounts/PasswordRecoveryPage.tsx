@@ -104,7 +104,7 @@ export default function PasswordRecoveryPage() {
 
   return (
     <div className="auth-page">
-      <main className="auth-main">
+      <main id="main-content" className="auth-main" tabIndex={-1}>
         <section className="auth-card" aria-labelledby="recovery-title">
           <a className="auth-close" href="#login" aria-label="Đóng và về đăng nhập">
             ×

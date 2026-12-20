@@ -1,0 +1,210 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 120 1600 740" role="img" aria-label="Set reminders">
+<title>Set reminders</title>
+<desc>Enabled reminder due for delivery. Dashed arrows show replies. Open arrowheads on solid lines show asynchronous messages.</desc>
+<defs>
+<marker id="arr0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#006E69" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#006E69" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#2054A2" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#9F451E" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#664697" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#466278" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#112E45" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+</defs>
+<g font-family="Segoe UI,Arial,sans-serif">
+<rect x="0" y="0" width="1600" height="900" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2">
+</rect>
+<path d="M176 254L176 826" fill="none" stroke="#466278" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 7">
+</path>
+<g transform="translate(176 182) scale(0.49)">
+<circle cx="0" cy="-44" r="16" fill="#FFFFFF" stroke="#2054A2" stroke-width="5">
+</circle>
+<path d="M0 -27V18 M-32 -10H32 M-26 54L0 18L26 54" fill="none" stroke="#2054A2" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+</g>
+<text x="176" y="242.46" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">User</text>
+<path d="M425 232L425 826" fill="none" stroke="#466278" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 7">
+</path>
+<rect x="319" y="166" width="212" height="66" rx="0" fill="#EAF2FF" stroke="#2054A2" stroke-width="2">
+</rect>
+<text x="425" y="207" font-size="21" fill="#112E45" font-weight="700" text-anchor="middle">Web UI</text>
+<path d="M674 232L674 826" fill="none" stroke="#466278" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 7">
+</path>
+<rect x="568" y="166" width="212" height="66" rx="0" fill="#E3F6F1" stroke="#006E69" stroke-width="2">
+</rect>
+<text x="674" y="207" font-size="21" fill="#112E45" font-weight="700" text-anchor="middle">Reminder service</text>
+<path d="M923 232L923 826" fill="none" stroke="#466278" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 7">
+</path>
+<rect x="817" y="166" width="212" height="66" rx="0" fill="#F0EBFC" stroke="#664697" stroke-width="2">
+</rect>
+<text x="923" y="207" font-size="21" fill="#112E45" font-weight="700" text-anchor="middle">PostgreSQL</text>
+<path d="M1172 232L1172 826" fill="none" stroke="#466278" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 7">
+</path>
+<rect x="1066" y="166" width="212" height="66" rx="0" fill="#EAF2FF" stroke="#2054A2" stroke-width="2">
+</rect>
+<text x="1172" y="207" font-size="21" fill="#112E45" font-weight="700" text-anchor="middle">Email Service</text>
+<path d="M1421 232L1421 826" fill="none" stroke="#466278" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 7">
+</path>
+<rect x="1315" y="166" width="212" height="66" rx="0" fill="#EAF2FF" stroke="#2054A2" stroke-width="2">
+</rect>
+<text x="1421" y="207" font-size="21" fill="#112E45" font-weight="700" text-anchor="middle">Scheduler</text>
+<rect x="418" y="297" width="14" height="157.89999999999998" rx="0" fill="#EAF2FF" stroke="#2054A2" stroke-width="1.5">
+</rect>
+<rect x="667" y="348.3" width="14" height="106.59999999999997" rx="0" fill="#EAF2FF" stroke="#2054A2" stroke-width="1.5">
+</rect>
+<rect x="667" y="502.2" width="14" height="311.8" rx="0" fill="#EAF2FF" stroke="#2054A2" stroke-width="1.5">
+</rect>
+<rect x="916" y="399.6" width="14" height="17" rx="0" fill="#EAF2FF" stroke="#2054A2" stroke-width="1.5">
+</rect>
+<rect x="916" y="553.5" width="14" height="55.299999999999955" rx="0" fill="#EAF2FF" stroke="#2054A2" stroke-width="1.5">
+</rect>
+<rect x="916" y="656.0999999999999" width="14" height="17" rx="0" fill="#EAF2FF" stroke="#2054A2" stroke-width="1.5">
+</rect>
+<rect x="916" y="810" width="14" height="17" rx="0" fill="#EAF2FF" stroke="#2054A2" stroke-width="1.5">
+</rect>
+<rect x="1165" y="707.4" width="14" height="55.30000000000007" rx="0" fill="#EAF2FF" stroke="#2054A2" stroke-width="1.5">
+</rect>
+<text x="300.5" y="287" font-size="19" fill="#112E45" font-weight="600" text-anchor="middle">Enter reminder details</text>
+<path d="M176 297H417" fill="none" stroke="#2054A2" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#open2)">
+</path>
+<circle cx="63" cy="297" r="15" fill="#EAF2FF" stroke="none" stroke-width="2">
+</circle>
+<text x="63" y="303" font-size="16" fill="#2054A2" font-weight="700" text-anchor="middle">01</text>
+<text x="549.5" y="338.3" font-size="19" fill="#112E45" font-weight="600" text-anchor="middle">Create reminder</text>
+<path d="M432 348.3H666" fill="none" stroke="#2054A2" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr2)">
+</path>
+<circle cx="63" cy="348.3" r="15" fill="#EAF2FF" stroke="none" stroke-width="2">
+</circle>
+<text x="63" y="354.3" font-size="16" fill="#2054A2" font-weight="700" text-anchor="middle">02</text>
+<text x="798.5" y="389.6" font-size="19" fill="#112E45" font-weight="600" text-anchor="middle">Save local time and days</text>
+<path d="M681 399.6H915" fill="none" stroke="#2054A2" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr2)">
+</path>
+<circle cx="63" cy="399.6" r="15" fill="#EAF2FF" stroke="none" stroke-width="2">
+</circle>
+<text x="63" y="405.6" font-size="16" fill="#2054A2" font-weight="700" text-anchor="middle">03</text>
+<text x="549.5" y="440.9" font-size="19" fill="#112E45" font-weight="600" text-anchor="middle">Saved schedule</text>
+<path d="M667 450.9H433" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 5" marker-end="url(#open0)">
+</path>
+<circle cx="63" cy="450.9" r="15" fill="#E3F6F1" stroke="none" stroke-width="2">
+</circle>
+<text x="63" y="456.9" font-size="16" fill="#006E69" font-weight="700" text-anchor="middle">04</text>
+<text x="1047.5" y="492.2" font-size="19" fill="#112E45" font-weight="600" text-anchor="middle">Trigger scheduled check</text>
+<path d="M1421 502.2H682" fill="none" stroke="#2054A2" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#open2)">
+</path>
+<circle cx="63" cy="502.2" r="15" fill="#EAF2FF" stroke="none" stroke-width="2">
+</circle>
+<text x="63" y="508.2" font-size="16" fill="#2054A2" font-weight="700" text-anchor="middle">05</text>
+<text x="798.5" y="543.5" font-size="19" fill="#112E45" font-weight="600" text-anchor="middle">Find due reminders</text>
+<path d="M681 553.5H915" fill="none" stroke="#2054A2" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr2)">
+</path>
+<circle cx="63" cy="553.5" r="15" fill="#EAF2FF" stroke="none" stroke-width="2">
+</circle>
+<text x="63" y="559.5" font-size="16" fill="#2054A2" font-weight="700" text-anchor="middle">06</text>
+<text x="798.5" y="594.8" font-size="19" fill="#112E45" font-weight="600" text-anchor="middle">Active reminders</text>
+<path d="M916 604.8H682" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 5" marker-end="url(#open0)">
+</path>
+<circle cx="63" cy="604.8" r="15" fill="#E3F6F1" stroke="none" stroke-width="2">
+</circle>
+<text x="63" y="610.8" font-size="16" fill="#006E69" font-weight="700" text-anchor="middle">07</text>
+<text x="798.5" y="646.0999999999999" font-size="19" fill="#112E45" font-weight="600" text-anchor="middle">Reserve delivery</text>
+<path d="M681 656.0999999999999H915" fill="none" stroke="#2054A2" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr2)">
+</path>
+<circle cx="63" cy="656.0999999999999" r="15" fill="#EAF2FF" stroke="none" stroke-width="2">
+</circle>
+<text x="63" y="662.0999999999999" font-size="16" fill="#2054A2" font-weight="700" text-anchor="middle">08</text>
+<text x="1047.5" y="697.4" font-size="19" fill="#112E45" font-weight="600" text-anchor="middle">Send email</text>
+<path d="M681 707.4H1164" fill="none" stroke="#2054A2" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr2)">
+</path>
+<circle cx="63" cy="707.4" r="15" fill="#EAF2FF" stroke="none" stroke-width="2">
+</circle>
+<text x="63" y="713.4" font-size="16" fill="#2054A2" font-weight="700" text-anchor="middle">09</text>
+<text x="798.5" y="748.7" font-size="19" fill="#112E45" font-weight="600" text-anchor="middle">Delivery status</text>
+<path d="M1165 758.7H682" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 5" marker-end="url(#open0)">
+</path>
+<circle cx="63" cy="758.7" r="15" fill="#E3F6F1" stroke="none" stroke-width="2">
+</circle>
+<text x="63" y="764.7" font-size="16" fill="#006E69" font-weight="700" text-anchor="middle">10</text>
+<text x="798.5" y="800" font-size="19" fill="#112E45" font-weight="600" text-anchor="middle">Record result</text>
+<path d="M681 810H915" fill="none" stroke="#2054A2" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr2)">
+</path>
+<circle cx="63" cy="810" r="15" fill="#EAF2FF" stroke="none" stroke-width="2">
+</circle>
+<text x="63" y="816" font-size="16" fill="#2054A2" font-weight="700" text-anchor="middle">11</text>
+</g>
+</svg>

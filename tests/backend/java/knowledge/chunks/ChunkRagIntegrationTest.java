@@ -74,6 +74,7 @@ class ChunkRagIntegrationTest {
   @Autowired ArticleDrafts articles;
   @MockitoBean(name = "aiService") PythonServiceClient ai;
   private UUID reviewer;
+  private UUID reader;
   private String csrf;
 
   @DynamicPropertySource
@@ -101,12 +102,15 @@ class ChunkRagIntegrationTest {
     reviewer = UUID.randomUUID();
     db.update("INSERT INTO accounts.users (id, email, display_name) VALUES (?, ?, '[TEST] Reviewer')",
         reviewer, reviewer + "@example.invalid");
-    db.update("INSERT INTO accounts.user_roles (user_id, role) VALUES (?, 'CONTENT_EXPERT'), (?, 'USER')", reviewer, reviewer);
+    reader = UUID.randomUUID();
+    db.update("INSERT INTO accounts.users (id, email, display_name) VALUES (?, ?, '[TEST] Reader')",
+        reader, reader + "@example.invalid");
+    db.update("INSERT INTO accounts.user_roles (user_id, role) VALUES (?, 'CONTENT_EXPERT'), (?, 'USER')", reviewer, reader);
     db.update("""
         INSERT INTO accounts.consents
           (user_id, terms_version, adult_confirmed, accepted_at, health_data_processing_accepted, non_diagnostic_acknowledged)
         VALUES (?, 'v1', true, now(), true, true)
-        """, reviewer);
+        """, reader);
     csrf = mvc.perform(get("/api/v1/csrf")).andReturn().getResponse().getCookie("XSRF-TOKEN").getValue();
   }
 
@@ -216,7 +220,7 @@ class ChunkRagIntegrationTest {
       return null;
     }).when(ai).postStream(eq("/v1/chat/answer"), any(), any());
 
-    var started = mvc.perform(as(post("/api/v1/chat/messages"))
+    var started = mvc.perform(as(reader, post("/api/v1/chat/messages"))
         .content("{\"message\":\"[TEST] ragintegration\",\"facts\":[]}"))
         .andExpect(status().isOk()).andExpect(request().asyncStarted()).andReturn();
     mvc.perform(asyncDispatch(started)).andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.containsString("done")));
@@ -360,7 +364,11 @@ class ChunkRagIntegrationTest {
   }
 
   private MockHttpServletRequestBuilder as(MockHttpServletRequestBuilder request) {
-    return request.cookie(new Cookie("HA_ACCESS", tokens.issue(reviewer, Instant.now().plusSeconds(600))),
+    return as(reviewer, request);
+  }
+
+  private MockHttpServletRequestBuilder as(UUID actor, MockHttpServletRequestBuilder request) {
+    return request.cookie(new Cookie("HA_ACCESS", tokens.issue(actor, Instant.now().plusSeconds(600))),
         new Cookie("XSRF-TOKEN", csrf)).header("X-XSRF-TOKEN", csrf).contentType(MediaType.APPLICATION_JSON);
   }
 
