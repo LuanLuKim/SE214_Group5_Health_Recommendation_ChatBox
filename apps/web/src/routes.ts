@@ -3,6 +3,7 @@ import { moduleIdSchema, type ModuleId } from '@health/contracts';
 export type View =
   | ModuleId
   | 'home'
+  | 'welcome'
   | 'overview'
   | 'register'
   | 'login'
@@ -24,6 +25,7 @@ export function resolveView(hash: string): View {
     case 'login':
     case 'forgot-password':
     case 'overview':
+    case 'welcome':
     case 'home':
     case 'admin':
     case 'admin/users':
@@ -58,11 +60,12 @@ export function resolveView(hash: string): View {
     return 'facilities';
   }
   const parsed = moduleIdSchema.safeParse(route);
-  return parsed.success ? parsed.data : 'overview';
+  return parsed.success ? parsed.data : 'welcome';
 }
 
 export function isCustomerView(view: View): boolean {
   return (
+    view === 'welcome' ||
     view === 'home' ||
     view === 'knowledge' ||
     view === 'facilities' ||
@@ -115,4 +118,12 @@ export function roleLandingView(roles: readonly string[]): 'admin' | 'expert' | 
   if (roles.includes('ADMIN')) return 'admin';
   if (roles.includes('CONTENT_EXPERT')) return 'expert';
   return 'home';
+}
+
+export function afterLogin(roles: readonly string[], hash: string): View {
+  const landing = roleLandingView(roles);
+  if (landing !== 'home' || !roles.includes('USER')) return landing;
+  if (hash === '#login?next=chat') return 'chat';
+  if (hash === '#login?next=health') return 'health';
+  return landing;
 }

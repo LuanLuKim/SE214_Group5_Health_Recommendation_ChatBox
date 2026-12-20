@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { roleLandingView } from '../routes';
 import { CustomerAccountMenu, useCustomerAccount } from './CustomerAccountMenu';
 
 const brandIcon = new URL('../assets/customer/logo-plus.svg', import.meta.url).href;
@@ -15,16 +16,29 @@ const navigation: { label: string; href: string; section: CustomerSection }[] = 
 ];
 
 export function CustomerHeader({ active }: { active: CustomerSection }) {
-  const [menuOpen, setMenuOpen] = useState(false);
   const account = useCustomerAccount();
+  return <CustomerNavigation active={active} account={account} />;
+}
 
-  const homeHref =
-    !account.session && (active === 'articles' || active === 'facilities') ? '#overview' : '#home';
+export function CustomerNavigation({
+  active,
+  account,
+}: {
+  active: CustomerSection;
+  account: ReturnType<typeof useCustomerAccount>;
+}) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const homeHref = account.session ? `#${roleLandingView(account.session.roles)}` : '#welcome';
   const closeMenu = () => setMenuOpen(false);
 
   return (
     <header className={`knowledge-header${account.session ? ' knowledge-header-signed-in' : ''}`}>
-      <a className="knowledge-brand" href={homeHref} aria-label="Sức khỏe AI · Trang chủ">
+      <a
+        className="knowledge-brand"
+        href={homeHref}
+        aria-label="Sức khỏe AI · Trang chủ"
+        onClick={closeMenu}
+      >
         <span className="knowledge-brand-mark">
           <picture>
             <source media="(max-width: 760px)" srcSet={mobileBrandIcon} />

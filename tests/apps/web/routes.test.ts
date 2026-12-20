@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+  afterLogin,
   canAccessCustomerView,
   isCustomerView,
   requiredBackOfficeRole,
@@ -11,9 +12,22 @@ import {
 } from '../../../apps/web/src/routes';
 
 describe('customer and workspace routes', () => {
-  it('keeps the main overview as the root and fallback route', () => {
-    assert.equal(resolveView(''), 'overview');
-    assert.equal(resolveView('#not-a-route'), 'overview');
+  it('opens the public welcome page by default, including invalid links', () => {
+    for (const hash of ['', '#', '#welcome', '#not-a-route']) {
+      const view = resolveView(hash);
+      assert.equal(view, 'welcome');
+      assert.equal(isCustomerView(view), true);
+      assert.equal(requiresSession(view), false);
+    }
+  });
+
+  it('resumes only known personal actions after login and respects staff roles', () => {
+    assert.equal(afterLogin(['USER'], '#login?next=chat'), 'chat');
+    assert.equal(afterLogin(['USER'], '#login?next=health'), 'health');
+    assert.equal(afterLogin(['USER'], '#login?next=admin'), 'home');
+    assert.equal(afterLogin(['USER'], '#login?next=https://example.org'), 'home');
+    assert.equal(afterLogin(['USER', 'ADMIN'], '#login?next=chat'), 'admin');
+    assert.equal(afterLogin(['USER', 'CONTENT_EXPERT'], '#login?next=health'), 'expert');
   });
 
   it('keeps the internal overview available at its explicit route', () => {

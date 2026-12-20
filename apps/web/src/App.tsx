@@ -9,9 +9,11 @@ import PasswordRecoveryPage from './modules/accounts/PasswordRecoveryPage';
 import BackOfficeShellPage from './modules/backoffice/BackOfficeShellPage';
 import { CustomerLayout } from './modules/customer/CustomerLayout';
 import CustomerShellPage from './modules/customer/CustomerShellPage';
+import WelcomePage from './modules/customer/WelcomePage';
 import AuthoringPage from './modules/knowledge/AuthoringPage';
 import type { CustomerSection } from './components/CustomerHeader';
 import {
+  afterLogin,
   canAccessCustomerView,
   isCustomerView,
   requiredBackOfficeRole,
@@ -38,7 +40,10 @@ export function App() {
   const [actionError, setActionError] = useState('');
   const [sessionRetry, setSessionRetry] = useState(0);
   useEffect(() => {
-    const onHashChange = () => setView(currentView());
+    const onHashChange = () => {
+      setView(currentView());
+      window.scrollTo(0, 0);
+    };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
@@ -151,7 +156,7 @@ export function App() {
     const title =
       view === 'overview'
         ? 'Tổng quan'
-        : view === 'home'
+        : view === 'home' || view === 'welcome'
           ? 'Trang chủ'
           : view === 'facilities'
             ? 'Cơ sở y tế'
@@ -178,8 +183,9 @@ export function App() {
   function handleAuthenticated(nextSession: AccountSession) {
     setSession(nextSession);
     setAuthMessage('');
-    window.location.hash = `#${roleLandingView(nextSession.roles)}`;
+    window.location.hash = `#${afterLogin(nextSession.roles, window.location.hash)}`;
   }
+  if (view === 'welcome') return <WelcomePage />;
   if (view === 'register') {
     return (
       <>
@@ -436,7 +442,7 @@ export function App() {
                 <nav className="entry-actions" aria-label="Truy cập ứng dụng">
                   <a href="#knowledge">Tra cứu</a>
                   <a href="#register">Đăng ký</a>
-                  <a className="customer-entry-link" href="#home">Vào ứng dụng</a>
+                  <a className="customer-entry-link" href="#welcome">Vào ứng dụng</a>
                 </nav>
               </section>
               <div className="section-heading">

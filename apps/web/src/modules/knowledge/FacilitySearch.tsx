@@ -14,7 +14,7 @@ export function FacilitySearch({ facilityId }: { facilityId?: string | undefined
     <>
       <div className="knowledge-title">
         <p className="knowledge-breadcrumb">
-          <a href="#overview">Trang chủ</a> / Cơ sở y tế
+          <a href="#welcome">Trang chủ</a> / Cơ sở y tế
         </p>
         <div className="knowledge-title-row">
           <LocationIcon />
