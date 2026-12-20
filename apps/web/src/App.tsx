@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { modules } from '@health/contracts';
-import { ApiError, getAccountSession, getModules, logout, type AccountSession } from './lib/api';
+import { ApiError, getAccountSession, logout, type AccountSession } from './lib/api';
+import { AccountSessionContext } from './lib/session-context';
 import { modulePages } from './modules';
 import RegistrationPage from './modules/accounts/RegistrationPage';
 import ConsentGate from './modules/accounts/ConsentGate';
@@ -9,7 +10,6 @@ import PasswordRecoveryPage from './modules/accounts/PasswordRecoveryPage';
 import BackOfficeShellPage from './modules/backoffice/BackOfficeShellPage';
 import { CustomerLayout } from './modules/customer/CustomerLayout';
 import CustomerShellPage from './modules/customer/CustomerShellPage';
-import AuthoringPage from './modules/knowledge/AuthoringPage';
 import type { CustomerSection } from './components/CustomerHeader';
 import {
   canAccessCustomerView,
@@ -26,11 +26,25 @@ function currentView(): View {
   return resolveView(window.location.hash);
 }
 
+function customerAuthPrompt(view: View): string {
+  switch (view) {
+    case 'chat':
+      return 'Tính năng Trò chuyện với trợ lý AI yêu cầu đăng nhập để tiếp tục.';
+    case 'health':
+      return 'Hồ sơ và chỉ số sức khỏe yêu cầu đăng nhập để tiếp tục.';
+    case 'lifestyle':
+      return 'Lộ trình lối sống và nhắc nhở yêu cầu đăng nhập để tiếp tục.';
+    case 'accounts':
+      return 'Quản lý tài khoản cá nhân yêu cầu đăng nhập để tiếp tục.';
+    default:
+      return 'Vui lòng đăng nhập để tiếp tục.';
+  }
+}
+
 export function App() {
   const [view, setView] = useState<View>(currentView);
-  const [connection, setConnection] = useState<'loading' | 'connected' | 'offline'>('loading');
-  const [refresh, setRefresh] = useState(0);
   const [session, setSession] = useState<AccountSession | null>(null);
+  const [initialSessionReady, setInitialSessionReady] = useState(false);
   const [sessionState, setSessionState] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
   const [sessionCheckedFor, setSessionCheckedFor] = useState<View | null>(null);
   const [sessionError, setSessionError] = useState('');
@@ -45,11 +59,13 @@ export function App() {
   useEffect(() => {
     const onLogout = () => {
       setSession(null);
+      setInitialSessionReady(true);
       setAuthMessage('Bạn đã đăng xuất.');
       setActionError('');
     };
     const onSessionExpired = () => {
       setSession(null);
+      setInitialSessionReady(true);
       // The account menu also probes the session on public pages.
       if (!requiresSession(currentView())) return;
       setAuthMessage('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
@@ -73,7 +89,24 @@ export function App() {
       setSessionState('idle');
       setSessionCheckedFor(null);
       setSessionError('');
-      return;
+      if (view === 'login' || view === 'register' || view === 'forgot-password') {
+        setInitialSessionReady(true);
+        return;
+      }
+      const controller = new AbortController();
+      void getAccountSession(controller.signal)
+        .then(({ data }) => {
+          if (!controller.signal.aborted) {
+            setSession(data);
+            setInitialSessionReady(true);
+          }
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) {
+            setInitialSessionReady(true);
+          }
+        });
+      return () => controller.abort();
     }
 
     const controller = new AbortController();
@@ -84,6 +117,7 @@ export function App() {
       .then(({ data }) => {
         if (!controller.signal.aborted) {
           setSession(data);
+          setInitialSessionReady(true);
           setSessionCheckedFor(view);
           setSessionState('ready');
         }
@@ -92,9 +126,7 @@ export function App() {
         if (controller.signal.aborted) return;
         if (error instanceof ApiError && error.status === 401) {
           setSession(null);
-          if (isCustomerView(view)) {
-            setAuthMessage('Vui lòng đăng nhập để mở trang khách hàng.');
-          }
+          setInitialSessionReady(true);
           setSessionCheckedFor(view);
           setSessionState('ready');
           if (requiredBackOfficeRole(view)) {
@@ -103,6 +135,7 @@ export function App() {
           }
           return;
         }
+        setInitialSessionReady(true);
         setSessionError(
           error instanceof ApiError
             ? error.message
@@ -126,43 +159,19 @@ export function App() {
     }
   }, [session, sessionCheckedFor, sessionState, view]);
   useEffect(() => {
-    if (
-      isCustomerView(view) ||
-      requiredBackOfficeRole(view) ||
-      view === 'register' ||
-      view === 'login' ||
-      view === 'forgot-password'
-    ) {
-      return;
-    }
-    const controller = new AbortController();
-    setConnection('loading');
-    void getModules(controller.signal)
-      .then((items) => {
-        if (items.length !== modules.length) throw new Error('Unexpected module manifest');
-        setConnection('connected');
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setConnection('offline');
-      });
-    return () => controller.abort();
-  }, [refresh, view]);
-  useEffect(() => {
     const title =
-      view === 'overview'
-        ? 'Tổng quan'
-        : view === 'home'
-          ? 'Trang chủ'
-          : view === 'facilities'
-            ? 'Cơ sở y tế'
-            : view === 'register'
-              ? 'Tạo tài khoản'
-              : view === 'login'
-                ? 'Đăng nhập'
-                : view === 'forgot-password'
-                  ? 'Khôi phục mật khẩu'
-                  : view === 'accounts'
-                    ? 'Tài khoản'
+      view === 'home'
+        ? 'Trang chủ'
+        : view === 'facilities'
+          ? 'Cơ sở y tế'
+          : view === 'register'
+            ? 'Tạo tài khoản'
+            : view === 'login'
+              ? 'Đăng nhập'
+              : view === 'forgot-password'
+                ? 'Khôi phục mật khẩu'
+                : view === 'accounts'
+                  ? 'Tài khoản'
                   : requiredBackOfficeRole(view)
                     ? view.startsWith('admin')
                       ? 'Không gian quản trị'
@@ -173,49 +182,41 @@ export function App() {
       'expert-review': 'Quản trị nội dung',
     };
     const pageTitle = view === 'expert-content' || view === 'expert-review' ? pageTitles[view] : title;
-    document.title = `${pageTitle} · Trợ lý Sức khỏe AI`;
+    document.title = `${pageTitle ?? 'Trang chủ'} · Trợ lý Sức khỏe AI`;
   }, [view]);
   function handleAuthenticated(nextSession: AccountSession) {
     setSession(nextSession);
+    setInitialSessionReady(true);
     setAuthMessage('');
+    window.dispatchEvent(new CustomEvent('health-account-session-updated', { detail: nextSession }));
+    if (requiresCustomerSession(view)) {
+      return;
+    }
     window.location.hash = `#${roleLandingView(nextSession.roles)}`;
   }
-  if (view === 'register') {
-    return (
-      <>
-        <a
-          className="skip-link"
-          href="#registration-content"
-          onClick={(event) => {
-            event.preventDefault();
-            document.getElementById('registration-content')?.focus();
-          }}
-        >
-          Đến nội dung chính
-        </a>
-        <RegistrationPage onAuthenticated={handleAuthenticated} />
-      </>
-    );
-  }
-  if (view === 'login') {
-    return <LoginPage initialMessage={authMessage} onAuthenticated={handleAuthenticated} />;
-  }
-  if (view === 'forgot-password') return <PasswordRecoveryPage />;
+
   const moduleId = modules.find((item) => item.id === view)?.id;
   const Page =
     view === 'facilities' ? modulePages.knowledge : moduleId ? modulePages[moduleId] : null;
-  const customerSection: CustomerSection | null =
+  const customerSection: CustomerSection =
     view === 'health' || view === 'chat' || view === 'lifestyle'
       ? view
       : view === 'accounts'
         ? 'account'
-        : null;
+        : view === 'facilities'
+          ? 'facilities'
+          : view === 'knowledge'
+            ? 'articles'
+            : view === 'login' || view === 'register' || view === 'forgot-password'
+              ? 'auth'
+              : 'home';
   const staffRole = requiredBackOfficeRole(view);
+
   if (requiresSession(view)) {
-    if (sessionCheckedFor !== view || sessionState === 'loading') {
+    if (!initialSessionReady && (sessionCheckedFor !== view || sessionState === 'loading')) {
       return <SessionMessage message="Đang kiểm tra phiên đăng nhập…" />;
     }
-    if (sessionState === 'error') {
+    if (sessionState === 'error' && !session) {
       return (
         <SessionMessage
           message={sessionError}
@@ -228,14 +229,10 @@ export function App() {
       );
     }
   }
-  if (requiresCustomerSession(view) && !canAccessCustomerView(view, Boolean(session))) {
-    return <LoginPage initialMessage={authMessage} onAuthenticated={handleAuthenticated} />;
-  }
   if (staffRole && session) {
     if (!session.roles.includes(staffRole)) {
       return <SessionMessage message="Đang chuyển đến không gian phù hợp với vai trò của bạn…" />;
     }
-    if (view === 'expert-content') return <AuthoringPage />;
     return (
       <BackOfficeShellPage
         role={staffRole}
@@ -247,6 +244,7 @@ export function App() {
             .then(() => {
               setSession(null);
               setAuthMessage('Bạn đã đăng xuất.');
+              window.dispatchEvent(new Event('health-account-logout'));
               window.location.hash = '#login';
             })
             .catch((error: unknown) => {
@@ -278,7 +276,7 @@ export function App() {
             (role) => role === 'ADMIN' || role === 'CONTENT_EXPERT',
           )
             ? roleLandingView(session.roles)
-            : 'login';
+            : 'home';
           window.location.hash = `#${staffHome}`;
         }}
         onAccepted={(termsVersion) => {
@@ -291,205 +289,53 @@ export function App() {
       />
     );
   }
+
   const sessionNotice =
     isCustomerView(view) && sessionError ? (
       <p className="customer-session-notice" role="alert">
         Không thể kiểm tra trạng thái phiên: {sessionError}
       </p>
     ) : null;
-  if (view === 'home') {
-    return (
-      <>
-        {sessionNotice}
-        <CustomerShellPage displayName={session?.displayName ?? ''} />
-      </>
+
+  let customerBody: ReactNode;
+  if (view === 'register') {
+    customerBody = <RegistrationPage onAuthenticated={handleAuthenticated} />;
+  } else if (view === 'login') {
+    customerBody = <LoginPage initialMessage={authMessage} onAuthenticated={handleAuthenticated} />;
+  } else if (view === 'forgot-password') {
+    customerBody = <PasswordRecoveryPage />;
+  } else if (requiresCustomerSession(view) && !canAccessCustomerView(view, Boolean(session))) {
+    customerBody = (
+      <LoginPage
+        promptMessage={customerAuthPrompt(view)}
+        initialMessage={authMessage}
+        onAuthenticated={handleAuthenticated}
+      />
     );
-  }
-  if ((view === 'knowledge' || view === 'facilities' || view === 'chat') && Page) {
-    return (
-      <>
-        <a
-          className="skip-link"
-          href="#main-content"
-          onClick={(event) => {
-            event.preventDefault();
-            document.getElementById('main-content')?.focus();
-          }}
-        >
-          Đến nội dung chính
-        </a>
-        {sessionNotice}
+  } else if ((view === 'knowledge' || view === 'facilities' || view === 'chat') && Page) {
+    customerBody = <Page />;
+  } else if ((view === 'health' || view === 'lifestyle' || view === 'accounts' || view === 'safety') && Page) {
+    customerBody = (
+      <main id="main-content" className="customer-layout-main" tabIndex={-1}>
         <Page />
-      </>
+      </main>
+    );
+  } else {
+    customerBody = (
+      <CustomerShellPage
+        displayName={session?.displayName ?? ''}
+        isAuthenticated={Boolean(session)}
+      />
     );
   }
-  if (customerSection && Page) {
-    return (
-      <>
-        {sessionNotice}
-        <CustomerLayout active={customerSection}>
-          <main id="main-content" className="customer-layout-main" tabIndex={-1}>
-            <Page />
-          </main>
-        </CustomerLayout>
-      </>
-    );
-  }
+
   return (
-    <div className="app-shell">
-      <a
-        className="skip-link"
-        href="#main-content"
-        onClick={(event) => {
-          event.preventDefault();
-          document.getElementById('main-content')?.focus();
-        }}
-      >
-        Đến nội dung chính
-      </a>
-      <aside className="sidebar">
-        <a className="brand" href="#overview">
-          <span className="brand-mark" aria-hidden="true">
-            +
-          </span>
-          <span>
-            Sức khỏe AI<small>SE214 · NHÓM 5</small>
-          </span>
-        </a>
-        <div className="nav-label">KHÔNG GIAN LÀM VIỆC</div>
-        <nav aria-label="Điều hướng chính">
-          <a
-            className={view === 'overview' ? 'active' : ''}
-            aria-current={view === 'overview' ? 'page' : undefined}
-            href="#overview"
-          >
-            <span className="nav-number">⌂</span>Tổng quan
-          </a>
-          {modules.map((module) => (
-            <a
-              key={module.id}
-              className={view === module.id ? 'active' : ''}
-              aria-current={view === module.id ? 'page' : undefined}
-              href={`#${module.id}`}
-            >
-              <span className="nav-number">{String(module.number).padStart(2, '0')}</span>
-              <span>{module.title}</span>
-            </a>
-          ))}
-        </nav>
-        <div className="sidebar-bottom">
-          <span className="small-dot" />
-          Phiên bản nền tảng <strong>0.1.0</strong>
-          <p>Sáu module · Một nền tảng chung</p>
-        </div>
-      </aside>
-      <div className="workspace">
-        <header className="topbar">
-          <span>
-            Trợ lý Sức khỏe AI{' '}
-            <span className="breadcrumb">
-              /{' '}
-              {view === 'overview'
-                ? 'Tổng quan'
-                : `Module ${modules.find((item) => item.id === view)?.number}`}
-            </span>
-          </span>
-          <span className={`connection ${connection}`} role="status">
-            <span className="small-dot" />
-            {connection === 'connected'
-              ? 'API đã kết nối'
-              : connection === 'loading'
-                ? 'Đang kết nối API'
-                : 'API chưa kết nối'}
-          </span>
-        </header>
-        <main id="main-content" tabIndex={-1} key={view}>
-          {Page ? (
-            <Page />
-          ) : (
-            <>
-              <div className="eyebrow">SE214 GROUP 5 · PROJECT BASELINE</div>
-              <h1>
-                Cùng xây dựng một
-                <br />
-                thói quen khỏe mạnh hơn.
-              </h1>
-              <p className="lead">
-                Nền tảng phát triển cho trợ lý sức khỏe bằng tiếng Việt.
-                <br className="desktop-break" /> Mỗi module có giao diện, API và phạm vi công việc
-                riêng.
-              </p>
-              <div className="overview-line">
-                <span>06 module</span>
-                <span>19 use case</span>
-                <span>React + TypeScript</span>
-              </div>
-              <section className="customer-entry" aria-labelledby="customer-entry-title">
-                <div>
-                  <div className="eyebrow">TRẢI NGHIỆM DÀNH CHO KHÁCH HÀNG</div>
-                  <h2 id="customer-entry-title">Trang khách hàng</h2>
-                  <p>
-                    Tra cứu kiến thức và cơ sở y tế ngay. Đăng nhập để trò chuyện, theo dõi chỉ số
-                    và quản lý lộ trình.
-                  </p>
-                </div>
-                <nav className="entry-actions" aria-label="Truy cập ứng dụng">
-                  <a href="#knowledge">Tra cứu</a>
-                  <a href="#register">Đăng ký</a>
-                  <a className="customer-entry-link" href="#home">Vào ứng dụng</a>
-                </nav>
-              </section>
-              <div className="section-heading">
-                <h2>Các module của dự án</h2>
-                <span>Chọn module để bắt đầu</span>
-              </div>
-              <div className="module-grid">
-                {modules.map((module) => (
-                  <a className="module-card" key={module.id} href={`#${module.id}`}>
-                    <div className="card-top">
-                      <span className="module-number">
-                        {String(module.number).padStart(2, '0')}
-                      </span>
-                      <span className="status">Mở module</span>
-                    </div>
-                    <h3>{module.title}</h3>
-                    <p>{module.description}</p>
-                    <div className="card-footer">
-                      <span>{module.useCases.join(' · ')}</span>
-                      <span className="card-arrow" aria-hidden="true">
-                        ↗
-                      </span>
-                    </div>
-                  </a>
-                ))}
-              </div>
-              <div className="integration-strip">
-                <div>
-                  <h3>Kết nối frontend & backend</h3>
-                  <p>
-                    {connection === 'connected'
-                      ? 'Sáu module đã được khai báo trong API dùng chung.'
-                      : 'Khởi động cả hai ứng dụng bằng npm run dev để kiểm tra kết nối.'}
-                  </p>
-                </div>
-                <button
-                  className="secondary-button"
-                  type="button"
-                  disabled={connection === 'loading'}
-                  onClick={() => setRefresh((value) => value + 1)}
-                >
-                  Kiểm tra lại <span aria-hidden="true">↻</span>
-                </button>
-              </div>
-            </>
-          )}
-          <footer className="page-footer">
-            <span>Thông tin chỉ để tham khảo, không thay thế chẩn đoán y khoa.</span>
-            <span>SE214 / Nhóm 5</span>
-          </footer>
-        </main>
-      </div>
-    </div>
+    <AccountSessionContext.Provider
+      value={{ provided: true, session, loading: !initialSessionReady }}
+    >
+      {sessionNotice}
+      <CustomerLayout active={customerSection}>{customerBody}</CustomerLayout>
+    </AccountSessionContext.Provider>
   );
 }
 

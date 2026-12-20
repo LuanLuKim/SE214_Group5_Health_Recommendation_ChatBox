@@ -3,7 +3,6 @@ import { moduleIdSchema, type ModuleId } from '@health/contracts';
 export type View =
   | ModuleId
   | 'home'
-  | 'overview'
   | 'register'
   | 'login'
   | 'forgot-password'
@@ -23,11 +22,13 @@ export function resolveView(hash: string): View {
     case 'register':
     case 'login':
     case 'forgot-password':
-    case 'overview':
     case 'home':
     case 'admin':
     case 'admin/users':
       return route === 'admin/users' ? 'admin-users' : route;
+    case 'overview':
+    case '':
+      return 'home';
     case 'health':
       return new URLSearchParams(hash.split('?')[1] ?? '').get('view') === 'statistics'
         ? 'admin-statistics'
@@ -58,7 +59,7 @@ export function resolveView(hash: string): View {
     return 'facilities';
   }
   const parsed = moduleIdSchema.safeParse(route);
-  return parsed.success ? parsed.data : 'overview';
+  return parsed.success ? parsed.data : 'home';
 }
 
 export function isCustomerView(view: View): boolean {
@@ -75,7 +76,6 @@ export function isCustomerView(view: View): boolean {
 
 export function requiresCustomerSession(view: View): boolean {
   return (
-    view === 'home' ||
     view === 'health' ||
     view === 'chat' ||
     view === 'lifestyle' ||

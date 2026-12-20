@@ -293,7 +293,7 @@ export default function RegistrationPage({
           Đăng ký thành công! Vui lòng đăng nhập
         </div>
       )}
-      <main className="registration-main" id="registration-content" tabIndex={-1}>
+      <main className="registration-main" id="main-content" tabIndex={-1}>
         <section className="registration-card" aria-labelledby="registration-title">
           <AuthBrand />
           <h1 className="registration-title" id="registration-title">

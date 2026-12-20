@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArticleSearch } from './ArticleSearch';
 import { FacilitySearch } from './FacilitySearch';
-import { CustomerHeader } from '../../components/CustomerHeader';
+import { CustomerLayout } from '../customer/CustomerLayout';
 import { facilityIdFromHash } from './facility-navigation';
 import { knowledgeRoute } from './navigation';
 
@@ -23,8 +23,7 @@ export default function Page() {
   }, []);
 
   return (
-    <div className="knowledge-page">
-      <CustomerHeader active={route.tab} />
+    <CustomerLayout active={route.tab}>
       <main id="main-content" className="knowledge-main" tabIndex={-1}>
         {route.tab === 'facilities' ? (
           <FacilitySearch facilityId={route.facilityId} />
@@ -32,6 +31,6 @@ export default function Page() {
           <ArticleSearch articleId={route.articleId} />
         )}
       </main>
-    </div>
+    </CustomerLayout>
   );
 }

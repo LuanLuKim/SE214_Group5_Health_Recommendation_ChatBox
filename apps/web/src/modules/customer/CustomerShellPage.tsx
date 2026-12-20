@@ -4,31 +4,41 @@ import { getArticles } from '../../lib/api';
 import { articleHref } from '../knowledge/navigation';
 import { ArticleDataLabel } from '../knowledge/ArticleDataLabel';
 
-const shortcuts = [
-  [
-    '#health',
-    'Hồ sơ và chỉ số',
-    'Ghi cân nặng, giấc ngủ và xem biểu đồ.',
-    'M2 12h5l3-8 4 16 3-8h5',
-  ],
-  [
-    '#lifestyle',
-    'Hoạt động hôm nay',
-    'Chọn lộ trình và ghi nhận thói quen.',
-    'M5 12l4 4L19 6 M20 12a9 9 0 1 1-7-9',
-  ],
-  [
-    '#lifestyle?tab=reminders',
-    'Nhắc nhở',
-    'Đặt lịch và quản lý giờ nhắc.',
-    'M5 10a7 7 0 1 1 14 0v4l2 3H3l2-3z M10 20q2 3 4 0',
-  ],
-  [
-    '#knowledge?tab=facilities',
-    'Cơ sở y tế',
-    'Tìm theo khu vực hoặc chuyên khoa.',
-    'M12 22s8-7 8-13a8 8 0 0 0-16 0c0 6 8 13 8 13z M9 9h6m-3-3v6',
-  ],
+const shortcuts: ReadonlyArray<{
+  href: string;
+  title: string;
+  detail: string;
+  path: string;
+  requiresAuth: boolean;
+}> = [
+  {
+    href: '#health',
+    title: 'Hồ sơ và chỉ số',
+    detail: 'Ghi cân nặng, giấc ngủ và xem biểu đồ.',
+    path: 'M2 12h5l3-8 4 16 3-8h5',
+    requiresAuth: true,
+  },
+  {
+    href: '#lifestyle',
+    title: 'Hoạt động hôm nay',
+    detail: 'Chọn lộ trình và ghi nhận thói quen.',
+    path: 'M5 12l4 4L19 6 M20 12a9 9 0 1 1-7-9',
+    requiresAuth: true,
+  },
+  {
+    href: '#lifestyle?tab=reminders',
+    title: 'Nhắc nhở',
+    detail: 'Đặt lịch và quản lý giờ nhắc.',
+    path: 'M5 10a7 7 0 1 1 14 0v4l2 3H3l2-3z M10 20q2 3 4 0',
+    requiresAuth: true,
+  },
+  {
+    href: '#knowledge?tab=facilities',
+    title: 'Cơ sở y tế',
+    detail: 'Tìm theo khu vực hoặc chuyên khoa.',
+    path: 'M12 22s8-7 8-13a8 8 0 0 0-16 0c0 6 8 13 8 13z M9 9h6m-3-3v6',
+    requiresAuth: false,
+  },
 ];
 
 function ReadingList() {
@@ -73,7 +83,13 @@ function ReadingList() {
   );
 }
 
-export default function CustomerShellPage({ displayName }: { displayName: string }) {
+export default function CustomerShellPage({
+  displayName,
+  isAuthenticated = Boolean(displayName.trim()),
+}: {
+  displayName: string;
+  isAuthenticated?: boolean;
+}) {
   return (
     <CustomerLayout active="home">
       <main id="main-content" className="customer-shell-main" tabIndex={-1}>
@@ -82,7 +98,22 @@ export default function CustomerShellPage({ displayName }: { displayName: string
             <div>
               <p>{displayName.trim() ? 'Xin chào, ' + displayName.trim() : 'Xin chào'}</p>
               <h1>Hôm nay bạn muốn tìm hiểu điều gì?</h1>
-              <a href="#chat">Trò chuyện với trợ lý</a>
+              {!isAuthenticated && (
+                <p className="home-guest-note">
+                  Tra cứu kiến thức và cơ sở y tế ngay. Đăng nhập để trò chuyện cùng trợ lý AI và
+                  theo dõi sức khỏe cá nhân.
+                </p>
+              )}
+              <div className="home-welcome-actions">
+                <a className="home-welcome-primary" href="#chat">
+                  {isAuthenticated ? 'Trò chuyện với trợ lý' : 'Đăng nhập để trò chuyện'}
+                </a>
+                {!isAuthenticated && (
+                  <a className="home-welcome-secondary" href="#knowledge">
+                    Tra cứu kiến thức
+                  </a>
+                )}
+              </div>
             </div>
             <svg className="home-landscape" viewBox="0 0 440 240" aria-hidden="true" fill="none">
               <circle cx="260" cy="103" r="63" fill="#ffd88f" />
@@ -104,7 +135,7 @@ export default function CustomerShellPage({ displayName }: { displayName: string
           <div className="home-columns">
             <section aria-labelledby="home-tools">
               <h2 id="home-tools">Sức khỏe của bạn</h2>
-              {shortcuts.map(([href, title, detail, path]) => (
+              {shortcuts.map(({ href, title, detail, path, requiresAuth }) => (
                 <a key={href} className="home-tool" href={href}>
                   <svg
                     width="24"
@@ -120,7 +151,12 @@ export default function CustomerShellPage({ displayName }: { displayName: string
                     <path d={path} />
                   </svg>
                   <div>
-                    <strong>{title}</strong>
+                    <strong>
+                      {title}
+                      {!isAuthenticated && requiresAuth && (
+                        <em className="home-tool-badge">Cần đăng nhập</em>
+                      )}
+                    </strong>
                     <span>{detail}</span>
                   </div>
                   <span aria-hidden="true">›</span>
