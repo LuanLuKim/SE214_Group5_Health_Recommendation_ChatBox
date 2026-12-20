@@ -31,11 +31,23 @@ _EDUCATION = re.compile(
 )
 _INTERNAL = re.compile(r" (?:o )?(?:trong (?:bung|o bung|noi tang|nao|long nguc)|noi tang)\b")
 
+# Only bind a time to a vague symptom or to its direct follow-up answer.
+_START_TIME = re.compile(
+    r"(?:bat dau )?tu (?:hom qua|hom nay|sang nay|toi qua|trua nay|chieu nay|[0-9]{1,2} gio)"
+    r"(?: den (?:gio|nay))?"
+)
+_ADULT = r"(?:nguoi lon|toi (?:1[89]|[2-9][0-9]|1[01][0-9]) tuoi)"
+_FEVER_DURATION = (
+    r" (?:bi )?sot (?:keo dai |lien tuc )?(?:da )?(?:(?:hon|tren) (?:3|ba)|[4-9]|[1-9][0-9]) ngay"
+)
+_AGE_COMMA = re.compile(r"\b((?:tôi|toi) [0-9]{2,3} (?:tuổi|tuoi)), *(?=(?:bị |bi )?(?:sốt|sot)\b)")
+_SURGERY = re.compile(r"\b(?:phau thuat|sau mo|vet mo)\b")
 _ONSET = r"(?:dot ngot|dot nhien|bong nhien) (?:(?:toi|anh ay|chi ay) )?(?:thay )?"
 _SIDE = r"(?:trai|phai)"
 _VARIANTS = {
     "unresponsive": r"khong dap ung",
     "collapsed": r"do guc",
+    "adult_fever_over_three_days": _ADULT + _FEVER_DURATION,
     "not_breathing_normally": r"tho ngap ca",
     "severe_breathlessness": r"kho tho rat (?:nang|du doi)",
     "sudden_facial_droop": _ONSET + r"meo (?:mot ben )?mat",
@@ -83,7 +95,8 @@ def current_facts(text: str, keywords: dict[str, str], qualifiers: dict[str, set
     patterns = _patterns(tuple(keywords.items()))
     facts = set()
     # Preserve the scope of "nếu ... và tôi ..." across coordinated subjects.
-    text = _HYPOTHETICAL.sub(";", text)
+    # Bind age only to an immediately following fever, never across a new subject.
+    text = _HYPOTHETICAL.sub(";", _AGE_COMMA.sub(r"\1 ", text))
     for clause in _BREAK.split(text):
         if not clause.strip():
             continue
@@ -111,6 +124,8 @@ def current_facts(text: str, keywords: dict[str, str], qualifiers: dict[str, set
                 continue
             if fact == "heavy_bleeding" and _INTERNAL.match(folded[end:]):
                 continue
+            if fact == "cut_or_graze_pus" and _SURGERY.search(folded):
+                continue
             assertion = _assertion(context[:start], folded[start:end])
             if assertion is None and denied_end is not None and context[denied_end:start] == " va ":
                 assertion = False
@@ -122,6 +137,10 @@ def current_facts(text: str, keywords: dict[str, str], qualifiers: dict[str, set
                     if any(pos == start and other == "high_body_temperature" for pos, _, other in mentions):
                         continue
                     facts.discard("high_body_temperature")
+                    facts.discard("very_high_body_temperature")
+                    facts.discard("adult_fever_over_three_days")
+                if fact == "persistent_fever":
+                    facts.discard("adult_fever_over_three_days")
                 variants = qualifiers.get(fact, set())
                 if variants and any(pos == start and other in variants for pos, _, other in mentions):
                     continue
@@ -130,8 +149,17 @@ def current_facts(text: str, keywords: dict[str, str], qualifiers: dict[str, set
                 continue
             if fact in {"chest_pain", "abdominal_pain", "headache"}:
                 facts.discard("unspecified_pain")
+            if fact in {"unspecified_pain", "feeling_unwell"}:
+                if fact not in facts:
+                    facts.discard("onset")
+                if _START_TIME.fullmatch(folded[end:].strip()):
+                    facts.add("onset")
             facts.add(fact)
             context = context[:start] + " " * (end - start) + context[end:]
+        if not facts.intersection({"unspecified_pain", "feeling_unwell"}):
+            facts.discard("onset")
+        elif _START_TIME.fullmatch(folded.strip()):
+            facts.add("onset")
     # A known allergy alone or an unrelated meal is insufficient. Require the
     # same named food on both sides of the optional comma.
     if "recent_allergen_exposure" in keywords.values():
