@@ -133,10 +133,26 @@ class AccountRegistrationTest {
   }
 
   @Test
+  void publicOAuthConfigurationExposesOnlyConfiguredClientIdentifiers() throws Exception {
+    mvc.perform(
+            org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(
+                "/api/v1/accounts/oauth/config"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.googleClientId").value("test-google-client"))
+        .andExpect(jsonPath("$.data.facebookAppId").value("test-facebook-app"))
+        .andExpect(jsonPath("$.data.facebookAppSecret").doesNotExist());
+  }
+
+  @Test
   void springSecurityRequiresValidAccessJwtCookieForPrivateRoutes() throws Exception {
     mvc.perform(
             org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(
                 "/api/v1/accounts/me"))
+        .andExpect(status().isUnauthorized())
+        .andExpect(jsonPath("$.error.code").value("SESSION_INVALID"));
+    mvc.perform(
+            org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(
+                "/api/v1/accounts/me/session"))
         .andExpect(status().isUnauthorized())
         .andExpect(jsonPath("$.error.code").value("SESSION_INVALID"));
     mvc.perform(
@@ -153,6 +169,43 @@ class AccountRegistrationTest {
                     .content(consent(true, "v1")))
         .andExpect(status().isUnauthorized())
         .andExpect(jsonPath("$.error.code").value("SESSION_INVALID"));
+  }
+
+  @Test
+  void authenticatedSessionReportsCurrentRolesAndConsentVersion() throws Exception {
+    String email = "uc02-session-state@example.test";
+    UUID userId = insertAccount(email, "correct-password");
+    jdbc.sql("INSERT INTO accounts.user_roles (user_id, role) VALUES (:id, 'CONTENT_EXPERT')")
+        .param("id", userId)
+        .update();
+    MvcResult login = login(email, "correct-password").andExpect(status().isOk()).andReturn();
+    Cookie access = new Cookie("HA_ACCESS", cookieValue(login, "HA_ACCESS"));
+
+    mvc.perform(
+            org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(
+                    "/api/v1/accounts/me/session")
+                .cookie(access))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.roles").isArray())
+        .andExpect(
+            jsonPath("$.data.roles")
+                .value(org.hamcrest.Matchers.containsInAnyOrder("USER", "CONTENT_EXPERT")))
+        .andExpect(jsonPath("$.data.currentTermsVersion").value("v1"))
+        .andExpect(jsonPath("$.data.currentTermsAccepted").value(false));
+
+    mvc.perform(
+            post("/api/v1/accounts/me/consent")
+                .cookie(access)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(consent(true, "v1")))
+        .andExpect(status().isOk());
+
+    mvc.perform(
+            org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(
+                    "/api/v1/accounts/me/session")
+                .cookie(access))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.currentTermsAccepted").value(true));
   }
 
   @Test
@@ -564,6 +617,44 @@ class AccountRegistrationTest {
                 .query(Integer.class)
                 .single())
         .isEqualTo(1);
+  }
+
+  @Test
+  void registrationRequiresGuestAndLeavesExistingSessionAndChallengeIntact() throws Exception {
+    String first = "uc02-active@example.test";
+    String second = "uc01-pending@example.test";
+    insertAccount(first, "correct-password");
+    postEmail(emailRequest(second, consent(true, "v1"))).andExpect(status().isAccepted());
+    String code = sentCode(second);
+    MvcResult result = login(first, "correct-password").andExpect(status().isOk()).andReturn();
+    Cookie access = new Cookie("HA_ACCESS", cookieValue(result, "HA_ACCESS"));
+    Cookie refresh = new Cookie("HA_REFRESH", cookieValue(result, "HA_REFRESH"));
+    for (Cookie cookie : List.of(access, refresh)) {
+      for (var request : List.of(
+          post("/api/v1/accounts/register")
+              .content(emailRequest("uc01-other@example.test", consent(true, "v1"))),
+          post("/api/v1/accounts/register/resend").content("{\"email\":\"" + second + "\"}"),
+          post("/api/v1/accounts/register/verify")
+              .content("{\"email\":\"%s\",\"code\":\"%s\"}".formatted(second, code)),
+          post("/api/v1/accounts/oauth")
+              .content(oauthSignInRequest("GOOGLE", "test-token", consent(true, "v1"))))) {
+        mvc.perform(request.cookie(cookie).contentType(MediaType.APPLICATION_JSON))
+            .andExpect(status().isForbidden())
+            .andExpect(jsonPath("$.error.code").value("ALREADY_SIGNED_IN"));
+      }
+    }
+    org.mockito.Mockito.verifyNoInteractions(oauthVerifier);
+    mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+            .get("/api/v1/accounts/me").cookie(access))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.email").value(first));
+    mvc.perform(post("/api/v1/accounts/refresh").cookie(refresh)).andExpect(status().isOk());
+    // Rotation revokes the old refresh token. Stale cookies must not lock a guest out.
+    mvc.perform(post("/api/v1/accounts/register/verify")
+            .cookie(refresh, new Cookie("HA_ACCESS", "invalid"))
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("{\"email\":\"%s\",\"code\":\"%s\"}".formatted(second, code)))
+        .andExpect(status().isCreated());
   }
 
   @Test

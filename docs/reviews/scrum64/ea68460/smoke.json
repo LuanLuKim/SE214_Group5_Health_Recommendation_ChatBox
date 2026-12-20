@@ -1,0 +1,58 @@
+[
+  [
+    "01 02 03 • Đăng ký, xác minh OTP, đăng nhập và đọc tài khoản",
+    "PASS"
+  ],
+  [
+    "10 • Khách tra cứu bài",
+    "PASS"
+  ],
+  [
+    "11 • Khách tra cứu cơ sở",
+    "PASS"
+  ],
+  [
+    "04 • Lưu hồ sơ",
+    "PASS"
+  ],
+  [
+    "05 • Ghi chỉ số ngày và đọc thống kê tuần",
+    "PASS"
+  ],
+  [
+    "12 • Xem và chọn mẫu ngủ",
+    "PASS"
+  ],
+  [
+    "13 • Đánh dấu rồi hoàn tác",
+    "PASS"
+  ],
+  [
+    "14 • Tạo, sửa và xóa lịch nhắc ở trạng thái tắt",
+    "PASS"
+  ],
+  [
+    "15 • Chuyên gia mở danh sách bài soạn",
+    "PASS"
+  ],
+  [
+    "16 • Chuyên gia đọc danh mục quy tắc",
+    "PASS"
+  ],
+  [
+    "17 • Kiểm tra hàng chờ và từ chối sai quyền",
+    "PASS"
+  ],
+  [
+    "18 • Phân quyền đọc danh sách tài khoản",
+    "PASS"
+  ],
+  [
+    "19 • Tổng tương tác bảy ngày và chặn người dùng",
+    "PASS"
+  ],
+  [
+    "02 • Đăng xuất",
+    "PASS"
+  ]
+]

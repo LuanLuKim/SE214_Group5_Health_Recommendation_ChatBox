@@ -26,7 +26,7 @@ final class DraftFields {
 
   static ApiException notEditable() {
     return new ApiException(HttpStatus.CONFLICT, "CONTENT_NOT_EDITABLE",
-        "Chỉ được sửa hoặc xóa bản nháp và bản được trả về.");
+        "Nội dung không ở trạng thái được phép sửa hoặc xóa.");
   }
 
   static ApiException notSubmittable() {

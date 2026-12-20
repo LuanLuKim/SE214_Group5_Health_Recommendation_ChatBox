@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import healthPlusIcon from '../../assets/health-plus.svg';
 import eyeIcon from '../../assets/eye.svg';
 import checkIcon from '../../assets/check.svg';
 import lockIcon from '../../assets/lock.svg';
@@ -11,6 +10,7 @@ import {
   resendRegistrationCode,
   startEmailRegistration,
   type TermsDocument,
+  type AccountSession,
   verifyEmailRegistration,
 } from '../../lib/api';
 import {
@@ -20,6 +20,9 @@ import {
   type RegistrationErrors,
   type RegistrationValues,
 } from './registration-validation';
+import { AuthBrand } from './AuthBrand';
+import { OAuthAccess } from './OAuthAccess';
+import './auth-flow.css';
 
 const initialValues: RegistrationValues = {
   displayName: '',
@@ -50,17 +53,6 @@ function formatTermsDate(date: string) {
   const parsed = new Date(`${date}T00:00:00`);
   if (Number.isNaN(parsed.getTime())) return date;
   return new Intl.DateTimeFormat('vi-VN').format(parsed);
-}
-
-function RegistrationBrand() {
-  return (
-    <div className="registration-brand" aria-label="Sức khỏe AI">
-      <span className="registration-brand-mark">
-        <img src={healthPlusIcon} alt="" />
-      </span>
-      <span>Sức khỏe AI</span>
-    </div>
-  );
 }
 
 function ConsentCheckbox({
@@ -95,7 +87,12 @@ function ConsentCheckbox({
   );
 }
 
-export default function RegistrationPage() {
+export default function RegistrationPage({
+  onAuthenticated,
+}: {
+  onAuthenticated: (session: AccountSession) => void;
+}) {
+  const [providerBusy, setProviderBusy] = useState(false);
   const [values, setValues] = useState(initialValues);
   const [consent, setConsent] = useState(initialConsent);
   const [errors, setErrors] = useState<RegistrationErrors>({});
@@ -186,6 +183,7 @@ export default function RegistrationPage() {
 
   async function submitRegistration(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (providerBusy || submitting) return;
     setRequestError('');
     if (!terms) {
       setRequestError('Cần tải được điều khoản hiện hành trước khi đăng ký.');
@@ -290,21 +288,32 @@ export default function RegistrationPage() {
 
   return (
     <div className="registration-page">
-      <div className="registration-step">01 / TẠO TÀI KHOẢN</div>
       {success && (
         <div className="registration-success" role="status">
           Đăng ký thành công! Vui lòng đăng nhập
         </div>
       )}
-      <main className="registration-main" id="registration-content" tabIndex={-1}>
+      <main className="registration-main" id="main-content" tabIndex={-1}>
         <section className="registration-card" aria-labelledby="registration-title">
-          <RegistrationBrand />
+          <AuthBrand />
           <h1 className="registration-title" id="registration-title">
             Tạo tài khoản mới
           </h1>
           <p className="registration-subtitle">Đồng hành xây dựng lối sống lành mạnh</p>
 
-          <form className="registration-form" onSubmit={submitRegistration} noValidate>
+          <OAuthAccess
+            mode="register"
+            disabled={submitting || showOtp || showTerms}
+            onBusyChange={setProviderBusy}
+            onAuthenticated={onAuthenticated}
+          />
+
+          <form
+            inert={providerBusy}
+            className="registration-form"
+            onSubmit={submitRegistration}
+            noValidate
+          >
             <div className="registration-field">
               <label htmlFor="registration-name">Họ và tên</label>
               <input
@@ -516,7 +525,11 @@ export default function RegistrationPage() {
                 </button>
               </div>
             )}
-            <button className="registration-submit" type="submit" disabled={submitting || !terms}>
+            <button
+              className="registration-submit"
+              type="submit"
+              disabled={submitting || providerBusy || !terms}
+            >
               {submitting ? 'Đang gửi...' : 'Đăng ký tài khoản'}
             </button>
           </form>
@@ -531,19 +544,6 @@ export default function RegistrationPage() {
           </div>
         </section>
       </main>
-
-      <footer className="registration-footer">
-        <div className="registration-footer-inner">
-          <div>
-            <RegistrationBrand />
-            <p className="registration-footer-team">SE214 · NHÓM 5</p>
-          </div>
-          <div className="registration-footer-copy">
-            <p>Thông tin hỗ trợ tham khảo lối sống, không thay thế chẩn đoán y khoa.</p>
-            <p>© Trợ lý Sức khỏe AI · Đồng hành cùng bạn mỗi ngày.</p>
-          </div>
-        </div>
-      </footer>
 
       {showOtp && (
         <div

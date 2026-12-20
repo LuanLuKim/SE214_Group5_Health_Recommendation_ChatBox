@@ -62,6 +62,7 @@ import support.TestDatabase;
 @ActiveProfiles("postgres")
 class SystemStatisticsApiTest {
   static final UUID USER = UUID.fromString("00000000-0000-4000-8000-000000000001");
+  static final UUID EXPERT = UUID.fromString("00000000-0000-4000-8000-000000000002");
   static final UUID ADMIN = UUID.fromString("00000000-0000-4000-8000-000000000003");
   static final ZoneId VIETNAM = ZoneId.of("Asia/Ho_Chi_Minh");
 
@@ -134,6 +135,14 @@ class SystemStatisticsApiTest {
             List.of(new DayStats(from, 1, 2, 0)),
             List.of(new Metric("visits", "Lượt truy cập", "lượt")),
             null));
+  }
+
+  @Test
+  void contentExpertCannotReadAdminStatistics() throws Exception {
+    mvc.perform(as(EXPERT, get("/api/v1/health/statistics")))
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.error.code").value("ACCESS_DENIED"));
+    verifyNoInteractions(stats);
   }
 
   @Test

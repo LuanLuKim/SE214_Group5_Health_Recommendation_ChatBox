@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 120 1600 740" role="img" aria-label="Log and track health metrics">
+<title>Log and track health metrics</title>
+<desc>M3  ·  Health and statistics     /     Roles User     /     FR-2.2</desc>
+<defs>
+<marker id="arr0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#006E69" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#006E69" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#2054A2" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#9F451E" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#664697" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#466278" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#112E45" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+</defs>
+<g font-family="Segoe UI,Arial,sans-serif">
+<rect x="0" y="0" width="1600" height="900" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2">
+</rect>
+<rect x="95" y="152" width="714" height="60" rx="7" fill="#EAF2FF" stroke="#2054A2" stroke-width="2">
+</rect>
+<text x="452" y="190" font-size="21" fill="#112E45" font-weight="600" text-anchor="middle">Enter weight or sleep duration for a date</text>
+<path d="M452 236l285 46l-285 46l-285 -46Z" fill="#E3F6F1" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="452" y="289" font-size="21" fill="#006E69" font-weight="650" text-anchor="middle">Valid daily entry?</text>
+<path d="M452 212V236" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr0)">
+</path>
+<path d="M737 282H930" fill="none" stroke="#9F451E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr3)">
+</path>
+<text x="826" y="271" font-size="19" fill="#9F451E" font-weight="700" text-anchor="middle">No</text>
+<rect x="930" y="252" width="619" height="60" rx="7" fill="#FFF0E4" stroke="#9F451E" stroke-width="2">
+</rect>
+<text x="1239.5" y="290" font-size="21" fill="#112E45" font-weight="600" text-anchor="middle">Reject invalid date or value</text>
+<path d="M452 328V351" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr0)">
+</path>
+<text x="477" y="345" font-size="18" fill="#006E69" font-weight="700" text-anchor="middle">Yes</text>
+<rect x="95" y="351" width="714" height="60" rx="7" fill="#EAF2FF" stroke="#2054A2" stroke-width="2">
+</rect>
+<text x="452" y="389" font-size="21" fill="#112E45" font-weight="600" text-anchor="middle">Save the entry and read the selected week or month</text>
+<path d="M452 435l285 46l-285 46l-285 -46Z" fill="#E3F6F1" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="452" y="488" font-size="21" fill="#006E69" font-weight="650" text-anchor="middle">Any data in range?</text>
+<path d="M452 411V435" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr0)">
+</path>
+<path d="M737 481H930" fill="none" stroke="#9F451E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr3)">
+</path>
+<text x="826" y="470" font-size="19" fill="#9F451E" font-weight="700" text-anchor="middle">No</text>
+<rect x="930" y="451" width="619" height="60" rx="7" fill="#FFF0E4" stroke="#9F451E" stroke-width="2">
+</rect>
+<text x="1239.5" y="489" font-size="21" fill="#112E45" font-weight="600" text-anchor="middle">NO_DATA · Show an empty chart</text>
+<path d="M452 527V550" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr0)">
+</path>
+<text x="477" y="544" font-size="18" fill="#006E69" font-weight="700" text-anchor="middle">Yes</text>
+<rect x="95" y="550" width="714" height="60" rx="7" fill="#EAF2FF" stroke="#2054A2" stroke-width="2">
+</rect>
+<text x="452" y="588" font-size="21" fill="#112E45" font-weight="600" text-anchor="middle">Send dates and values to Django without the user ID</text>
+<path d="M452 634l285 46l-285 46l-285 -46Z" fill="#E3F6F1" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="452" y="687" font-size="21" fill="#006E69" font-weight="650" text-anchor="middle">Django response valid?</text>
+<path d="M452 610V634" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr0)">
+</path>
+<path d="M737 680H930" fill="none" stroke="#9F451E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr3)">
+</path>
+<text x="826" y="669" font-size="19" fill="#9F451E" font-weight="700" text-anchor="middle">No</text>
+<rect x="930" y="650" width="619" height="60" rx="7" fill="#FFF0E4" stroke="#9F451E" stroke-width="2">
+</rect>
+<text x="1239.5" y="688" font-size="21" fill="#112E45" font-weight="600" text-anchor="middle">UNAVAILABLE · Keep the chart, omit insights</text>
+<path d="M452 726V749" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr0)">
+</path>
+<text x="477" y="743" font-size="18" fill="#006E69" font-weight="700" text-anchor="middle">Yes</text>
+<rect x="95" y="749" width="714" height="60" rx="7" fill="#E3F6F1" stroke="#006E69" stroke-width="2">
+</rect>
+<text x="452" y="787" font-size="21" fill="#112E45" font-weight="600" text-anchor="middle">Show the chart and trend summary</text>
+</g>
+</svg>

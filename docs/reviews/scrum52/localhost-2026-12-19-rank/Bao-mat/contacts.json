@@ -1,0 +1,22 @@
+[
+  {
+    "endpoint": "/v1/chat/answer",
+    "email": false,
+    "phone": false
+  },
+  {
+    "endpoint": "/test/chat/completions",
+    "email": false,
+    "phone": false
+  },
+  {
+    "endpoint": "/v1/chat/answer",
+    "email": false,
+    "phone": false
+  },
+  {
+    "endpoint": "/test/chat/completions",
+    "email": false,
+    "phone": false
+  }
+]

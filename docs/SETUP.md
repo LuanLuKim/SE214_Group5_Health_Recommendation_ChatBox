@@ -62,6 +62,8 @@ Docker phải chạy trước `npm run db:up`; đợi trạng thái healthy bằ
 
 ## LLM
 
+Nếu dùng [9Router](SETUP_9ROUTER.md), chọn địa chỉ theo nơi chạy FastAPI.
+
 Adapter tương thích OpenAI nằm ở `services/ai/app/llm.py`. Điền trong `.env`:
 
 ```dotenv
@@ -72,9 +74,9 @@ AI_LLM_MODEL=
 AI_LLM_TIMEOUT_MS=20000
 ```
 
-Adapter gọi `POST /chat/completions` với Bearer authentication, theo [OpenAI API reference](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create). Model không bị hardcode. Để dùng Gemini qua giao thức tương thích OpenAI, đổi `AI_LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai` và dùng key/model Gemini, theo [Google OpenAI compatibility documentation](https://ai.google.dev/gemini-api/docs/openai/). URL phải là `https`, không chứa user/mật khẩu, query hay fragment.
+Adapter gọi `POST /chat/completions` và gửi Bearer token khi đã cấu hình khóa, theo [OpenAI API reference](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create). Model không bị hardcode. Để dùng Gemini qua giao thức tương thích OpenAI, đổi `AI_LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai` và dùng key/model Gemini, theo [Google OpenAI compatibility documentation](https://ai.google.dev/gemini-api/docs/openai/). Dùng HTTPS và API key cho máy chủ bên ngoài. HTTP chỉ dùng được với `localhost`, `127.0.0.1`, `[::1]` và `host.docker.internal`. Không đặt thông tin đăng nhập, query hay fragment trong URL.
 
-Adapter từ chối redirect và không đưa lỗi hay body từ nhà cung cấp ra ngoài (`LLM_REQUEST_FAILED`). Chưa có route HTTP nào gọi trực tiếp adapter: M4 phải tích hợp Safety Gate (M1), nguồn đã duyệt (M2), tối thiểu hóa dữ liệu và kiểm tra đầu ra trước khi bật chat. Test dùng transport giả, không gọi mạng và không tốn tiền. Không gửi key thật qua chat, commit hoặc ticket.
+Adapter từ chối redirect và không đưa lỗi hay body từ nhà cung cấp ra ngoài (`LLM_REQUEST_FAILED`). Xem [cách thử chat trên demo](DEMO.md). Test dùng transport giả, không gọi mạng và không tốn tiền. Không gửi key thật qua chat, commit hoặc ticket.
 
 ## Lỗi thường gặp
 

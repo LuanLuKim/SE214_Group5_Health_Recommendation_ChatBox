@@ -3,6 +3,7 @@ package safety;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -15,6 +16,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import safety.api.SafetyDecision;
+import safety.api.SafetyEvaluator;
+import safety.api.SafetyFacts;
 import shared.domain.ReviewStatus;
 import shared.web.ApiException;
 import shared.web.ApiResponse;
@@ -31,8 +35,10 @@ import system.ModuleRegistry;
 public class SafetyController {
   private final Optional<RuleDraftService> drafts;
   private final ObjectMapper strictJson;
+  private final SafetyEvaluator evaluator;
 
-  public SafetyController(Optional<RuleDraftService> drafts, ObjectMapper json) {
+  public SafetyController(Optional<RuleDraftService> drafts, ObjectMapper json, SafetyEvaluator evaluator) {
+    this.evaluator = evaluator;
     this.drafts = drafts;
     // Same as z.strictObject in packages/contracts: unknown fields are rejected, not ignored.
     this.strictJson = json.copy().enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
@@ -44,8 +50,21 @@ public class SafetyController {
   }
 
   @PostMapping("/evaluate")
-  public Object evaluate(@RequestBody(required = false) JsonNode body) {
-    throw ApiException.notImplemented();
+  public ApiResponse.Success<SafetyDecision> evaluate(@RequestBody(required = false) JsonNode body) {
+    JsonNode facts = body == null ? null : body.get("facts");
+    if (facts == null || body.size() != 1 || !facts.isArray() || facts.isEmpty() || facts.size() > 100) {
+      throw invalidFacts();
+    }
+    var observed = new LinkedHashSet<String>();
+    for (JsonNode fact : facts) {
+      if (!fact.isTextual() || !SafetyFacts.configured().contains(fact.textValue())) throw invalidFacts();
+      observed.add(fact.textValue());
+    }
+    return ApiResponse.of(evaluator.evaluateFacts(observed));
+  }
+
+  private static ApiException invalidFacts() {
+    return ApiException.invalid("INVALID_SAFETY_FACTS", "Cần cung cấp từ 1 đến 100 mã dữ kiện hợp lệ.");
   }
 
   @GetMapping("/rules")

@@ -29,6 +29,8 @@ Dựng môi trường demo trên một máy có Docker, dùng PostgreSQL thật 
 
    Ba email phải khác nhau. Có thể dùng tên miền `.test`, ví dụ `nguoidung@demo.test`, vì demo không gửi mail tới các địa chỉ này.
 
+   Nếu cần thử Google, đặt `GOOGLE_CLIENT_ID` trong `.env` bằng ID của ứng dụng web đã cho phép đúng địa chỉ frontend (ví dụ `http://localhost:5173`). Chạy lại bước 3 sau khi thay đổi. Để trống thì nút Google bị vô hiệu hóa, đăng ký bằng email và OTP vẫn dùng được.
+
 3. Chạy database, backend, dịch vụ AI và dịch vụ thống kê:
 
    ```bash
@@ -51,6 +53,8 @@ Dựng môi trường demo trên một máy có Docker, dùng PostgreSQL thật 
 - <http://127.0.0.1:4000/healthz> trả JSON có `"status":"ok"`.
 - `docker compose --profile full ps`: bốn container đều `healthy`.
 - Đăng nhập được bằng ba tài khoản ở bước 2. Khách thì không cần đăng nhập.
+- Từ `#home`, mở một bài có nguồn, hồ sơ, chat, lộ trình và nhắc nhở. Kiểm tra `#expert` mở các trang soạn nội dung, quy tắc và kiểm duyệt. Từ `#admin`, mở người dùng, thống kê và nhật ký. Dùng tài khoản người dùng thử lại `#health?view=statistics` để kiểm tra việc chuyển về trang chủ.
+- Khi đã cấu hình Google, thử ở `#register` với tài khoản mới. Hủy xác nhận để quay lại biểu mẫu email, thử lại và xác nhận đủ điều khoản hiện hành. Lần đăng nhập tiếp theo phải vào đúng vai trò. Với email đã đăng ký bằng mật khẩu, kiểm tra hướng dẫn đăng nhập bằng email.
 - Trang Kiến thức có bài mẫu và cơ sở y tế mẫu.
 
 ## Tài khoản theo vai trò
@@ -66,16 +70,18 @@ Tài khoản Người dùng và Chuyên gia được ghi sẵn đồng ý điề
 
 ## Dữ liệu mẫu
 
-Toàn bộ là dữ liệu giả lập, có nhãn `[TEST]` hoặc tên miền `example.invalid`. Không có dữ liệu bệnh nhân thật.
+Bảng dưới liệt kê dữ liệu giả lập do `SEED_SYNTHETIC=true` tạo. Không có dữ liệu bệnh nhân thật.
 
 | Loại                   | Có sẵn                                                                                                                                 |
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | Bài viết               | Một bài đã duyệt, hiện ở trang tra cứu                                                                                                 |
 | Cơ sở y tế             | Cơ sở giả lập, địa chỉ không có thật                                                                                                   |
-| Quy tắc cảnh báo       | Bốn quy tắc ở trạng thái nháp, chờ duyệt, bị trả lại; không quy tắc nào đã duyệt. Chuyên gia duyệt ngay trong buổi demo (UC-16, UC-17) |
+| Quy tắc cảnh báo       | Bốn quy tắc giả lập để kiểm tra trạng thái. UC-17 không duyệt các quy tắc này.                                                          |
 | Mẫu kế hoạch sinh hoạt | Mẫu đã duyệt cho bốn mục tiêu (UC-12)                                                                                                  |
 
-Tài khoản demo bắt đầu trống: chưa có hồ sơ, chỉ số hay lộ trình, để buổi demo nhập từ đầu.
+Tài khoản demo ban đầu chưa có hồ sơ, chỉ số hay lộ trình.
+
+Với PostgreSQL chưa có quy tắc nghiệp vụ, backend [khởi tạo 12 quy tắc](../database/README.md#khởi-tạo-quy-tắc-cảnh-báo) ở trạng thái chờ duyệt, kể cả khi tắt dữ liệu giả lập. Nếu đã có quy tắc nghiệp vụ, khởi động lại giữ nguyên dữ liệu. Khi chưa có quy tắc đủ điều kiện, Safety Gate trả `UNAVAILABLE`. Xem [kết quả rà soát và các lỗi cần xử lý](reviews/scrum52/rules-01-12-review-2026-12-12.md) trước khi tổ chức duyệt độc lập qua UC-17.
 
 ## Tùy chọn
 

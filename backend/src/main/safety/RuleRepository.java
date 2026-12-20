@@ -31,6 +31,71 @@ public class RuleRepository {
     this.json = json;
   }
 
+  /** Serialize importers and UC-17 writers (including SELECT FOR UPDATE), allowing ordinary reads. */
+  void lockForInitialImport() {
+    jdbc.sql("LOCK TABLE safety.rules IN EXCLUSIVE MODE").update();
+  }
+
+  record ImportCandidate(UUID id, String catalogName, boolean untouched, boolean pending,
+                         RuleDraftInput current) {}
+
+  // A revised submission can change both its title and its conditions. Include
+  // the previous title in discovery only. UC-16/17 still own every reviewed row.
+  private static String previousTitle(String name) {
+    return switch (name) {
+      case "Lú lẫn hoặc thân nhiệt rất cao sau tiếp xúc nóng kéo dài" ->
+          "Lú lẫn và thân nhiệt cao sau tiếp xúc nóng kéo dài";
+      case "Người lớn còn sốt sau ba ngày" ->
+          "Sốt kéo dài nhiều ngày";
+      case "Vết cắt hoặc trầy xước có mủ" ->
+          "Vết thương có mủ";
+      default -> name;
+    };
+  }
+
+  List<ImportCandidate> importCandidates(RuleDraftInput input) {
+    // Matching the conditions as well as the name avoids creating a second copy of a renamed rule.
+    return jdbc.sql("""
+        SELECT r.*, i.catalog_name,
+               r = jsonb_populate_record(NULL::safety.rules, i.last_snapshot) AS untouched,
+               r.review_status = 'PENDING_REVIEW' AND NOT r.is_active
+                   AND r.source_verified_at IS NULL AS pending
+          FROM safety.rules r LEFT JOIN safety.rule_imports i ON i.rule_id = r.id
+         WHERE NOT r.is_synthetic
+           AND (i.catalog_name IN (?, ?) OR r.name IN (?, ?) OR r.conditions = ?::jsonb)
+        """)
+        .params(input.name(), previousTitle(input.name()), input.name(), previousTitle(input.name()),
+            toJson(input.conditions()))
+        .query((rs, row) -> {
+          SafetyRule rule = map(rs, row);
+          return new ImportCandidate(UUID.fromString(rule.id()), rs.getString("catalog_name"),
+              rs.getBoolean("untouched"), rs.getBoolean("pending"),
+              new RuleDraftInput(rule.name(), rule.conditions(), rule.requiredFields(),
+                  rule.careLevel(), rule.specialtyIds(), rule.sourceName(), rule.sourceUrl()));
+        }).list();
+  }
+
+  void updatePendingImport(UUID id, RuleDraftInput input) {
+    int changed = jdbc.sql("""
+        UPDATE safety.rules SET conditions = ?::jsonb, required_fields = ?, care_level = ?,
+               specialty_ids = ?, source_name = ?, source_url = ?, updated_at = clock_timestamp()
+         WHERE id = ? AND name = ? AND review_status = 'PENDING_REVIEW'
+           AND NOT is_active AND NOT is_synthetic AND source_verified_at IS NULL
+        """)
+        .params(toJson(input.conditions()), input.requiredFields().toArray(String[]::new),
+            input.careLevel().name(), input.specialtyIds().toArray(String[]::new),
+            input.sourceName(), input.sourceUrl(), id, input.name()).update();
+    if (changed != 1) throw new IllegalStateException("Pending rule changed during import");
+  }
+
+  void rememberImport(UUID id) {
+    jdbc.sql("""
+        INSERT INTO safety.rule_imports (catalog_name, rule_id, last_snapshot)
+        SELECT r.name, r.id, to_jsonb(r) FROM safety.rules r WHERE r.id = ?
+        ON CONFLICT (rule_id) DO UPDATE SET last_snapshot = EXCLUDED.last_snapshot
+        """).param(id).update();
+  }
+
   public SafetyRule create(RuleDraftInput input) {
     return jdbc.sql(
             """

@@ -49,6 +49,7 @@ _WEAKENING_PATTERNS = [
 ]
 
 _URL_PATTERN = re.compile(r"https?://[^\s)\]>\"']+", re.IGNORECASE)
+_CITATION_PATTERN = re.compile(r"\[([0-9]+)\]")
 
 
 @dataclass
@@ -100,6 +101,9 @@ def check_output(
     # 4. Fabricated sources (any URL mentioned must match approved sources)
     if provided_sources is not None:
         allowed_urls = {src.url.rstrip("/") for src in provided_sources}
+        allowed_citations = {str(index) for index in range(1, len(provided_sources) + 1)}
+        if any(number not in allowed_citations for number in _CITATION_PATTERN.findall(text)):
+            violations.append("INVALID_CITATION")
         found_urls = _URL_PATTERN.findall(text)
         for url in found_urls:
             clean_url = url.rstrip("/")

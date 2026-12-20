@@ -50,6 +50,18 @@ Migration chạy bằng Flyway khi backend Spring Boot khởi động với `DAT
 
 Không sửa migration đã được team áp dụng vào database chung. Thêm migration mới và mô tả ảnh hưởng cross-module trong PR. Tất cả ID ứng dụng là UUID; timestamp dùng timezone. Bảng daily metrics có khóa chính `(user_id, recorded_on)` và completions có khóa `(plan_id, activity_id, completed_on)` để chống dữ liệu trùng.
 
+## Đồng bộ quy tắc cảnh báo
+
+Với `DATA_MODE=postgres`, Flyway chạy `V027__safety_rule_imports.sql` để tạo bảng `safety.rule_imports`. Bảng này lưu tên trong danh mục, UUID và nội dung từng dòng ngay sau khi nạp. Việc ghi nhận bản gốc ở bảng riêng giữ nguyên phiên bản UC-17 của các quy tắc không đổi.
+
+Maven đóng gói [38 quy tắc](../docs/safety/quy_tac_canh_bao.json) vào JAR. Sau Flyway, `InitialRuleImport` đồng bộ trong một giao dịch, độc lập với `SEED_SYNTHETIC`. Khóa bảng ngăn hai tiến trình cùng ghi. Tên quy tắc là khóa ổn định của danh mục. Để cập nhật, giữ nguyên tên, sửa các trường còn lại trong JSON, build và khởi động lại backend.
+
+- **Mục mới.** Nếu chưa có tên hoặc điều kiện trùng trong dữ liệu nghiệp vụ, UC-16 tạo UUID mới và gửi chờ duyệt. Cơ sở dữ liệu đã nạp một phần cũng được bổ sung. Xóa mục khỏi JSON không xóa bản ghi trong database.
+- **Lần đầu sau V027.** Một bản chờ duyệt trùng cả bảy trường được ghi nhận làm bản gốc. Nếu chỉ thiếu chuyên khoa và sáu trường còn lại trùng khớp, bộ nạp bổ sung chuyên khoa ngay trên UUID đó.
+- **Những lần sau.** Chỉ cập nhật bản `PENDING_REVIEW` chưa bật, chưa xác minh nguồn và còn nguyên như lần nạp trước. Thay đổi nội dung làm mới `updated_at` và phiên bản UC-17. Người duyệt phải đọc lại chi tiết trước khi quyết định. Nếu nội dung không đổi, bộ nạp không ghi lại quy tắc.
+- **Xung đột.** Bỏ qua dữ liệu giả lập, bản nháp, bản đã có quyết định, bản đã sửa thủ công và trường hợp nhiều ứng viên trùng tên hoặc điều kiện. Đối chiếu các mục này qua UC-16/17. Tên lặp trong JSON hoặc mục không hợp lệ làm hoàn tác cả đợt.
+- **Duyệt.** Mở `GET /api/v1/knowledge/reviews?subjectType=RULE` trên đúng môi trường. Chỉ UC-17 được duyệt và kích hoạt. UUID trong biên bản bàn giao ngày 11/12 thuộc volume `se214demo_postgres_data`.
+
 ## Synthetic seed
 
 Đặt `SEED_SYNTHETIC=true` khi chạy backend để nạp seed ngay sau migration (`system/SyntheticSeedRunner`). File seed dùng UUID cố định, `ON CONFLICT DO NOTHING`, không xóa hay cập nhật dữ liệu sẵn có. Chạy lại không nhân đôi bản ghi. Runner từ chối khi `APP_ENV=production`.

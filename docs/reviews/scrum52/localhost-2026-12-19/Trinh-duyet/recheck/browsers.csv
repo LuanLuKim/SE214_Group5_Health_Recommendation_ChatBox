@@ -1,0 +1,6 @@
+browser,version,width,height,flow,status,error
+chrome,159.0.8154.59,360,800,login,PASS,
+chrome,159.0.8154.59,360,800,articles,PASS,
+chrome,159.0.8154.59,360,800,profile,PASS,
+chrome,159.0.8154.59,360,800,reminder,PASS,
+chrome,159.0.8154.59,360,800,chat,PASS,

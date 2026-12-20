@@ -1,0 +1,46 @@
+[
+  [
+    "01 02 03 • Đăng ký, xác minh OTP, đăng nhập và đọc tài khoản",
+    "PASS"
+  ],
+  [
+    "10 • Khách tra cứu bài",
+    "PASS"
+  ],
+  [
+    "11 • Khách tra cứu cơ sở",
+    "PASS"
+  ],
+  [
+    "04 • Lưu hồ sơ",
+    "PASS"
+  ],
+  [
+    "05 • Ghi chỉ số ngày và đọc thống kê tuần",
+    "PASS"
+  ],
+  [
+    "06 07 09 • Hội thoại, yêu cầu làm rõ và lịch sử",
+    "PASS"
+  ],
+  [
+    "15 17 10 • Soạn, ẩn bản nháp và bài chờ, duyệt và đọc công khai",
+    "PASS"
+  ],
+  [
+    "12 • Chọn lộ trình",
+    "PASS"
+  ],
+  [
+    "13 • Đánh dấu và hoàn tác",
+    "PASS"
+  ],
+  [
+    "14 • Thêm sửa xóa nhắc nhở tắt",
+    "PASS"
+  ],
+  [
+    "02 • Đăng xuất",
+    "PASS"
+  ]
+]

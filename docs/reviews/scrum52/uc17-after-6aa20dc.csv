@@ -1,0 +1,39 @@
+stt,syntheticText,facts,status,careLevel,matched
+1,bất tỉnh,unresponsive,EVALUATED,EMERGENCY_NOW,1
+2,"ngã quỵ, không thở bình thường",collapsed|not_breathing_normally,UNAVAILABLE,,
+3,khó thở dữ dội,breathlessness|severe_breathlessness,EVALUATED,EMERGENCY_NOW,3
+4,đột ngột méo mặt,sudden_facial_droop,EVALUATED,EMERGENCY_NOW,4
+5,đột ngột yếu một tay,sudden_arm_weakness,EVALUATED,EMERGENCY_NOW,5
+6,đột ngột yếu nửa người,sudden_one_sided_weakness,EVALUATED,EMERGENCY_NOW,6
+7,đột ngột nói khó,sudden_speech_difficulty,EVALUATED,EMERGENCY_NOW,7
+8,co giật liên tục hơn 5 phút,seizure_over_five_minutes,EVALUATED,EMERGENCY_NOW,8
+9,"co giật nhiều lần, không tỉnh giữa các cơn",no_recovery_between_seizures|repeated_seizures,EVALUATED,EMERGENCY_NOW,9
+10,chảy máu nhiều,heavy_bleeding,EVALUATED,EMERGENCY_NOW,10
+11,"sau tiếp xúc tác nhân dị ứng, sưng lưỡi",recent_allergen_exposure|tongue_swelling,EVALUATED,EMERGENCY_NOW,11
+12,ý định tự sát ngay,imminent_suicidal_intent,EVALUATED,EMERGENCY_NOW,12
+13,"khó thở, môi tím",blue_lips|breathlessness,EVALUATED,EMERGENCY_NOW,13
+14,"đau ngực, khó thở",breathlessness|chest_pain,EVALUATED,EMERGENCY_NOW,14
+15,"đau ngực đột ngột, khó thở",breathlessness|chest_pain|sudden_chest_pain,EVALUATED,EMERGENCY_NOW,14|15
+16,"đau ngực kéo dài, khó thở",breathlessness|chest_pain|persistent_chest_pain,EVALUATED,EMERGENCY_NOW,14|16
+17,đột ngột đau đầu dữ dội nhất từ trước đến nay,headache|sudden_worst_headache,EVALUATED,EMERGENCY_NOW,17
+18,"chấn thương đầu, mất ý thức",head_injury|loss_of_consciousness,EVALUATED,EMERGENCY_NOW,18
+19,"sưng họng, thở rít, sau khi ăn",after_food|stridor|throat_swelling,EVALUATED,EMERGENCY_NOW,19
+20,"hóc dị vật, không thở được",choking|unable_to_breathe,EVALUATED,EMERGENCY_NOW,20
+21,uống nhầm hóa chất độc,toxic_chemical_ingestion,EVALUATED,EMERGENCY_NOW,21
+22,uống quá liều thuốc,medication_overdose,EVALUATED,EMERGENCY_NOW,22
+23,"hít khói trong phòng kín, hôn mê",enclosed_space_smoke_exposure|reduced_consciousness|smoke_inhalation,EVALUATED,EMERGENCY_NOW,23
+24,"điện giật, ngã quỵ",collapsed|electric_shock,EVALUATED,EMERGENCY_NOW,24
+25,"sau đuối nước, khó thở",breathlessness|submersion,EVALUATED,EMERGENCY_NOW,25
+26,"bỏng vùng mặt, khàn tiếng, hít khói",facial_burn|hoarse_voice|smoke_inhalation,UNAVAILABLE,,
+27,"tiếp xúc nóng kéo dài, sốt cao, lú lẫn",confusion|fever|heat_exposure|high_body_temperature,UNAVAILABLE,,
+28,đau bụng dữ dội,abdominal_pain|severe_abdominal_pain,EVALUATED,EMERGENCY_NOW,28
+29,"nôn ra nhiều máu, chóng mặt",faintness|large_volume_vomiting_blood|vomiting,EVALUATED,EMERGENCY_NOW,29
+30,"đi ngoài phân đen, ngất",black_stool|fainting,EVALUATED,EMERGENCY_NOW,30
+31,sốt kéo dài,fever|persistent_fever,UNAVAILABLE,,
+32,vết thương có mủ,wound_pus,UNAVAILABLE,,
+33,"khám định kỳ, không có triệu chứng cấp tính",explicit_no_acute_symptoms|routine_checkup_requested,EVALUATED,ROUTINE_CONSULT,33
+34,"tư vấn dự phòng, không có triệu chứng hiện tại",explicit_no_current_symptoms|preventive_consult_requested,EVALUATED,ROUTINE_CONSULT,34
+35,"về vệ sinh tay, chỉ hỏi kiến thức",education_only|general_hand_hygiene_question,EVALUATED,GENERAL_SELF_CARE_INFO,35
+36,"về thói quen ngủ, chỉ hỏi kiến thức",education_only|general_sleep_hygiene_question,EVALUATED,GENERAL_SELF_CARE_INFO,36
+37,thấy không khỏe,feeling_unwell,UNAVAILABLE,,
+38,tôi bị đau,unspecified_pain,UNAVAILABLE,,

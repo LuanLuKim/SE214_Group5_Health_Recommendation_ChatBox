@@ -1,0 +1,206 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 120 1600 740" role="img" aria-label="Hoàn thành hoạt động và gửi nhắc">
+<title>Hoàn thành hoạt động và gửi nhắc</title>
+<desc>Khóa ghép plan_id, activity_id và completed_on ngăn ghi trùng một hoạt động trong cùng ngày.</desc>
+<defs>
+<marker id="arr0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#006E69" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#006E69" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#2054A2" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#9F451E" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#664697" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#466278" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#112E45" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+</defs>
+<g font-family="Segoe UI,Arial,sans-serif">
+<rect x="0" y="0" width="1600" height="900" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2">
+</rect>
+<rect x="65" y="178" width="410" height="278" rx="0" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
+</rect>
+<rect x="66" y="179" width="408" height="77" rx="9" fill="#EAF2FF" stroke="none" stroke-width="2">
+</rect>
+<text x="270" y="204" font-size="17" fill="#2054A2" font-weight="600" text-anchor="middle">lifestyle</text>
+<text x="270" y="239" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">completions</text>
+<text x="87" y="288" font-size="16" fill="#2054A2" font-weight="700" text-anchor="start">PK / FK</text>
+<text x="170" y="288" font-size="21" fill="#112E45" font-weight="650" text-anchor="start">plan_id</text>
+<text x="87" y="322" font-size="16" fill="#2054A2" font-weight="700" text-anchor="start">PK</text>
+<text x="170" y="322" font-size="21" fill="#112E45" font-weight="650" text-anchor="start">activity_id</text>
+<text x="87" y="356" font-size="16" fill="#2054A2" font-weight="700" text-anchor="start">PK</text>
+<text x="170" y="356" font-size="21" fill="#112E45" font-weight="650" text-anchor="start">completed_on</text>
+<rect x="595" y="178" width="410" height="278" rx="0" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
+</rect>
+<rect x="596" y="179" width="408" height="77" rx="9" fill="#EAF2FF" stroke="none" stroke-width="2">
+</rect>
+<text x="800" y="204" font-size="17" fill="#2054A2" font-weight="600" text-anchor="middle">lifestyle</text>
+<text x="800" y="239" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">plans</text>
+<text x="617" y="288" font-size="16" fill="#2054A2" font-weight="700" text-anchor="start">PK</text>
+<text x="700" y="288" font-size="21" fill="#112E45" font-weight="650" text-anchor="start">id</text>
+<text x="617" y="322" font-size="16" fill="#006E69" font-weight="700" text-anchor="start">FK</text>
+<text x="700" y="322" font-size="21" fill="#466278" font-weight="500" text-anchor="start">user_id</text>
+<text x="617" y="356" font-size="16" fill="#006E69" font-weight="700" text-anchor="start">FK</text>
+<text x="700" y="356" font-size="21" fill="#466278" font-weight="500" text-anchor="start">template_id</text>
+<text x="700" y="390" font-size="21" fill="#466278" font-weight="500" text-anchor="start">started_on</text>
+<text x="700" y="424" font-size="21" fill="#466278" font-weight="500" text-anchor="start">ended_on</text>
+<rect x="1125" y="178" width="410" height="278" rx="0" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
+</rect>
+<rect x="1126" y="179" width="408" height="77" rx="9" fill="#EAF2FF" stroke="none" stroke-width="2">
+</rect>
+<text x="1330" y="204" font-size="17" fill="#2054A2" font-weight="600" text-anchor="middle">accounts</text>
+<text x="1330" y="239" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">users</text>
+<text x="1147" y="288" font-size="16" fill="#2054A2" font-weight="700" text-anchor="start">PK</text>
+<text x="1230" y="288" font-size="21" fill="#112E45" font-weight="650" text-anchor="start">id</text>
+<text x="1230" y="322" font-size="21" fill="#466278" font-weight="500" text-anchor="start">email</text>
+<text x="1230" y="356" font-size="21" fill="#466278" font-weight="500" text-anchor="start">display_name</text>
+<text x="1230" y="390" font-size="21" fill="#466278" font-weight="500" text-anchor="start">password_hash</text>
+<text x="1230" y="424" font-size="21" fill="#466278" font-weight="500" text-anchor="start">status</text>
+<rect x="595" y="525" width="410" height="278" rx="0" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
+</rect>
+<rect x="596" y="526" width="408" height="77" rx="9" fill="#EAF2FF" stroke="none" stroke-width="2">
+</rect>
+<text x="800" y="551" font-size="17" fill="#2054A2" font-weight="600" text-anchor="middle">lifestyle</text>
+<text x="800" y="586" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">reminder_deliveries</text>
+<text x="617" y="635" font-size="16" fill="#2054A2" font-weight="700" text-anchor="start">PK</text>
+<text x="700" y="635" font-size="21" fill="#112E45" font-weight="650" text-anchor="start">id</text>
+<text x="617" y="669" font-size="16" fill="#006E69" font-weight="700" text-anchor="start">FK</text>
+<text x="700" y="669" font-size="21" fill="#466278" font-weight="500" text-anchor="start">reminder_id</text>
+<text x="700" y="703" font-size="21" fill="#466278" font-weight="500" text-anchor="start">scheduled_for</text>
+<text x="700" y="737" font-size="21" fill="#466278" font-weight="500" text-anchor="start">channel</text>
+<text x="700" y="771" font-size="21" fill="#466278" font-weight="500" text-anchor="start">status</text>
+<rect x="1125" y="525" width="410" height="278" rx="0" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
+</rect>
+<rect x="1126" y="526" width="408" height="77" rx="9" fill="#EAF2FF" stroke="none" stroke-width="2">
+</rect>
+<text x="1330" y="551" font-size="17" fill="#2054A2" font-weight="600" text-anchor="middle">lifestyle</text>
+<text x="1330" y="586" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">reminders</text>
+<text x="1147" y="635" font-size="16" fill="#2054A2" font-weight="700" text-anchor="start">PK</text>
+<text x="1230" y="635" font-size="21" fill="#112E45" font-weight="650" text-anchor="start">id</text>
+<text x="1147" y="669" font-size="16" fill="#006E69" font-weight="700" text-anchor="start">FK</text>
+<text x="1230" y="669" font-size="21" fill="#466278" font-weight="500" text-anchor="start">user_id</text>
+<text x="1230" y="703" font-size="21" fill="#466278" font-weight="500" text-anchor="start">content</text>
+<text x="1230" y="737" font-size="21" fill="#466278" font-weight="500" text-anchor="start">local_time</text>
+<text x="1230" y="771" font-size="21" fill="#466278" font-weight="500" text-anchor="start">timezone</text>
+<path d="M476 317L594 317" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M476 306L491 317" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M476 328L491 317" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="499" cy="317" r="6.4" fill="#FFFFFF" stroke="#006E69" stroke-width="2.4">
+</circle>
+<path d="M586 327L586 307" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M576 327L576 307" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1006 317L1124 317" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1006 306L1021 317" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1006 328L1021 317" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1029" cy="317" r="6.4" fill="#FFFFFF" stroke="#006E69" stroke-width="2.4">
+</circle>
+<path d="M1116 327L1116 307" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1106 327L1106 307" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1330 524L1330 457" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1319 524L1330 509" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1341 524L1330 509" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1330" cy="501" r="6.4" fill="#FFFFFF" stroke="#006E69" stroke-width="2.4">
+</circle>
+<path d="M1340 465L1320 465" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1340 475L1320 475" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1006 664L1124 664" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1006 653L1021 664" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1006 675L1021 664" fill="none" stroke="#006E69" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<circle cx="1029" cy="664" r="6.4" fill="#FFFFFF" stroke="#006E69" stroke-width="2.4">
+</circle>
+<path d="M1116 674L1116 654" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1106 674L1106 654" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+</path>
+</g>
+</svg>

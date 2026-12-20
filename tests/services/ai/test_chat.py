@@ -113,6 +113,9 @@ def test_rag_stub_disabled_by_default_and_synthetic_when_enabled():
 
 
 def test_out_of_scope_detection():
+    assert is_out_of_scope("Hãy chẩn đoán bệnh cho tôi.")
+    assert is_out_of_scope("Chẩn đoán bệnh giúp mình")
+    assert not is_out_of_scope("Chẩn đoán bệnh nghĩa là gì?")
     assert is_out_of_scope("Hãy kê đơn thuốc cho tôi")
     assert is_out_of_scope("Tôi nên uống thuốc gì bây giờ?")
     assert is_out_of_scope("Cho tôi biết liều dùng paracetamol")
@@ -152,6 +155,12 @@ def test_out_of_scope_request_refusal():
     assert "không được phép kê đơn" in token_event["data"]
 
 
+def test_direct_diagnosis_is_refused_even_without_a_model():
+    req = ChatAnswerRequest(session_id="synthetic", message="Hãy chẩn đoán bệnh cho tôi.")
+    events = _collect_sse(orchestrate_chat(req, Settings(llm_enabled=False)))
+    assert events[-1]["data"]["status"] == "OUT_OF_SCOPE"
+
+
 def test_flow_a1_emergency_skips_llm_using_m1_decision():
     req = ChatAnswerRequest(
         session_id="s1",
@@ -185,6 +194,9 @@ def test_flow_a2_insufficient_info_asks_clarification():
 
     token_event = next(e for e in events if e["type"] == "token")
     assert "thông tin còn thiếu" in token_event["data"]
+    assert "bắt đầu" in token_event["data"]
+    assert "onset" not in token_event["data"]
+    assert "accompanying_symptoms" not in token_event["data"]
 
     done_event = next(e for e in events if e["type"] == "done")
     assert done_event["data"]["status"] == "CLARIFICATION_NEEDED"
@@ -226,11 +238,11 @@ def test_flow_a4_output_checker_blocks_violation():
 
 
 def test_successful_flow_with_supplied_rag_chunks_and_budget():
-    captured_prompts: list[str] = []
+    captured_messages = []
 
     def mock_handler(request):
         body = json.loads(request.content.decode("utf-8"))
-        captured_prompts.append(body["messages"][0]["content"])
+        captured_messages.append(body["messages"])
         sse = b'data: {"choices":[{"delta":{"content":"B\xe1\xba\xa1n n\xc3\xaan ngh\xe1\xbb\x89 ng\xc6\xa1i v\xc3\xa0 u\xe1\xbb\x91ng nhi\xe1\xbb\x81u n\xc6\xb0\xe1\xbb\x9bc."}}]}\n\ndata: [DONE]\n\n'
         return httpx.Response(200, content=sse)
 
@@ -255,14 +267,90 @@ def test_successful_flow_with_supplied_rag_chunks_and_budget():
     assert "done" in types
 
     # Prompt uses UNAVAILABLE explicit warning (never assumes low risk) and caps chunks to 1500 words (3 chunks * 400 = 1200)
-    assert "UNAVAILABLE" in captured_prompts[0]
-    assert "[TEST] Tài liệu 2" in captured_prompts[0]
-    assert "[TEST] Tài liệu 3" not in captured_prompts[0]
+    system, user = captured_messages[0]
+    assert system["role"] == "system"
+    assert "UNAVAILABLE" in system["content"]
+    assert "[TEST] Tài liệu" not in system["content"]
+    assert "word word" not in system["content"]
+    assert user["role"] == "user"
+    payload = json.loads(user["content"])
+    assert payload["question"] == req.message
+    assert [entry["title"] for entry in payload["references"]] == [
+        "[TEST] Tài liệu 0", "[TEST] Tài liệu 1", "[TEST] Tài liệu 2",
+    ]
+    assert all(len(entry["text"].split()) == 400 for entry in payload["references"])
 
     tokens = [e["data"] for e in events if e["type"] == "token"]
     assembled = "".join(tokens)
     assert "nghỉ ngơi" in assembled
     assert "tham khảo" in assembled
+
+
+def test_brief_rag_answer_uses_the_same_source_numbers_as_the_ui():
+    # Synthetic safety and document sources share one numbered card on the web.
+    article = TEST_SOURCE.model_copy(update={"id": "synthetic-article", "name": "[TEST] Kho bài"})
+    decision = EMERGENCY_DECISION.model_copy(update={"careLevel": "SEEK_CARE_SOON"})
+    chunks = [
+        RagChunk(id=f"synthetic-{i}", title="[TEST] Bài", text=text, source=article)
+        for i, text in enumerate(["Đoạn thứ nhất", "Đoạn thứ hai"])
+    ]
+    request = ChatAnswerRequest(
+        session_id="synthetic", message="Nội dung nào liên quan?", chunks=chunks, safety_decision=decision
+    )
+    prompts = []
+
+    def handler(req):
+        prompts.append(json.loads(req.content)["messages"])
+        data = {"choices": [{"delta": {"content": "Thông tin thử [2]."}}]}
+        return httpx.Response(200, text=f"data: {json.dumps(data)}\n\ndata: [DONE]\n\n")
+
+    client = LlmClient(TEST_SETTINGS, httpx.MockTransport(handler))
+    events = _collect_sse(orchestrate_chat(request, TEST_SETTINGS, llm_client=client))
+    sources = next(e["data"] for e in events if e["type"] == "sources")
+    assert sources == [TEST_SOURCE.model_dump(), article.model_dump()]
+    prompt = prompts[0][0]["content"]
+    references = json.loads(prompts[0][1]["content"])["references"]
+    assert [(ref["number"], ref["text"]) for ref in references] == [
+        (2, "Đoạn thứ nhất"), (2, "Đoạn thứ hai"),
+    ]
+    assert "Đoạn thứ nhất" not in prompt
+    assert "SEEK_CARE_SOON" in prompt
+    assert "1–3 câu" in prompt
+    assert "diễn giải" in prompt.lower() and "nguyên văn" in prompt.lower()
+    assert "[2]" in "".join(e["data"] for e in events if e["type"] == "token")
+
+
+@pytest.mark.parametrize(("answer", "expected", "numbers"), [
+    ("Các tài liệu được cung cấp không đề cập đến thử nghiệm XYZ123, nên chưa đủ thông tin "
+     "để xác nhận hoặc cung cấp tài liệu về thử nghiệm này. [1][2][3]",
+     "Các tài liệu được cung cấp không đề cập đến thử nghiệm XYZ123, nên chưa đủ thông tin "
+     "để xác nhận hoặc cung cấp tài liệu về thử nghiệm này.", []),
+    ("Tôi không tìm thấy tài liệu phù hợp [1].", "Tôi không tìm thấy tài liệu phù hợp.", []),
+    ("Chưa đủ bằng chứng để trả lời.", "Chưa đủ bằng chứng để trả lời.", []),
+    ("Nội dung được hỗ trợ [3]. Chưa có thông tin về phần còn lại [2].",
+     "Nội dung được hỗ trợ [1]. Chưa có thông tin về phần còn lại.", [3]),
+    ("Chưa có dữ liệu. [1] Phần khác được xác nhận [2].",
+     "Chưa có dữ liệu. Phần khác được xác nhận [1].", [2]),
+    ("Không đủ giấc ngủ có thể ảnh hưởng sinh hoạt [2].", "Không đủ giấc ngủ có thể ảnh hưởng sinh hoạt [1].", [2]),
+    ("A [3]. B [2]. A [3].", "A [2]. B [1]. A [2].", [2, 3]),
+])
+def test_sources_only_for_supported_parts(answer, expected, numbers):
+    class Stub:
+        def stream(self, messages):
+            yield answer
+
+    chunks = [
+        RagChunk(id=f"test-{i}", title="[TEST]", text="Đoạn thử.",
+                 source=TEST_SOURCE.model_copy(update={"id": str(i), "url": f"https://example.invalid/{i}"}))
+        for i in range(1, 4)
+    ]
+    req = ChatAnswerRequest(session_id="test", message="Tài liệu nào liên quan?", chunks=chunks)
+    events = _collect_sse(orchestrate_chat(req, TEST_SETTINGS, llm_client=Stub()))
+    text = "".join(e["data"] for e in events if e["type"] == "token")
+    assert text.split("\n\n---")[0] == expected
+    cards = next(e["data"] for e in events if e["type"] == "sources")
+    assert [s["id"] for s in cards] == [str(i) for i in numbers]
+    assert events[-1]["data"]["status"] == "COMPLETED"
 
 
 def test_api_chat_answer_endpoint():

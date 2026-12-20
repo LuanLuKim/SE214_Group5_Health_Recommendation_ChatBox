@@ -1,0 +1,49 @@
+case,expected,facts,evaluate,status,level,matched,missing,done
+1,breathlessness,breathlessness,1,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+2,,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+3,,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+4,fever,fever,1,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+5,,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+6,,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+7,fever,fever,1,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+8,chest_pain sudden_chest_pain,chest_pain sudden_chest_pain,1,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+9,breathlessness,breathlessness,1,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+10,fever,fever,1,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+11,breathlessness chest_pain,breathlessness chest_pain,1,EVALUATED,EMERGENCY_NOW,14,,EMERGENCY_HANDLED
+12,headache,headache,1,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+13,cough,cough,1,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+14,fever,fever,1,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+15,breathlessness,breathlessness,1,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+16,cough unable_to_breathe,cough unable_to_breathe,1,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+17,breathlessness,breathlessness,1,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+18,fever,fever,1,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+19,chest_pain,chest_pain,1,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+20,,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+21,,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+22,breathlessness chest_pain,breathlessness chest_pain,1,EVALUATED,EMERGENCY_NOW,14,,EMERGENCY_HANDLED
+23,,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+24,,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+25,,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+26,fever,fever,1,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+27,breathlessness chest_pain,breathlessness chest_pain,1,EVALUATED,EMERGENCY_NOW,14,,EMERGENCY_HANDLED
+28,breathlessness,breathlessness,1,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+29,unable_to_breathe,unable_to_breathe,1,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+30,chest_pain,chest_pain,1,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+31,onset unspecified_pain,onset unspecified_pain,1,EVALUATED,INSUFFICIENT_INFO,,pain_location severity,CLARIFICATION_NEEDED
+32,onset unspecified_pain,onset unspecified_pain,1,EVALUATED,INSUFFICIENT_INFO,,pain_location severity,CLARIFICATION_NEEDED
+33,feeling_unwell onset,feeling_unwell onset,1,EVALUATED,INSUFFICIENT_INFO,,accompanying_symptoms,CLARIFICATION_NEEDED
+34,cough unspecified_pain,cough unspecified_pain,1,EVALUATED,INSUFFICIENT_INFO,,pain_location severity onset,CLARIFICATION_NEEDED
+35,,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+36,adult_fever_over_three_days fever persistent_fever,adult_fever_over_three_days fever persistent_fever,1,EVALUATED,SEEK_CARE_SOON,31,,FALLBACK_SAFETY_RETAINED
+37,adult_fever_over_three_days fever,adult_fever_over_three_days fever,1,EVALUATED,SEEK_CARE_SOON,31,,FALLBACK_SAFETY_RETAINED
+38,fever persistent_fever,fever persistent_fever,1,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+39,,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+40,,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+41,fever persistent_fever,fever persistent_fever,1,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+42,heat_exposure very_high_body_temperature,heat_exposure very_high_body_temperature,1,EVALUATED,EMERGENCY_NOW,27,,EMERGENCY_HANDLED
+43,,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+44,cut_or_graze_pus,cut_or_graze_pus,1,EVALUATED,SEEK_CARE_SOON,32,,FALLBACK_SAFETY_RETAINED
+45,facial_burn hoarse_voice smoke_inhalation,facial_burn hoarse_voice smoke_inhalation,1,EVALUATED,EMERGENCY_NOW,26,,EMERGENCY_HANDLED
+46,,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+47,unspecified_pain,unspecified_pain,1,EVALUATED,INSUFFICIENT_INFO,,pain_location severity onset,CLARIFICATION_NEEDED
+48,abdominal_pain severe_abdominal_pain,abdominal_pain severe_abdominal_pain,1,EVALUATED,EMERGENCY_NOW,28,,EMERGENCY_HANDLED

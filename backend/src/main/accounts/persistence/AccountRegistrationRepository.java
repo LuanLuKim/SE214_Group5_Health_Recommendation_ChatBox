@@ -249,6 +249,19 @@ public class AccountRegistrationRepository {
         .update();
   }
 
+  public boolean hasActiveRefreshToken(String hash) {
+    return jdbc.sql("""
+        SELECT EXISTS (
+          SELECT 1 FROM accounts.refresh_tokens s JOIN accounts.users u ON u.id = s.user_id
+          WHERE s.refresh_token_hash = :hash AND s.revoked_at IS NULL
+            AND s.expires_at > CURRENT_TIMESTAMP AND u.status = 'ACTIVE'
+        )
+        """)
+        .param("hash", hash)
+        .query(Boolean.class)
+        .single();
+  }
+
   public Optional<RefreshTokenAccount> findRefreshTokenForUpdate(
       String refreshTokenHash, OffsetDateTime now) {
     return jdbc
@@ -520,6 +533,25 @@ public class AccountRegistrationRepository {
     jdbc.sql("INSERT INTO accounts.user_roles (user_id, role) VALUES (:userId, 'USER')")
         .param("userId", userId)
         .update();
+  }
+
+  public boolean hasCurrentTermsConsent(UUID userId, String termsVersion) {
+    return jdbc
+        .sql(
+            """
+            SELECT EXISTS (
+              SELECT 1 FROM accounts.consents
+              WHERE user_id = :userId
+                AND terms_version = :termsVersion
+                AND adult_confirmed
+                AND health_data_processing_accepted
+                AND non_diagnostic_acknowledged
+            )
+            """)
+        .param("userId", userId)
+        .param("termsVersion", termsVersion)
+        .query(Boolean.class)
+        .single();
   }
 
   public void insertConsent(

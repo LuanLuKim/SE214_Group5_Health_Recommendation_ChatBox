@@ -23,6 +23,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import knowledge.authoring.ArticleDrafts;
 import knowledge.api.KnowledgeRetriever;
 import knowledge.review.ReviewDecision;
 import knowledge.review.ReviewHandlers;
@@ -67,8 +71,10 @@ class ChunkRagIntegrationTest {
   @Autowired ChunkReviewHandler chunks;
   @Autowired KnowledgeRetriever retriever;
   @Autowired PlatformTransactionManager transactions;
+  @Autowired ArticleDrafts articles;
   @MockitoBean(name = "aiService") PythonServiceClient ai;
   private UUID reviewer;
+  private UUID reader;
   private String csrf;
 
   @DynamicPropertySource
@@ -96,12 +102,15 @@ class ChunkRagIntegrationTest {
     reviewer = UUID.randomUUID();
     db.update("INSERT INTO accounts.users (id, email, display_name) VALUES (?, ?, '[TEST] Reviewer')",
         reviewer, reviewer + "@example.invalid");
-    db.update("INSERT INTO accounts.user_roles (user_id, role) VALUES (?, 'CONTENT_EXPERT'), (?, 'USER')", reviewer, reviewer);
+    reader = UUID.randomUUID();
+    db.update("INSERT INTO accounts.users (id, email, display_name) VALUES (?, ?, '[TEST] Reader')",
+        reader, reader + "@example.invalid");
+    db.update("INSERT INTO accounts.user_roles (user_id, role) VALUES (?, 'CONTENT_EXPERT'), (?, 'USER')", reviewer, reader);
     db.update("""
         INSERT INTO accounts.consents
           (user_id, terms_version, adult_confirmed, accepted_at, health_data_processing_accepted, non_diagnostic_acknowledged)
         VALUES (?, 'v1', true, now(), true, true)
-        """, reviewer);
+        """, reader);
     csrf = mvc.perform(get("/api/v1/csrf")).andReturn().getResponse().getCookie("XSRF-TOKEN").getValue();
   }
 
@@ -211,7 +220,7 @@ class ChunkRagIntegrationTest {
       return null;
     }).when(ai).postStream(eq("/v1/chat/answer"), any(), any());
 
-    var started = mvc.perform(as(post("/api/v1/chat/messages"))
+    var started = mvc.perform(as(reader, post("/api/v1/chat/messages"))
         .content("{\"message\":\"[TEST] ragintegration\",\"facts\":[]}"))
         .andExpect(status().isOk()).andExpect(request().asyncStarted()).andReturn();
     mvc.perform(asyncDispatch(started)).andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.containsString("done")));
@@ -227,6 +236,87 @@ class ChunkRagIntegrationTest {
       assertThat(actual.get("source")).isEqualTo(Map.of("id", article.toString(), "name", "[TEST] Source",
           "url", "https://example.invalid/chunk", "verifiedAt", retrieved.source().verifiedAt()));
     }
+  }
+
+  @Test
+  void editingPublishedArticleThenReviewingItAgainNeverRevivesItsOldChunks() throws Exception {
+    UUID article = article();
+    UUID old = chunk(article, "auto_verified", null);
+    approveChunk(old); decideArticle(article, "APPROVED", 200);
+    UUID otherArticle = article();
+    UUID otherChunk = chunk(otherArticle, "auto_verified", null);
+    approveChunk(otherChunk); decideArticle(otherArticle, "APPROVED", 200);
+    assertThat(retriever.retrieve("ragintegration", 20)).extracting(item -> item.id()).contains(old.toString());
+    mvc.perform(get("/api/v1/knowledge/articles/" + article)).andExpect(status().isOk());
+
+    mvc.perform(as(patch("/api/v1/knowledge/articles/" + article)).content("{\"content\":\"[TEST] Updated content\"}"))
+        .andExpect(status().isOk()).andExpect(jsonPath("$.data.reviewStatus").value("DRAFT"));
+    assertThat(state(old)).isEqualTo("RETIRED/false");
+    assertThat(state(otherChunk)).isEqualTo("APPROVED/true");
+    assertThat(events(old)).isEqualTo(1);
+    mvc.perform(get("/api/v1/knowledge/articles/" + article)).andExpect(status().isNotFound());
+    assertThat(retriever.retrieve("ragintegration", 20)).extracting(item -> item.id()).containsExactly(otherChunk.toString());
+
+    mvc.perform(as(post("/api/v1/knowledge/articles/" + article + "/submit")).content("{}"))
+        .andExpect(status().isOk()).andExpect(jsonPath("$.data.reviewStatus").value("PENDING_REVIEW"));
+    JsonNode firstReview = json.readTree(mvc.perform(as(get(REVIEWS + "/" + article).param("subjectType", "ARTICLE")))
+        .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+    String staleVersion = firstReview.at("/data/item/version").asText();
+    decideArticle(article, "RETURNED", 200);
+    mvc.perform(as(patch("/api/v1/knowledge/articles/" + article)).content("{\"title\":\"[TEST] Revised article\"}"))
+        .andExpect(status().isOk()).andExpect(jsonPath("$.data.reviewStatus").value("DRAFT"));
+    mvc.perform(as(post("/api/v1/knowledge/articles/" + article + "/submit")).content("{}"))
+        .andExpect(status().isOk());
+    mvc.perform(as(post(REVIEWS + "/" + article + "/decision")).content(json.createObjectNode()
+            .put("subjectType", "ARTICLE").put("decision", "APPROVED").put("version", staleVersion).toString()))
+        .andExpect(status().isConflict()).andExpect(jsonPath("$.error.code").value("REVIEW_SUBJECT_CHANGED"));
+    decideArticle(article, "APPROVED", 200);
+    mvc.perform(get("/api/v1/knowledge/articles/" + article)).andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.id").value(article.toString()))
+        .andExpect(jsonPath("$.data.content").value("[TEST] Updated content"));
+    assertThat(state(old)).isEqualTo("RETIRED/false");
+    assertThat(retriever.retrieve("ragintegration", 20)).extracting(item -> item.id()).containsExactly(otherChunk.toString());
+    assertThatThrownBy(() -> approveChunk(old)).isInstanceOf(ApiException.class);
+    assertThat(events(old)).isEqualTo(1);
+    UUID current = chunk(article, "auto_verified", null);
+    assertThat(state(current)).isEqualTo("DRAFT/false");
+    approveChunk(current);
+    assertThat(retriever.retrieve("ragintegration", 20)).extracting(item -> item.id())
+        .contains(current.toString(), otherChunk.toString()).doesNotContain(old.toString());
+    assertThat(events(article)).isEqualTo(3);
+  }
+
+  @Test
+  void anEditWaitsForAChunkDecisionAndThenRetiresTheCommittedChunk() throws Exception {
+    UUID article = article(); decideArticle(article, "APPROVED", 200);
+    UUID old = chunk(article, "auto_verified", null);
+    CompletableFuture<Void> edit = new TransactionTemplate(transactions).execute(tx -> {
+      handlers.apply(decision(old)); // Holds the article share lock and chunk update lock.
+      CompletableFuture<Void> writer = CompletableFuture.runAsync(() -> articles.update(article,
+          json.createObjectNode().put("title", "[TEST] Concurrent edit"), reviewer));
+      assertThatThrownBy(() -> writer.get(500, TimeUnit.MILLISECONDS)).isInstanceOf(TimeoutException.class);
+      return writer;
+    });
+    edit.get(10, TimeUnit.SECONDS);
+    assertThat(state(old)).isEqualTo("RETIRED/false");
+    assertThat(articles.get(article).reviewStatus().name()).isEqualTo("DRAFT");
+    assertThat(retriever.retrieve("ragintegration", 20)).isEmpty();
+  }
+
+  @Test
+  void aChunkDecisionWaitingBehindAnEditCannotApproveTheRetiredChunk() throws Exception {
+    UUID article = article(); decideArticle(article, "APPROVED", 200);
+    UUID old = chunk(article, "auto_verified", null);
+    CompletableFuture<Void> decision = new TransactionTemplate(transactions).execute(tx -> {
+      articles.update(article, json.createObjectNode().put("title", "[TEST] Editing first"), reviewer);
+      CompletableFuture<Void> reader = CompletableFuture.runAsync(() ->
+          assertThatThrownBy(() -> approveChunk(old)).isInstanceOf(ApiException.class));
+      assertThatThrownBy(() -> reader.get(500, TimeUnit.MILLISECONDS)).isInstanceOf(TimeoutException.class);
+      return reader;
+    });
+    decision.get(10, TimeUnit.SECONDS);
+    assertThat(state(old)).isEqualTo("RETIRED/false");
+    assertThat(events(old)).isZero();
   }
 
   private UUID article() {
@@ -274,7 +364,11 @@ class ChunkRagIntegrationTest {
   }
 
   private MockHttpServletRequestBuilder as(MockHttpServletRequestBuilder request) {
-    return request.cookie(new Cookie("HA_ACCESS", tokens.issue(reviewer, Instant.now().plusSeconds(600))),
+    return as(reviewer, request);
+  }
+
+  private MockHttpServletRequestBuilder as(UUID actor, MockHttpServletRequestBuilder request) {
+    return request.cookie(new Cookie("HA_ACCESS", tokens.issue(actor, Instant.now().plusSeconds(600))),
         new Cookie("XSRF-TOKEN", csrf)).header("X-XSRF-TOKEN", csrf).contentType(MediaType.APPLICATION_JSON);
   }
 
