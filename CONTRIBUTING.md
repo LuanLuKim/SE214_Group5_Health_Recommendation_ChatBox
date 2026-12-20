@@ -23,12 +23,6 @@ UC-17 được tính một lần trong 19 ca sử dụng. M1 và M2 cùng tham g
 - Tách số đo theo từng đợt. Ghi rõ nguồn nhãn và người đánh giá khi báo cáo chất lượng trả lời. Chỉ tính SUS từ phiếu thử thực tế.
 - Tra cứu trạng thái tích hợp trên GitHub và tiến độ trên Jira. Cấu hình GitHub của kho quyết định điều kiện hợp nhất nhánh.
 
-## Duyệt PR bằng token GitHub
-
-Chủ tài khoản có thể ủy quyền dùng token của mình để nhận xét hoặc phê duyệt PR của thành viên khác. Trước khi gửi, xác minh tài khoản, quyền trên kho, tác giả, commit mới nhất và kết quả CI. Đọc các thay đổi, kiểm tra phần liên quan và ghi ngắn gọn phạm vi đã kiểm tra. Khi dùng công cụ tự động, nêu rõ điều đó trong nhận xét.
-
-GitHub ghi nhận người duyệt theo tài khoản sở hữu token. Không dùng tài khoản khác để tự duyệt thay đổi của mình. Không ghi giá trị token vào tài liệu, URL, mã nguồn hoặc nhật ký.
-
 ## Tài liệu tham chiếu
 
 [Hướng dẫn chạy dự án](README.md) · [Thiết lập môi trường](docs/SETUP.md) · [Kế hoạch kiểm thử](docs/testing/KE_HOACH_KIEM_THU.md)
