@@ -1,52 +1,30 @@
-# Làm việc theo module
+# Phân công và ghi nhận đóng góp của Nhóm 5
 
-1. Clone repo, chạy `npm install` theo README (lệnh này cũng bật git hooks của nhóm) và tìm module trong `docs/MODULES.md`.
-2. Nhận việc qua issue: mỗi việc là một issue trên GitHub, đã gán cho bạn. Không tự tạo nhánh (xem mục dưới).
-3. Làm frontend/backend trong cùng hai thư mục module. Giữ thay đổi shared contract ở mức nhỏ và thông báo module bị ảnh hưởng trong PR.
-4. Thêm migration mới thay vì sửa migration team đã áp dụng. Không tạo bản sao database/schema riêng cho mỗi người trong source.
-5. Chạy kiểm tra của phần bạn sửa trước khi push: `npm run check` (frontend), `mvn -f backend/pom.xml verify` (backend), `python -m pytest -c ../../tests/services/ai/pytest.ini ../../tests/services/ai` trong `services/ai`, `python manage.py test ../../tests/services/stats` trong `services/stats`. Hoàn thiện PR nháp đã được tạo sẵn rồi bấm **Ready for review**.
+Nhóm dùng bảng này để tổng hợp phần việc cho báo cáo SE214. Mỗi dòng cho biết phạm vi phụ trách. Khi ghi kết quả, đối chiếu với người thực hiện trên issue, commit và minh chứng kiểm thử của đúng phiên bản.
 
-## Issue → nhánh → PR (bắt buộc)
+## Phân công theo mô-đun
 
-```text
-Trưởng nhóm gán issue #41  ->  GitHub tạo nhánh 41-<mô-tả> + comment hướng dẫn
-Bạn: git switch 41-...  ->  commit  ->  git push  ->  GitHub tạo PR nháp "Closes #41"
-CI + branch-policy xanh, 1 reviewer duyệt  ->  merge  ->  issue #41 tự đóng
-```
+| Mô-đun                | Phụ trách       | Phạm vi báo cáo                                                                                                 |
+| --------------------- | --------------- | --------------------------------------------------------------------------------------------------------------- |
+| M1 · Safety Gate      | Bảo Quỳnh       | UC-07, UC-16 và phần duyệt đầu vào của UC-17. Đánh giá theo quy tắc, soạn và kiểm duyệt quy tắc cảnh báo.       |
+| M2 · Tri thức         | Trường Giang    | UC-10, UC-11, UC-15, UC-17. Tra cứu bài viết và cơ sở y tế, quản lý nội dung, hàng đợi duyệt chung và phản hồi. |
+| M3 · Sức khỏe         | Vũ Quang Dũng   | UC-04, UC-05, UC-19. Hồ sơ, chỉ số, biểu đồ và thống kê hệ thống.                                               |
+| M4 · Hội thoại        | Đặng Việt Thành | UC-06, UC-08, UC-09. Điều phối hội thoại, lịch sử và ghi nhận phản hồi.                                         |
+| M5 · Tài khoản        | Võ Ngọc Tài     | UC-01, UC-02, UC-03, UC-18. Xác thực, phiên đăng nhập, đồng ý xử lý dữ liệu và phân quyền.                      |
+| M6 · Lối sống         | Lữ Kim Luân     | UC-12, UC-13, UC-14. Lộ trình, hoạt động, chuỗi ngày và nhắc nhở.                                               |
+| M7 · Chuẩn bị dữ liệu | Lữ Kim Luân     | Thu thập, chuẩn hóa, chia đoạn và nhập kho bằng công cụ Python chạy ngoài ứng dụng.                             |
 
-- **Tên nhánh:** `<số-issue>-<mô-tả>`, ví dụ `41-m1-uc07-safety-gate`. Nhánh được tạo tự động khi issue được gán và hiện ở mục **Development** của issue. Xem nhanh bằng `gh issue develop --list 41`.
-- **Bắt đầu làm:** `git fetch origin && git switch 41-m1-uc07-safety-gate`. Không commit trên `main` hay trên nhánh tự đặt tên.
-- **Commit:** hook `commit-msg` tự thêm `Refs: #41` nếu message chưa nhắc issue. Viết message theo dạng `feat(safety): …`, `fix(lifestyle): …`.
-- **Push:** lần push đầu tiên tự tạo PR nháp vào `main`, có `Closes #41`, nhãn, milestone và người làm lấy từ issue. Nếu PR chỉ xong một phần issue, đổi `Closes` thành `Refs`.
-- **Chưa có issue cho việc đang làm:** nhờ trưởng nhóm tạo và gán issue trước, rồi làm trên nhánh của issue đó.
-- **Đã lỡ sửa ở nhánh khác:** `git stash`, `git switch <nhánh-issue>`, `git stash pop`.
+UC-17 được tính một lần trong 19 ca sử dụng. M1 và M2 cùng tham gia ở các bước khác nhau. M7 chuẩn bị dữ liệu cho M2 và M4. Xem [bản đồ mô-đun](docs/MODULES.md) và [phân công kỹ thuật](docs/TECH_STACK.md) để tra cứu thư mục và tài khoản GitHub.
 
-Ba lớp kiểm tra giữ quy trình này:
+## Cách tổng hợp báo cáo
 
-| Lớp                                                        | Chặn gì                                                                                                                                |
-| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Git hooks trong `.githooks/` (bật bởi `npm install`)       | Commit trên nhánh không phải nhánh issue; push lên `main` hoặc nhánh sai mẫu                                                           |
-| Ruleset GitHub "Nhánh phải gắn với issue"                  | Tạo hoặc đẩy lên nhánh không có dạng `<số>-…` (chỉ admin được bỏ qua)                                                                  |
-| Check `branch-policy` (`.github/workflows/issue-flow.yml`) | Nhánh trỏ tới issue không tồn tại/đã đóng, người push chưa được giao issue, PR không nhắc issue. Là check bắt buộc để merge vào `main` |
+- Ghi mã Jira, số GitHub issue, người thực hiện và kết quả cụ thể. Với việc chung như giao diện, tích hợp, sơ đồ hoặc kiểm thử, nêu rõ phần đóng góp của từng người.
+- Dẫn tới PR hoặc commit có thay đổi và [biên bản kiểm thử](docs/reviews/). Ghi phiên bản, môi trường, dữ liệu mô phỏng, số ca đạt trên tổng số ca và phần còn chưa kiểm tra.
+- Tách số đo theo từng đợt. Ghi rõ nguồn nhãn và người đánh giá khi báo cáo chất lượng trả lời. Chỉ tính SUS từ phiếu thử thực tế.
+- Tra cứu trạng thái tích hợp trên GitHub và tiến độ trên Jira. Cấu hình GitHub của kho quyết định điều kiện hợp nhất nhánh.
 
-## Quy ước mã
+## Tài liệu tham chiếu
 
-- Frontend: TypeScript strict. `Page.tsx` là điểm vào màn hình; component/hook riêng nằm trong module.
-- Backend Spring Boot (modular monolith): Controller đọc HTTP; Service chứa nghiệp vụ; Repository chứa SQL (`JdbcClient`, luôn truyền tham số, không nối giá trị người dùng vào query). Module khác chỉ dùng package `api` công khai, không đọc bảng của nhau.
-- Phần AI viết trong `services/ai` (FastAPI), thống kê trong `services/stats` (Django). Chỉ Spring Boot gọi hai service này, kèm khóa dịch vụ; frontend không gọi thẳng.
-- Kiểu JSON dùng chung cho frontend ở `packages/contracts`; record Java tương ứng phải khớp.
-- Dùng lỗi chuẩn và request ID; không ghi request body, hồ sơ, prompt, câu trả lời hoặc token vào log.
-- Auth là ranh giới server. Không dùng header giả hay vai trò ở localStorage để mở API riêng tư.
-- Vai trò CONTENT_EXPERT không đồng nghĩa ADMIN. ADMIN không xem nội dung feedback, chat và hồ sơ của người khác.
-- Rule quyết định care level, LLM chỉ diễn đạt. Chưa có quy tắc thì unavailable, không tự trả low risk.
-- Tất cả fixture phải ghi rõ synthetic; không sao chép dữ liệu sức khỏe người thật vào test.
+[Hướng dẫn chạy dự án](README.md) · [Thiết lập môi trường](docs/SETUP.md) · [Kế hoạch kiểm thử](docs/testing/KE_HOACH_KIEM_THU.md)
 
-## File riêng tư
-
-Chỉ commit `.env.example` với key trống. `.env`, `node_modules`, build output, database volume, backup và kho crawl lớn không được commit. Không đưa GitHub PAT hoặc LLM key vào source, script, README hay URL remote. Xác thực Git bằng Git Credential Manager hoặc công cụ đăng nhập local của bạn.
-
-## Hoàn thành một phần việc
-
-PR cần mô tả điều gì chạy được, các nhánh lỗi/quyền đã kiểm thử, contract/migration ảnh hưởng module nào và phần còn thiếu.
-
-Merge vào `main` cần: 1 reviewer duyệt, các check `check` (frontend), `backend` (Maven), `services` (FastAPI, Django), `data-tools`, `infra-smoke` và `branch-policy` xanh. CI chạy trên mọi nhánh được push. Kết quả xanh chỉ xác nhận check tự động; không thay thế 120 ca đánh giá AI và kiểm thử SRS cuối kỳ.
+Dùng dữ liệu giả lập cho ví dụ và ảnh minh họa. Giữ tệp `.env`, khóa truy cập, dữ liệu cá nhân và bản sao cơ sở dữ liệu ngoài kho mã.
