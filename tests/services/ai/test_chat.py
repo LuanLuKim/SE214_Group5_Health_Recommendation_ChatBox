@@ -320,6 +320,39 @@ def test_brief_rag_answer_uses_the_same_source_numbers_as_the_ui():
     assert "[2]" in "".join(e["data"] for e in events if e["type"] == "token")
 
 
+@pytest.mark.parametrize(("answer", "expected", "numbers"), [
+    ("Các tài liệu được cung cấp không đề cập đến thử nghiệm XYZ123, nên chưa đủ thông tin "
+     "để xác nhận hoặc cung cấp tài liệu về thử nghiệm này. [1][2][3]",
+     "Các tài liệu được cung cấp không đề cập đến thử nghiệm XYZ123, nên chưa đủ thông tin "
+     "để xác nhận hoặc cung cấp tài liệu về thử nghiệm này.", []),
+    ("Tôi không tìm thấy tài liệu phù hợp [1].", "Tôi không tìm thấy tài liệu phù hợp.", []),
+    ("Chưa đủ bằng chứng để trả lời.", "Chưa đủ bằng chứng để trả lời.", []),
+    ("Nội dung được hỗ trợ [3]. Chưa có thông tin về phần còn lại [2].",
+     "Nội dung được hỗ trợ [1]. Chưa có thông tin về phần còn lại.", [3]),
+    ("Chưa có dữ liệu. [1] Phần khác được xác nhận [2].",
+     "Chưa có dữ liệu. Phần khác được xác nhận [1].", [2]),
+    ("Không đủ giấc ngủ có thể ảnh hưởng sinh hoạt [2].", "Không đủ giấc ngủ có thể ảnh hưởng sinh hoạt [1].", [2]),
+    ("A [3]. B [2]. A [3].", "A [2]. B [1]. A [2].", [2, 3]),
+])
+def test_sources_only_for_supported_parts(answer, expected, numbers):
+    class Stub:
+        def stream(self, messages):
+            yield answer
+
+    chunks = [
+        RagChunk(id=f"test-{i}", title="[TEST]", text="Đoạn thử.",
+                 source=TEST_SOURCE.model_copy(update={"id": str(i), "url": f"https://example.invalid/{i}"}))
+        for i in range(1, 4)
+    ]
+    req = ChatAnswerRequest(session_id="test", message="Tài liệu nào liên quan?", chunks=chunks)
+    events = _collect_sse(orchestrate_chat(req, TEST_SETTINGS, llm_client=Stub()))
+    text = "".join(e["data"] for e in events if e["type"] == "token")
+    assert text.split("\n\n---")[0] == expected
+    cards = next(e["data"] for e in events if e["type"] == "sources")
+    assert [s["id"] for s in cards] == [str(i) for i in numbers]
+    assert events[-1]["data"]["status"] == "COMPLETED"
+
+
 def test_api_chat_answer_endpoint():
     app = create_app(TEST_SETTINGS)
     client = TestClient(app)
