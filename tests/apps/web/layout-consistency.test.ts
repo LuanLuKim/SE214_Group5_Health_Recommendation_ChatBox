@@ -7,6 +7,7 @@ import CustomerShellPage from '../../../apps/web/src/modules/customer/CustomerSh
 import KnowledgePage from '../../../apps/web/src/modules/knowledge/Page';
 import ChatPage from '../../../apps/web/src/modules/chat/Page';
 import { CustomerHeader } from '../../../apps/web/src/components/CustomerHeader';
+import { AccountSessionContext } from '../../../apps/web/src/lib/session-context';
 import { backOfficeNavigation } from '../../../apps/web/src/modules/backoffice/backoffice-navigation';
 
 describe('frontend layout consistency and guest entry', () => {
@@ -17,6 +18,8 @@ describe('frontend layout consistency and guest entry', () => {
     assert.ok(guestHtml.includes('knowledge-header'));
     assert.ok(guestHtml.includes('customer-footer'));
     assert.ok(guestHtml.includes('Đăng nhập để trò chuyện'));
+    assert.ok(guestHtml.includes('Đọc bài viết'));
+    assert.ok(!guestHtml.includes('#chat?view=history'));
     assert.ok(guestHtml.includes('href="#login?next=chat"'));
     assert.ok(guestHtml.includes('Kiến thức sức khỏe'));
     assert.ok(guestHtml.includes('href="#health"'));
@@ -26,10 +29,23 @@ describe('frontend layout consistency and guest entry', () => {
     assert.ok(!guestHtml.includes('customer-tabs'));
     assert.ok(guestHtml.includes('href="#lifestyle"'));
 
+    const session = {
+      id: 'user-test',
+      email: 'user@example.test',
+      displayName: 'Minh Anh',
+      roles: ['USER'],
+      currentTermsVersion: 'v1',
+      currentTermsAccepted: true,
+    };
     const userHtml = renderToStaticMarkup(
-      createElement(CustomerShellPage, { displayName: 'Minh Anh', isAuthenticated: true }),
+      createElement(
+        AccountSessionContext.Provider,
+        { value: { provided: true, session, loading: false } },
+        createElement(CustomerShellPage, { displayName: session.displayName, isAuthenticated: true }),
+      ),
     );
     assert.ok(userHtml.includes('Xin chào, Minh Anh'));
+    assert.ok(userHtml.includes('href="#chat?view=history"'));
     assert.ok(!userHtml.includes('Cần đăng nhập'));
   });
 

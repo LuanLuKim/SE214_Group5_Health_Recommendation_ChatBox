@@ -97,7 +97,11 @@ export function CustomerHeader({ active }: { active: CustomerSection }) {
         aria-controls="customer-navigation"
         onClick={() => setMenuOpen((open) => !open)}
       >
-        <img src={menuIcon} alt="" width={18} height={18} />
+        {menuOpen ? (
+          <span aria-hidden="true">×</span>
+        ) : (
+          <img src={menuIcon} alt="" width={18} height={18} />
+        )}
       </button>
       <nav
         ref={menu}
@@ -114,14 +118,17 @@ export function CustomerHeader({ active }: { active: CustomerSection }) {
               href={item.href}
               className={lockedForGuest ? 'is-locked' : undefined}
               aria-label={lockedForGuest ? item.label + ', cần đăng nhập' : item.label}
-              title={lockedForGuest ? 'Yêu cầu đăng nhập để tiếp tục' : undefined}
+              data-section={item.section}
               aria-current={active === item.section ? 'page' : undefined}
               onClick={closeMenu}
             >
               <svg className="customer-symbol" viewBox="0 0 24 24" aria-hidden="true">
                 <path d={paths[item.section]} />
               </svg>
-              <span>{item.label}</span>
+              <span>
+                {item.label}
+                {lockedForGuest && <small>Cần đăng nhập</small>}
+              </span>
               {lockedForGuest && (
                 <svg
                   className="customer-nav-lock"

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { AssistantAnswer } from './ChatMessageCard';
 import {
   deleteChatSession,
   fetchChatSession,
@@ -425,10 +426,12 @@ export function ChatHistoryDetailPanel({
             ) : (
               <article key={turn.id} className="chat-card chat-card-white">
                 <div className="chat-meta">Trợ lý Sức khỏe AI · {turn.timestamp}</div>
-                <div className="chat-body-text">{turn.text}</div>
-                <div className="chat-history-disclaimer">
-                  Thông tin chỉ để tham khảo và không thay thế tư vấn của nhân viên y tế.
-                </div>
+                <AssistantAnswer text={turn.text} sources={turn.sources} />
+                {turn.sources.length === 0 && /\[\d+\]/.test(turn.text) && (
+                  <p className="chat-history-disclaimer">
+                    Phiên đã lưu chỉ có số trích dẫn. Hãy mở nguồn khi đang trò chuyện.
+                  </p>
+                )}
               </article>
             ),
           )}
