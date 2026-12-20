@@ -88,3 +88,19 @@ def test_valid_source_url_passes():
     )
     assert res.passed
     assert res.violations == []
+
+
+@pytest.mark.parametrize("number", ["0", "2", "01", "9999"])
+def test_citation_must_reference_a_real_source_card(number):
+    source = SourceReference(
+        id="sample", name="Nguồn thử", url="https://example.invalid/source", verifiedAt="2026-12-19",
+    )
+    checked = check_output(f"Nội dung thử [{number}].", provided_sources=[source])
+    assert not checked.passed
+    assert checked.violations == ["INVALID_CITATION"]
+    assert checked.safe_replacement == SAFE_FALLBACK_VIOLATION
+    assert check_output("Nội dung thử [1].", provided_sources=[source]).passed
+
+
+def test_citation_with_empty_source_list_is_rejected():
+    assert not check_output("Nội dung thử [1].").passed
