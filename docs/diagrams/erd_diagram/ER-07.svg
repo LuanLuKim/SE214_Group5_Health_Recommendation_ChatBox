@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-label="Mẫu kế hoạch, tiến độ và lịch nhắc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 120 1600 740" role="img" aria-label="Mẫu kế hoạch, tiến độ và lịch nhắc">
 <title>Mẫu kế hoạch, tiến độ và lịch nhắc</title>
 <desc>Kế hoạch thuộc một tài khoản và bắt nguồn từ mẫu. Xem tiếp ER-08 để theo dõi hoạt động và từng lần gửi.</desc>
 <defs>
@@ -90,17 +90,6 @@
 <g font-family="Segoe UI,Arial,sans-serif">
 <rect x="0" y="0" width="1600" height="900" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2">
 </rect>
-<rect x="58" y="36" width="8" height="25" rx="3" fill="#006E69" stroke="none" stroke-width="2">
-</rect>
-<text x="81" y="57" font-size="20" fill="#006E69" font-weight="700" text-anchor="start">TRỢ LÝ SỨC KHỎE AI     /     DỮ LIỆU</text>
-<text x="1542" y="57" font-size="22" fill="#2054A2" font-weight="700" text-anchor="end">ER-07</text>
-<text x="56" y="114" font-size="42" fill="#112E45" font-weight="700" text-anchor="start">Mẫu kế hoạch, tiến độ và lịch nhắc</text>
-<path d="M58 138L1542 138" fill="none" stroke="#D8E4E9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
-</path>
-<path d="M58 837L1542 837" fill="none" stroke="#D8E4E9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
-</path>
-<text x="58" y="875" font-size="21" fill="#466278" font-weight="500" text-anchor="start">Kế hoạch thuộc một tài khoản và bắt nguồn từ mẫu. Xem tiếp ER-08 để theo dõi hoạt động và từng lần gửi.</text>
-<text x="1542" y="875" font-size="19" fill="#006E69" font-weight="700" text-anchor="end">SE214     /     NHÓM 5     •     66</text>
 <rect x="65" y="178" width="410" height="278" rx="0" fill="#FFFFFF" stroke="#B4C5D2" stroke-width="2">
 </rect>
 <rect x="66" y="179" width="408" height="77" rx="9" fill="#EAF2FF" stroke="none" stroke-width="2">
