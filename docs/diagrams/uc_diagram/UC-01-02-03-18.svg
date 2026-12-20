@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-label="Registration, authentication and access control">
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 120 1600 740" role="img" aria-label="Registration, authentication and access control">
 <title>Registration, authentication and access control</title>
-<desc>Only Admin can manage role assignments. Locked accounts cannot sign in.</desc>
+<desc>Account management and access control.</desc>
 <defs>
 <marker id="arr0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
 <path d="M2 2 L18 10 L2 18 Z" fill="#006E69" stroke="#006E69" stroke-width="2.2">
@@ -90,79 +90,79 @@
 <g font-family="Segoe UI,Arial,sans-serif">
 <rect x="0" y="0" width="1600" height="900" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2">
 </rect>
-<rect x="58" y="36" width="8" height="25" rx="3" fill="#006E69" stroke="none" stroke-width="2">
-</rect>
-<text x="81" y="57" font-size="20" fill="#006E69" font-weight="700" text-anchor="start">AI HEALTH ASSISTANT     /     USE CASE</text>
-<text x="1542" y="57" font-size="22" fill="#2054A2" font-weight="700" text-anchor="end">UC-01-02-03-18</text>
-<text x="56" y="114" font-size="42" fill="#112E45" font-weight="700" text-anchor="start">Registration, authentication and access control</text>
-<path d="M58 138L1542 138" fill="none" stroke="#D8E4E9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
-</path>
-<path d="M58 837L1542 837" fill="none" stroke="#D8E4E9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
-</path>
-<text x="58" y="875" font-size="21" fill="#466278" font-weight="500" text-anchor="start">Only Admin can manage role assignments. Locked accounts cannot sign in.</text>
-<text x="1542" y="875" font-size="19" fill="#006E69" font-weight="700" text-anchor="end">SE214     /     TEAM 5     •     08</text>
 <rect x="370" y="173" width="902" height="615" rx="0" fill="#FCFEFF" stroke="#466278" stroke-width="2">
 </rect>
 <text x="401" y="213" font-size="23" fill="#112E45" font-weight="700" text-anchor="start">AI Health Assistant</text>
-<g transform="translate(175 304) scale(0.77)">
+<g transform="translate(165 296) scale(0.78)">
 <circle cx="0" cy="-44" r="16" fill="#FFFFFF" stroke="#006E69" stroke-width="5">
 </circle>
 <path d="M0 -27V18 M-32 -10H32 M-26 54L0 18L26 54" fill="none" stroke="#006E69" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
 </path>
 </g>
-<text x="175" y="379.58" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">Guest</text>
-<text x="175" y="406.58" font-size="19" fill="#006E69" font-weight="600" text-anchor="middle">R-01</text>
-<path d="M200 296L515 294" fill="none" stroke="#466278" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<text x="165" y="372.12" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">Guest</text>
+<path d="M190 288L515 294" fill="none" stroke="#466278" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
 </path>
-<g transform="translate(175 482) scale(0.77)">
+<g transform="translate(165 500) scale(0.78)">
 <circle cx="0" cy="-44" r="16" fill="#FFFFFF" stroke="#2054A2" stroke-width="5">
 </circle>
 <path d="M0 -27V18 M-32 -10H32 M-26 54L0 18L26 54" fill="none" stroke="#2054A2" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
 </path>
 </g>
-<text x="175" y="557.58" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">User</text>
-<text x="175" y="584.58" font-size="19" fill="#2054A2" font-weight="600" text-anchor="middle">R-02</text>
-<path d="M200 474L515 423" fill="none" stroke="#466278" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<text x="165" y="576.12" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">User</text>
+<path d="M190 492L515 423" fill="none" stroke="#466278" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
 </path>
-<path d="M200 474L515 552" fill="none" stroke="#466278" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M190 492L515 552" fill="none" stroke="#466278" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
 </path>
-<g transform="translate(175 672) scale(0.77)">
+<g transform="translate(165 694) scale(0.78)">
+<circle cx="0" cy="-44" r="16" fill="#FFFFFF" stroke="#664697" stroke-width="5">
+</circle>
+<path d="M0 -27V18 M-32 -10H32 M-26 54L0 18L26 54" fill="none" stroke="#664697" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+</g>
+<text x="165" y="770.12" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">Content Expert</text>
+<path d="M190 686L515 423" fill="none" stroke="#466278" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M190 686L515 552" fill="none" stroke="#466278" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<g transform="translate(1430 627) scale(0.78)">
 <circle cx="0" cy="-44" r="16" fill="#FFFFFF" stroke="#9F451E" stroke-width="5">
 </circle>
 <path d="M0 -27V18 M-32 -10H32 M-26 54L0 18L26 54" fill="none" stroke="#9F451E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
 </path>
 </g>
-<text x="175" y="747.58" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">Admin</text>
-<text x="175" y="774.58" font-size="19" fill="#9F451E" font-weight="600" text-anchor="middle">R-04</text>
-<path d="M200 664L515 681" fill="none" stroke="#466278" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<text x="1430" y="703.12" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">Admin</text>
+<path d="M1405 619L1107 441" fill="none" stroke="#466278" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1405 619L1125 552" fill="none" stroke="#466278" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1405 619L1125 681" fill="none" stroke="#466278" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
 </path>
 <ellipse cx="820" cy="294" rx="305" ry="52" fill="#F2F8FC" stroke="#2054A2" stroke-width="2.4">
 </ellipse>
-<text x="820" y="274.24" font-size="18" fill="#2054A2" font-weight="700" text-anchor="middle">UC-01</text>
-<text x="820" y="311.26" font-size="22" fill="#112E45" font-weight="600" text-anchor="middle">Register an account</text>
+<text x="820" y="301.26" font-size="22" fill="#112E45" font-weight="600" text-anchor="middle">Register an account</text>
 <ellipse cx="820" cy="423" rx="305" ry="52" fill="#F2F8FC" stroke="#2054A2" stroke-width="2.4">
 </ellipse>
-<text x="820" y="403.24" font-size="18" fill="#2054A2" font-weight="700" text-anchor="middle">UC-02</text>
-<text x="820" y="440.26" font-size="22" fill="#112E45" font-weight="600" text-anchor="middle">Log in and log out</text>
+<text x="820" y="430.26" font-size="22" fill="#112E45" font-weight="600" text-anchor="middle">Log in and log out</text>
 <ellipse cx="820" cy="552" rx="305" ry="52" fill="#F2F8FC" stroke="#2054A2" stroke-width="2.4">
 </ellipse>
-<text x="820" y="532.24" font-size="18" fill="#2054A2" font-weight="700" text-anchor="middle">UC-03</text>
-<text x="820" y="569.26" font-size="22" fill="#112E45" font-weight="600" text-anchor="middle">Manage personal account</text>
+<text x="820" y="559.26" font-size="22" fill="#112E45" font-weight="600" text-anchor="middle">Manage personal account</text>
 <ellipse cx="820" cy="681" rx="305" ry="52" fill="#F2F8FC" stroke="#2054A2" stroke-width="2.4">
 </ellipse>
-<text x="820" y="661.24" font-size="18" fill="#2054A2" font-weight="700" text-anchor="middle">UC-18</text>
-<text x="820" y="698.26" font-size="22" fill="#112E45" font-weight="600" text-anchor="middle">Manage users and roles</text>
+<text x="820" y="688.26" font-size="22" fill="#112E45" font-weight="600" text-anchor="middle">Manage users and roles</text>
+<text x="820" y="764" font-size="19" fill="#466278" font-weight="500" text-anchor="middle">Sign out before registering a new account.</text>
+<path d="M1084 321L1288 401H1322" fill="none" stroke="#466278" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1084 525L1304 320H1322" fill="none" stroke="#466278" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+</path>
 <rect x="1322" y="252" width="222" height="84" rx="0" fill="#FFF0E4" stroke="#9F451E" stroke-width="2">
 </rect>
-<text x="1433" y="285" font-size="19" fill="#9F451E" font-weight="600" text-anchor="middle">«actor»</text>
+<text x="1433" y="285" font-size="19" fill="#9F451E" font-weight="600" text-anchor="middle">«external system»</text>
 <text x="1433" y="316" font-size="22" fill="#9F451E" font-weight="700" text-anchor="middle">Email Service</text>
 <path d="M1125 294L1322 294" fill="none" stroke="#466278" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
 </path>
-<path d="M1125 552H1566V294H1544" fill="none" stroke="#466278" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
-</path>
 <rect x="1322" y="381" width="222" height="84" rx="0" fill="#FFF0E4" stroke="#9F451E" stroke-width="2">
 </rect>
-<text x="1433" y="414" font-size="19" fill="#9F451E" font-weight="600" text-anchor="middle">«actor»</text>
+<text x="1433" y="414" font-size="19" fill="#9F451E" font-weight="600" text-anchor="middle">«external system»</text>
 <text x="1433" y="445" font-size="20" fill="#9F451E" font-weight="700" text-anchor="middle">OAuth Provider</text>
 <path d="M1125 423L1322 423" fill="none" stroke="#466278" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
 </path>
