@@ -1,14 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="5950" height="3610" viewBox="0 0 5950 3610" role="img" aria-label="Sơ đồ lớp dữ liệu tổng thể">
+<svg xmlns="http://www.w3.org/2000/svg" width="5950" height="3610" viewBox="0 190 5950 3330" role="img" aria-label="Sơ đồ lớp dữ liệu tổng thể">
 <title>Sơ đồ lớp dữ liệu tổng thể</title>
 <g font-family="Segoe UI,Arial,sans-serif">
 <rect x="0" y="0" width="5950" height="3610" rx="0" fill="#F6F9FB" stroke="none" stroke-width="2">
 </rect>
-<rect x="0" y="0" width="5950" height="182" rx="0" fill="#112E45" stroke="none" stroke-width="2">
-</rect>
-<text x="70" y="67" font-size="29" fill="#95E7DA" font-weight="650" text-anchor="start">SE214    /    NHÓM 5      •      TRỢ LÝ SỨC KHỎE AI      /      CL-00</text>
-<text x="68" y="140" font-size="57" fill="#FFFFFF" font-weight="700" text-anchor="start">Sơ đồ lớp dữ liệu tổng thể</text>
-<text x="5878" y="82" font-size="30" fill="#95E7DA" font-weight="650" text-anchor="end">UML     /     LỚP VÀ BỘI SỐ</text>
-<text x="5878" y="138" font-size="36" fill="#FFFFFF" font-weight="650" text-anchor="end">6 schema     ·     30 bảng     ·     248 trường     ·     29 khóa ngoại</text>
 <path d="M425 1030L425 1222L2684 1222L2684 1520" fill="none" stroke="#664697" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
 </path>
 <text x="437" y="1069" font-size="21" fill="#664697" font-weight="700" text-anchor="start">0..*</text>
@@ -1317,9 +1311,5 @@
 </rect>
 <text x="5053" y="509" font-size="27" fill="#9F451E" font-weight="700" text-anchor="start">safety</text>
 <text x="5293" y="509" font-size="25" fill="#466278" font-weight="500" text-anchor="start">2 bảng   ·   17 trường</text>
-<path d="M69 3530L5881 3530" fill="none" stroke="#B4C5D2" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
-</path>
-<text x="69" y="3582" font-size="26" fill="#006E69" font-weight="700" text-anchor="start">POSTGRESQL 17     /     V027     /     ea68460</text>
-<text x="5881" y="3582" font-size="24" fill="#466278" font-weight="500" text-anchor="end">Các bảng đứng riêng không có khóa ngoại vật lý. Liên kết nghiệp vụ qua subject_type và subject_id được trình bày tại ER-06.</text>
 </g>
 </svg>

@@ -1,7 +1,10 @@
 # Sơ đồ hệ thống SE214
 
-73 hình SVG của bản thiết kế đối chiếu với mã `ea68460`. Bộ sơ đồ gồm đủ 19 use case.
-Các hình mô tả bản được kiểm tra ngày 18/12/2026. Xem [biên bản và số liệu kiểm thử](../reviews/scrum64/ea68460/README.md).
+Bộ 73 sơ đồ theo mã nguồn cục bộ trên nền `6aa20dc`, có thay đổi phân quyền V028 và chặn đăng ký khi đã đăng nhập. Mô hình gồm bốn tác nhân độc lập Guest, User, Content Expert và Admin. Chỉ sơ đồ tổng thể 19 use case dùng khung nét đứt M01–M06. Mã module tương ứng M1–M6 trong mã nguồn dự án.
+
+- [Sơ đồ tổng thể](uc_diagram/UC-ALL.svg) đặt phần kiểm duyệt chung trong M02. M01 xử lý quy tắc cảnh báo qua cùng hàng đợi. Bước đánh giá an toàn được gọi bên trong luồng chat.
+- [Quyền mặc định](uc_diagram/UC-RBAC.svg) dựa trên [phân quyền API](../../backend/src/main/shared/web/SpringSecurityConfiguration.java), [V028](../../database/migrations/V028__separate_admin_content_permissions.sql) và [điều hướng web](../../apps/web/src/routes.ts). Tài khoản nhân sự có thêm USER vẫn không vào khu vực sức khỏe cá nhân.
+- [Đăng ký](sequence_diagram/UC-01.svg) yêu cầu phiên khách. [Kiểm tra phiên](../../backend/src/main/accounts/auth/RegistrationSessionGuard.java) áp dụng cho đăng ký email, gửi lại mã, xác minh và yêu cầu OAuth kèm đồng ý đăng ký. Các hình tuần tự thể hiện một kịch bản tiêu biểu.
 
 | Thư mục | Loại sơ đồ | Số hình |
 |---|---|---:|

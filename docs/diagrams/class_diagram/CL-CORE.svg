@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="3394" height="2400" viewBox="0 0 3394 2400" role="img" aria-label="Sơ đồ lớp nghiệp vụ liên mô-đun">
+<svg xmlns="http://www.w3.org/2000/svg" width="3394" height="2400" viewBox="0 175 3394 2055" role="img" aria-label="Sơ đồ lớp nghiệp vụ liên mô-đun">
 <title>Sơ đồ lớp nghiệp vụ liên mô-đun</title>
 <desc>16 lớp và giao diện tiêu biểu của M1–M6</desc>
 <defs>
@@ -90,11 +90,6 @@
 <g font-family="Segoe UI,Arial,sans-serif">
 <rect x="0" y="0" width="3394" height="2400" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2">
 </rect>
-<rect x="0" y="0" width="3394" height="175" rx="0" fill="#112E45" stroke="none" stroke-width="2">
-</rect>
-<text x="65" y="60" font-size="28" fill="#94E4D8" font-weight="700" text-anchor="start">SE214    /    NHÓM 5     •     TRỢ LÝ SỨC KHỎE AI</text>
-<text x="63" y="133" font-size="53" fill="#FFFFFF" font-weight="700" text-anchor="start">Sơ đồ lớp nghiệp vụ liên mô-đun</text>
-<text x="3326" y="110" font-size="40" fill="#94E4D8" font-weight="700" text-anchor="end">CL-CORE</text>
 <rect x="67" y="277" width="690" height="376" rx="0" fill="#FFFFFF" stroke="#9F451E" stroke-width="3">
 </rect>
 <rect x="67" y="277" width="690" height="101" rx="0" fill="#9F451E" stroke="none" stroke-width="2">
@@ -308,9 +303,5 @@
 <path d="M2471 1986L2638 1986" fill="none" stroke="#466278" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="11 7" marker-end="url(#open5)">
 </path>
 <text x="2554.5" y="1971" font-size="26" fill="#466278" font-weight="550" text-anchor="middle">«use»</text>
-<path d="M67 2232L3327 2232" fill="none" stroke="#B4C5D2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
-</path>
-<text x="67" y="2293" font-size="30" fill="#112E45" font-weight="600" text-anchor="start">M1–M6   /   16 lớp và giao diện tiêu biểu từ mã Java. Tam giác rỗng trỏ đến giao diện được hiện thực. «use» chỉ phụ thuộc.</text>
-<text x="67" y="2350" font-size="28" fill="#466278" font-weight="500" text-anchor="start">Các ngăn liệt kê một số thuộc tính và phương thức. Dấu … lược bớt tham số. Sơ đồ dữ liệu CL-00 và ER-00 trình bày cấu trúc lưu trữ.</text>
 </g>
 </svg>

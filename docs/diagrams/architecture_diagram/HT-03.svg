@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-label="Triển khai Docker trên máy thử nghiệm">
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 120 1600 740" role="img" aria-label="Triển khai Docker trên máy thử nghiệm">
 <title>Triển khai Docker trên máy thử nghiệm</title>
-<desc>Cụm se214proof7 chỉ mở cổng trên loopback. Nginx phục vụ web và chuyển tiếp API. Mô hình ngôn ngữ đã tắt.</desc>
+<desc>Bản 06 trên localhost. Nginx phục vụ giao diện và chuyển tiếp API. Khi bật mô hình, 9Router có thể chuyển yêu cầu ra ngoài máy thử.</desc>
 <defs>
 <marker id="arr0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
 <path d="M2 2 L18 10 L2 18 Z" fill="#006E69" stroke="#006E69" stroke-width="2.2">
@@ -90,25 +90,14 @@
 <g font-family="Segoe UI,Arial,sans-serif">
 <rect x="0" y="0" width="1600" height="900" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2">
 </rect>
-<rect x="58" y="36" width="8" height="25" rx="3" fill="#006E69" stroke="none" stroke-width="2">
-</rect>
-<text x="81" y="57" font-size="20" fill="#006E69" font-weight="700" text-anchor="start">TRỢ LÝ SỨC KHỎE AI     /     HỆ THỐNG</text>
-<text x="1542" y="57" font-size="22" fill="#2054A2" font-weight="700" text-anchor="end">HT-03</text>
-<text x="56" y="114" font-size="42" fill="#112E45" font-weight="700" text-anchor="start">Triển khai Docker trên máy thử nghiệm</text>
-<path d="M58 138L1542 138" fill="none" stroke="#D8E4E9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
-</path>
-<path d="M58 837L1542 837" fill="none" stroke="#D8E4E9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
-</path>
-<text x="58" y="875" font-size="21" fill="#466278" font-weight="500" text-anchor="start">Cụm se214proof7 chỉ mở cổng trên loopback. Nginx phục vụ web và chuyển tiếp API. Mô hình ngôn ngữ đã tắt.</text>
-<text x="1542" y="875" font-size="19" fill="#006E69" font-weight="700" text-anchor="end">SE214     /     NHÓM 5     •     03</text>
 <rect x="341" y="172" width="1203" height="633" rx="6" fill="#F7FAFC" stroke="#466278" stroke-width="2">
 </rect>
-<text x="369" y="211" font-size="23" fill="#112E45" font-weight="700" text-anchor="start">Docker Compose   /   se214proof7</text>
+<text x="369" y="211" font-size="23" fill="#112E45" font-weight="700" text-anchor="start">Docker Compose   /   Bản tích hợp 06</text>
 <text x="1512" y="211" font-size="20" fill="#466278" font-weight="600" text-anchor="end">Mạng nội bộ</text>
 <rect x="56.5" y="379" width="235" height="126" rx="13" fill="#EAF2FF" stroke="#2054A2" stroke-width="2">
 </rect>
 <text x="174" y="424" font-size="25" fill="#2054A2" font-weight="700" text-anchor="middle">Trình duyệt</text>
-<text x="174" y="472.93" font-size="21" fill="#112E45" font-weight="500" text-anchor="middle">127.0.0.1:18147</text>
+<text x="174" y="472.93" font-size="21" fill="#112E45" font-weight="500" text-anchor="middle">localhost</text>
 <rect x="426" y="379" width="270" height="126" rx="13" fill="#EAF2FF" stroke="#2054A2" stroke-width="2">
 </rect>
 <text x="561" y="424" font-size="25" fill="#2054A2" font-weight="700" text-anchor="middle">Nginx  :80</text>
@@ -120,7 +109,7 @@
 <rect x="1189.5" y="244" width="321" height="126" rx="13" fill="#F0EBFC" stroke="#664697" stroke-width="2">
 </rect>
 <text x="1350" y="289" font-size="25" fill="#664697" font-weight="700" text-anchor="middle">AI  :8001</text>
-<text x="1350" y="337.93" font-size="21" fill="#112E45" font-weight="500" text-anchor="middle">FastAPI · tắt LLM</text>
+<text x="1350" y="337.93" font-size="21" fill="#112E45" font-weight="500" text-anchor="middle">FastAPI · hỏi đáp</text>
 <rect x="1189.5" y="547" width="321" height="126" rx="13" fill="#F0EBFC" stroke="#664697" stroke-width="2">
 </rect>
 <text x="1350" y="592" font-size="25" fill="#664697" font-weight="700" text-anchor="middle">Stats  :8002</text>
@@ -132,7 +121,7 @@
 <rect x="410" y="633" width="302" height="126" rx="13" fill="#FFF0E4" stroke="#9F451E" stroke-width="2">
 </rect>
 <text x="561" y="678" font-size="25" fill="#9F451E" font-weight="700" text-anchor="middle">Mailpit  :1025</text>
-<text x="561" y="726.93" font-size="21" fill="#112E45" font-weight="500" text-anchor="middle">Xem thư ở cổng 18149</text>
+<text x="561" y="726.93" font-size="21" fill="#112E45" font-weight="500" text-anchor="middle">Nhận thư thử</text>
 <path d="M292 442L426 442" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr5)">
 </path>
 <text x="359" y="428" font-size="18" fill="#466278" font-weight="650" text-anchor="middle">HTTP</text>
@@ -151,8 +140,8 @@
 <path d="M855 505V566H561V633" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr5)">
 </path>
 <text x="709" y="551" font-size="18" fill="#466278" font-weight="650" text-anchor="middle">SMTP</text>
-<text x="175" y="632.77" font-size="19" fill="#466278" font-weight="500" text-anchor="middle">Cổng kiểm thử</text>
-<text x="175" y="661.27" font-size="19" fill="#466278" font-weight="500" text-anchor="middle">backend trực tiếp</text>
-<text x="175" y="689.77" font-size="19" fill="#466278" font-weight="500" text-anchor="middle">127.0.0.1:18148</text>
+<text x="175" y="632.77" font-size="19" fill="#466278" font-weight="500" text-anchor="middle">Khi bật mô hình,</text>
+<text x="175" y="661.27" font-size="19" fill="#466278" font-weight="500" text-anchor="middle">FastAPI gọi 9Router</text>
+<text x="175" y="689.77" font-size="19" fill="#466278" font-weight="500" text-anchor="middle">để tạo câu trả lời.</text>
 </g>
 </svg>
