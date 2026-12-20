@@ -21,6 +21,9 @@ describe('frontend layout consistency and guest entry', () => {
     assert.ok(guestHtml.includes('Kiến thức sức khỏe'));
     assert.ok(guestHtml.includes('href="#health"'));
     assert.ok(guestHtml.includes('href="#chat"'));
+    assert.equal(guestHtml.match(/href="#chat"/g)?.length, 1);
+    assert.ok(guestHtml.includes('aria-controls="customer-navigation"'));
+    assert.ok(!guestHtml.includes('customer-tabs'));
     assert.ok(guestHtml.includes('href="#lifestyle"'));
 
     const userHtml = renderToStaticMarkup(
