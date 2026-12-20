@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import java.sql.Connection;
 import java.sql.Statement;
@@ -22,6 +23,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -31,6 +33,8 @@ import org.springframework.transaction.annotation.Transactional;
 import accounts.auth.AccessTokenService;
 import safety.InitialRuleImport;
 import safety.RuleRepository;
+import safety.RuleReviewRepository;
+import shared.domain.ReviewStatus;
 import support.TestDatabase;
 
 /**
@@ -106,27 +110,65 @@ class PostgresModeTest {
     assertThat(jdbc.queryForObject("SELECT count(*) FROM safety.rules WHERE is_synthetic", Integer.class))
         .isEqualTo(4);
     assertThat(jdbc.queryForObject("SELECT count(*) FROM safety.rules WHERE NOT is_synthetic", Integer.class))
-        .isEqualTo(12);
+        .isEqualTo(38);
     assertThat(jdbc.queryForObject("""
         SELECT count(DISTINCT name) FROM safety.rules
         WHERE NOT is_synthetic AND review_status = 'PENDING_REVIEW'
           AND NOT is_active AND source_verified_at IS NULL
-        """, Integer.class)).isEqualTo(12);
+        """, Integer.class)).isEqualTo(38);
+    assertThat(jdbc.queryForObject(
+        "SELECT count(DISTINCT care_level) FROM safety.rules WHERE NOT is_synthetic", Integer.class))
+        .isEqualTo(5);
+    assertThat(jdbc.queryForObject("""
+        SELECT count(*) FROM safety.rules WHERE NOT is_synthetic AND care_level = 'EMERGENCY_NOW'
+        AND cardinality(required_fields) = 0 AND specialty_ids = ARRAY['Cấp cứu']
+        """, Integer.class)).isEqualTo(30);
     assertThat(jdbc.queryForObject(
         "SELECT count(*) FROM knowledge.review_events WHERE subject_type = 'RULE'", Integer.class)).isZero();
   }
 
   @Test
   @Transactional
-  void initialImportSkipsEvenAPartialSetOfBusinessRules() throws Exception {
+  void initialImportRestoresOnlyMissingRules() throws Exception {
     jdbc.update("""
         DELETE FROM safety.rules WHERE NOT is_synthetic
         AND id <> (SELECT id FROM safety.rules WHERE NOT is_synthetic ORDER BY id LIMIT 1)
         """);
+    var retained = jdbc.queryForObject("SELECT id FROM safety.rules WHERE NOT is_synthetic", UUID.class);
     initialRuleImport.run(null);
+    assertThat(rules.get(retained)).isPresent();
     assertThat(jdbc.queryForObject(
-        "SELECT count(*) FROM safety.rules WHERE NOT is_synthetic", Integer.class)).isEqualTo(1);
+        "SELECT count(*) FROM safety.rules WHERE NOT is_synthetic", Integer.class)).isEqualTo(38);
     assertThat(rules.listEvaluable()).isEmpty();
+  }
+
+  @Test
+  @Transactional
+  void upgradesLegacyPendingRulesInPlaceAndInvalidatesOnlyChangedVersions() throws Exception {
+    // Simulate the demo before import tracking, with the original 12 missing specialties.
+    jdbc.update("DELETE FROM safety.rule_imports");
+    var ids = jdbc.queryForList("""
+        SELECT id FROM safety.rules WHERE NOT is_synthetic AND care_level = 'EMERGENCY_NOW'
+        ORDER BY id LIMIT 12
+        """, UUID.class);
+    for (UUID id : ids) {
+      jdbc.update("UPDATE safety.rules SET specialty_ids = '{}', updated_at = '2026-01-01' WHERE id = ?", id);
+    }
+    String snapshot = "SELECT to_jsonb(r)::text FROM safety.rules r ORDER BY id";
+    var reader = new RuleReviewRepository(JdbcClient.create(jdbc), rules, new ObjectMapper());
+    String version = reader.find(ids.getFirst(), false).orElseThrow().version();
+    initialRuleImport.run(null);
+    assertThat(reader.find(ids.getFirst(), false).orElseThrow().version()).isNotEqualTo(version);
+    for (UUID id : ids) {
+      var rule = rules.get(id).orElseThrow();
+      assertThat(rule.specialtyIds()).containsExactly("Cấp cứu");
+      assertThat(rule.reviewStatus()).isEqualTo(ReviewStatus.PENDING_REVIEW);
+    }
+    var after = jdbc.queryForList(snapshot, String.class);
+    assertThat(after).hasSize(42);
+    assertThat(rules.listEvaluable()).isEmpty();
+    initialRuleImport.run(null);
+    assertThat(jdbc.queryForList(snapshot, String.class)).isEqualTo(after);
   }
 
   @Test
@@ -500,6 +542,13 @@ class PostgresModeTest {
     jdbc.update(
         "UPDATE accounts.consents SET health_data_processing_accepted = false WHERE user_id = ?",
         userId);
+    // The staff restriction takes precedence over the personal consent check.
+    mvc.perform(signedAs(userId, post("/api/v1/chat/messages"))
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("{\"message\":\"[TEST] Hello\"}"))
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.error.code").value("ACCESS_DENIED"));
+    jdbc.update("DELETE FROM accounts.user_roles WHERE user_id = ? AND role = 'CONTENT_EXPERT'", userId);
     mvc.perform(
             signedAs(userId, post("/api/v1/chat/messages"))
                 .contentType(MediaType.APPLICATION_JSON)

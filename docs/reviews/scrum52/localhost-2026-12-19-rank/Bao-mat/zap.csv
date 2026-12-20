@@ -1,0 +1,6 @@
+name,riskcode,count,pluginid
+Content Security Policy (CSP) Header Not Set,2,1,10038
+Cookie No HttpOnly Flag,1,1,10010
+"Server Leaks Version Information via ""Server"" HTTP Response Header Field",1,5,10036
+Modern Web Application,0,1,10109
+Session Management Response Identified,0,1,10112

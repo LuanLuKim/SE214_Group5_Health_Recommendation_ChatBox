@@ -5,13 +5,9 @@ export function ModulePanel({ id, children }: { id: ModuleId; children: ReactNod
   const module = modules.find((item) => item.id === id)!;
   return (
     <section aria-labelledby={`heading-${id}`}>
-      <div className="eyebrow">MODULE {String(module.number).padStart(2, '0')}</div>
-      <h1 id={`heading-${id}`}>{module.title}</h1>
-      <p className="lead">{module.description}</p>
-      <div className="case-list" aria-label="Use case">
-        {module.useCases.map((uc) => (
-          <span key={uc}>{uc}</span>
-        ))}
+      <div className="module-page-heading">
+        <h1 id={`heading-${id}`}>{module.title}</h1>
+        <p className="module-page-subtitle">{module.description}</p>
       </div>
       {children}
     </section>

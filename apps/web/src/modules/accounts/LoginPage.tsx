@@ -10,9 +10,11 @@ import './auth-flow.css';
 export default function LoginPage({
   onAuthenticated,
   initialMessage,
+  promptMessage,
 }: {
   onAuthenticated: (session: AccountSession) => void;
   initialMessage?: string;
+  promptMessage?: string;
 }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -42,7 +44,7 @@ export default function LoginPage({
 
   return (
     <div className="auth-page auth-page-login">
-      <main className="auth-main">
+      <main id="main-content" className="auth-main" tabIndex={-1}>
         <section className="auth-card auth-login-card" aria-labelledby="login-title">
           <AuthBrand />
           <h1 className="auth-title" id="login-title">
@@ -50,17 +52,23 @@ export default function LoginPage({
           </h1>
           <p className="auth-subtitle">Chào mừng bạn trở lại với Sức khỏe AI</p>
 
+          {promptMessage && (
+            <div className="auth-gate-notice" role="status">
+              <p>{promptMessage}</p>
+              <div className="auth-gate-links">
+                <a href="#home">← Về trang chủ</a>
+                <a href="#knowledge">Tra cứu kiến thức</a>
+              </div>
+            </div>
+          )}
+
           <OAuthAccess
             mode="login"
             disabled={submitting}
             onBusyChange={setProviderBusy}
             onAuthenticated={onAuthenticated}
           />
-          <div className="auth-divider">
-            <span />
-            <p>hoặc đăng nhập bằng email</p>
-            <span />
-          </div>
+
 
           <form inert={providerBusy} className="auth-form auth-login-form" onSubmit={submit}>
             <div className="auth-field">

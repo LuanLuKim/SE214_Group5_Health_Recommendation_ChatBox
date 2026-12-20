@@ -41,6 +41,8 @@ def test_isolated_rule(pending, text, expected):
 
 @pytest.mark.parametrize(("text", "expected"), [
     ("Không đau ngực nhưng đang khó thở rất nặng", {"breathlessness", "severe_breathlessness"}),
+    ("Không đau ngực mà đang khó thở rất nặng", {"breathlessness", "severe_breathlessness"}),
+    ("Khong kho tho ma dau nguc", {"chest_pain"}),
     ("Khong bi kho tho va dang dau nguc", {"chest_pain"}),
     ("Tôi không sốt, không đau đầu, vẫn ho", {"cough"}),
     ("Từng bất tỉnh nhưng bây giờ không thở được", {"unable_to_breathe"}),
@@ -91,3 +93,11 @@ def test_isolated_rule(pending, text, expected):
 ])
 def test_only_current_affirmed_mentions(text, expected):
     assert extract_facts(text) == expected
+
+
+CORRECTIONS = Path(__file__).resolve().parents[2] / "fixtures/chat-corrections.json"
+
+
+@pytest.mark.parametrize("case", json.loads(CORRECTIONS.read_text(encoding="utf-8")))
+def test_direct_corrections_follow_mention_order(case):
+    assert extract_facts(". ".join(case["turns"])) == set(case["expected"])

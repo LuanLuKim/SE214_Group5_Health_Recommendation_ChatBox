@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 120 1600 740" role="img" aria-label="Kiến trúc thành phần của backend">
+<title>Kiến trúc thành phần của backend</title>
+<desc>UML · Mũi tên «use» đi từ thành phần sử dụng đến thành phần cung cấp. Chỉ hiện các phụ thuộc API nghiệp vụ.</desc>
+<defs>
+<marker id="arr0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#006E69" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#006E69" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#2054A2" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#9F451E" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#664697" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#466278" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#112E45" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+</defs>
+<g font-family="Segoe UI,Arial,sans-serif">
+<rect x="0" y="0" width="1600" height="900" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2">
+</rect>
+<rect x="60" y="165" width="1480" height="647" rx="0" fill="#FBFDFE" stroke="#B4C5D2" stroke-width="2">
+</rect>
+<text x="90" y="207" font-size="24" fill="#112E45" font-weight="700" text-anchor="start">Spring Boot   /   Java 21</text>
+<rect x="107" y="260" width="326" height="166" rx="0" fill="#FFF0E4" stroke="#9F451E" stroke-width="2">
+</rect>
+<text x="270" y="293" font-size="18" fill="#9F451E" font-weight="600" text-anchor="middle">«component»</text>
+<text x="270" y="332" font-size="25" fill="#112E45" font-weight="700" text-anchor="middle">M1 · Cảnh báo</text>
+<text x="270" y="375.91999999999996" font-size="19" fill="#466278" font-weight="550" text-anchor="middle">Đánh giá dấu hiệu</text>
+<text x="270" y="400.62" font-size="19" fill="#466278" font-weight="550" text-anchor="middle">và quản lý quy tắc</text>
+<rect x="637" y="260" width="326" height="166" rx="0" fill="#E3F6F1" stroke="#006E69" stroke-width="2">
+</rect>
+<text x="800" y="293" font-size="18" fill="#006E69" font-weight="600" text-anchor="middle">«component»</text>
+<text x="800" y="332" font-size="25" fill="#112E45" font-weight="700" text-anchor="middle">M4 · Hội thoại</text>
+<text x="800" y="375.91999999999996" font-size="19" fill="#466278" font-weight="550" text-anchor="middle">Điều phối chat,</text>
+<text x="800" y="400.62" font-size="19" fill="#466278" font-weight="550" text-anchor="middle">lịch sử và phản hồi</text>
+<rect x="1167" y="260" width="326" height="166" rx="0" fill="#F0EBFC" stroke="#664697" stroke-width="2">
+</rect>
+<text x="1330" y="293" font-size="18" fill="#664697" font-weight="600" text-anchor="middle">«component»</text>
+<text x="1330" y="332" font-size="25" fill="#112E45" font-weight="700" text-anchor="middle">M2 · Tri thức</text>
+<text x="1330" y="375.91999999999996" font-size="19" fill="#466278" font-weight="550" text-anchor="middle">Tra cứu, kiểm</text>
+<text x="1330" y="400.62" font-size="19" fill="#466278" font-weight="550" text-anchor="middle">duyệt và kiểm định</text>
+<rect x="107" y="547" width="326" height="166" rx="0" fill="#EAF2FF" stroke="#2054A2" stroke-width="2">
+</rect>
+<text x="270" y="580" font-size="18" fill="#2054A2" font-weight="600" text-anchor="middle">«component»</text>
+<text x="270" y="619" font-size="25" fill="#112E45" font-weight="700" text-anchor="middle">M6 · Lối sống</text>
+<text x="270" y="675.27" font-size="19" fill="#466278" font-weight="550" text-anchor="middle">Lộ trình, tiến độ và nhắc nhở</text>
+<rect x="637" y="547" width="326" height="166" rx="0" fill="#E3F6F1" stroke="#006E69" stroke-width="2">
+</rect>
+<text x="800" y="580" font-size="18" fill="#006E69" font-weight="600" text-anchor="middle">«component»</text>
+<text x="800" y="619" font-size="25" fill="#112E45" font-weight="700" text-anchor="middle">M5 · Tài khoản</text>
+<text x="800" y="662.92" font-size="19" fill="#466278" font-weight="550" text-anchor="middle">Xác thực, quyền và</text>
+<text x="800" y="687.62" font-size="19" fill="#466278" font-weight="550" text-anchor="middle">đồng ý xử lý dữ liệu</text>
+<rect x="1167" y="547" width="326" height="166" rx="0" fill="#EAF2FF" stroke="#2054A2" stroke-width="2">
+</rect>
+<text x="1330" y="580" font-size="18" fill="#2054A2" font-weight="600" text-anchor="middle">«component»</text>
+<text x="1330" y="619" font-size="25" fill="#112E45" font-weight="700" text-anchor="middle">M3 · Sức khỏe</text>
+<text x="1330" y="675.27" font-size="19" fill="#466278" font-weight="550" text-anchor="middle">Hồ sơ, chỉ số và thống kê</text>
+<path d="M637 343H433" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 5" marker-end="url(#open5)">
+</path>
+<text x="535" y="293" font-size="17" fill="#466278" font-weight="600" text-anchor="middle">«use»</text>
+<text x="535" y="316" font-size="17" fill="#112E45" font-weight="600" text-anchor="middle">Đánh giá an toàn</text>
+<path d="M963 318H1167" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 5" marker-end="url(#open5)">
+</path>
+<text x="1065" y="270" font-size="17" fill="#466278" font-weight="600" text-anchor="middle">«use»</text>
+<text x="1065" y="293" font-size="17" fill="#112E45" font-weight="600" text-anchor="middle">Truy xuất tri thức</text>
+<path d="M1167 394H963" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 5" marker-end="url(#open5)">
+</path>
+<text x="1065" y="347" font-size="17" fill="#466278" font-weight="600" text-anchor="middle">«use»</text>
+<text x="1065" y="370" font-size="17" fill="#112E45" font-weight="600" text-anchor="middle">Phản hồi ẩn danh</text>
+<path d="M800 426V547" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 5" marker-end="url(#open5)">
+</path>
+<text x="818" y="474" font-size="17" fill="#466278" font-weight="600" text-anchor="start">«use»</text>
+<text x="818" y="497" font-size="17" fill="#112E45" font-weight="600" text-anchor="start">Kiểm tra đồng ý</text>
+<path d="M433 630H637" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 5" marker-end="url(#open5)">
+</path>
+<text x="535" y="582" font-size="17" fill="#466278" font-weight="600" text-anchor="middle">«use»</text>
+<text x="535" y="605" font-size="17" fill="#112E45" font-weight="600" text-anchor="middle">Đọc tài khoản</text>
+<path d="M1167 630H963" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 5" marker-end="url(#open5)">
+</path>
+<text x="1065" y="582" font-size="17" fill="#466278" font-weight="600" text-anchor="middle">«use»</text>
+<text x="1065" y="605" font-size="17" fill="#112E45" font-weight="600" text-anchor="middle">Kiểm tra đồng ý</text>
+<path d="M270 713V764H1330V713" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 5" marker-end="url(#open5)">
+</path>
+<text x="800" y="719" font-size="17" fill="#466278" font-weight="600" text-anchor="middle">«use»</text>
+<text x="800" y="742" font-size="17" fill="#112E45" font-weight="600" text-anchor="middle">Đọc hồ sơ cá nhân</text>
+</g>
+</svg>

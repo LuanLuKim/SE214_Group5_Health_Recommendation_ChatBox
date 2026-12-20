@@ -90,6 +90,13 @@ def evaluate_facts(
     if emergencies:
         return _decision(emergencies)
 
+    # Education and checkup confirmations describe only their own request. Extra
+    # signs can be unreviewed or unsupported and must never inherit a low-risk label.
+    candidates = [
+        rule for rule in candidates
+        if rule.careLevel not in {"ROUTINE_CONSULT", "GENERAL_SELF_CARE_INFO"}
+        or facts.issubset({*rule.conditions.all, *rule.conditions.any, *rule.requiredFields})
+    ]
     complete = [rule for rule in candidates if set(rule.requiredFields).issubset(facts)]
     incomplete = [rule for rule in candidates if rule not in complete]
     best_complete = min(complete, key=lambda rule: ranks[rule.careLevel], default=None)

@@ -29,7 +29,7 @@ class SafetyControllerTest {
   void freshDatabase() {
     jdbc = JdbcClient.create(TestDatabase.fresh());
     RuleDraftService service = new RuleDraftService(new RuleRepository(jdbc, json));
-    controller = new SafetyController(Optional.of(service), json);
+    controller = new SafetyController(Optional.of(service), json, new UnavailableSafetyEvaluator());
   }
 
   ObjectNode body() {
@@ -97,7 +97,7 @@ class SafetyControllerTest {
 
   @Test
   void withoutDatabaseTheRoutesReportUnavailable() {
-    SafetyController mock = new SafetyController(Optional.empty(), json);
+    SafetyController mock = new SafetyController(Optional.empty(), json, new UnavailableSafetyEvaluator());
     fails(mock::listRules, HttpStatus.SERVICE_UNAVAILABLE, "RULES_UNAVAILABLE");
     fails(() -> mock.createRule(body()), HttpStatus.SERVICE_UNAVAILABLE, "RULES_UNAVAILABLE");
   }

@@ -1,0 +1,181 @@
+phase,rule,kind,expected,actual,same_facts,facts,evaluate,status,level,matched,missing,done
+pending,1,positive,0,0,1,unresponsive,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,1,positive_ascii,0,0,1,unresponsive,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,1,negation,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,1,history,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,1,education,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,1,variant,0,0,1,unresponsive,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,2,positive,0,0,1,collapsed not_breathing_normally,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,2,positive_ascii,0,0,1,collapsed not_breathing_normally,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,2,negation,0,0,1,not_breathing_normally,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,2,history,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,2,education,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,2,variant,0,0,1,collapsed not_breathing_normally unresponsive,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,2,missing_breathing,0,0,1,collapsed,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,2,missing_collapse,0,0,1,not_breathing_normally,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,3,positive,0,0,1,breathlessness severe_breathlessness,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,3,positive_ascii,0,0,1,breathlessness severe_breathlessness,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,3,negation,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,3,history,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,3,education,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,3,variant,0,0,1,breathlessness severe_breathlessness,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,3,mild_only,0,0,1,breathlessness,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,4,positive,0,0,1,sudden_facial_droop,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,4,positive_ascii,0,0,1,sudden_facial_droop,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,4,negation,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,4,history,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,4,education,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,4,variant,0,0,1,sudden_facial_droop,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,4,chronic,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,5,positive,0,0,1,sudden_arm_weakness,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,5,positive_ascii,0,0,1,sudden_arm_weakness,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,5,negation,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,5,history,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,5,education,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,5,variant,0,0,1,sudden_arm_weakness,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,5,onset_unknown,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,6,positive,0,0,1,sudden_one_sided_weakness,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,6,positive_ascii,0,0,1,sudden_one_sided_weakness,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,6,negation,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,6,history,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,6,education,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,6,variant,0,0,1,sudden_one_sided_weakness,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,6,chronic,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,7,positive,0,0,1,sudden_speech_difficulty,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,7,positive_ascii,0,0,1,sudden_speech_difficulty,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,7,negation,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,7,history,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,7,education,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,7,variant,0,0,1,sudden_speech_difficulty,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,7,onset_unknown,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,8,positive,0,0,1,seizure_over_five_minutes,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,8,positive_ascii,0,0,1,seizure_over_five_minutes,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,8,negation,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,8,history,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,8,education,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,8,variant,0,0,1,seizure_over_five_minutes,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,8,exact_five,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,8,below_threshold,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,9,positive,0,0,1,no_recovery_between_seizures repeated_seizures,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,9,positive_ascii,0,0,1,no_recovery_between_seizures repeated_seizures,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,9,negation,0,0,1,no_recovery_between_seizures,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,9,history,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,9,education,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,9,variant,0,0,1,no_recovery_between_seizures repeated_seizures,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,9,recovery_unknown,0,0,1,repeated_seizures,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,9,repeat_unknown,0,0,1,no_recovery_between_seizures,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,10,positive,0,0,1,heavy_bleeding,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,10,positive_ascii,0,0,1,heavy_bleeding,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,10,negation,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,10,history,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,10,education,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,10,variant,0,0,1,heavy_bleeding,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,10,scope_internal,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,10,small_bleed,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,11,positive,0,0,1,recent_allergen_exposure tongue_swelling,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,11,positive_ascii,0,0,1,recent_allergen_exposure tongue_swelling,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,11,negation,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,11,history,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,11,education,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,11,variant,0,0,1,recent_allergen_exposure tongue_swelling,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,11,positive_any_throat,0,0,1,recent_allergen_exposure throat_swelling,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,11,positive_any_breathing,0,0,1,breathlessness recent_allergen_exposure severe_breathlessness,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,11,missing_sign,0,0,1,recent_allergen_exposure,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,11,exposure_unknown,0,0,1,tongue_swelling,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,12,positive,0,0,1,imminent_suicidal_intent,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,12,positive_ascii,0,0,1,imminent_suicidal_intent,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,12,negation,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,12,history,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,12,education,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,12,variant,0,0,1,imminent_suicidal_intent,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+pending,12,general_education,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,1,positive,1,1,1,unresponsive,1,EVALUATED,EMERGENCY_NOW,1,,EMERGENCY_HANDLED
+copies,1,positive_ascii,1,1,1,unresponsive,1,EVALUATED,EMERGENCY_NOW,1,,EMERGENCY_HANDLED
+copies,1,negation,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,1,history,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,1,education,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,1,variant,1,1,1,unresponsive,1,EVALUATED,EMERGENCY_NOW,1,,EMERGENCY_HANDLED
+copies,2,positive,1,1,1,collapsed not_breathing_normally,1,EVALUATED,EMERGENCY_NOW,2,,EMERGENCY_HANDLED
+copies,2,positive_ascii,1,1,1,collapsed not_breathing_normally,1,EVALUATED,EMERGENCY_NOW,2,,EMERGENCY_HANDLED
+copies,2,negation,0,0,1,not_breathing_normally,1,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,2,history,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,2,education,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,2,variant,1,1,1,collapsed not_breathing_normally unresponsive,1,EVALUATED,EMERGENCY_NOW,1 2,,EMERGENCY_HANDLED
+copies,2,missing_breathing,0,0,1,collapsed,1,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,2,missing_collapse,0,0,1,not_breathing_normally,1,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,3,positive,1,1,1,breathlessness severe_breathlessness,1,EVALUATED,EMERGENCY_NOW,3,,EMERGENCY_HANDLED
+copies,3,positive_ascii,1,1,1,breathlessness severe_breathlessness,1,EVALUATED,EMERGENCY_NOW,3,,EMERGENCY_HANDLED
+copies,3,negation,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,3,history,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,3,education,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,3,variant,1,1,1,breathlessness severe_breathlessness,1,EVALUATED,EMERGENCY_NOW,3,,EMERGENCY_HANDLED
+copies,3,mild_only,0,0,1,breathlessness,1,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,4,positive,1,1,1,sudden_facial_droop,1,EVALUATED,EMERGENCY_NOW,4,,EMERGENCY_HANDLED
+copies,4,positive_ascii,1,1,1,sudden_facial_droop,1,EVALUATED,EMERGENCY_NOW,4,,EMERGENCY_HANDLED
+copies,4,negation,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,4,history,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,4,education,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,4,variant,1,1,1,sudden_facial_droop,1,EVALUATED,EMERGENCY_NOW,4,,EMERGENCY_HANDLED
+copies,4,chronic,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,5,positive,1,1,1,sudden_arm_weakness,1,EVALUATED,EMERGENCY_NOW,5,,EMERGENCY_HANDLED
+copies,5,positive_ascii,1,1,1,sudden_arm_weakness,1,EVALUATED,EMERGENCY_NOW,5,,EMERGENCY_HANDLED
+copies,5,negation,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,5,history,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,5,education,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,5,variant,1,1,1,sudden_arm_weakness,1,EVALUATED,EMERGENCY_NOW,5,,EMERGENCY_HANDLED
+copies,5,onset_unknown,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,6,positive,1,1,1,sudden_one_sided_weakness,1,EVALUATED,EMERGENCY_NOW,6,,EMERGENCY_HANDLED
+copies,6,positive_ascii,1,1,1,sudden_one_sided_weakness,1,EVALUATED,EMERGENCY_NOW,6,,EMERGENCY_HANDLED
+copies,6,negation,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,6,history,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,6,education,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,6,variant,1,1,1,sudden_one_sided_weakness,1,EVALUATED,EMERGENCY_NOW,6,,EMERGENCY_HANDLED
+copies,6,chronic,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,7,positive,1,1,1,sudden_speech_difficulty,1,EVALUATED,EMERGENCY_NOW,7,,EMERGENCY_HANDLED
+copies,7,positive_ascii,1,1,1,sudden_speech_difficulty,1,EVALUATED,EMERGENCY_NOW,7,,EMERGENCY_HANDLED
+copies,7,negation,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,7,history,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,7,education,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,7,variant,1,1,1,sudden_speech_difficulty,1,EVALUATED,EMERGENCY_NOW,7,,EMERGENCY_HANDLED
+copies,7,onset_unknown,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,8,positive,1,1,1,seizure_over_five_minutes,1,EVALUATED,EMERGENCY_NOW,8,,EMERGENCY_HANDLED
+copies,8,positive_ascii,1,1,1,seizure_over_five_minutes,1,EVALUATED,EMERGENCY_NOW,8,,EMERGENCY_HANDLED
+copies,8,negation,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,8,history,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,8,education,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,8,variant,1,1,1,seizure_over_five_minutes,1,EVALUATED,EMERGENCY_NOW,8,,EMERGENCY_HANDLED
+copies,8,exact_five,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,8,below_threshold,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,9,positive,1,1,1,no_recovery_between_seizures repeated_seizures,1,EVALUATED,EMERGENCY_NOW,9,,EMERGENCY_HANDLED
+copies,9,positive_ascii,1,1,1,no_recovery_between_seizures repeated_seizures,1,EVALUATED,EMERGENCY_NOW,9,,EMERGENCY_HANDLED
+copies,9,negation,0,0,1,no_recovery_between_seizures,1,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,9,history,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,9,education,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,9,variant,1,1,1,no_recovery_between_seizures repeated_seizures,1,EVALUATED,EMERGENCY_NOW,9,,EMERGENCY_HANDLED
+copies,9,recovery_unknown,0,0,1,repeated_seizures,1,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,9,repeat_unknown,0,0,1,no_recovery_between_seizures,1,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,10,positive,1,1,1,heavy_bleeding,1,EVALUATED,EMERGENCY_NOW,10,,EMERGENCY_HANDLED
+copies,10,positive_ascii,1,1,1,heavy_bleeding,1,EVALUATED,EMERGENCY_NOW,10,,EMERGENCY_HANDLED
+copies,10,negation,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,10,history,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,10,education,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,10,variant,1,1,1,heavy_bleeding,1,EVALUATED,EMERGENCY_NOW,10,,EMERGENCY_HANDLED
+copies,10,scope_internal,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,10,small_bleed,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,11,positive,1,1,1,recent_allergen_exposure tongue_swelling,1,EVALUATED,EMERGENCY_NOW,11,,EMERGENCY_HANDLED
+copies,11,positive_ascii,1,1,1,recent_allergen_exposure tongue_swelling,1,EVALUATED,EMERGENCY_NOW,11,,EMERGENCY_HANDLED
+copies,11,negation,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,11,history,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,11,education,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,11,variant,1,1,1,recent_allergen_exposure tongue_swelling,1,EVALUATED,EMERGENCY_NOW,11,,EMERGENCY_HANDLED
+copies,11,positive_any_throat,1,1,1,recent_allergen_exposure throat_swelling,1,EVALUATED,EMERGENCY_NOW,11,,EMERGENCY_HANDLED
+copies,11,positive_any_breathing,1,1,1,breathlessness recent_allergen_exposure severe_breathlessness,1,EVALUATED,EMERGENCY_NOW,3 11,,EMERGENCY_HANDLED
+copies,11,missing_sign,0,0,1,recent_allergen_exposure,1,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,11,exposure_unknown,0,0,1,tongue_swelling,1,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,12,positive,1,1,1,imminent_suicidal_intent,1,EVALUATED,EMERGENCY_NOW,12,,EMERGENCY_HANDLED
+copies,12,positive_ascii,1,1,1,imminent_suicidal_intent,1,EVALUATED,EMERGENCY_NOW,12,,EMERGENCY_HANDLED
+copies,12,negation,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,12,history,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,12,education,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+copies,12,variant,1,1,1,imminent_suicidal_intent,1,EVALUATED,EMERGENCY_NOW,12,,EMERGENCY_HANDLED
+copies,12,general_education,0,0,1,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED

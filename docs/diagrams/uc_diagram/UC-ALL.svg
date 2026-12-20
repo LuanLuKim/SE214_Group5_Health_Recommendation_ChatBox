@@ -1,0 +1,280 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="3394" viewBox="0 0 2400 3394" role="img" aria-label="AI Health Assistant · 19 use cases">
+<title>AI Health Assistant · 19 use cases</title>
+<desc>Default permissions by module, V028</desc>
+<defs>
+<marker id="arr0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#006E69" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#006E69" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#2054A2" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#9F451E" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#664697" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#466278" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#112E45" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+</defs>
+<g font-family="Segoe UI,Arial,sans-serif">
+<rect x="0" y="0" width="2400" height="3394" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2">
+</rect>
+<rect x="350" y="35" width="1700" height="3320" rx="0" fill="#FFFFFF" stroke="#112E45" stroke-width="3">
+</rect>
+<text x="1200" y="105" font-size="42" fill="#112E45" font-weight="700" text-anchor="middle">AI Health Assistant</text>
+<rect data-module="M05" x="400" y="176" width="1600" height="548" fill="none" stroke="#2054A2" stroke-width="3" stroke-dasharray="15 10">
+</rect>
+<rect x="963.5" y="148" width="473" height="56" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2">
+</rect>
+<text x="1200" y="186" font-size="31" fill="#2054A2" font-weight="700" text-anchor="middle">M05  ·  Accounts and access</text>
+<rect data-module="M02" x="400" y="805" width="1600" height="662" fill="none" stroke="#006E69" stroke-width="3" stroke-dasharray="15 10">
+</rect>
+<rect x="955" y="777" width="490" height="56" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2">
+</rect>
+<text x="1200" y="815" font-size="31" fill="#006E69" font-weight="700" text-anchor="middle">M02  ·  Knowledge and review</text>
+<rect data-module="M04" x="400" y="1550" width="760" height="715" fill="none" stroke="#2054A2" stroke-width="3" stroke-dasharray="15 10">
+</rect>
+<rect x="603" y="1522" width="354" height="56" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2">
+</rect>
+<text x="780" y="1560" font-size="31" fill="#2054A2" font-weight="700" text-anchor="middle">M04  ·  Conversation</text>
+<rect data-module="M01" x="1240" y="1550" width="760" height="715" fill="none" stroke="#9F451E" stroke-width="3" stroke-dasharray="15 10">
+</rect>
+<rect x="1494" y="1522" width="252" height="56" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2">
+</rect>
+<text x="1620" y="1560" font-size="31" fill="#9F451E" font-weight="700" text-anchor="middle">M01  ·  Safety</text>
+<rect data-module="M03" x="400" y="2350" width="1600" height="425" fill="none" stroke="#664697" stroke-width="3" stroke-dasharray="15 10">
+</rect>
+<rect x="946.5" y="2322" width="507" height="56" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2">
+</rect>
+<text x="1200" y="2360" font-size="31" fill="#664697" font-weight="700" text-anchor="middle">M03  ·  Health and statistics</text>
+<rect data-module="M06" x="400" y="2860" width="1600" height="423" fill="none" stroke="#006E69" stroke-width="3" stroke-dasharray="15 10">
+</rect>
+<rect x="1048.5" y="2832" width="303" height="56" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2">
+</rect>
+<text x="1200" y="2870" font-size="31" fill="#006E69" font-weight="700" text-anchor="middle">M06  ·  Lifestyle</text>
+<text x="797" y="388" font-size="24" fill="#466278" font-weight="600" text-anchor="middle">Sign out before registering.</text>
+<path d="M196 581L310 282L482 282" fill="none" stroke="#466278" stroke-width="2.9" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M2192 407L2090 282L1918 282" fill="none" stroke="#466278" stroke-width="2.9" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M196 1660L300 512L885 480" fill="none" stroke="#466278" stroke-width="2.9" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M2192 1225L2080 512L1515 480" fill="none" stroke="#466278" stroke-width="2.9" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M2192 407L1680 442L1515 480" fill="none" stroke="#466278" stroke-width="2.9" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M196 1660L395 667L885 635" fill="none" stroke="#466278" stroke-width="2.9" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M2192 1225L2002 667L1515 635" fill="none" stroke="#466278" stroke-width="2.9" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M2192 407L1724 597L1515 635" fill="none" stroke="#466278" stroke-width="2.9" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M196 1660L490 954L885 922" fill="none" stroke="#466278" stroke-width="2.9" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M2192 1225L1924 954L1515 922" fill="none" stroke="#466278" stroke-width="2.9" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M196 581L560 884L885 922" fill="none" stroke="#466278" stroke-width="2.9" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M2192 407L1768 884L1515 922" fill="none" stroke="#466278" stroke-width="2.9" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M196 1660L585 1117L885 1085" fill="none" stroke="#466278" stroke-width="2.9" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M2192 1225L1846 1117L1515 1085" fill="none" stroke="#466278" stroke-width="2.9" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M196 581L495 1047L885 1085" fill="none" stroke="#466278" stroke-width="2.9" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M2192 407L1812 1047L1515 1085" fill="none" stroke="#466278" stroke-width="2.9" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M2192 1225L1944 1236" fill="none" stroke="#466278" stroke-width="2.9" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M2192 1225L1944 1384" fill="none" stroke="#466278" stroke-width="2.9" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M2192 1225L2080 1305V1930L1922 1930" fill="none" stroke="#466278" stroke-width="2.9" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M196 1660L315 1700L478 1700" fill="none" stroke="#466278" stroke-width="2.9" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M196 1660L410 1940L478 1940" fill="none" stroke="#466278" stroke-width="2.9" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M196 1660L383 2150L478 2150" fill="none" stroke="#466278" stroke-width="2.9" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M196 1660L365 2475L480 2475" fill="none" stroke="#466278" stroke-width="2.9" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M196 1660L336 2670L480 2670" fill="none" stroke="#466278" stroke-width="2.9" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M196 1660L310 2985L440 2985" fill="none" stroke="#466278" stroke-width="2.9" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M2288 407H2370V2475H1910" fill="none" stroke="#466278" stroke-width="2.9" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M196 1660L288 3160L950 3160" fill="none" stroke="#466278" stroke-width="2.9" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M196 1660L254 3320H1730V3053" fill="none" stroke="#466278" stroke-width="2.9" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<g data-actor="Guest" transform="translate(148 596) scale(1.5)">
+<circle cx="0" cy="-44" r="16" fill="#FFFFFF" stroke="#006E69" stroke-width="4.4">
+</circle>
+<path d="M0 -27V18 M-32 -10H32 M-26 54L0 18L26 54" fill="none" stroke="#006E69" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+</g>
+<text x="148" y="728.9" font-size="30" fill="#112E45" font-weight="700" text-anchor="middle">Guest</text>
+<g data-actor="User" transform="translate(148 1675) scale(1.5)">
+<circle cx="0" cy="-44" r="16" fill="#FFFFFF" stroke="#2054A2" stroke-width="4.4">
+</circle>
+<path d="M0 -27V18 M-32 -10H32 M-26 54L0 18L26 54" fill="none" stroke="#2054A2" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+</g>
+<text x="148" y="1807.9" font-size="30" fill="#112E45" font-weight="700" text-anchor="middle">User</text>
+<g data-actor="Content Expert" transform="translate(2240 1240) scale(1.5)">
+<circle cx="0" cy="-44" r="16" fill="#FFFFFF" stroke="#664697" stroke-width="4.4">
+</circle>
+<path d="M0 -27V18 M-32 -10H32 M-26 54L0 18L26 54" fill="none" stroke="#664697" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+</g>
+<text x="2252" y="1372.9" font-size="30" fill="#112E45" font-weight="700" text-anchor="middle">Content Expert</text>
+<g data-actor="Admin" transform="translate(2240 422) scale(1.5)">
+<circle cx="0" cy="-44" r="16" fill="#FFFFFF" stroke="#9F451E" stroke-width="4.4">
+</circle>
+<path d="M0 -27V18 M-32 -10H32 M-26 54L0 18L26 54" fill="none" stroke="#9F451E" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+</g>
+<text x="2240" y="554.9" font-size="30" fill="#112E45" font-weight="700" text-anchor="middle">Admin</text>
+<ellipse data-use-case="UC-01" cx="797" cy="282" rx="315" ry="68" stroke="#2054A2" fill="#EAF2FF" stroke-width="3">
+</ellipse>
+<text x="797" y="292.23" font-size="31" fill="#112E45" font-weight="650" text-anchor="middle">Register an account</text>
+<ellipse data-use-case="UC-18" cx="1603" cy="282" rx="315" ry="68" stroke="#2054A2" fill="#EAF2FF" stroke-width="3">
+</ellipse>
+<text x="1603" y="292.23" font-size="31" fill="#112E45" font-weight="650" text-anchor="middle">Manage users and roles</text>
+<ellipse data-use-case="UC-02" cx="1200" cy="480" rx="315" ry="68" stroke="#2054A2" fill="#EAF2FF" stroke-width="3">
+</ellipse>
+<text x="1200" y="490.23" font-size="31" fill="#112E45" font-weight="650" text-anchor="middle">Log in and log out</text>
+<ellipse data-use-case="UC-03" cx="1200" cy="635" rx="315" ry="68" stroke="#2054A2" fill="#EAF2FF" stroke-width="3">
+</ellipse>
+<text x="1200" y="645.23" font-size="31" fill="#112E45" font-weight="650" text-anchor="middle">Manage personal account</text>
+<ellipse data-use-case="UC-10" cx="1200" cy="922" rx="315" ry="68" stroke="#006E69" fill="#E3F6F1" stroke-width="3">
+</ellipse>
+<text x="1200" y="932.23" font-size="31" fill="#112E45" font-weight="650" text-anchor="middle">Browse health articles</text>
+<ellipse data-use-case="UC-11" cx="1200" cy="1085" rx="315" ry="68" stroke="#006E69" fill="#E3F6F1" stroke-width="3">
+</ellipse>
+<text x="1200" y="1095.23" font-size="31" fill="#112E45" font-weight="650" text-anchor="middle">Find healthcare facilities</text>
+<ellipse data-use-case="UC-15" cx="1590" cy="1236" rx="354" ry="68" stroke="#006E69" fill="#E3F6F1" stroke-width="3">
+</ellipse>
+<text x="1590" y="1228.095" font-size="31" fill="#112E45" font-weight="650" text-anchor="middle">Manage articles</text>
+<text x="1590" y="1264.365" font-size="31" fill="#112E45" font-weight="650" text-anchor="middle">and plan templates</text>
+<ellipse data-use-case="UC-17" cx="1590" cy="1384" rx="354" ry="68" stroke="#006E69" fill="#E3F6F1" stroke-width="3">
+</ellipse>
+<text x="1590" y="1394.23" font-size="31" fill="#112E45" font-weight="650" text-anchor="middle">Review and approve content</text>
+<ellipse data-use-case="UC-06" cx="780" cy="1700" rx="302" ry="68" stroke="#2054A2" fill="#EAF2FF" stroke-width="3">
+</ellipse>
+<text x="780" y="1710.23" font-size="31" fill="#112E45" font-weight="650" text-anchor="middle">Chat with the AI assistant</text>
+<ellipse data-use-case="UC-08" cx="780" cy="1940" rx="302" ry="68" stroke="#2054A2" fill="#EAF2FF" stroke-width="3">
+</ellipse>
+<text x="780" y="1950.23" font-size="31" fill="#112E45" font-weight="650" text-anchor="middle">Rate a response</text>
+<ellipse data-use-case="UC-09" cx="780" cy="2150" rx="302" ry="68" stroke="#2054A2" fill="#EAF2FF" stroke-width="3">
+</ellipse>
+<text x="780" y="2160.23" font-size="31" fill="#112E45" font-weight="650" text-anchor="middle">Manage chat history</text>
+<ellipse data-use-case="UC-07" cx="1620" cy="1700" rx="302" ry="68" stroke="#9F451E" fill="#FFF0E4" stroke-width="3">
+</ellipse>
+<text x="1620" y="1710.23" font-size="31" fill="#112E45" font-weight="650" text-anchor="middle">Assess care urgency</text>
+<ellipse data-use-case="UC-16" cx="1620" cy="1930" rx="302" ry="68" stroke="#9F451E" fill="#FFF0E4" stroke-width="3">
+</ellipse>
+<text x="1620" y="1940.23" font-size="31" fill="#112E45" font-weight="650" text-anchor="middle">Manage safety rules</text>
+<ellipse data-use-case="UC-04" cx="805" cy="2475" rx="325" ry="68" stroke="#664697" fill="#F0EBFC" stroke-width="3">
+</ellipse>
+<text x="805" y="2485.23" font-size="31" fill="#112E45" font-weight="650" text-anchor="middle">Manage health profile</text>
+<ellipse data-use-case="UC-05" cx="805" cy="2670" rx="325" ry="68" stroke="#664697" fill="#F0EBFC" stroke-width="3">
+</ellipse>
+<text x="805" y="2680.23" font-size="31" fill="#112E45" font-weight="650" text-anchor="middle">Log and track health metrics</text>
+<ellipse data-use-case="UC-19" cx="1595" cy="2475" rx="315" ry="68" stroke="#664697" fill="#F0EBFC" stroke-width="3">
+</ellipse>
+<text x="1595" y="2485.23" font-size="31" fill="#112E45" font-weight="650" text-anchor="middle">View system statistics</text>
+<ellipse data-use-case="UC-12" cx="690" cy="2985" rx="250" ry="68" stroke="#006E69" fill="#E3F6F1" stroke-width="3">
+</ellipse>
+<text x="690" y="2995.23" font-size="31" fill="#112E45" font-weight="650" text-anchor="middle">Choose a lifestyle plan</text>
+<ellipse data-use-case="UC-13" cx="1200" cy="3160" rx="250" ry="68" stroke="#006E69" fill="#E3F6F1" stroke-width="3">
+</ellipse>
+<text x="1200" y="3170.23" font-size="31" fill="#112E45" font-weight="650" text-anchor="middle">Track habits</text>
+<ellipse data-use-case="UC-14" cx="1730" cy="2985" rx="250" ry="68" stroke="#006E69" fill="#E3F6F1" stroke-width="3">
+</ellipse>
+<text x="1730" y="2995.23" font-size="31" fill="#112E45" font-weight="650" text-anchor="middle">Set reminders</text>
+<path d="M1082 1700H1318" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="11 8" marker-end="url(#open0)">
+</path>
+<rect x="1108" y="1620" width="184" height="51" rx="4" fill="#FFFFFF" stroke="none" stroke-width="2">
+</rect>
+<text x="1200" y="1657" font-size="29" fill="#006E69" font-weight="700" text-anchor="middle">«include»</text>
+<path d="M780 1872V1768" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 7" marker-end="url(#open0)">
+</path>
+<text x="803" y="1830" font-size="28" fill="#006E69" font-weight="700" text-anchor="start">«extend»</text>
+<text x="1620" y="2120.8199999999997" font-size="27" fill="#466278" font-weight="500" text-anchor="middle">Content Expert reviews safety rules</text>
+<text x="1620" y="2157" font-size="27" fill="#466278" font-weight="500" text-anchor="middle">in the shared knowledge review queue.</text>
+</g>
+</svg>

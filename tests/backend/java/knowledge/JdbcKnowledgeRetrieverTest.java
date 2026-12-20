@@ -62,6 +62,29 @@ class JdbcKnowledgeRetrieverTest {
   }
 
   @Test
+  void concentratedEvidenceOutranksAnIncidentalExtraTerm() {
+    UUID incidental = chunk(article, "[TEST]", "[TEST] nghĩa đái tháo đường 2");
+    UUID focused = chunk(article, "[TEST] Đái tháo đường típ 2",
+        "[TEST] Đái tháo đường típ 2. Đái tháo đường típ 2.");
+
+    assertThat(ids(retriever.retrieve("Đái tháo đường tuýp 2 nghĩa", 5)))
+        .containsExactly(focused, incidental);
+  }
+
+  @Test
+  void prefersAnotherSourceAfterTwoPassagesAndBackfillsWhenNeeded() {
+    UUID first = chunk(article, "[TEST]", "alpha beta alpha beta alpha beta alpha beta");
+    UUID second = chunk(article, "[TEST]", "alpha beta alpha beta alpha beta");
+    UUID third = chunk(article, "[TEST]", "alpha beta alpha beta");
+    UUID other = chunk(article, "[TEST]", "alpha beta");
+    db.sql("UPDATE knowledge.chunks SET source_url = ? WHERE id = ?")
+        .params("https://example.invalid/other", other).update();
+
+    assertThat(ids(retriever.retrieve("alpha beta", 3))).containsExactly(first, second, other);
+    assertThat(ids(retriever.retrieve("alpha beta", 5))).containsExactly(first, second, other, third);
+  }
+
+  @Test
   void ordersByRelevanceBeforeIdAndNeedsTheMinimumNumberOfQueryTerms() {
     UUID weak = chunk(article, "[TEST]", "[TEST] alpha filler filler filler filler beta");
     UUID strong = chunk(article, "[TEST]", "[TEST] alpha beta alpha beta alpha beta");

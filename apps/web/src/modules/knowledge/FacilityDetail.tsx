@@ -43,7 +43,7 @@ export function FacilityDetailView({
       </a>
       <div className="knowledge-title">
         <p className="knowledge-breadcrumb">
-          <a href="#overview">Trang chủ</a> / <a href={directoryHref}>Cơ sở y tế</a>
+          <a href="#home">Trang chủ</a> / <a href={directoryHref}>Cơ sở y tế</a>
         </p>
         <div className="knowledge-title-row">
           <LocationIcon />

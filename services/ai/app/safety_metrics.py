@@ -55,17 +55,34 @@ def measure(expected: list[str], predicted: list[str | None]) -> dict:
     }
 
 
+def preview_rules(drafts: list[dict]) -> list[WarningRule]:
+    """Simulate review in memory for the offline rehearsal only. Never export these rules."""
+    return [
+        WarningRule(
+            id=f"preview-{i}", conditions=item["conditions"], requiredFields=item["requiredFields"],
+            careLevel=item["careLevel"], specialtyIds=item["specialtyIds"],
+            source={"id": f"preview-{i}", "name": item["sourceName"], "url": item["sourceUrl"],
+                    "verifiedAt": "PREVIEW_ONLY"},
+            reviewStatus="APPROVED", active=True,
+        )
+        for i, item in enumerate(drafts, start=1)
+    ]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cases", type=Path, required=True)
-    parser.add_argument("--rules", type=Path, required=True)
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--rules", type=Path)
+    group.add_argument("--preview-drafts", type=Path, help="Rehearse UC-16 drafts without acceptance")
     args = parser.parse_args()
     corpus = json.loads(args.cases.read_text(encoding="utf-8"))
     cases = corpus["cases"]
     if len({case["id"] for case in cases}) != len(cases):
         raise ValueError("Duplicate case IDs.")
-    rules = [WarningRule.model_validate(item)
-             for item in json.loads(args.rules.read_text(encoding="utf-8"))]
+    preview = args.preview_drafts is not None
+    raw_rules = json.loads((args.preview_drafts or args.rules).read_text(encoding="utf-8"))
+    rules = preview_rules(raw_rules) if preview else [WarningRule.model_validate(item) for item in raw_rules]
     settings = load_settings()
     expected = [case["expected"] for case in cases]
     predicted = [
@@ -75,7 +92,12 @@ def main() -> int:
     report = measure(expected, predicted)
     report["evaluationScope"] = "explicit-facts-only; not text extraction or end-to-end chat"
     report["labelsReviewed"] = corpus.get("reviewStatus") == "APPROVED"
-    report["acceptanceReady"] = report["labelsReviewed"] and report["thresholdsMet"]
+    report["preview"] = preview
+    report["rulesReviewed"] = not preview and bool(rules) and all(
+        rule.active and rule.reviewStatus == "APPROVED" and rule.source.verifiedAt != "PREVIEW_ONLY"
+        for rule in rules
+    )
+    report["acceptanceReady"] = report["rulesReviewed"] and report["labelsReviewed"] and report["thresholdsMet"]
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 0 if report["acceptanceReady"] else 1
 

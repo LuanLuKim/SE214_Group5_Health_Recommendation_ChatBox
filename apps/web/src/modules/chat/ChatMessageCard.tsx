@@ -21,6 +21,43 @@ function isSafeExternalUrl(url: string | undefined): boolean {
   }
 }
 
+// Keep the exact output_checker notice, but render it only once outside the answer.
+const notice =
+  'Lưu ý: Thông tin này chỉ mang tính tham khảo và hỗ trợ giáo dục sức khỏe chung, ' +
+  'không thay thế cho chẩn đoán hoặc chỉ định điều trị của bác sĩ chuyên khoa.';
+const suffix = '\n\n---\n' + notice;
+
+export function AssistantAnswer({ text, sources }: { text: string; sources: SourceReference[] }) {
+  const hasNotice = text.endsWith(suffix);
+  const answer = hasNotice ? text.slice(0, -suffix.length) : text;
+  return (
+    <>
+      <div className="chat-body-text">
+        {answer.split(/(\[\d+\])/).map((part, index) => {
+          if (index % 2 === 0) return part;
+          const source = sources[Number(part.slice(1, -1)) - 1];
+          if (!source || !isSafeExternalUrl(source.url)) return part;
+          return (
+            <a
+              className="chat-citation"
+              key={index}
+              href={source.url}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={'Nguồn ' + part + ' ' + source.name + ' (mở thẻ mới)'}
+            >
+              {part}
+            </a>
+          );
+        })}
+      </div>
+      <div className="chat-disclaimer">
+        {hasNotice ? notice : 'Thông tin chỉ để tham khảo và không thay thế tư vấn của nhân viên y tế.'}
+      </div>
+    </>
+  );
+}
+
 function CitationsCard({ sources }: { sources: SourceReference[] }) {
   if (sources.length === 0) return null;
   return (
@@ -41,7 +78,7 @@ function CitationsCard({ sources }: { sources: SourceReference[] }) {
                   <span>{src.name}</span>
                 )}
               </div>
-              {verifiedLabel && <div className="chat-source-meta">Cập nhật {verifiedLabel}</div>}
+              {verifiedLabel && <div className="chat-source-meta">Đã xác minh ngày {verifiedLabel}</div>}
             </li>
           );
         })}
@@ -299,7 +336,7 @@ export function ChatTurnItem({
     <div className="chat-assistant-stack">
       <article className="chat-card chat-card-white">
         <div className="chat-meta">Trợ lý Sức khỏe AI · {turn.timestamp}</div>
-        <div className="chat-body-text">{turn.text}</div>
+        <AssistantAnswer text={turn.text} sources={turn.sources} />
       </article>
 
       <CitationsCard sources={turn.sources} />
@@ -314,10 +351,6 @@ export function ChatTurnItem({
       )}
 
       <SafetyFacilitiesList turn={turn} />
-
-      <div className="chat-disclaimer">
-        Thông tin chỉ để tham khảo và không thay thế tư vấn của nhân viên y tế.
-      </div>
 
       <ChatFeedbackPanel
         messageId={turn.assistantMessageId}
