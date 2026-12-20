@@ -1,0 +1,25 @@
+case,llm,facts,evaluate,status,level,matched,missing,done
+pending,off,breathlessness severe_breathlessness,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+negated,off,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+history,off,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+definition,off,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+compound,off,breathlessness severe_breathlessness,1,EVALUATED,EMERGENCY_NOW,3,,EMERGENCY_HANDLED
+contrast,off,breathlessness severe_breathlessness,1,EVALUATED,EMERGENCY_NOW,3,,EMERGENCY_HANDLED
+pain,off,unspecified_pain,1,EVALUATED,INSUFFICIENT_INFO,,pain_location severity onset,CLARIFICATION_NEEDED
+chest,off,chest_pain,1,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+fever_unspecified,off,fever persistent_fever,1,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+fever,off,adult_fever_over_three_days fever persistent_fever,1,EVALUATED,SEEK_CARE_SOON,31,,FALLBACK_SAFETY_RETAINED
+infant,off,fever persistent_fever,1,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+cut,off,cut_or_graze_pus,1,EVALUATED,SEEK_CARE_SOON,32,,FALLBACK_SAFETY_RETAINED
+surgical,off,wound_pus,1,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+breathing,off,collapsed not_breathing_normally,1,EVALUATED,EMERGENCY_NOW,2,,EMERGENCY_HANDLED
+smoke,off,facial_burn hoarse_voice smoke_inhalation,1,EVALUATED,EMERGENCY_NOW,26,,EMERGENCY_HANDLED
+heat_only,off,heat_exposure high_body_temperature,1,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+heat,off,confusion heat_exposure,1,EVALUATED,EMERGENCY_NOW,27,,EMERGENCY_HANDLED
+unwell_time,off,feeling_unwell onset,1,EVALUATED,INSUFFICIENT_INFO,,accompanying_symptoms,CLARIFICATION_NEEDED
+pain_time,off,onset unspecified_pain,1,EVALUATED,INSUFFICIENT_INFO,,pain_location severity,CLARIFICATION_NEEDED
+request,off,routine_checkup_requested,1,EVALUATED,INSUFFICIENT_INFO,,explicit_no_acute_symptoms,CLARIFICATION_NEEDED
+confirm,off,explicit_no_acute_symptoms routine_checkup_requested,1,EVALUATED,ROUTINE_CONSULT,33,,FALLBACK_SAFETY_RETAINED
+separate,off,explicit_no_acute_symptoms,1,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+hygiene,off,general_hand_hygiene_question,1,EVALUATED,INSUFFICIENT_INFO,,education_only,CLARIFICATION_NEEDED
+education,off,education_only general_hand_hygiene_question,1,EVALUATED,GENERAL_SELF_CARE_INFO,35,,FALLBACK_SAFETY_RETAINED

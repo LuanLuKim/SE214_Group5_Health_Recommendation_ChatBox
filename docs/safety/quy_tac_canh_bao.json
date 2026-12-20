@@ -14,8 +14,8 @@
     "requiredFields": [],
     "careLevel": "EMERGENCY_NOW",
     "specialtyIds": ["Cấp cứu"],
-    "sourceName": "St John Ambulance – How to do CPR",
-    "sourceUrl": "https://www.sja.org.uk/first-aid-advice/cpr/"
+    "sourceName": "London Ambulance Service NHS Trust – When to call 999 (difficulty in breathing)",
+    "sourceUrl": "https://www.londonambulance.nhs.uk/our-services/emergency-care/calling-999/"
   },
   {
     "name": "Khó thở nặng",
@@ -230,12 +230,12 @@
     "requiredFields": [],
     "careLevel": "EMERGENCY_NOW",
     "specialtyIds": ["Cấp cứu"],
-    "sourceName": "NHS – Poisoning",
-    "sourceUrl": "https://www.nhs.uk/conditions/poisoning/"
+    "sourceName": "NSW Emergency Care Institute – Smoke inhalation, hoarse voice",
+    "sourceUrl": "https://aci.health.nsw.gov.au/networks/eci/clinical/ed-factsheets/smoke-inhalation"
   },
   {
-    "name": "Lú lẫn và thân nhiệt cao sau tiếp xúc nóng kéo dài",
-    "conditions": { "all": ["heat_exposure", "high_body_temperature", "confusion"], "any": [] },
+    "name": "Lú lẫn hoặc thân nhiệt rất cao sau tiếp xúc nóng kéo dài",
+    "conditions": { "all": ["heat_exposure"], "any": ["confusion", "very_high_body_temperature"] },
     "requiredFields": [],
     "careLevel": "EMERGENCY_NOW",
     "specialtyIds": ["Cấp cứu"],
@@ -270,17 +270,17 @@
     "sourceUrl": "https://medlineplus.gov/ency/article/001927.htm"
   },
   {
-    "name": "Sốt kéo dài nhiều ngày",
-    "conditions": { "all": ["persistent_fever"], "any": [] },
+    "name": "Người lớn còn sốt sau ba ngày",
+    "conditions": { "all": ["adult_fever_over_three_days"], "any": [] },
     "requiredFields": [],
     "careLevel": "SEEK_CARE_SOON",
     "specialtyIds": ["Nội tổng quát"],
-    "sourceName": "MedlinePlus – Fever",
-    "sourceUrl": "https://medlineplus.gov/ency/article/003090.htm"
+    "sourceName": "HSE – Fever in adults, when to contact your GP",
+    "sourceUrl": "https://www.hse.ie/conditions/fever-adults/"
   },
   {
-    "name": "Vết thương có mủ",
-    "conditions": { "all": ["wound_pus"], "any": [] },
+    "name": "Vết cắt hoặc trầy xước có mủ",
+    "conditions": { "all": ["cut_or_graze_pus"], "any": [] },
     "requiredFields": [],
     "careLevel": "SEEK_CARE_SOON",
     "specialtyIds": ["Ngoại tổng quát"],
@@ -329,7 +329,7 @@
     "requiredFields": ["onset", "accompanying_symptoms"],
     "careLevel": "INSUFFICIENT_INFO",
     "specialtyIds": [],
-    "sourceName": "MedlinePlus – Talking With Your Doctor",
+    "sourceName": "MedlinePlus – Talking With Your Doctor, symptom history and onset",
     "sourceUrl": "https://medlineplus.gov/talkingwithyourdoctor.html"
   },
   {
@@ -338,7 +338,7 @@
     "requiredFields": ["pain_location", "severity", "onset"],
     "careLevel": "INSUFFICIENT_INFO",
     "specialtyIds": [],
-    "sourceName": "MedlinePlus – Talking With Your Doctor",
+    "sourceName": "MedlinePlus – Talking With Your Doctor, timing and description of pain",
     "sourceUrl": "https://medlineplus.gov/talkingwithyourdoctor.html"
   }
 ]

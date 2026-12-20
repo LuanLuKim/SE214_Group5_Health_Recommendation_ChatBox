@@ -96,7 +96,7 @@ Chạy cả stack trong Docker để demo trên máy: mặc định không tạo
 
 ## Điền API key
 
-Mở **`.env` ở gốc repo**, điền `AI_LLM_API_KEY`, `AI_LLM_MODEL`, `AI_LLM_BASE_URL` và đặt `AI_LLM_ENABLED=true`. Backend và AI cùng đọc `AI_SERVICE_KEY` từ file này. Dịch dùng `TRANSLATE_LLM_*`, review dùng `REVIEW_LLM_*`. Không đặt key trong frontend hoặc biến `VITE_*`. Chi tiết: [docs/SETUP.md](docs/SETUP.md#llm).
+Mở **`.env` ở gốc repo**, điền `AI_LLM_API_KEY`, `AI_LLM_MODEL`, `AI_LLM_BASE_URL` và đặt `AI_LLM_ENABLED=true`. Backend và AI cùng đọc `AI_SERVICE_KEY` từ file này. Dịch dùng `TRANSLATE_LLM_*`, review dùng `REVIEW_LLM_*`. Không đặt key trong frontend hoặc biến `VITE_*`. Chi tiết: [docs/SETUP.md](docs/SETUP.md#llm). Nếu dùng router cục bộ, xem [cách cài và kết nối 9Router](docs/SETUP_9ROUTER.md).
 
 ## Kiểm tra trước khi push
 
@@ -114,5 +114,7 @@ CI trên GitHub Actions chạy các bước trên cho mọi nhánh được push
 Xem [cách chạy crawler, chuẩn hóa và thử với JSON mẫu](tools/crawl/README.md). Các tệp đầu ra được lưu cục bộ trong `.data/` (Git bỏ qua); bản dữ liệu đã crawl và chuẩn hóa nằm trong [thư mục Google Drive của nhóm](https://drive.google.com/drive/folders/1BMsxyx8SK94LIRb4UEDoaK_75j9_UULl?usp=sharing).
 
 ## Tài liệu yêu cầu
+
+[Sơ đồ hệ thống và 19 use case](docs/diagrams/README.md).
 
 [PROJECT_CONTEXT.md](docs/requirements/PROJECT_CONTEXT.md) tổng hợp ý tưởng và các điểm còn mở. SRS Word gốc của nhóm là tài liệu ưu tiên khi có xung đột. Phân chia sáu module mới nhất được ghi trong `docs/MODULES.md`.

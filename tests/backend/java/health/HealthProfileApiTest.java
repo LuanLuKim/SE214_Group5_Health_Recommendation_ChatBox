@@ -115,6 +115,36 @@ class HealthProfileApiTest {
     mvc.perform(get("/api/v1/health/profile")).andExpect(status().isUnauthorized());
   }
 
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(strings = {
+      "ADMIN", "CONTENT_EXPERT", "ADMIN,USER", "CONTENT_EXPERT,USER",
+      "ADMIN,CONTENT_EXPERT", "ADMIN,CONTENT_EXPERT,USER"
+  })
+  @Transactional
+  void staffKeepTheirAccountButCannotEnterPersonalWorkspace(String roles) throws Exception {
+    jdbc.sql("DELETE FROM accounts.user_roles WHERE user_id = ?").param(SEEDED_USER).update();
+    for (String role : roles.split(",")) {
+      jdbc.sql("INSERT INTO accounts.user_roles (user_id, role) VALUES (?, ?)")
+          .param(SEEDED_USER).param(role).update();
+    }
+    mvc.perform(signed(get("/api/v1/accounts/me"))).andExpect(status().isOk());
+    for (String path : new String[] {"chat/sessions", "health/profile", "health/metrics",
+                                    "lifestyle/plan", "lifestyle/reminders"}) {
+      mvc.perform(signed(get("/api/v1/" + path)))
+          .andExpect(status().isForbidden())
+          .andExpect(jsonPath("$.error.code").value("ACCESS_DENIED"));
+    }
+    mvc.perform(save(VALID)).andExpect(status().isForbidden());
+    assertThat(storedHeight()).isEqualTo(170.0);
+    // Invalid dates exercise authorization without requiring the external statistics service.
+    mvc.perform(signed(get("/api/v1/health/statistics").param("from", "invalid")))
+        .andExpect(roles.contains("ADMIN") ? status().isBadRequest() : status().isForbidden())
+        .andExpect(jsonPath("$.error.code").value(
+            roles.contains("ADMIN") ? "HEALTH_STATS_RANGE_INVALID" : "ACCESS_DENIED"));
+    mvc.perform(signed(get("/api/v1/knowledge/authoring/articles")))
+        .andExpect(roles.contains("CONTENT_EXPERT") ? status().isOk() : status().isForbidden());
+  }
+
   @Test
   @Transactional
   void readsTheProfileWithBmiFromTheLatestWeight() throws Exception {

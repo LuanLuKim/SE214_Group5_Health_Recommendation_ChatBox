@@ -19,3 +19,6 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 );
+
+import './modules/customer/welcome.css';
+import './modules/customer/navigation.css';

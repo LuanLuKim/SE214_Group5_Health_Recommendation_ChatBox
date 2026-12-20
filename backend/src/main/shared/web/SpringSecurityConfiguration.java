@@ -29,6 +29,7 @@ import org.springframework.security.oauth2.server.resource.web.BearerTokenResolv
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
+import org.springframework.security.web.access.expression.WebExpressionAuthorizationManager;
 import org.springframework.security.web.csrf.CsrfFilter;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfException;
@@ -187,7 +188,9 @@ public class SpringSecurityConfiguration {
                     "/api/v1/health/metrics",
                     "/api/v1/health/metrics/*",
                     "/api/v1/lifestyle/**")
-                .hasAuthority("PERM_ACCOUNT_SELF_MANAGE")
+                .access(new WebExpressionAuthorizationManager(
+                    "hasAuthority('PERM_ACCOUNT_SELF_MANAGE') and hasRole('USER') "
+                        + "and !hasAnyRole('ADMIN', 'CONTENT_EXPERT')"))
                     .requestMatchers(SpringSecurityConfiguration::requiresAuthentication)
                     .authenticated()
                     .anyRequest()

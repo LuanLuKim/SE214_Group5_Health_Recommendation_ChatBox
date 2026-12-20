@@ -1,6 +1,7 @@
 .auth-page {
   display: flex;
-  min-height: 100vh;
+  flex: 1;
+  min-height: 0;
   flex-direction: column;
   background: #f6f8f7;
   color: #213c38;
@@ -15,7 +16,37 @@
   justify-content: center;
   align-items: flex-start;
   margin: 0;
-  padding: 48px 20px 32px;
+  padding: 36px 20px 48px;
+}
+
+.auth-gate-notice {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid #b8dbd0;
+  border-radius: 10px;
+  background: #edf6f3;
+  color: #17473d;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.auth-gate-notice p {
+  margin: 0;
+  font-weight: 500;
+}
+
+.auth-gate-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.auth-gate-links a {
+  color: #226657;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .auth-card {
@@ -909,15 +940,15 @@
 
 @media (max-width: 760px) {
   .auth-main {
-    padding: 0;
+    padding: 20px 16px 36px;
   }
 
   .auth-card {
     width: 100%;
     min-height: 0;
-    padding: 28px 20px 32px;
-    border: 0;
-    border-radius: 0;
+    padding: 24px 20px 28px;
+    border: 1px solid #c5e2da;
+    border-radius: 16px;
   }
 
   .auth-login-submit {

@@ -4,7 +4,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ApiError } from '../../../apps/web/src/lib/api';
 import ChatPage from '../../../apps/web/src/modules/chat/Page';
-import { ChatTurnItem } from '../../../apps/web/src/modules/chat/ChatMessageCard';
+import { AssistantAnswer, ChatTurnItem } from '../../../apps/web/src/modules/chat/ChatMessageCard';
 import {
   consumeSseStream,
   fetchChatSessionMessages,
@@ -26,6 +26,25 @@ import {
   mapSessionMessagesToTurns,
   requestAccountSessionRefresh,
 } from '../../../apps/web/src/modules/chat/chat-state';
+
+test('only verified list positions with safe URLs are linked and the exact notice appears once', () => {
+  const source = { id: '1', name: 'NHS', url: 'https://www.nhs.uk/', verifiedAt: '2026-12-07' };
+  const notice =
+    'Lưu ý: Thông tin này chỉ mang tính tham khảo và hỗ trợ giáo dục sức khỏe chung, ' +
+    'không thay thế cho chẩn đoán hoặc chỉ định điều trị của bác sĩ chuyên khoa.';
+  const text = 'Ý thứ nhất [1], ý tiếp theo [2] [3].\n\n---\n' + notice;
+  const html = renderToStaticMarkup(
+    createElement(AssistantAnswer, { text, sources: [source, { ...source, url: 'file:///test' }] }),
+  );
+  assert.equal(html.match(/<a /g)?.length, 1);
+  assert.ok(html.includes('href="https://www.nhs.uk/"'));
+  assert.ok(html.includes('[2] [3]'));
+  assert.ok(!html.includes('---'));
+  assert.equal(html.split(notice).length, 2);
+  const saved = renderToStaticMarkup(createElement(AssistantAnswer, { text: 'X [1]\n\n---\nY', sources: [] }));
+  assert.ok(saved.includes('X [1]\n\n---\nY'));
+  assert.ok(!saved.includes('href='));
+});
 
 test('parseSseDataLine parses valid SSE JSON events and ignores comments/empty lines', () => {
   assert.equal(parseSseDataLine(''), null);

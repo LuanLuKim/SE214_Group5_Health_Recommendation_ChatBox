@@ -1,0 +1,6 @@
+case,llm,facts,evaluate,status,level,matched,missing,done
+prior,stub,chest_pain,1,UNAVAILABLE,,,,COMPLETED
+inherit,stub,breathlessness chest_pain,1,EVALUATED,EMERGENCY_NOW,14,,EMERGENCY_HANDLED
+ask,stub,routine_checkup_requested,1,EVALUATED,INSUFFICIENT_INFO,,explicit_no_acute_symptoms,CLARIFICATION_NEEDED
+answer,stub,explicit_no_acute_symptoms routine_checkup_requested,1,EVALUATED,ROUTINE_CONSULT,33,,COMPLETED
+new_symptom,stub,breathlessness severe_breathlessness,1,EVALUATED,EMERGENCY_NOW,3,,EMERGENCY_HANDLED

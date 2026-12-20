@@ -1,34 +1,70 @@
 import { useEffect, useState } from 'react';
 import { ApiError, getAccountSession, logout, type AccountSession } from '../lib/api';
+import { useProvidedAccountSession } from '../lib/session-context';
 
 export function useCustomerAccount() {
-  const [session, setSession] = useState<AccountSession | null>(null);
+  const providedSession = useProvidedAccountSession();
+  const [localSession, setLocalSession] = useState<AccountSession | null>(null);
   const [error, setError] = useState('');
   const [logoutPending, setLogoutPending] = useState(false);
 
   useEffect(() => {
-    const controller = new AbortController();
-    void getAccountSession(controller.signal)
-      .then(({ data }) => {
-        if (!controller.signal.aborted) setSession(data);
-      })
-      .catch((cause: unknown) => {
-        if (controller.signal.aborted) return;
-        if (!(cause instanceof ApiError && cause.status === 401)) {
+    if (providedSession.provided) return;
+
+    let activeController = new AbortController();
+    const loadSession = () => {
+      activeController.abort();
+      activeController = new AbortController();
+      const signal = activeController.signal;
+      void getAccountSession(signal)
+        .then(({ data }) => {
+          if (!signal.aborted) setLocalSession(data);
+        })
+        .catch((cause: unknown) => {
+          if (signal.aborted) return;
+          if (cause instanceof ApiError && cause.status === 401) {
+            setLocalSession(null);
+            return;
+          }
           setError(
             cause instanceof ApiError ? cause.message : 'Không thể tải thông tin tài khoản.',
           );
-        }
-      });
-    return () => controller.abort();
-  }, []);
+        });
+    };
+
+    const onLogout = () => {
+      setLocalSession(null);
+      setError('');
+    };
+    const onSessionUpdated = (event: Event) => {
+      const detail = (event as CustomEvent<AccountSession | null>).detail;
+      if (detail) {
+        setLocalSession(detail);
+        setError('');
+      }
+    };
+
+    loadSession();
+    window.addEventListener('health-account-logout', onLogout);
+    window.addEventListener('health-account-session-refresh', loadSession);
+    window.addEventListener('health-account-session-updated', onSessionUpdated);
+    return () => {
+      activeController.abort();
+      window.removeEventListener('health-account-logout', onLogout);
+      window.removeEventListener('health-account-session-refresh', loadSession);
+      window.removeEventListener('health-account-session-updated', onSessionUpdated);
+    };
+  }, [providedSession.provided]);
+
+  const session = providedSession.provided ? providedSession.session : localSession;
+  const loading = providedSession.provided ? providedSession.loading : false;
 
   async function handleLogout() {
     setLogoutPending(true);
     setError('');
     try {
       await logout();
-      setSession(null);
+      setLocalSession(null);
       window.dispatchEvent(new Event('health-account-logout'));
       window.location.hash = '#login';
     } catch (cause: unknown) {
@@ -40,7 +76,7 @@ export function useCustomerAccount() {
     }
   }
 
-  return { session, error, logoutPending, handleLogout };
+  return { session, loading, error, logoutPending, handleLogout };
 }
 
 export function CustomerAccountMenu({

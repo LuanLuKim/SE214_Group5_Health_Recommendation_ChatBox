@@ -1,3 +1,6 @@
+html {
+  scrollbar-gutter: stable;
+}
 :root {
   font-family: Inter, 'Segoe UI', Arial, sans-serif;
   color: #213c38;
@@ -735,8 +738,9 @@ main {
 }
 .registration-page {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  min-height: 100vh;
+  min-height: 0;
   background: #f6f8f7;
   color: #213c38;
 }
@@ -748,10 +752,10 @@ main {
   justify-content: center;
   align-items: flex-start;
   margin: 0;
-  padding: 48px 20px 32px;
+  padding: 36px 20px 48px;
 }
 .registration-card {
-  width: 440px;
+  width: min(440px, 100%);
   min-height: 0;
   padding: 26px 30px 32px;
   border: 1px solid #c5e2da;
@@ -1214,14 +1218,14 @@ main {
 }
 @media (max-width: 760px) {
   .registration-main {
-    padding: 0;
+    padding: 20px 16px 36px;
   }
   .registration-card {
     width: 100%;
     min-height: 0;
-    padding: 28px 20px 32px;
-    border: 0;
-    border-radius: 0;
+    padding: 24px 20px 28px;
+    border: 1px solid #c5e2da;
+    border-radius: 16px;
   }
   .registration-title {
     margin-top: 20px;

@@ -11,6 +11,8 @@ import accounts.auth.AccountLoginRequest;
 import accounts.auth.AccountAuthenticationUseCase;
 import accounts.auth.AccountLoginResult;
 import accounts.auth.IssuedAuthTokens;
+import accounts.auth.RegistrationSessionGuard;
+import org.springframework.beans.factory.ObjectProvider;
 import accounts.auth.AccountSelfManagementModels.ChangePasswordRequest;
 import accounts.auth.AccountSelfManagementModels.DeletionConfirmRequest;
 import accounts.auth.AccountSelfManagementModels.AccountProfile;
@@ -57,6 +59,7 @@ public class AccountsController {
   private final AccountSelfManagementUseCase selfManagement;
   private final AccountsProperties accountsProperties;
   private final String dataMode;
+  private final ObjectProvider<RegistrationSessionGuard> registrationGuard;
 
   public AccountsController(
       AccountRegistrationUseCase registration,
@@ -64,7 +67,9 @@ public class AccountsController {
       AccountSelfManagementUseCase selfManagement,
       AccountConsentUseCase consent,
       AccountsProperties accountsProperties,
+      ObjectProvider<RegistrationSessionGuard> registrationGuard,
       @Value("${app.data-mode:mock}") String dataMode) {
+    this.registrationGuard = registrationGuard;
     this.registration = registration;
     this.authentication = authentication;
     this.selfManagement = selfManagement;
@@ -80,21 +85,24 @@ public class AccountsController {
 
   @PostMapping("/register")
   public ResponseEntity<ApiResponse.Success<RegistrationInitiation>> register(
-      @RequestBody EmailRegistrationRequest body) {
+      @RequestBody EmailRegistrationRequest body, HttpServletRequest request) {
+    requireGuest(request);
     RegistrationInitiation result = registration.startEmailRegistration(body);
     return ResponseEntity.accepted().body(ApiResponse.of(result));
   }
 
   @PostMapping("/register/verify")
   public ResponseEntity<ApiResponse.Success<RegistrationResult>> verifyEmail(
-      @RequestBody EmailOtpVerifyRequest body) {
+      @RequestBody EmailOtpVerifyRequest body, HttpServletRequest request) {
+    requireGuest(request);
     return ResponseEntity.status(HttpStatus.CREATED)
         .body(ApiResponse.of(registration.verifyEmailRegistration(body)));
   }
 
   @PostMapping("/register/resend")
   public ResponseEntity<ApiResponse.Success<RegistrationInitiation>> resendEmailVerification(
-      @RequestBody EmailOtpResendRequest body) {
+      @RequestBody EmailOtpResendRequest body, HttpServletRequest request) {
+    requireGuest(request);
     return ResponseEntity.accepted()
         .body(ApiResponse.of(registration.resendEmailVerification(body)));
   }
@@ -108,7 +116,16 @@ public class AccountsController {
   @PostMapping("/oauth")
   public ResponseEntity<ApiResponse.Success<AccountLoginResult>> oauthSignIn(
       @RequestBody OAuthSignInRequest body, HttpServletRequest request) {
+    // Creating an OAuth account requires consent. Ordinary sign-in omits it.
+    if (body.consent() != null) requireGuest(request);
     return tokenResponse(authentication.oauthSignIn(body), request);
+  }
+
+  private void requireGuest(HttpServletRequest request) {
+    if ("postgres".equalsIgnoreCase(dataMode)) {
+      registrationGuard.getObject().requireGuest(
+          cookieValue(request, ACCESS_COOKIE), cookieValue(request, REFRESH_COOKIE));
+    }
   }
 
   @GetMapping("/oauth/config")
