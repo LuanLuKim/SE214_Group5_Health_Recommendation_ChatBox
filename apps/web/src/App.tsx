@@ -18,6 +18,7 @@ import {
   requiredBackOfficeRole,
   requiresCustomerSession,
   requiresSession,
+  checksSession,
   resolveView,
   roleLandingView,
   type View,
@@ -70,7 +71,7 @@ export function App() {
     };
   }, []);
   useEffect(() => {
-    if (!requiresSession(view)) {
+    if (!checksSession(view)) {
       setSessionState('idle');
       setSessionCheckedFor(null);
       setSessionError('');
@@ -120,7 +121,8 @@ export function App() {
       sessionState === 'ready' &&
       sessionCheckedFor === view &&
       session &&
-      ((requiredRole && !session.roles.includes(requiredRole)) ||
+      (view === 'register' ||
+        (requiredRole && !session.roles.includes(requiredRole)) ||
         !canUsePersonalWorkspace(view, session.roles))
     ) {
       const landing = roleLandingView(session.roles);
@@ -184,7 +186,25 @@ export function App() {
     setAuthMessage('');
     window.location.hash = `#${roleLandingView(nextSession.roles)}`;
   }
+  if (checksSession(view)) {
+    if (sessionCheckedFor !== view || sessionState === 'loading') {
+      return <SessionMessage message="Đang kiểm tra phiên đăng nhập…" />;
+    }
+    if (sessionState === 'error') {
+      return (
+        <SessionMessage
+          message={sessionError}
+          action={
+            <button type="button" onClick={() => setSessionRetry((value) => value + 1)}>
+              Thử lại
+            </button>
+          }
+        />
+      );
+    }
+  }
   if (view === 'register') {
+    if (session) return <SessionMessage message="Đang chuyển về không gian làm việc…" />;
     return (
       <>
         <a
@@ -215,23 +235,6 @@ export function App() {
         ? 'account'
         : null;
   const staffRole = requiredBackOfficeRole(view);
-  if (requiresSession(view)) {
-    if (sessionCheckedFor !== view || sessionState === 'loading') {
-      return <SessionMessage message="Đang kiểm tra phiên đăng nhập…" />;
-    }
-    if (sessionState === 'error') {
-      return (
-        <SessionMessage
-          message={sessionError}
-          action={
-            <button type="button" onClick={() => setSessionRetry((value) => value + 1)}>
-              Thử lại
-            </button>
-          }
-        />
-      );
-    }
-  }
   if (requiresCustomerSession(view) && !canAccessCustomerView(view, Boolean(session))) {
     return <LoginPage initialMessage={authMessage} onAuthenticated={handleAuthenticated} />;
   }

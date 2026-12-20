@@ -116,6 +116,11 @@ export function requiresSession(view: View): boolean {
   return requiresCustomerSession(view) || requiredBackOfficeRole(view) !== null;
 }
 
+// Registration needs a session check, but guests must be allowed to stay.
+export function checksSession(view: View): boolean {
+  return view === 'register' || requiresSession(view);
+}
+
 export function roleLandingView(roles: readonly string[]): 'admin' | 'expert' | 'home' {
   if (roles.includes('ADMIN')) return 'admin';
   if (roles.includes('CONTENT_EXPERT')) return 'expert';

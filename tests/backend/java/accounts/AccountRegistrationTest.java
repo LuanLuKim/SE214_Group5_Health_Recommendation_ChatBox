@@ -620,6 +620,44 @@ class AccountRegistrationTest {
   }
 
   @Test
+  void registrationRequiresGuestAndLeavesExistingSessionAndChallengeIntact() throws Exception {
+    String first = "uc02-active@example.test";
+    String second = "uc01-pending@example.test";
+    insertAccount(first, "correct-password");
+    postEmail(emailRequest(second, consent(true, "v1"))).andExpect(status().isAccepted());
+    String code = sentCode(second);
+    MvcResult result = login(first, "correct-password").andExpect(status().isOk()).andReturn();
+    Cookie access = new Cookie("HA_ACCESS", cookieValue(result, "HA_ACCESS"));
+    Cookie refresh = new Cookie("HA_REFRESH", cookieValue(result, "HA_REFRESH"));
+    for (Cookie cookie : List.of(access, refresh)) {
+      for (var request : List.of(
+          post("/api/v1/accounts/register")
+              .content(emailRequest("uc01-other@example.test", consent(true, "v1"))),
+          post("/api/v1/accounts/register/resend").content("{\"email\":\"" + second + "\"}"),
+          post("/api/v1/accounts/register/verify")
+              .content("{\"email\":\"%s\",\"code\":\"%s\"}".formatted(second, code)),
+          post("/api/v1/accounts/oauth")
+              .content(oauthSignInRequest("GOOGLE", "test-token", consent(true, "v1"))))) {
+        mvc.perform(request.cookie(cookie).contentType(MediaType.APPLICATION_JSON))
+            .andExpect(status().isForbidden())
+            .andExpect(jsonPath("$.error.code").value("ALREADY_SIGNED_IN"));
+      }
+    }
+    org.mockito.Mockito.verifyNoInteractions(oauthVerifier);
+    mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+            .get("/api/v1/accounts/me").cookie(access))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.email").value(first));
+    mvc.perform(post("/api/v1/accounts/refresh").cookie(refresh)).andExpect(status().isOk());
+    // Rotation revokes the old refresh token. Stale cookies must not lock a guest out.
+    mvc.perform(post("/api/v1/accounts/register/verify")
+            .cookie(refresh, new Cookie("HA_ACCESS", "invalid"))
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("{\"email\":\"%s\",\"code\":\"%s\"}".formatted(second, code)))
+        .andExpect(status().isCreated());
+  }
+
+  @Test
   void normalizedDuplicateEmailIsRejected() throws Exception {
     postEmail(emailRequest("uc01-duplicate@example.test", consent(true, "v1")))
         .andExpect(status().isAccepted());

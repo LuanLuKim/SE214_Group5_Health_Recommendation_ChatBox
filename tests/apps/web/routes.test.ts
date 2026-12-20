@@ -7,6 +7,7 @@ import {
   requiredBackOfficeRole,
   requiresCustomerSession,
   requiresSession,
+  checksSession,
   resolveView,
   roleLandingView,
 } from '../../../apps/web/src/routes';
@@ -55,6 +56,13 @@ describe('customer and workspace routes', () => {
     assert.equal(resolveView('#health'), 'health');
     assert.equal(resolveView('#chat'), 'chat');
     assert.equal(resolveView('#lifestyle'), 'lifestyle');
+  });
+
+  it('checks registration for an existing session without requiring sign-in', () => {
+    assert.equal(checksSession(resolveView('#register')), true);
+    assert.equal(requiresSession(resolveView('#register')), false);
+    assert.equal(checksSession(resolveView('#home')), true);
+    assert.equal(checksSession(resolveView('#login')), false);
   });
 
   it('only requires sign-in after session expiry on protected routes', () => {
