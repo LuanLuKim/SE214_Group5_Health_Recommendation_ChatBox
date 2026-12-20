@@ -24,9 +24,12 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -511,17 +514,20 @@ class ChatServiceTest {
         .postStream(eq("/v1/chat/answer"), any(), any());
 
     chatService.send(
-        userId, new SendMessageRequest(null, "Cho tôi hỏi về đau ngực và khó thở", List.of("custom_fact")));
+        userId,
+        new SendMessageRequest(null, "Cho tôi hỏi về đau ngực và khó thở", List.of("fever", "custom_fact")));
     assertThat(streamFinished.await(2, TimeUnit.SECONDS)).isTrue();
 
     verify(safetyEvaluator)
         .evaluateFacts(
             eq("Cho tôi hỏi về đau ngực và khó thở"),
-            eq(Set.of("chest_pain", "breathlessness", "custom_fact")));
+            eq(Set.of("chest_pain", "breathlessness", "fever")));
 
     Map<String, Object> payload = capturedPayload.get();
     assertThat(payload).containsKey("safety_decision").doesNotContainKey("rules");
     assertThat(payload.get("safety_decision")).isEqualTo(emergency);
+    assertThat(Set.copyOf((List<?>) payload.get("facts")))
+        .isEqualTo(Set.of("chest_pain", "breathlessness", "fever"));
     verify(knowledge).facilitiesBySpecialties(List.of("cardiology"));
   }
 
@@ -1111,10 +1117,11 @@ class ChatServiceTest {
             eq("Tôi không sốt;❤️ Tôi đang khó thở nặng"),
             eq(Set.of("breathlessness", "severe_breathlessness")));
 
-    // Augmented input: valid request.facts() are merged, while negated text keywords stay excluded.
+    // Only configured fact IDs are accepted from the structured field.
     var augmentedEmitter =
         chatService.send(
-            userId, new SendMessageRequest(null, "Không đau ngực", List.of("fever", "  "), null));
+            userId, new SendMessageRequest(
+                null, "Không đau ngực", List.of(" fever ", "  ", "unknown_test_label"), null));
     verify(safetyEvaluator).evaluateFacts("Không đau ngực", Set.of("fever"));
     assertThat(augmentedEmitter).isNotNull();
   }
@@ -1137,13 +1144,33 @@ class ChatServiceTest {
         .when(aiClient)
         .postStream(eq("/v1/chat/answer"), any(), any());
 
-    streamTurnEvents(userId, null, "Tôi bị sốt, liên hệ benhnhan@example.test hoặc 0912345678");
+    UUID sessionId = repository.createSession(userId).id();
+    streamTurnEvents(userId, sessionId, "Tôi bị sốt, liên hệ benhnhan@example.test hoặc 0912345678");
 
     assertThat(capturedPayload.get()).isNotNull();
+    assertThat(capturedPayload.get().get("session_id")).isNotEqualTo(sessionId.toString());
     String sentMessage = String.valueOf(capturedPayload.get().get("message"));
     assertThat(sentMessage)
         .doesNotContain("benhnhan@example.test", "0912345678")
         .isEqualTo("Tôi bị sốt, liên hệ [REDACTED_EMAIL] hoặc [REDACTED_PHONE]");
+  }
+
+  @Test
+  @ExtendWith(OutputCaptureExtension.class)
+  void aiStreamFailureLogsOnlyOperationalMetadata(CapturedOutput output) throws Exception {
+    UUID userId = UUID.randomUUID();
+    UUID sessionId = repository.createSession(userId).id();
+    String privateMarker = "synthetic-private-message";
+    when(aiClient.configured()).thenReturn(true);
+    doAnswer(invocation -> { throw new IllegalStateException(privateMarker); })
+        .when(aiClient)
+        .postStream(eq("/v1/chat/answer"), any(), any());
+
+    streamTurnEvents(userId, sessionId, "Câu hỏi thử nghiệm");
+
+    assertThat(output.getAll())
+        .contains("AI streaming failed (IllegalStateException)")
+        .doesNotContain(privateMarker, sessionId.toString());
   }
 
   @Test

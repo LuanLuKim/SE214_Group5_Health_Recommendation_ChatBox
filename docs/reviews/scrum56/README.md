@@ -13,6 +13,18 @@
 
 Mặt nạ vai trò dùng bit 1 cho USER, 2 cho CONTENT_EXPERT, 4 cho ADMIN. Chỉ USER riêng lẻ vào khu vực cá nhân. Quyền quản trị và duyệt nội dung độc lập. Kiểm tra này không thay thế kiểm tra quyền sở hữu từng đối tượng trong nghiệp vụ.
 
+## Kiểm tra lại để chốt SCRUM-56
+
+Ngày 20/12/2026, ZAP 2.17.1 phân tích thụ động tám yêu cầu GET trên `se214check310`. Giao diện dùng `index-Cggesj4U.js`, backend và AI được gắn từ `.data/demo310`. Đây là cấu hình demo cục bộ đã chạy lượt E2E trong [biên bản SCRUM-29](../scrum29/e2e-20-12.md). [Phạm vi quét thụ động](https://www.zaproxy.org/docs/desktop/start/features/pscan/).
+
+| Kịch bản | Mong đợi | Kết quả thực tế | Trạng thái |
+|---|---|---|---|
+| Phân tích tiêu đề và cookie từ tám yêu cầu đọc | 0 cảnh báo High | 0 High. Có 1 loại Medium về CSP. Có 2 loại Low về cookie và tiêu đề Server, cùng 2 loại Info. | Đạt ngưỡng High trong mẫu |
+| Chốt cách tính M-11 | Xác định ngữ cảnh nào được gửi và dữ liệu nào bị cấm | Chỉ gửi ngữ cảnh sức khỏe tối thiểu sau khi người dùng đồng ý. Cấm gửi định danh và ghi nội dung sức khỏe vào log. | Đã chốt tiêu chí A3 |
+| Kiểm soát dữ liệu từ biểu mẫu chat | Chỉ chuyển mã dữ kiện có trong danh mục, cùng mã yêu cầu không liên kết với phiên hội thoại | Hồi quy Java trên bản vá đạt 101/101, gồm loại mã ngoài danh mục ở cả hai kênh AI, giữ mã hợp lệ, dùng mã yêu cầu riêng, che email và số điện thoại trong mẫu, giữ mã lỗi thay cho nội dung exception trong log và 752/752 quyết định của bộ lọc phân quyền. | Đạt trong kiểm thử cục bộ với dữ liệu giả |
+
+Kiểm tra cho phép mô tả mức bảo vệ quan sát được. Chưa xác nhận mọi định danh người dùng có thể tự nhập trong văn bản tự do. Điểm M-11 cần kiểm tra lần lượt payload tại backend, dịch vụ AI và nhà cung cấp mô hình, cùng log trên bản nghiệm thu.
+
 Chạy từ gốc repo với JDK 21 và Maven đã có trên PATH.
 
 ```powershell
