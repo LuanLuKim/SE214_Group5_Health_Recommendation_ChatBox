@@ -1,0 +1,191 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 120 1600 740" role="img" aria-label="M3 · Hồ sơ sức khỏe và chỉ số">
+<title>M3 · Hồ sơ sức khỏe và chỉ số</title>
+<desc>Hai nhóm thao tác cùng đi qua HealthController. Dịch vụ kiểm tra đồng ý trước khi xử lý thông tin sức khỏe.</desc>
+<defs>
+<marker id="arr0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#006E69" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#006E69" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#2054A2" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#9F451E" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#664697" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#466278" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#112E45" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+</defs>
+<g font-family="Segoe UI,Arial,sans-serif">
+<rect x="0" y="0" width="1600" height="900" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2">
+</rect>
+<rect x="53" y="176" width="440" height="289" rx="0" fill="#FFFFFF" stroke="#2054A2" stroke-width="2.2">
+</rect>
+<rect x="54" y="177" width="438" height="67" rx="0" fill="#EAF2FF" stroke="none" stroke-width="2">
+</rect>
+<text x="273" y="200" font-size="17" fill="#2054A2" font-weight="600" text-anchor="middle">health</text>
+<text x="273" y="230" font-size="22" fill="#112E45" font-weight="700" text-anchor="middle">HealthController</text>
+<path d="M53 244L493 244" fill="none" stroke="#2054A2" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="65" y="274" font-size="19" fill="#466278" font-weight="500" text-anchor="start">- profiles : Optional&lt;HealthProfileService&gt;</text>
+<text x="65" y="305" font-size="19" fill="#466278" font-weight="500" text-anchor="start">- metrics : Optional&lt;HealthMetricsService&gt;</text>
+<path d="M53 322L493 322" fill="none" stroke="#B4C5D2" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="65" y="363.75" font-size="19" fill="#112E45" font-weight="600" text-anchor="start">+ profile(…) : Success&lt;HealthProfileView&gt;</text>
+<text x="65" y="435.25" font-size="19" fill="#112E45" font-weight="600" text-anchor="start">+ saveProfile(…) : Success&lt;HealthProfileView&gt;</text>
+<rect x="580" y="176" width="440" height="289" rx="0" fill="#FFFFFF" stroke="#006E69" stroke-width="2.2">
+</rect>
+<rect x="581" y="177" width="438" height="67" rx="0" fill="#E3F6F1" stroke="none" stroke-width="2">
+</rect>
+<text x="800" y="200" font-size="17" fill="#006E69" font-weight="600" text-anchor="middle">health</text>
+<text x="800" y="230" font-size="22" fill="#112E45" font-weight="700" text-anchor="middle">HealthProfileService</text>
+<path d="M580 244L1020 244" fill="none" stroke="#006E69" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="592" y="274" font-size="19" fill="#466278" font-weight="500" text-anchor="start">- repository : HealthProfileRepository</text>
+<text x="592" y="305" font-size="19" fill="#466278" font-weight="500" text-anchor="start">- consents : ConsentQuery</text>
+<path d="M580 322L1020 322" fill="none" stroke="#B4C5D2" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="592" y="351.8333333333333" font-size="19" fill="#112E45" font-weight="600" text-anchor="start">+ get(…) : HealthProfileView</text>
+<text x="592" y="399.5" font-size="19" fill="#112E45" font-weight="600" text-anchor="start">+ save(…) : HealthProfileView</text>
+<text x="592" y="447.16666666666663" font-size="19" fill="#112E45" font-weight="600" text-anchor="start">+ delete(…) : void</text>
+<path d="M493 309H580" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 6" marker-end="url(#open5)">
+</path>
+<text x="536.5" y="295" font-size="17" fill="#466278" font-weight="600" text-anchor="middle">«use»</text>
+<rect x="1107" y="176" width="440" height="289" rx="0" fill="#FFFFFF" stroke="#664697" stroke-width="2.2">
+</rect>
+<rect x="1108" y="177" width="438" height="67" rx="0" fill="#F0EBFC" stroke="none" stroke-width="2">
+</rect>
+<text x="1327" y="200" font-size="17" fill="#664697" font-weight="600" text-anchor="middle">health</text>
+<text x="1327" y="230" font-size="22" fill="#112E45" font-weight="700" text-anchor="middle">HealthProfileRepository</text>
+<path d="M1107 244L1547 244" fill="none" stroke="#664697" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="1119" y="274" font-size="19" fill="#466278" font-weight="500" text-anchor="start">- jdbc : JdbcClient</text>
+<text x="1119" y="305" font-size="19" fill="#466278" font-weight="500" text-anchor="start">- transactions : TransactionOperations</text>
+<path d="M1107 322L1547 322" fill="none" stroke="#B4C5D2" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="1119" y="351.8333333333333" font-size="19" fill="#112E45" font-weight="600" text-anchor="start">~ findProfile(…) : Optional&lt;ProfileRow&gt;</text>
+<text x="1119" y="399.5" font-size="19" fill="#112E45" font-weight="600" text-anchor="start">~ latestWeight(…) : Optional&lt;WeightRow&gt;</text>
+<text x="1119" y="447.16666666666663" font-size="19" fill="#112E45" font-weight="600" text-anchor="start">~ save(…) : void</text>
+<path d="M1020 309H1107" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 6" marker-end="url(#open5)">
+</path>
+<text x="1063.5" y="295" font-size="17" fill="#466278" font-weight="600" text-anchor="middle">«use»</text>
+<rect x="53" y="513" width="440" height="289" rx="0" fill="#FFFFFF" stroke="#2054A2" stroke-width="2.2">
+</rect>
+<rect x="54" y="514" width="438" height="67" rx="0" fill="#EAF2FF" stroke="none" stroke-width="2">
+</rect>
+<text x="273" y="537" font-size="17" fill="#2054A2" font-weight="600" text-anchor="middle">health</text>
+<text x="273" y="567" font-size="22" fill="#112E45" font-weight="700" text-anchor="middle">HealthController</text>
+<path d="M53 581L493 581" fill="none" stroke="#2054A2" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="65" y="611" font-size="19" fill="#466278" font-weight="500" text-anchor="start">- metrics : Optional&lt;HealthMetricsService&gt;</text>
+<text x="65" y="642" font-size="19" fill="#466278" font-weight="500" text-anchor="start">- profiles : Optional&lt;HealthProfileService&gt;</text>
+<path d="M53 659L493 659" fill="none" stroke="#B4C5D2" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="65" y="736.5" font-size="19" fill="#112E45" font-weight="600" text-anchor="start">+ metrics(…) : Success&lt;HealthMetricsView&gt;</text>
+<rect x="580" y="513" width="440" height="289" rx="0" fill="#FFFFFF" stroke="#006E69" stroke-width="2.2">
+</rect>
+<rect x="581" y="514" width="438" height="67" rx="0" fill="#E3F6F1" stroke="none" stroke-width="2">
+</rect>
+<text x="800" y="537" font-size="17" fill="#006E69" font-weight="600" text-anchor="middle">health</text>
+<text x="800" y="567" font-size="22" fill="#112E45" font-weight="700" text-anchor="middle">HealthMetricsService</text>
+<path d="M580 581L1020 581" fill="none" stroke="#006E69" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="592" y="611" font-size="19" fill="#466278" font-weight="500" text-anchor="start">- repository : HealthMetricsRepository</text>
+<text x="592" y="642" font-size="19" fill="#466278" font-weight="500" text-anchor="start">- consents : ConsentQuery</text>
+<path d="M580 659L1020 659" fill="none" stroke="#B4C5D2" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="592" y="700.75" font-size="19" fill="#112E45" font-weight="600" text-anchor="start">+ range(…) : HealthMetricsView</text>
+<text x="592" y="772.25" font-size="19" fill="#112E45" font-weight="600" text-anchor="start">+ save(…) : HealthMetricPoint</text>
+<path d="M493 646H580" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 6" marker-end="url(#open5)">
+</path>
+<text x="536.5" y="632" font-size="17" fill="#466278" font-weight="600" text-anchor="middle">«use»</text>
+<rect x="1107" y="513" width="440" height="289" rx="0" fill="#FFFFFF" stroke="#664697" stroke-width="2.2">
+</rect>
+<rect x="1108" y="514" width="438" height="67" rx="0" fill="#F0EBFC" stroke="none" stroke-width="2">
+</rect>
+<text x="1327" y="537" font-size="17" fill="#664697" font-weight="600" text-anchor="middle">health</text>
+<text x="1327" y="567" font-size="22" fill="#112E45" font-weight="700" text-anchor="middle">HealthMetricsRepository</text>
+<path d="M1107 581L1547 581" fill="none" stroke="#664697" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="1119" y="611" font-size="19" fill="#466278" font-weight="500" text-anchor="start">- jdbc : JdbcClient</text>
+<path d="M1107 659L1547 659" fill="none" stroke="#B4C5D2" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="1119" y="688.8333333333334" font-size="19" fill="#112E45" font-weight="600" text-anchor="start">~ range(…) : List&lt;HealthMetricPoint&gt;</text>
+<text x="1119" y="736.5" font-size="19" fill="#112E45" font-weight="600" text-anchor="start">~ upsert(…) : HealthMetricPoint</text>
+<text x="1119" y="784.1666666666666" font-size="19" fill="#112E45" font-weight="600" text-anchor="start">~ delete(…) : int</text>
+<path d="M1020 646H1107" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 6" marker-end="url(#open5)">
+</path>
+<text x="1063.5" y="632" font-size="17" fill="#466278" font-weight="600" text-anchor="middle">«use»</text>
+</g>
+</svg>
