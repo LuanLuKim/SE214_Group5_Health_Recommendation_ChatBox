@@ -104,6 +104,9 @@ export default function CustomerShellPage({
                 <a className="home-welcome-primary" href="#chat">
                   Trò chuyện với trợ lý
                 </a>
+                <a className="home-welcome-secondary" href="#chat?view=history">
+                  Xem lịch sử
+                </a>
               </div>
             </div>
             <img

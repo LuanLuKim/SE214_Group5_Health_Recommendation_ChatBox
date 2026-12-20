@@ -1,3 +1,11 @@
+.customer-page > .skip-link:focus {
+  position: fixed;
+  z-index: 40;
+  top: 12px;
+  left: 12px;
+  border-radius: 8px;
+  outline: 3px solid #146350;
+}
 .customer-symbol {
   width: 23px;
   height: 23px;
@@ -29,6 +37,27 @@
 }
 .customer-page .knowledge-header-nav a:hover {
   color: #12493e;
+}
+.customer-page :is(.knowledge-header, .welcome, .home-content) :is(a, button):focus-visible {
+  outline: 3px solid #146350;
+  outline-offset: 3px;
+}
+.customer-page .knowledge-header-nav a[data-section='health'] {
+  margin-top: 18px;
+}
+.customer-page .knowledge-header-nav a[data-section='health']::before {
+  content: '';
+  position: absolute;
+  top: -14px;
+  left: 12%;
+  width: 76%;
+  border-top: 1px solid #ccdfd7;
+}
+.customer-page .knowledge-header-nav small {
+  display: block;
+  margin-top: 3px;
+  font-weight: 450;
+  color: #d5efe4;
 }
 .customer-page .customer-footer {
   background: #174b42;
@@ -100,10 +129,6 @@
   .customer-page .knowledge-header-nav a:is(:hover, :focus-visible) > span {
     visibility: visible;
   }
-  .customer-page .knowledge-header-nav a:focus-visible {
-    outline: 3px solid #146350;
-    outline-offset: 2px;
-  }
   .customer-page .knowledge-header-nav a:hover {
     background: #f1f6f4;
   }
@@ -132,11 +157,49 @@
     margin-right: 8px;
   }
   .customer-page .knowledge-menu-toggle {
-    width: 42px;
-    height: 42px;
+    width: 44px;
+    height: 44px;
+    font-size: 26px;
+    color: #12493e;
+  }
+  .customer-page .knowledge-menu-toggle[aria-expanded='true'] {
+    background: #e0f3e9;
+  }
+  .customer-page .knowledge-header-nav > a {
+    border-radius: 10px;
+    padding-inline: 14px;
+  }
+  .customer-page .knowledge-header-nav > a:is(:hover, [aria-current='page']) {
+    background: #e0f3e9;
+    color: #105646;
+  }
+  .customer-page .knowledge-header-nav a[aria-current='page']::after {
+    display: none;
+  }
+  .customer-page .knowledge-header-nav a[data-section='health']::before {
+    top: -10px;
+    left: 8px;
+    width: calc(100% - 16px);
+  }
+  .customer-page .knowledge-header-nav small {
+    display: none;
+  }
+  .customer-page .knowledge-header-nav .customer-nav-lock {
+    margin-left: auto;
+  }
+  .customer-page .knowledge-mobile-auth .knowledge-button {
+    justify-content: center;
+    border-radius: 12px;
+    min-height: 44px;
+  }
+  .customer-page .knowledge-mobile-auth a:not(.knowledge-button-secondary) {
+    color: white;
   }
 }
 @media (min-width: 981px) and (max-height: 420px) {
+  .customer-page .knowledge-header-nav small {
+    display: none;
+  }
   .customer-page .knowledge-header-nav {
     gap: 3px;
     padding-block: 6px;
