@@ -35,6 +35,7 @@ import knowledge.api.KnowledgeSearch;
 import safety.api.CareLevel;
 import safety.api.SafetyDecision;
 import safety.api.SafetyEvaluator;
+import safety.api.SafetyFacts;
 import shared.web.ApiException;
 
 @Service
@@ -146,10 +147,11 @@ public class ChatService {
     Set<String> observedFacts =
         extractSessionFacts(session.id(), userId, userMessage.id(), normalizedText);
     if (request.facts() != null) {
+      SafetyFacts vocabulary = SafetyFacts.configured();
       for (String fact : request.facts()) {
-        if (fact != null && !fact.isBlank()) {
-          observedFacts.add(fact.trim());
-        }
+        if (fact == null) continue;
+        String id = fact.trim();
+        if (vocabulary.contains(id)) observedFacts.add(id);
       }
     }
 
@@ -180,7 +182,8 @@ public class ChatService {
 
     String redactedText = PiiRedactor.redact(text);
     Map<String, Object> payload = new HashMap<>();
-    payload.put("session_id", session.id().toString());
+    // Keep the AI request shape without sending a stable conversation identifier.
+    payload.put("session_id", UUID.randomUUID().toString());
     payload.put("message", redactedText);
     payload.put("facts", List.copyOf(observedFacts));
     payload.put("safety_decision", safetyDecision);
@@ -195,7 +198,7 @@ public class ChatService {
       streamExecutor.execute(
           () -> streamFromAi(emitter, session.id(), payload, clientDisconnected));
     } catch (RejectedExecutionException ex) {
-      log.warn("Chat stream executor queue full for session {}", session.id(), ex);
+      log.warn("Chat stream executor queue full");
       sendSseErrorAndComplete(
           emitter,
           "AI_SERVICE_BUSY",
@@ -309,10 +312,10 @@ public class ChatService {
       }
     } catch (Exception error) {
       if (isClientDisconnect(error)) {
-        log.debug("Client disconnected during SSE stream for session {}", sessionId);
+        log.debug("Client disconnected during SSE stream");
         return;
       }
-      log.warn("AI streaming failed for session {}", sessionId, error);
+      log.warn("AI streaming failed ({})", error.getClass().getSimpleName());
       sendSseErrorAndComplete(
           emitter,
           "AI_SERVICE_ERROR",
@@ -331,7 +334,7 @@ public class ChatService {
       SafetyDecision decision = evaluator.evaluateFacts(normalizedText, observedFacts);
       return decision != null ? decision : SafetyDecision.unavailable();
     } catch (Exception ex) {
-      log.warn("SafetyEvaluator threw exception; failing closed to UNAVAILABLE", ex);
+      log.warn("SafetyEvaluator failed closed to UNAVAILABLE ({})", ex.getClass().getSimpleName());
       return SafetyDecision.unavailable();
     }
   }
@@ -349,7 +352,7 @@ public class ChatService {
       if (!"DATABASE_RESULTS".equals(knowledge.dataStatus())) return List.of();
       return knowledge.facilitiesBySpecialties(decision.specialtyIds());
     } catch (Exception ex) {
-      log.warn("Failed to look up verified facilities; continuing without facilities", ex);
+      log.warn("Failed to look up verified facilities ({})", ex.getClass().getSimpleName());
       return List.of();
     }
   }
@@ -367,7 +370,7 @@ public class ChatService {
     try {
       found = retriever.retrieve(query, ragMaxChunks);
     } catch (Exception ex) {
-      log.warn("Knowledge retriever failed; continuing without RAG chunks", ex);
+      log.warn("Knowledge retriever failed; continuing without RAG chunks ({})", ex.getClass().getSimpleName());
       return List.of();
     }
     if (found == null) {
