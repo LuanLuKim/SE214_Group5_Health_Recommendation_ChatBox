@@ -83,7 +83,11 @@ def inspect_stream(response, calls, ids, stub=False):
     elif stub:
         assert last["status"] == "COMPLETED" and last.get("assistantMessageId")
         answer = "".join(e["data"] for e in events if e["type"] == "token")
-        assert answer.startswith("[TEST] Tin nhắn tổng hợp.") and "Lưu ý" in answer
+        prefix = {
+            "SEEK_CARE_SOON": "Định hướng chăm sóc: Bạn nên sắp xếp đi khám sớm.\n\n",
+            "ROUTINE_CONSULT": "Định hướng chăm sóc: Bạn nên đặt lịch khám thông thường.\n\n",
+        }.get(level, "")
+        assert answer.startswith(prefix + "[TEST] Tin nhắn tổng hợp.") and "Lưu ý" in answer
     else:
         assert types == ["safety", "error", "sources", "done"]
         assert events[1]["data"]["code"] == "LLM_SERVICE_UNAVAILABLE"
