@@ -1,5 +1,5 @@
 import { canUsePersonalWorkspace } from '../routes';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CustomerAccountMenu, useCustomerAccount } from './CustomerAccountMenu';
 
 const brandIcon = new URL('../assets/customer/logo-plus.svg', import.meta.url).href;
@@ -38,9 +38,40 @@ export function CustomerHeader({ active }: { active: CustomerSection }) {
   const personal = !account.session || canUsePersonalWorkspace('chat', account.session.roles);
   const closeMenu = () => setMenuOpen(false);
 
-  const mobile: (keyof typeof paths)[] = account.session
-    ? ['home', 'articles', 'chat', 'health', 'lifestyle']
-    : ['home', 'articles', 'chat', 'facilities', 'health'];
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const dismiss = (event: Event) => {
+      if (
+        event.target instanceof Node &&
+        !menu.current?.contains(event.target) &&
+        !menuButton.current?.contains(event.target)
+      )
+        setMenuOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+        menuButton.current?.focus();
+      }
+    };
+    const wide = window.matchMedia('(min-width: 981px)');
+    const close = () => setMenuOpen(false);
+    wide.addEventListener('change', close);
+    document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('focusin', dismiss);
+    document.addEventListener('keydown', escape);
+    window.addEventListener('hashchange', close);
+    return () => {
+      wide.removeEventListener('change', close);
+      document.removeEventListener('pointerdown', dismiss);
+      document.removeEventListener('focusin', dismiss);
+      document.removeEventListener('keydown', escape);
+      window.removeEventListener('hashchange', close);
+    };
+  }, [menuOpen]);
   return (
     <header className={`knowledge-header${account.session ? ' knowledge-header-signed-in' : ''}`}>
       <a
@@ -58,6 +89,7 @@ export function CustomerHeader({ active }: { active: CustomerSection }) {
         <span>Sức khỏe AI</span>
       </a>
       <button
+        ref={menuButton}
         className="knowledge-menu-toggle"
         type="button"
         aria-label={menuOpen ? 'Đóng menu' : 'Mở menu'}
@@ -68,6 +100,7 @@ export function CustomerHeader({ active }: { active: CustomerSection }) {
         <img src={menuIcon} alt="" width={18} height={18} />
       </button>
       <nav
+        ref={menu}
         id="customer-navigation"
         className={`knowledge-header-nav${menuOpen ? ' is-open' : ''}`}
         aria-label="Điều hướng chính"
@@ -143,31 +176,6 @@ export function CustomerHeader({ active }: { active: CustomerSection }) {
           </a>
         </div>
       )}
-      <nav className="customer-tabs" aria-label="Truy cập nhanh">
-        {(personal
-          ? mobile
-          : navigation.filter((item) => !item.requiresAuth).map((item) => item.section)
-        ).map((section) => {
-          const item = navigation.find((entry) => entry.section === section)!;
-          return (
-            <a
-              key={section}
-              href={item.href}
-              aria-current={active === section ? 'page' : undefined}
-              onClick={closeMenu}
-            >
-              <svg className="customer-symbol" viewBox="0 0 24 24" aria-hidden="true">
-                <path d={paths[item.section]} />
-              </svg>
-              {item.section === 'chat'
-                ? 'Trợ lý'
-                : item.section === 'facilities'
-                  ? 'Cơ sở'
-                  : item.label}
-            </a>
-          );
-        })}
-      </nav>
     </header>
   );
 }
