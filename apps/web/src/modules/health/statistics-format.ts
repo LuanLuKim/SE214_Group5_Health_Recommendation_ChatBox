@@ -16,6 +16,15 @@ export function formatDate(value: string): string {
   return match ? `${match[3]}/${match[2]}/${match[1]}` : value;
 }
 
+/** Accept dd/mm/yyyy or eight digits from a phone keypad. Reject calendar rollover. */
+export function parseFilterDate(value: string): string | null {
+  const match = /^(\d{2})(\/?)(\d{2})\2(\d{4})$/.exec(value);
+  if (!match || match[4] === '0000') return null;
+  const iso = `${match[4]}-${match[3]}-${match[1]}`;
+  const date = new Date(iso);
+  return Number.isFinite(date.getTime()) && date.toISOString().startsWith(iso) ? iso : null;
+}
+
 /** `yyyy-mm-dd` → `dd/mm`, for axis labels. */
 export const shortDate = (value: string) => formatDate(value).slice(0, 5);
 

@@ -26,21 +26,51 @@
   padding: 0;
   flex-basis: 100%;
 }
-.st-filters label {
+.st-date {
+  position: relative;
   display: grid;
   gap: 4px;
   font-size: 12px;
   color: var(--muted);
 }
-.st-filters input {
+.st-date input[type='text'] {
+  box-sizing: border-box;
+  width: 144px;
+  height: 40px;
   border: 1px solid #cad9cc;
   border-radius: 8px;
-  padding: 9px 10px;
+  padding: 9px 38px 9px 10px;
   font: inherit;
   color: #213c38;
   background: #fff;
 }
-.st-filters input[aria-invalid='true'] {
+.st-date .st-calendar {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.st-date button {
+  position: absolute;
+  bottom: 1px;
+  right: 1px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 38px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--green);
+  cursor: pointer;
+}
+.st-date button:hover {
+  background: #edf6ef;
+}
+.st-date input[aria-invalid='true'] {
   border-color: #b3261e;
 }
 .st-error {

@@ -8,6 +8,7 @@ import {
   formatDate,
   isoDaysAgo,
   labelledIndexes,
+  parseFilterDate,
   shortDate,
 } from '../../../apps/web/src/modules/health/statistics-format';
 
@@ -52,6 +53,28 @@ test('numbers and dates follow Vietnamese conventions (NFR-22)', () => {
   assert.equal(shortDate('2026-12-06'), '06/12');
   assert.equal(isoDaysAgo(0, new Date(2026, 11, 6)), '2026-12-06');
   assert.equal(isoDaysAgo(29, new Date(2026, 11, 6)), '2026-11-07');
+});
+
+test('UC-19 uses Vietnamese calendar dates regardless of browser locale and submits ISO', () => {
+  assert.equal(parseFilterDate('17/12/2026'), '2026-12-17');
+  assert.equal(parseFilterDate('03/04/2026'), '2026-04-03');
+  assert.equal(parseFilterDate('29022024'), '2024-02-29');
+  for (const iso of ['2026-12-19', '2024-02-29', '2027-01-01']) {
+    assert.equal(parseFilterDate(formatDate(iso)), iso);
+  }
+  for (const invalid of [
+    '12/17/2026',
+    '31/04/2026',
+    '29/02/2025',
+    '00/01/2026',
+    '01/00/2026',
+    '01/01/0000',
+    '17/122026',
+    '2026-12-17',
+    '',
+  ]) {
+    assert.equal(parseFilterDate(invalid), null, invalid);
+  }
 });
 
 test('the date range is sent only when chosen', async (t) => {
