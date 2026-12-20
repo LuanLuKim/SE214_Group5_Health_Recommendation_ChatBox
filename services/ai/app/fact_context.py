@@ -37,14 +37,25 @@ _START_TIME = re.compile(
     r"(?: den (?:gio|nay))?"
 )
 _ADULT = r"(?:nguoi lon|toi (?:1[89]|[2-9][0-9]|1[01][0-9]) tuoi)"
+# Weekday pairs span at least four calendar days in the same week.
+_WEEK_SPAN = r"tu (?:thu hai den (?:thu (?:sau|bay)|chu nhat)|thu ba den (?:thu bay|chu nhat)|thu tu den chu nhat)"
 _FEVER_DURATION = (
-    r" (?:bi )?sot (?:keo dai |lien tuc )?(?:da )?(?:(?:hon|tren) (?:3|ba)|[4-9]|[1-9][0-9]) ngay"
+    r" (?:da |van con |bi )?sot (?:keo dai |lien tuc |suot )?(?:da |sau )?"
+    r"(?:(?:(?:hon|tren) (?:3|ba)|[4-9]|[1-9][0-9]|bon|nam|sau|bay|tam|chin|muoi) ngay|" + _WEEK_SPAN + ")"
 )
-_AGE_COMMA = re.compile(r"\b((?:tôi|toi) [0-9]{2,3} (?:tuổi|tuoi)), *(?=(?:bị |bi )?(?:sốt|sot)\b)")
+_AGE_COMMA = re.compile(r"\b((?:tôi|toi) [0-9]{2,3} (?:tuổi|tuoi))(?:, *| (?:và|va) )(?=(?:bị |bi |đã |da |vẫn còn |van con )?(?:sốt|sot)\b)")
+_NO_SYMPTOMS = re.compile(r"(?:(?:hien gio|hien tai|bay gio|hien) )?(?:toi )?khong co trieu chung(?: gi| nao)?")
+_PAIN_SITE = re.compile(r" (?:o )?(?:dau goi|co tay|co chan|ban tay|ban chan|canh tay|tay|chan|vai|lung|khuyu tay)(?: trai| phai)?(?= *(?:$|tu |hom |da |duoc |luc |sang |toi qua ))")
+_EDUCATION_FACTS = {'general_hand_hygiene_question', 'education_only', 'general_sleep_hygiene_question'}
 _SURGERY = re.compile(r"\b(?:phau thuat|sau mo|vet mo)\b")
 _ONSET = r"(?:dot ngot|dot nhien|bong nhien) (?:(?:toi|anh ay|chi ay) )?(?:thay )?"
 _SIDE = r"(?:trai|phai)"
 _VARIANTS = {
+    "cut_or_graze_pus": r"vet (?:cat|tray xuoc|tray|xuoc)(?: (?:o )?(?:dau goi|co tay|co chan|ban tay|ban chan|canh tay|tay|chan|vai|lung|khuyu tay)(?: trai| phai)?)?(?: cua toi)? (?:dang )?(?:co|chay) mu",
+    "routine_checkup_requested": r"(?:kiem tra|kham) suc khoe dinh ky",
+    "general_hand_hygiene_question": r"ve sinh tay la gi",
+    "general_sleep_hygiene_question": r"(?:tai lieu|thong tin|kien thuc|tim hieu) ve giac ngu",
+    "education_only": r"chi (?:can thong tin chung|muon tim hieu ve(?= thoi quen ngu| giac ngu| ve sinh tay| cach rua tay))",
     "unresponsive": r"khong dap ung",
     "collapsed": r"do guc",
     "adult_fever_over_three_days": _ADULT + _FEVER_DURATION,
@@ -97,14 +108,18 @@ def current_facts(text: str, keywords: dict[str, str], qualifiers: dict[str, set
     # Preserve the scope of "nếu ... và tôi ..." across coordinated subjects.
     # Bind age only to an immediately following fever, never across a new subject.
     text = _HYPOTHETICAL.sub(";", _AGE_COMMA.sub(r"\1 ", text))
+    no_symptoms = False
     for clause in _BREAK.split(text):
         if not clause.strip():
             continue
         folded = _fold(clause)
-        if _EDUCATION.search(folded):
-            continue
+        # An unqualified denial is usable only for the requested checkup.
+        no_symptoms |= bool(_NO_SYMPTOMS.fullmatch(folded.strip()))
+        educational = bool(_EDUCATION.search(folded))
         mentions = []
         for pattern, fact, use_folded in patterns:
+            if educational and fact not in _EDUCATION_FACTS:
+                continue
             for match in pattern.finditer(folded if use_folded else clause):
                 start, end = match.span()
                 if not use_folded:
@@ -118,7 +133,8 @@ def current_facts(text: str, keywords: dict[str, str], qualifiers: dict[str, set
         context = folded
         denied_end = None
         for start, end, fact in mentions:
-            if fact == "unspecified_pain" and not re.fullmatch(
+            site = _PAIN_SITE.match(folded[end:]) if fact == "unspecified_pain" else None
+            if fact == "unspecified_pain" and not site and not re.fullmatch(
                 r"(?: (?:tu|hom|da|duoc|luc|sang|toi qua)\b.*)?", folded[end:].rstrip()
             ):
                 continue
@@ -146,13 +162,19 @@ def current_facts(text: str, keywords: dict[str, str], qualifiers: dict[str, set
                     continue
                 facts.difference_update(variants)
                 facts.discard(fact)
+                if fact == "unspecified_pain":
+                    facts.discard("pain_location")
                 continue
             if fact in {"chest_pain", "abdominal_pain", "headache"}:
-                facts.discard("unspecified_pain")
+                facts.difference_update({"unspecified_pain", "pain_location"})
+            if site:
+                facts.add("pain_location")
             if fact in {"unspecified_pain", "feeling_unwell"}:
                 if fact not in facts:
                     facts.discard("onset")
-                if _START_TIME.fullmatch(folded[end:].strip()):
+                before = re.sub(r" (?:toi(?: bi| thay)?|bi|thay)$", "", folded[:start].strip())
+                after = folded[end + (site.end() if site else 0):].strip()
+                if _START_TIME.fullmatch(before) or _START_TIME.fullmatch(after):
                     facts.add("onset")
             facts.add(fact)
             context = context[:start] + " " * (end - start) + context[end:]
@@ -160,6 +182,11 @@ def current_facts(text: str, keywords: dict[str, str], qualifiers: dict[str, set
             facts.discard("onset")
         elif _START_TIME.fullmatch(folded.strip()):
             facts.add("onset")
+    if no_symptoms:
+        if "routine_checkup_requested" in facts:
+            facts.add("explicit_no_acute_symptoms")
+        elif "preventive_consult_requested" in facts:
+            facts.add("explicit_no_current_symptoms")
     # A known allergy alone or an unrelated meal is insufficient. Require the
     # same named food on both sides of the optional comma.
     if "recent_allergen_exposure" in keywords.values():
