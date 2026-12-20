@@ -249,6 +249,19 @@ public class AccountRegistrationRepository {
         .update();
   }
 
+  public boolean hasActiveRefreshToken(String hash) {
+    return jdbc.sql("""
+        SELECT EXISTS (
+          SELECT 1 FROM accounts.refresh_tokens s JOIN accounts.users u ON u.id = s.user_id
+          WHERE s.refresh_token_hash = :hash AND s.revoked_at IS NULL
+            AND s.expires_at > CURRENT_TIMESTAMP AND u.status = 'ACTIVE'
+        )
+        """)
+        .param("hash", hash)
+        .query(Boolean.class)
+        .single();
+  }
+
   public Optional<RefreshTokenAccount> findRefreshTokenForUpdate(
       String refreshTokenHash, OffsetDateTime now) {
     return jdbc

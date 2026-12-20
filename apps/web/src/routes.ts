@@ -82,6 +82,11 @@ export function canAccessCustomerView(view: View, hasSession: boolean): boolean 
   return !requiresCustomerSession(view) || hasSession;
 }
 
+export function canUsePersonalWorkspace(view: View, roles: readonly string[]): boolean {
+  if (view !== 'home' && (!requiresCustomerSession(view) || view === 'accounts')) return true;
+  return roles.includes('USER') && roleLandingView(roles) === 'home';
+}
+
 export function requiredBackOfficeRole(view: View): 'ADMIN' | 'CONTENT_EXPERT' | null {
   if (
     view === 'admin' ||
@@ -104,6 +109,11 @@ export function requiredBackOfficeRole(view: View): 'ADMIN' | 'CONTENT_EXPERT' |
 
 export function requiresSession(view: View): boolean {
   return requiresCustomerSession(view) || requiredBackOfficeRole(view) !== null;
+}
+
+// Registration needs a session check, but guests must be allowed to stay.
+export function checksSession(view: View): boolean {
+  return view === 'register' || view === 'home' || requiresSession(view);
 }
 
 export function roleLandingView(roles: readonly string[]): 'admin' | 'expert' | 'home' {

@@ -1,4 +1,4 @@
-import { roleLandingView } from '../routes';
+import { canUsePersonalWorkspace } from '../routes';
 import { useState } from 'react';
 import { CustomerAccountMenu, useCustomerAccount } from './CustomerAccountMenu';
 
@@ -35,9 +35,7 @@ export function CustomerHeader({ active }: { active: CustomerSection }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const account = useCustomerAccount();
 
-  const personal =
-    !account.session ||
-    (account.session.roles.includes('USER') && roleLandingView(account.session.roles) === 'home');
+  const personal = !account.session || canUsePersonalWorkspace('chat', account.session.roles);
   const closeMenu = () => setMenuOpen(false);
 
   const mobile: (keyof typeof paths)[] = account.session

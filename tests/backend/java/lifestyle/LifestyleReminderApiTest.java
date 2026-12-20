@@ -53,7 +53,7 @@ import support.TestDatabase;
 @ActiveProfiles("postgres")
 class LifestyleReminderApiTest {
   static final UUID SEEDED_USER = UUID.fromString("00000000-0000-4000-8000-000000000001");
-  static final UUID OTHER_USER = UUID.fromString("00000000-0000-4000-8000-000000000002");
+  static final UUID OTHER_USER = UUID.randomUUID();
   static final String SEEDED_REMINDER = "00000000-0000-4000-8000-000000000052";
   static final String REMINDERS = "/api/v1/lifestyle/reminders";
   static final String PLAN = "/api/v1/lifestyle/plan";
@@ -133,6 +133,8 @@ class LifestyleReminderApiTest {
 
   /** A signed-in USER who accepted health-data processing, like the seeded user. */
   void regularUserWithConsent(UUID user) {
+    jdbc.sql("INSERT INTO accounts.users (id, email, display_name, is_synthetic) VALUES (?, ?, 'Other user', true) ON CONFLICT (id) DO NOTHING")
+        .params(user, user + "@example.invalid").update();
     jdbc.sql("INSERT INTO accounts.user_roles (user_id, role) VALUES (?, 'USER') ON CONFLICT DO NOTHING")
         .param(user)
         .update();

@@ -14,6 +14,8 @@ import type { CustomerSection } from './components/CustomerHeader';
 import {
   afterLogin,
   canAccessCustomerView,
+  canUsePersonalWorkspace,
+  checksSession,
   isCustomerView,
   requiredBackOfficeRole,
   requiresCustomerSession,
@@ -89,11 +91,11 @@ export function App() {
     };
   }, []);
   useEffect(() => {
-    if (!requiresSession(view)) {
+    if (!checksSession(view) || view === 'home') {
       setSessionState('idle');
       setSessionCheckedFor(null);
       setSessionError('');
-      if (view === 'login' || view === 'register' || view === 'forgot-password') {
+      if (view === 'login' || view === 'forgot-password') {
         setInitialSessionReady(true);
         return;
       }
@@ -152,26 +154,24 @@ export function App() {
     return () => controller.abort();
   }, [view, sessionRetry]);
   useEffect(() => {
-    const requiredRole = requiredBackOfficeRole(view);
+    if (!session) return;
     if (
-      session &&
-      (view === 'register' ||
-        view === 'login' ||
-        view === 'home' ||
-        (requiresCustomerSession(view) && view !== 'accounts')) &&
-      roleLandingView(session.roles) !== 'home'
-    ) {
-      window.location.replace('#' + roleLandingView(session.roles));
+      checksSession(view) &&
+      view !== 'home' &&
+      (sessionState !== 'ready' || sessionCheckedFor !== view)
+    )
       return;
-    }
+    const requiredRole = requiredBackOfficeRole(view);
+    const landing = roleLandingView(session.roles);
     if (
-      requiredRole &&
-      sessionState === 'ready' &&
-      sessionCheckedFor === view &&
-      session &&
-      !session.roles.includes(requiredRole)
+      view === 'register' ||
+      (view === 'login' && landing !== 'home') ||
+      (requiredRole && !session.roles.includes(requiredRole)) ||
+      !canUsePersonalWorkspace(view, session.roles)
     ) {
-      window.location.hash = `#${roleLandingView(session.roles)}`;
+      window.location.replace(
+        '#' + (canUsePersonalWorkspace(landing, session.roles) ? landing : 'accounts'),
+      );
     }
   }, [session, sessionCheckedFor, sessionState, view]);
   useEffect(() => {
@@ -234,11 +234,11 @@ export function App() {
               : 'home';
   const staffRole = requiredBackOfficeRole(view);
 
-  if (requiresSession(view)) {
+  if (checksSession(view) && view !== 'home') {
     if (sessionCheckedFor !== view || sessionState === 'loading') {
       return <SessionMessage message="Đang kiểm tra phiên đăng nhập…" />;
     }
-    if (sessionState === 'error' && (staffRole || session)) {
+    if (sessionState === 'error' && (view === 'register' || staffRole || session)) {
       return (
         <SessionMessage
           message={sessionError}
@@ -251,11 +251,7 @@ export function App() {
       );
     }
   }
-  if (
-    session &&
-    (view === 'home' || (requiresCustomerSession(view) && view !== 'accounts')) &&
-    roleLandingView(session.roles) !== 'home'
-  )
+  if (session && (view === 'register' || !canUsePersonalWorkspace(view, session.roles)))
     return <SessionMessage message="Đang mở không gian làm việc…" />;
   if (staffRole && session) {
     if (!session.roles.includes(staffRole)) {

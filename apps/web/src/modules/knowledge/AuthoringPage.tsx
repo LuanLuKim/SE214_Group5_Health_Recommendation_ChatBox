@@ -197,9 +197,9 @@ export default function AuthoringPage() {
             <strong>Sức khỏe của bạn, ưu tiên của tôi</strong>
             <p>AI hỗ trợ tham khảo, không thay thế chẩn đoán y khoa.</p>
           </div>
-          <a href="#home">
+          <a href="#knowledge">
             <img src={icons.home} alt="" />
-            Trang khách hàng
+            Tra cứu kiến thức
           </a>
         </div>
       </aside>

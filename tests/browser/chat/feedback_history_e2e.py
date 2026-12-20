@@ -31,11 +31,12 @@ def run():
             assert [m["role"] for m in messages] == ["user", "assistant"]
             assert messages[0]["content"] == text
             assert [s["id"] for s in request(user, "GET", sessions)] == history
-            request(expert, "GET", path + "/messages", status=404)
+            # Staff are rejected before any ownership or existence lookup.
+            request(expert, "GET", path + "/messages", status=403)
             message = messages[1]["id"]
             data = {"reason": "OTHER", "note": "[TEST] " + contact, "shareConversation": share}
             url = f"chat/messages/{message}/feedback"
-            request(expert, "POST", url, data, status=404)
+            request(expert, "POST", url, data, status=403)
             saved = request(user, "POST", url, data)
             rows = request(expert, "GET", feedback)
             item, = [r for r in rows if r["id"] == saved["id"]]

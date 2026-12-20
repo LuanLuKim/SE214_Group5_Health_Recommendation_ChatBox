@@ -3,6 +3,8 @@ import { describe, it } from 'node:test';
 import {
   afterLogin,
   canAccessCustomerView,
+  canUsePersonalWorkspace,
+  checksSession,
   isCustomerView,
   requiredBackOfficeRole,
   requiresCustomerSession,
@@ -12,6 +14,34 @@ import {
 } from '../../../apps/web/src/routes';
 
 describe('customer and workspace routes', () => {
+  it('keeps personal data out of staff workspaces even with USER and a direct link', () => {
+    for (const roles of [
+      ['ADMIN'],
+      ['CONTENT_EXPERT'],
+      ['ADMIN', 'USER'],
+      ['USER', 'CONTENT_EXPERT'],
+      ['CONTENT_EXPERT', 'ADMIN'],
+      ['USER', 'ADMIN', 'CONTENT_EXPERT'],
+    ]) {
+      for (const hash of ['#health', '#home', '#chat?session=1', '#lifestyle?tab=reminders']) {
+        assert.equal(canUsePersonalWorkspace(resolveView(hash), roles), false, hash);
+        assert.equal(canUsePersonalWorkspace(resolveView(hash), ['USER']), true, hash);
+      }
+      for (const hash of ['#accounts', '#knowledge', '#knowledge?tab=facilities']) {
+        assert.equal(canUsePersonalWorkspace(resolveView(hash), roles), true, hash);
+      }
+    }
+    assert.equal(canUsePersonalWorkspace('chat', []), false);
+    assert.equal(requiredBackOfficeRole(resolveView('#health?view=statistics')), 'ADMIN');
+  });
+
+  it('checks registration for an existing session without requiring sign-in', () => {
+    assert.equal(checksSession(resolveView('#register')), true);
+    assert.equal(requiresSession(resolveView('#register')), false);
+    assert.equal(checksSession(resolveView('#home')), true);
+    assert.equal(checksSession(resolveView('#login')), false);
+  });
+
   it('routes root, overview, and unknown hashes directly to customer home', () => {
     assert.equal(resolveView(''), 'home');
     assert.equal(resolveView('#not-a-route'), 'home');
