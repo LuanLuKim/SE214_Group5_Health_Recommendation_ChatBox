@@ -25,7 +25,7 @@ const icons = {
   home: new URL('./assets/authoring/home.svg', import.meta.url).href,
 };
 
-export default function AuthoringPage() {
+export function AuthoringWorkspace() {
   const { state, dispatch } = useAuthoring();
   const [route, setRoute] = useState(() =>
     authoringRoute(typeof window === 'undefined' ? '' : window.location.hash),
@@ -75,6 +75,56 @@ export default function AuthoringPage() {
     document.getElementById('main-content')?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   };
+
+  return (
+    <div className="authoring-workspace-body">
+      {deletedNotice && (
+        <div className="authoring-note" role="status">
+          <strong>Đã xóa bản nháp</strong>
+          <p>Máy chủ đã xác nhận xóa nội dung.</p>
+        </div>
+      )}
+      {route.mode === 'template-detail' || route.mode === 'template-edit' ? (
+        <TemplateDraftWorkspace
+          key={`${route.mode}:${route.id}`}
+          id={route.id}
+          edit={route.mode === 'template-edit'}
+          saved={savedId === `template:${route.id}`}
+          onSaved={(template) => onSaved(template, true)}
+          submitted={submittedId === `template:${route.id}`}
+          onSubmitted={(template) => onSaved(template, true, true)}
+          onDeleted={onDeleted}
+        />
+      ) : route.mode === 'new-template' && state.status === 'ready' ? (
+        <TemplateDraftForm
+          onSaved={(template) => onSaved(template, true)}
+          onSubmitted={(template) => onSaved(template, true, true)}
+        />
+      ) : route.mode === 'detail' || route.mode === 'edit' ? (
+        <ArticleDraftWorkspace
+          key={`${route.mode}:${route.id}`}
+          id={route.id}
+          edit={route.mode === 'edit'}
+          saved={savedId === `article:${route.id}`}
+          onSaved={onSaved}
+          submitted={submittedId === `article:${route.id}`}
+          onSubmitted={(article) => onSaved(article, false, true)}
+          onDeleted={onDeleted}
+        />
+      ) : route.mode === 'new' && state.status === 'ready' ? (
+        <ArticleDraftForm
+          onSaved={onSaved}
+          onSubmitted={(article) => onSaved(article, false, true)}
+        />
+      ) : (
+        <AuthoringList state={state} dispatch={dispatch} />
+      )}
+    </div>
+  );
+}
+
+export default function AuthoringPage() {
+  const { state } = useAuthoring();
   const [displayName, setDisplayName] = useState('Tài khoản');
   useEffect(() => {
     const controller = new AbortController();
@@ -136,6 +186,10 @@ export default function AuthoringPage() {
             <img src={icons.heart} alt="" />
             Quy tắc cảnh báo
           </a>
+          <a href="#expert/review">
+            <img src={icons.shield} alt="" />
+            Quản trị nội dung
+          </a>
         </nav>
         <div className="authoring-sidebar-bottom">
           <div className="authoring-disclaimer">
@@ -166,47 +220,7 @@ export default function AuthoringPage() {
           )}
         </header>
         <main id="main-content" className="authoring-main" tabIndex={-1}>
-          {deletedNotice && (
-            <div className="authoring-note" role="status">
-              <strong>Đã xóa bản nháp</strong>
-              <p>Máy chủ đã xác nhận xóa nội dung.</p>
-            </div>
-          )}
-          {route.mode === 'template-detail' || route.mode === 'template-edit' ? (
-            <TemplateDraftWorkspace
-              key={`${route.mode}:${route.id}`}
-              id={route.id}
-              edit={route.mode === 'template-edit'}
-              saved={savedId === `template:${route.id}`}
-              onSaved={(template) => onSaved(template, true)}
-              submitted={submittedId === `template:${route.id}`}
-              onSubmitted={(template) => onSaved(template, true, true)}
-              onDeleted={onDeleted}
-            />
-          ) : route.mode === 'new-template' && state.status === 'ready' ? (
-            <TemplateDraftForm
-              onSaved={(template) => onSaved(template, true)}
-              onSubmitted={(template) => onSaved(template, true, true)}
-            />
-          ) : route.mode === 'detail' || route.mode === 'edit' ? (
-            <ArticleDraftWorkspace
-              key={`${route.mode}:${route.id}`}
-              id={route.id}
-              edit={route.mode === 'edit'}
-              saved={savedId === `article:${route.id}`}
-              onSaved={onSaved}
-              submitted={submittedId === `article:${route.id}`}
-              onSubmitted={(article) => onSaved(article, false, true)}
-              onDeleted={onDeleted}
-            />
-          ) : route.mode === 'new' && state.status === 'ready' ? (
-            <ArticleDraftForm
-              onSaved={onSaved}
-              onSubmitted={(article) => onSaved(article, false, true)}
-            />
-          ) : (
-            <AuthoringList state={state} dispatch={dispatch} />
-          )}
+          <AuthoringWorkspace />
         </main>
       </div>
     </div>

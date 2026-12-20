@@ -1,15 +1,15 @@
 .facility-search .knowledge-keyword {
-  flex: 0 1 260px;
+  flex: 1 1 220px;
   min-width: 0;
 }
 
 .facility-search .knowledge-topic-filter {
-  flex: 0 1 240px;
+  flex: 0 1 210px;
   min-width: 0;
 }
 
 .facility-search > button {
-  flex: 0 0 180px;
+  flex: 0 0 160px;
 }
 
 .facility-icon {

@@ -5,17 +5,12 @@ import { SystemStatistics } from '../health/SystemStatistics';
 import { RulesWorkspace } from '../safety/RulesWorkspace';
 import UserAdministration from './UserAdministration';
 import { backOfficeNavigation, workspaceLinks } from './backoffice-navigation';
+import { AuthoringWorkspace } from '../knowledge/AuthoringPage';
 import { ReviewQueue } from '../knowledge/ReviewQueue';
 import { getReviewQueue } from '../knowledge/review-api';
 import './backoffice.css';
 
 type BackOfficeRole = 'ADMIN' | 'CONTENT_EXPERT';
-const reviewIcons = Object.fromEntries(
-  ['plus', 'user', 'chev', 'chat', 'heart', 'shield', 'home'].map((name) => [
-    name,
-    new URL(`../knowledge/assets/review/${name}.svg`, import.meta.url).href,
-  ]),
-);
 
 const titles: Partial<Record<View, string>> = {
   admin: 'Tổng quan',
@@ -75,7 +70,8 @@ export default function BackOfficeShellPage({
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const navigation = backOfficeNavigation(session.roles);
   const roleLabel = role === 'ADMIN' ? 'QUẢN TRỊ VIÊN' : 'CHUYÊN GIA';
-  const isUserAdminPage = view === 'admin-users' || view === 'admin-audit';
+  const hasOwnPageHeading =
+    view === 'admin-users' || view === 'admin-audit' || view === 'expert-content';
   const pageTitle = titles[view];
   const availableRoles = [
     ...(session.roles.includes('ADMIN')
@@ -92,7 +88,7 @@ export default function BackOfficeShellPage({
   }
 
   return (
-    <div className={`backoffice-page${view === 'expert-review' ? ' review-page' : ''}`}>
+    <div className="backoffice-page">
       <a
         className="skip-link"
         href="#main-content"
@@ -106,7 +102,7 @@ export default function BackOfficeShellPage({
       <aside className={`backoffice-sidebar${mobileNavOpen ? ' is-open' : ''}`}>
         <a className="backoffice-brand" href={role === 'ADMIN' ? '#admin' : '#expert'}>
           <span className="backoffice-brand-mark" aria-hidden="true">
-            {view === 'expert-review' ? <img src={reviewIcons.plus} alt="" /> : '+'}
+            +
           </span>
           <span>
             Sức khỏe AI<small>SE214 · NHÓM 5</small>
@@ -115,21 +111,13 @@ export default function BackOfficeShellPage({
         <p className="backoffice-nav-label">KHÔNG GIAN LÀM VIỆC</p>
         <a className="backoffice-role-switch" href={role === 'ADMIN' ? '#admin' : '#expert'}>
           <span className="backoffice-role-icon" aria-hidden="true">
-            {view === 'expert-review' ? (
-              <img src={reviewIcons.user} alt="" />
-            ) : role === 'ADMIN' ? (
-              '♙'
-            ) : (
-              '✦'
-            )}
+            {role === 'ADMIN' ? '♙' : '✦'}
           </span>
           <span>
             {role === 'ADMIN' ? 'Quản trị viên' : 'Chuyên gia'}
             <small>{role === 'ADMIN' ? 'Quản lý hệ thống' : 'Nội dung sức khỏe'}</small>
           </span>
-          <span aria-hidden="true">
-            {view === 'expert-review' ? <img src={reviewIcons.chev} alt="" /> : '⌄'}
-          </span>
+          <span aria-hidden="true">⌄</span>
         </a>
         <nav className="backoffice-nav" aria-label="Điều hướng không gian làm việc">
           {navigation.overview && (
@@ -159,22 +147,7 @@ export default function BackOfficeShellPage({
                   onClick={() => setMobileNavOpen(false)}
                 >
                   <span className="backoffice-nav-icon" aria-hidden="true">
-                    {view === 'expert-review' && item.view !== 'expert-review' ? (
-                      <img
-                        src={
-                          reviewIcons[
-                            item.view === 'expert-content'
-                              ? 'chat'
-                              : item.view === 'expert-rules'
-                                ? 'heart'
-                                : 'home'
-                          ]
-                        }
-                        alt=""
-                      />
-                    ) : (
-                      item.icon
-                    )}
+                    {item.icon}
                   </span>
                   <span>{item.label}</span>
                 </a>
@@ -184,9 +157,7 @@ export default function BackOfficeShellPage({
         </nav>
         <div className="backoffice-sidebar-bottom">
           <div className="backoffice-disclaimer">
-            <span aria-hidden="true">
-              {view === 'expert-review' ? <img src={reviewIcons.shield} alt="" /> : '◇'}
-            </span>
+            <span aria-hidden="true">◇</span>
             <strong>Sức khỏe của bạn, ưu tiên của tôi</strong>
             <p>AI hỗ trợ tham khảo, không thay thế chẩn đoán y khoa.</p>
           </div>
@@ -195,9 +166,7 @@ export default function BackOfficeShellPage({
             href="#home"
             onClick={() => setMobileNavOpen(false)}
           >
-            <span aria-hidden="true">
-              {view === 'expert-review' ? <img src={reviewIcons.home} alt="" /> : '⌂'}
-            </span>
+            <span aria-hidden="true">⌂</span>
             Trang khách hàng
           </a>
         </div>
@@ -260,7 +229,7 @@ export default function BackOfficeShellPage({
           </details>
         </header>
         <main
-          className={`backoffice-content${isUserAdminPage ? ' is-user-admin' : ''}`}
+          className={`backoffice-content${hasOwnPageHeading ? ' is-user-admin' : ''}`}
           id="main-content"
           tabIndex={-1}
         >
@@ -285,12 +254,14 @@ export default function BackOfficeShellPage({
               {actionError}
             </p>
           )}
-          {isUserAdminPage ? (
+          {view === 'admin-users' || view === 'admin-audit' ? (
             <UserAdministration
               key={view}
               currentUserId={session.id}
               initialTab={view === 'admin-audit' ? 'audit' : 'users'}
             />
+          ) : view === 'expert-content' ? (
+            <AuthoringWorkspace />
           ) : view === 'expert-review' ? (
             <ReviewQueue />
           ) : view === 'admin-statistics' ? (
@@ -312,6 +283,10 @@ export default function BackOfficeShellPage({
             </nav>
           )}
         </main>
+        <footer className="backoffice-footer">
+          <span>Thông tin hỗ trợ tham khảo lối sống, không thay thế chẩn đoán y khoa.</span>
+          <span>SE214 · Nhóm 5 · Trợ lý Sức khỏe AI</span>
+        </footer>
       </div>
     </div>
   );

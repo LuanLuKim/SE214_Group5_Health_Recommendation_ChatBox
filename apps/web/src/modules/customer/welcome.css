@@ -1,22 +1,9 @@
-.customer-page.welcome {
-  background: #fbfdfb;
-  color: #103f36;
+.customer-page > main.welcome {
+  flex: 1;
+  padding: 0;
+  max-width: none;
 }
-.welcome .knowledge-header {
-  padding-inline: max(5%, (100% - 1160px) / 2);
-}
-.welcome .knowledge-account-links {
-  margin: 0;
-  gap: 10px;
-}
-.welcome .knowledge-header-nav a {
-  font-size: 15px;
-  color: #365b54;
-}
-.welcome .knowledge-header-nav a:hover {
-  color: #0b6957;
-}
-.customer-page.welcome > main {
+.customer-page > main.welcome {
   width: min(90%, 1160px);
   margin: clamp(24px, 3vw, 44px) auto 32px;
 }
@@ -138,13 +125,7 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.welcome footer {
-  padding: 20px 5%;
-  border-top: 1px solid #dce9e3;
-  font-size: 14px;
-  color: #536d66;
-  text-align: center;
-}
+
 @media (max-width: 1050px) {
   .welcome-actions a {
     gap: 10px;
@@ -186,7 +167,7 @@
   }
 }
 @media (max-width: 700px) {
-  .customer-page.welcome > main {
+  .customer-page > main.welcome {
     margin-block: 18px;
   }
   .welcome-hero {
@@ -221,8 +202,5 @@
   }
   .welcome-actions a {
     gap: 12px;
-  }
-  .welcome footer {
-    font-size: 13px;
   }
 }

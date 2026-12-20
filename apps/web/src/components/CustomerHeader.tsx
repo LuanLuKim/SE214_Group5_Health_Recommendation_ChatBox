@@ -1,5 +1,5 @@
-import { useState } from 'react';
 import { roleLandingView } from '../routes';
+import { useState } from 'react';
 import { CustomerAccountMenu, useCustomerAccount } from './CustomerAccountMenu';
 
 const brandIcon = new URL('../assets/customer/logo-plus.svg', import.meta.url).href;
@@ -7,37 +7,49 @@ const mobileBrandIcon = new URL('../assets/customer/logo-plus-mobile.svg', impor
 const menuIcon = new URL('../assets/customer/menu.svg', import.meta.url).href;
 
 export type CustomerSection =
-  'home' | 'articles' | 'facilities' | 'health' | 'chat' | 'lifestyle' | 'account';
+  'home' | 'articles' | 'facilities' | 'health' | 'chat' | 'lifestyle' | 'account' | 'auth';
 
-const navigation: { label: string; href: string; section: CustomerSection }[] = [
+const paths = {
+  home: 'M3 10 12 3l9 7v11h-6v-7H9v7H3Z',
+  articles: 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+  facilities: 'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0ZM12 7v6m-3-3h6',
+  chat: 'M21 11.5a9 9 0 0 1-9 9 10 10 0 0 1-4-.9L3 21l1.4-5A9 9 0 1 1 21 11.5ZM8 10h8m-8 4h5',
+  health: 'M2 12h5l3-9 4 18 3-9h5',
+  lifestyle: 'M20 3c-1 3-12-2-15 8-2 7 5 10 10 7 6-3 6-11 5-15ZM3 21l12-11',
+};
+const navigation: {
+  label: string;
+  href: string;
+  section: keyof typeof paths;
+  requiresAuth?: boolean;
+}[] = [
   { label: 'Trang chủ', href: '#home', section: 'home' },
   { label: 'Kiến thức', href: '#knowledge', section: 'articles' },
   { label: 'Cơ sở y tế', href: '#knowledge?tab=facilities', section: 'facilities' },
+  { label: 'Sức khỏe', href: '#health', section: 'health', requiresAuth: true },
+  { label: 'Trò chuyện', href: '#chat', section: 'chat', requiresAuth: true },
+  { label: 'Lối sống', href: '#lifestyle', section: 'lifestyle', requiresAuth: true },
 ];
 
 export function CustomerHeader({ active }: { active: CustomerSection }) {
-  const account = useCustomerAccount();
-  return <CustomerNavigation active={active} account={account} />;
-}
-
-export function CustomerNavigation({
-  active,
-  account,
-}: {
-  active: CustomerSection;
-  account: ReturnType<typeof useCustomerAccount>;
-}) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const homeHref = account.session ? `#${roleLandingView(account.session.roles)}` : '#welcome';
+  const account = useCustomerAccount();
+
+  const personal =
+    !account.session ||
+    (account.session.roles.includes('USER') && roleLandingView(account.session.roles) === 'home');
   const closeMenu = () => setMenuOpen(false);
 
+  const mobile: (keyof typeof paths)[] = account.session
+    ? ['home', 'articles', 'chat', 'health', 'lifestyle']
+    : ['home', 'articles', 'chat', 'facilities', 'health'];
   return (
     <header className={`knowledge-header${account.session ? ' knowledge-header-signed-in' : ''}`}>
       <a
         className="knowledge-brand"
-        href={homeHref}
-        aria-label="Sức khỏe AI · Trang chủ"
+        href="#home"
         onClick={closeMenu}
+        aria-label="Sức khỏe AI · Trang chủ"
       >
         <span className="knowledge-brand-mark">
           <picture>
@@ -62,42 +74,44 @@ export function CustomerNavigation({
         className={`knowledge-header-nav${menuOpen ? ' is-open' : ''}`}
         aria-label="Điều hướng chính"
       >
-        {navigation.map((item) => (
-          <a
-            key={item.section}
-            href={item.section === 'home' ? homeHref : item.href}
-            aria-current={active === item.section ? 'page' : undefined}
-            onClick={closeMenu}
-          >
-            {item.label}
-          </a>
-        ))}
-        {account.session && (
-          <>
+        {navigation.map((item) => {
+          if (item.requiresAuth && !personal) return null;
+          const lockedForGuest = Boolean(item.requiresAuth && !account.loading && !account.session);
+          return (
             <a
-              href="#health"
-              aria-current={active === 'health' ? 'page' : undefined}
+              key={item.section}
+              href={item.href}
+              className={lockedForGuest ? 'is-locked' : undefined}
+              aria-label={lockedForGuest ? item.label + ', cần đăng nhập' : item.label}
+              title={lockedForGuest ? 'Yêu cầu đăng nhập để tiếp tục' : undefined}
+              aria-current={active === item.section ? 'page' : undefined}
               onClick={closeMenu}
             >
-              Sức khỏe
+              <svg className="customer-symbol" viewBox="0 0 24 24" aria-hidden="true">
+                <path d={paths[item.section]} />
+              </svg>
+              <span>{item.label}</span>
+              {lockedForGuest && (
+                <svg
+                  className="customer-nav-lock"
+                  width="12"
+                  height="12"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.1"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="4" y="11" width="16" height="10" rx="2" />
+                  <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                </svg>
+              )}
             </a>
-            <a
-              href="#chat"
-              aria-current={active === 'chat' ? 'page' : undefined}
-              onClick={closeMenu}
-            >
-              Trò chuyện
-            </a>
-            <a
-              href="#lifestyle"
-              aria-current={active === 'lifestyle' ? 'page' : undefined}
-              onClick={closeMenu}
-            >
-              Lối sống
-            </a>
-          </>
-        )}
-        {!account.session && (
+          );
+        })}
+        {!account.loading && !account.session && (
           <div className="knowledge-mobile-auth">
             <a
               href="#login"
@@ -119,6 +133,8 @@ export function CustomerNavigation({
           logoutPending={account.logoutPending}
           onLogout={() => void account.handleLogout()}
         />
+      ) : account.loading ? (
+        <div className="knowledge-account-placeholder" aria-hidden="true" />
       ) : (
         <div className="knowledge-account-links">
           <a href="#login" className="knowledge-button knowledge-button-secondary">
@@ -129,6 +145,31 @@ export function CustomerNavigation({
           </a>
         </div>
       )}
+      <nav className="customer-tabs" aria-label="Truy cập nhanh">
+        {(personal
+          ? mobile
+          : navigation.filter((item) => !item.requiresAuth).map((item) => item.section)
+        ).map((section) => {
+          const item = navigation.find((entry) => entry.section === section)!;
+          return (
+            <a
+              key={section}
+              href={item.href}
+              aria-current={active === section ? 'page' : undefined}
+              onClick={closeMenu}
+            >
+              <svg className="customer-symbol" viewBox="0 0 24 24" aria-hidden="true">
+                <path d={paths[item.section]} />
+              </svg>
+              {item.section === 'chat'
+                ? 'Trợ lý'
+                : item.section === 'facilities'
+                  ? 'Cơ sở'
+                  : item.label}
+            </a>
+          );
+        })}
+      </nav>
     </header>
   );
 }
