@@ -8,6 +8,32 @@ the reference answer. Do not copy arbitrary retrieved text into the output.
 import re
 
 
+_NO_EVIDENCE = re.compile(
+    r"\b(?:(?:không|chưa) (?:tìm (?:thấy|được)|có|có đủ|đủ) "
+    r"(?:bất kỳ )?(?:thông tin|dữ liệu|tài liệu|nguồn|bằng chứng|căn cứ|cơ sở|nội dung|đoạn trích)"
+    r"|(?:tài liệu|nguồn|đoạn trích|ngữ cảnh)[^.!?\n]{0,90}?(?:không|chưa) "
+    r"(?:đề cập|nêu|cung cấp|cho biết|trả lời|xác nhận|chứng minh)"
+    r"|(?:thiếu|chưa đủ) (?:thông tin|bằng chứng|dữ kiện|căn cứ))\b",
+    re.IGNORECASE,
+)
+_REFERENCE = re.compile(r"\[([1-9][0-9]{0,3})\]")
+
+
+def cited_answer(text: str, rule_count: int) -> tuple[str, list[int]]:
+    """Keep rule cards, discard unsupported references and compact validated indices."""
+    # A trailing citation may follow punctuation ("... . [1][2]").
+    def clean_sentence(match: re.Match[str]) -> str:
+        sentence = match[0]
+        if _NO_EVIDENCE.search(sentence):
+            return re.sub(r"[ \t]*\[\d+\]", "", sentence)
+        return sentence
+
+    text = re.sub(r"[^.!?\n]+[.!?]*(?:[ \t]*\[\d+\])*", clean_sentence, text)
+    indices = sorted(set(range(1, rule_count + 1)) | {int(n) for n in _REFERENCE.findall(text)})
+    renumber = {n: str(i) for i, n in enumerate(indices, 1)}
+    return _REFERENCE.sub(lambda m: f"[{renumber[int(m[1])]}]", text), indices
+
+
 def preserve_qualifiers(answer: str, excerpts: dict[int, str]) -> str:
     """Keep the cited number and leave mixed or ambiguous evidence alone."""
     citations = set(re.findall(r"\[([1-9][0-9]{0,3})\]", answer))

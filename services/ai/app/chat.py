@@ -32,7 +32,7 @@ from pydantic import BaseModel, Field
 from .config import Settings
 from .fact_context import current_facts
 from .llm import LlmClient, LlmError, LlmMessage
-from .grounding import preserve_qualifiers
+from .grounding import cited_answer, preserve_qualifiers
 from .output_checker import SAFE_FALLBACK_VIOLATION, check_output
 from .safety import SafetyDecision, SourceReference, unavailable
 
@@ -469,6 +469,8 @@ def orchestrate_chat(
             "Chỉ diễn giải bằng lời của bạn những ý liên quan có bằng chứng trong các trích đoạn. "
             "Không chép nguyên văn, không kể lại cả bài. Nếu thiếu bằng chứng, nói rõ phần chưa đủ. "
             "Ghi số nguồn [n] ngay sau ý được hỗ trợ, dùng đúng số đã cho. "
+            "Nếu không có đoạn nào trả lời được, chỉ nói rõ giới hạn và không gắn nguồn. "
+            "Nếu chỉ đủ thông tin cho một phần, viết phần còn thiếu thành câu riêng không trích dẫn. "
             "Không lặp tiêu đề, URL hoặc danh sách nguồn vì giao diện đã hiển thị riêng. "
             "Luôn giữ đầy đủ cảnh báo và hướng dẫn an toàn cần thiết, kể cả khi phải trả lời dài hơn."
         )
@@ -521,7 +523,7 @@ def orchestrate_chat(
             "message": _with_care_direction(error_msg, decision),
             "canRetry": True,
         })
-        yield _format_sse("sources", [s.model_dump() for s in combined_sources])
+        yield _format_sse("sources", [s.model_dump() for s in decision.sources])
         yield _format_sse(
             "done",
             {
@@ -567,6 +569,8 @@ def orchestrate_chat(
     else:
         final_text = check_res.sanitized_text or full_response
 
+    # Only renumber after checking citations against the original source list.
+    final_text, indices = cited_answer(final_text, len(decision.sources))
     # 7. Emit response
     yield _format_sse("safety", decision.model_dump())
 
@@ -575,7 +579,7 @@ def orchestrate_chat(
         if tok:
             yield _format_sse("token", tok)
 
-    yield _format_sse("sources", [s.model_dump() for s in combined_sources])
+    yield _format_sse("sources", [combined_sources[i - 1].model_dump() for i in indices])
     yield _format_sse(
         "done",
         {
