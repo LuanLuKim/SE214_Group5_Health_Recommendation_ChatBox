@@ -47,6 +47,15 @@ def add_test_copies(db):
     return ids
 
 
+# The isolated stack has no RAG corpus. Rules 31–36 cite the synthetic rule
+# directly, even when the model is disabled or the test stub is available.
+RULE_ANSWER = {
+    "SEEK_CARE_SOON": "Định hướng chăm sóc: Bạn nên sắp xếp đi khám sớm.",
+    "ROUTINE_CONSULT": "Định hướng chăm sóc: Bạn nên đặt lịch khám thông thường.",
+    "GENERAL_SELF_CARE_INFO": "Hiện chưa có đoạn hướng dẫn phù hợp trong kho bài viết.",
+}
+
+
 def login(page, web, password):
     page.goto(web + "/#login")
     page.get_by_label("Email", exact=True).fill("user@e2e.test")
@@ -80,14 +89,17 @@ def inspect_stream(response, calls, ids, stub=False):
         assert types == ["safety", "token", "sources", "done"] and events[1]["data"]
         assert last["status"] == ("EMERGENCY_HANDLED" if level == EMERGENCY else "CLARIFICATION_NEEDED")
         assert last.get("assistantMessageId")
+    elif level in RULE_ANSWER:
+        assert types == ["safety", "token", "sources", "done"], (level, types)
+        assert last["status"] == "COMPLETED" and last.get("assistantMessageId")
+        assert last["careLevel"] == level and first["sources"]
+        answer = events[1]["data"]
+        assert answer.startswith(RULE_ANSWER[level]) and "[1]" in answer
+        assert "[TEST]" not in answer
     elif stub:
         assert last["status"] == "COMPLETED" and last.get("assistantMessageId")
         answer = "".join(e["data"] for e in events if e["type"] == "token")
-        prefix = {
-            "SEEK_CARE_SOON": "Định hướng chăm sóc: Bạn nên sắp xếp đi khám sớm.\n\n",
-            "ROUTINE_CONSULT": "Định hướng chăm sóc: Bạn nên đặt lịch khám thông thường.\n\n",
-        }.get(level, "")
-        assert answer.startswith(prefix + "[TEST] Tin nhắn tổng hợp.") and "Lưu ý" in answer
+        assert answer.startswith("[TEST] Tin nhắn tổng hợp.") and "Lưu ý" in answer
     else:
         assert types == ["safety", "error", "sources", "done"]
         assert events[1]["data"]["code"] == "LLM_SERVICE_UNAVAILABLE"
@@ -169,7 +181,11 @@ def submit_ui(page, calls, ids, message, previous, stub):
     assert response.request.post_data_json == {"message": message, "sessionId": previous}
     session, result = inspect_stream(response, calls, ids, stub)
     assert previous is None or previous == session
-    label = "[TEST] Tin nhắn tổng hợp." if result["done"] == "COMPLETED" else LABEL[result["level"] or None]
+    if result["done"] == "COMPLETED":
+        label = RULE_ANSWER.get(result["level"], "[TEST] Tin nhắn tổng hợp.")
+        expect(page.locator("#chat-message-input")).to_be_enabled()
+    else:
+        label = LABEL[result["level"] or None]
     expect(page.locator(".chat-assistant-stack").last).to_contain_text(label)
     if result["level"] == EMERGENCY:
         expect(page.locator("#chat-message-input")).to_have_count(0)
