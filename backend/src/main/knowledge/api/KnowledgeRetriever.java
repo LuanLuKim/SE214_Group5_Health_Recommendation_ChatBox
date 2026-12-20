@@ -27,7 +27,7 @@ public interface KnowledgeRetriever {
   int MAX_CHUNKS = 20;
 
   /**
-   * At most {@code min(limit, MAX_CHUNKS)} chunks, most relevant first with stable ID ties; never null.
+   * At most {@code min(limit, MAX_CHUNKS)} chunks, ranked with stable ID ties and source diversity; never null.
    * Null/blank queries or nonpositive limits return an empty list. The query is a user's question: it is
    * composed (NFC), searched with PostgreSQL simple full-text search without the configured filler words,
    * and a chunk needs only the configured minimum number of the remaining words. Chunks with more of them
