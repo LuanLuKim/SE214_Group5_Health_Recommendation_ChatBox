@@ -238,11 +238,11 @@ def test_flow_a4_output_checker_blocks_violation():
 
 
 def test_successful_flow_with_supplied_rag_chunks_and_budget():
-    captured_prompts: list[str] = []
+    captured_messages = []
 
     def mock_handler(request):
         body = json.loads(request.content.decode("utf-8"))
-        captured_prompts.append(body["messages"][0]["content"])
+        captured_messages.append(body["messages"])
         sse = b'data: {"choices":[{"delta":{"content":"B\xe1\xba\xa1n n\xc3\xaan ngh\xe1\xbb\x89 ng\xc6\xa1i v\xc3\xa0 u\xe1\xbb\x91ng nhi\xe1\xbb\x81u n\xc6\xb0\xe1\xbb\x9bc."}}]}\n\ndata: [DONE]\n\n'
         return httpx.Response(200, content=sse)
 
@@ -267,9 +267,18 @@ def test_successful_flow_with_supplied_rag_chunks_and_budget():
     assert "done" in types
 
     # Prompt uses UNAVAILABLE explicit warning (never assumes low risk) and caps chunks to 1500 words (3 chunks * 400 = 1200)
-    assert "UNAVAILABLE" in captured_prompts[0]
-    assert "[TEST] Tài liệu 2" in captured_prompts[0]
-    assert "[TEST] Tài liệu 3" not in captured_prompts[0]
+    system, user = captured_messages[0]
+    assert system["role"] == "system"
+    assert "UNAVAILABLE" in system["content"]
+    assert "[TEST] Tài liệu" not in system["content"]
+    assert "word word" not in system["content"]
+    assert user["role"] == "user"
+    payload = json.loads(user["content"])
+    assert payload["question"] == req.message
+    assert [entry["title"] for entry in payload["references"]] == [
+        "[TEST] Tài liệu 0", "[TEST] Tài liệu 1", "[TEST] Tài liệu 2",
+    ]
+    assert all(len(entry["text"].split()) == 400 for entry in payload["references"])
 
     tokens = [e["data"] for e in events if e["type"] == "token"]
     assembled = "".join(tokens)
@@ -291,7 +300,7 @@ def test_brief_rag_answer_uses_the_same_source_numbers_as_the_ui():
     prompts = []
 
     def handler(req):
-        prompts.append(json.loads(req.content)["messages"][0]["content"])
+        prompts.append(json.loads(req.content)["messages"])
         data = {"choices": [{"delta": {"content": "Thông tin thử [2]."}}]}
         return httpx.Response(200, text=f"data: {json.dumps(data)}\n\ndata: [DONE]\n\n")
 
@@ -299,8 +308,12 @@ def test_brief_rag_answer_uses_the_same_source_numbers_as_the_ui():
     events = _collect_sse(orchestrate_chat(request, TEST_SETTINGS, llm_client=client))
     sources = next(e["data"] for e in events if e["type"] == "sources")
     assert sources == [TEST_SOURCE.model_dump(), article.model_dump()]
-    prompt = prompts[0]
-    assert prompt.count("[2] [TEST] Bài") == 2
+    prompt = prompts[0][0]["content"]
+    references = json.loads(prompts[0][1]["content"])["references"]
+    assert [(ref["number"], ref["text"]) for ref in references] == [
+        (2, "Đoạn thứ nhất"), (2, "Đoạn thứ hai"),
+    ]
+    assert "Đoạn thứ nhất" not in prompt
     assert "SEEK_CARE_SOON" in prompt
     assert "1–3 câu" in prompt
     assert "diễn giải" in prompt.lower() and "nguyên văn" in prompt.lower()

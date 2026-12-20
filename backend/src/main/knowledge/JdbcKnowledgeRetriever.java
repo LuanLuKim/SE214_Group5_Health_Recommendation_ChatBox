@@ -6,6 +6,7 @@ import java.text.Normalizer;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Pattern;
@@ -47,9 +48,15 @@ public class JdbcKnowledgeRetriever implements KnowledgeRetriever {
         AND char_length(a.title) BETWEEN 1 AND 300 AND btrim(a.title) <> ''
         AND char_length(c.text) BETWEEN 1 AND 10000 AND btrim(c.text) <> ''
         AND btrim(a.source_name) <> ''
-      ORDER BY m.matched DESC, ts_rank_cd(c.search, w.any_term) DESC, c.id
+      -- Normalization 32 bounds rank to r/(1+r). Squared coverage rewards near-complete matches.
+      ORDER BY (0.55 * ts_rank_cd(c.search, w.any_term, 32)
+                + 0.45 * power(m.matched::double precision / NULLIF(w.total, 0), 2)) DESC,
+               m.matched DESC, c.id
       LIMIT ? OFFSET ?
       """;
+
+  private static final int DIVERSITY_WINDOW = 10;
+  private static final int PREFERRED_PER_URL = 2;
 
   private final JdbcClient jdbc;
 
@@ -82,7 +89,8 @@ public class JdbcKnowledgeRetriever implements KnowledgeRetriever {
     if (query == null || query.isBlank() || limit <= 0) return List.of();
     int maximum = Math.min(limit, MAX_CHUNKS);
     String question = composed(query);
-    List<RetrievedChunk> result = new ArrayList<>(maximum);
+    int window = Math.max(maximum, DIVERSITY_WINDOW);
+    List<RetrievedChunk> result = new ArrayList<>(window);
     long offset = 0;
     while (true) {
       // Validate before counting towards the requested limit; malformed top hits cannot hide valid ones.
@@ -95,11 +103,31 @@ public class JdbcKnowledgeRetriever implements KnowledgeRetriever {
       for (RetrievedChunk chunk : batch) {
         if (!fits(chunk)) continue;
         result.add(chunk);
-        if (result.size() == maximum) return List.copyOf(result);
+        if (result.size() == window) return diversify(result, maximum);
       }
-      if (batch.size() < MAX_CHUNKS) return List.copyOf(result);
+      if (batch.size() < MAX_CHUNKS) return diversify(result, maximum);
       offset += batch.size();
     }
+  }
+
+  // Only promote alternatives from the first ten valid hits. Keep overflow in rank order
+  // so a small corpus or a single useful source can still fill the requested limit.
+  private static List<RetrievedChunk> diversify(List<RetrievedChunk> hits, int limit) {
+    var counts = new HashMap<String, Integer>();
+    var ordered = new ArrayList<RetrievedChunk>(hits.size());
+    var deferred = new ArrayList<RetrievedChunk>();
+    for (int i = 0; i < hits.size(); i++) {
+      RetrievedChunk hit = hits.get(i);
+      if (i >= DIVERSITY_WINDOW) {
+        deferred.add(hit);
+      } else if (counts.merge(hit.source().url(), 1, Integer::sum) <= PREFERRED_PER_URL) {
+        ordered.add(hit);
+      } else {
+        deferred.add(hit);
+      }
+    }
+    ordered.addAll(deferred);
+    return List.copyOf(ordered.subList(0, Math.min(limit, ordered.size())));
   }
 
   private static boolean fits(RetrievedChunk chunk) {
