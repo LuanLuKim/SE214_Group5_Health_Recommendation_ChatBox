@@ -1,0 +1,11 @@
+old_rank,weighted_rank,final_rank,url,matched,total,normalized_rank,score
+2,1,1,https://www.who.int/news-room/fact-sheets/detail/diabetes,4,6,0.9074074,0.699074
+3,2,2,https://www.who.int/news-room/fact-sheets/detail/diabetes,4,6,0.8148148,0.648148
+5,4,3,https://www.who.int/vietnam/vi/health-topics/diabetes,4,6,0.77272725,0.625
+7,6,4,https://www.nhs.uk/conditions/type-2-diabetes/what-is-type-2-diabetes/,4,6,0.75609756,0.615854
+9,8,5,https://www.who.int/vietnam/vi/health-topics/diabetes,4,6,0.6666667,0.566667
+1,9,6,https://www.who.int/news-room/fact-sheets/detail/malnutrition,5,6,0.44444445,0.556944
+4,3,7,https://www.who.int/news-room/fact-sheets/detail/diabetes,4,6,0.8039216,0.642157
+6,5,8,https://www.who.int/news-room/fact-sheets/detail/diabetes,4,6,0.76744187,0.622093
+8,7,9,https://www.who.int/news-room/fact-sheets/detail/diabetes,4,6,0.6969697,0.583333
+11,10,10,https://www.who.int/news-room/fact-sheets/detail/diabetes,3,6,0.8076923,0.556731

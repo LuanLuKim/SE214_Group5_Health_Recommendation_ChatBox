@@ -28,7 +28,7 @@ public class JdbcChatRepository implements ChatRepository {
             """
             INSERT INTO chat.sessions (id, user_id, created_at)
             VALUES (?, ?, now())
-            RETURNING id, user_id, created_at
+            RETURNING id, user_id, created_at, 0 AS message_count, NULL::timestamptz AS last_message_at
             """)
         .params(id, userId)
         .query(this::mapSession)
@@ -132,16 +132,8 @@ public class JdbcChatRepository implements ChatRepository {
   }
 
   private ChatSession mapSession(ResultSet rs, int rowNum) throws SQLException {
-    int messageCount = 0;
-    try {
-      messageCount = rs.getInt("message_count");
-    } catch (SQLException ignored) {
-    }
-    OffsetDateTime lastMsg = null;
-    try {
-      lastMsg = rs.getObject("last_message_at", OffsetDateTime.class);
-    } catch (SQLException ignored) {
-    }
+    int messageCount = rs.getInt("message_count");
+    OffsetDateTime lastMsg = rs.getObject("last_message_at", OffsetDateTime.class);
     return new ChatSession(
         rs.getObject("id", UUID.class),
         rs.getObject("user_id", UUID.class),

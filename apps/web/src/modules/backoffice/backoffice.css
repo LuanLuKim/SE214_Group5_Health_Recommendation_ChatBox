@@ -1,0 +1,503 @@
+.backoffice-page {
+  display: flex;
+  min-height: 100vh;
+  background: #f5f8f6;
+  color: #213c38;
+}
+
+.backoffice-sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  width: 248px;
+  height: 100vh;
+  flex: 0 0 248px;
+  flex-direction: column;
+  padding: 20px 14px 0;
+  border-right: 1px solid #dfe7e3;
+  background: #f8faf9;
+}
+
+.backoffice-brand {
+  display: flex;
+  min-height: 56px;
+  align-items: center;
+  gap: 11px;
+  padding: 0 8px 16px;
+  border-bottom: 1px solid #dfe7e3;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.backoffice-brand-mark {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  place-items: center;
+  border-radius: 10px;
+  background: #226657;
+  color: white;
+  font-size: 26px;
+  font-weight: 300;
+  line-height: 1;
+}
+
+.backoffice-brand small,
+.backoffice-role-switch small,
+.backoffice-user-menu summary small {
+  display: block;
+  margin-top: 2px;
+  color: #687c76;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.backoffice-nav-label {
+  margin: 18px 8px 10px;
+  color: #687c76;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.backoffice-role-switch {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border: 1px solid #dfe7e3;
+  border-radius: 9px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.backoffice-role-switch > span:nth-child(2) {
+  flex: 1;
+}
+
+.backoffice-role-icon {
+  color: #226657;
+  font-size: 16px;
+}
+
+.backoffice-nav {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.backoffice-nav-group {
+  display: grid;
+  gap: 5px;
+}
+
+.backoffice-nav-group-label {
+  margin: 0 8px 3px;
+  color: #687c76;
+  font-size: 10px;
+  font-weight: 650;
+  text-transform: uppercase;
+}
+
+.backoffice-nav a,
+.backoffice-customer-link {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: #395c51;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.backoffice-nav a:hover,
+.backoffice-customer-link:hover {
+  background: #edf4f1;
+}
+
+.backoffice-nav a.is-active {
+  background: #e7f2ee;
+  color: #226657;
+  font-weight: 650;
+}
+
+.backoffice-nav-icon {
+  width: 18px;
+  color: #67857a;
+  font-size: 15px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.backoffice-nav a.is-active .backoffice-nav-icon {
+  color: #226657;
+}
+
+.backoffice-sidebar-bottom {
+  display: grid;
+  gap: 12px;
+  margin-top: auto;
+  padding-bottom: 18px;
+}
+
+.backoffice-disclaimer {
+  display: grid;
+  gap: 5px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #edf4f1;
+  color: #446258;
+  font-size: 11px;
+}
+
+.backoffice-disclaimer > span {
+  color: #226657;
+  font-size: 18px;
+}
+
+.backoffice-disclaimer strong {
+  font-size: 11px;
+}
+
+.backoffice-disclaimer p {
+  color: #687c76;
+  line-height: 1.5;
+}
+
+.backoffice-customer-link {
+  min-height: 40px;
+  border: 1px solid #dfe7e3;
+  background: #fff;
+  font-weight: 600;
+}
+
+.backoffice-customer-link > span {
+  color: #226657;
+  font-size: 15px;
+}
+
+.backoffice-workspace {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-width: 0;
+  flex: 1;
+}
+
+.backoffice-topbar {
+  display: flex;
+  min-height: 76px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 0 32px;
+  border-bottom: 1px solid #dfe7e3;
+  background: #fff;
+}
+
+.backoffice-topbar > p {
+  flex: 1;
+  color: #526a62;
+  font-size: 13px;
+}
+
+.backoffice-topbar > p span {
+  color: #a0b0a9;
+}
+
+.backoffice-user-menu {
+  position: relative;
+}
+
+.backoffice-user-menu summary {
+  display: flex;
+  min-width: 176px;
+  min-height: 42px;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 10px 4px 6px;
+  border: 1px solid #dfe7e3;
+  border-radius: 10px;
+  background: white;
+  font-size: 12px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.backoffice-user-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.backoffice-avatar {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  place-items: center;
+  border-radius: 50%;
+  background: #226657;
+  color: white;
+  font-size: 9px;
+}
+
+.backoffice-user-menu summary > span:nth-child(2) {
+  flex: 1;
+}
+
+.backoffice-menu-chevron {
+  color: #687c76;
+}
+
+.backoffice-user-menu-panel {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% + 6px);
+  right: 0;
+  display: grid;
+  width: 205px;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid #dfe7e3;
+  border-radius: 10px;
+  background: white;
+  box-shadow: 0 8px 24px rgb(33 60 56 / 12%);
+}
+
+.backoffice-user-menu-panel p {
+  padding: 4px 8px;
+  color: #687c76;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.backoffice-user-menu-divider {
+  height: 1px;
+  margin: 0 8px;
+  background: #e0e8e5;
+}
+
+.backoffice-user-menu-panel a,
+.backoffice-user-menu-panel button {
+  min-height: 36px;
+  padding: 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #213c38;
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+}
+
+.backoffice-user-menu-panel a:hover,
+.backoffice-user-menu-panel button:hover {
+  background: #edf4f1;
+}
+
+.backoffice-user-menu-panel button {
+  color: #9a3f37;
+}
+
+.backoffice-menu-toggle {
+  display: none;
+}
+
+.backoffice-content {
+  flex: 1;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 28px 32px 44px;
+  outline: none;
+}
+
+.backoffice-content.is-user-admin {
+  padding-right: 32px;
+  padding-left: 32px;
+}
+
+.backoffice-content.is-user-admin > .backoffice-content-heading {
+  display: none;
+}
+
+.backoffice-content-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 18px;
+}
+
+.backoffice-eyebrow {
+  margin-bottom: 6px;
+  color: #226657;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+}
+
+.backoffice-content-heading h1 {
+  font-size: 26px;
+  letter-spacing: -0.5px;
+  line-height: 1.3;
+}
+
+.backoffice-description {
+  margin-top: 4px;
+  color: #687c76;
+  font-size: 13px;
+}
+
+.backoffice-role-badge {
+  display: inline-flex;
+  white-space: nowrap;
+  min-height: 28px;
+  align-items: center;
+  padding: 0 12px;
+  border-radius: 20px;
+  background: #e6f2ee;
+  color: #226657;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.backoffice-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 24px;
+  padding: 18px 32px;
+  border-top: 1px solid #dfe7e3;
+  background: #fff;
+  color: #687c76;
+  font-size: 12px;
+}
+
+.workspace-links {
+  display: grid;
+  margin-top: 26px;
+  border: 1px solid #dfe7e3;
+  border-radius: 14px;
+  background: white;
+}
+.workspace-links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 22px clamp(16px, 3vw, 30px);
+  border-radius: 12px;
+  color: #17473d;
+  font-size: 16px;
+}
+.workspace-links a + a {
+  border-top: 1px solid #edf1ef;
+}
+.workspace-links a:hover {
+  background: #f2faf6;
+}
+.workspace-links p {
+  margin-top: 5px;
+  color: #526b64;
+  font-size: 13px;
+}
+.workspace-links a > span {
+  font-size: 24px;
+}
+.workspace-pending {
+  display: inline-block;
+  margin-top: 10px;
+  background: #e2f4ed;
+  padding: 4px 10px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.backoffice-error {
+  margin-top: 18px;
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: #fff4f2;
+  color: #92352f;
+  font-size: 12px;
+}
+
+@media (max-width: 760px) {
+  .backoffice-page {
+    display: block;
+  }
+
+  .backoffice-sidebar {
+    position: fixed;
+    z-index: 5;
+    top: 62px;
+    left: 0;
+    width: min(280px, 85vw);
+    height: calc(100vh - 62px);
+    transform: translateX(-105%);
+    transition: transform 160ms ease;
+    box-shadow: 10px 0 24px rgb(33 60 56 / 10%);
+  }
+
+  .backoffice-sidebar.is-open {
+    transform: translateX(0);
+  }
+
+  .backoffice-topbar {
+    min-height: 62px;
+    padding: 0 14px;
+  }
+
+  .backoffice-menu-toggle {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    place-items: center;
+    border: 1px solid #dfe7e3;
+    border-radius: 8px;
+    background: white;
+    color: #226657;
+    font-size: 18px;
+  }
+
+  .backoffice-topbar > p {
+    font-size: 12px;
+  }
+
+  .backoffice-user-menu summary {
+    min-width: 40px;
+    padding-right: 4px;
+  }
+
+  .backoffice-user-menu summary > span:nth-child(2),
+  .backoffice-menu-chevron {
+    display: none;
+  }
+
+  .backoffice-user-menu-panel {
+    right: 0;
+  }
+
+  .backoffice-content {
+    padding: 22px 16px 32px;
+  }
+
+  .backoffice-footer {
+    padding: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backoffice-sidebar {
+    transition: none;
+  }
+}

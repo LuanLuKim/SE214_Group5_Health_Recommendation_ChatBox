@@ -1,0 +1,259 @@
+/* UC-05 daily metrics and charts (M3). Reuses .primary-button, .secondary-button and .segmented
+   from styles.css; one hue (--green) for the data and a recessive grid, like the UC-19 charts.
+   Everything here is prefixed mt-. */
+
+.mt-card {
+  margin-top: 28px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 26px;
+  display: grid;
+  gap: 20px;
+}
+.mt-card h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.mt-muted,
+.mt-hint {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 0;
+}
+.mt-form {
+  display: grid;
+  gap: 14px;
+  max-width: 640px;
+}
+.mt-fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  display: grid;
+  gap: 14px;
+}
+.mt-grid-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.mt-field {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.mt-field label {
+  font-size: 13px;
+  font-weight: 500;
+}
+.mt-field input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #cad9cc;
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: #fff;
+  font: inherit;
+}
+.mt-field input[aria-invalid='true'] {
+  border-color: #b3261e;
+}
+.mt-field-error,
+.mt-error {
+  color: #b3261e;
+}
+.mt-field-error {
+  font-size: 12px;
+}
+.mt-actions {
+  display: flex;
+  gap: 10px;
+}
+.mt-actions button:disabled {
+  opacity: 0.6;
+}
+.mt-notice {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 13px;
+}
+.mt-notice p {
+  margin: 0;
+}
+.mt-notice a {
+  color: var(--green);
+  text-decoration: underline;
+  font-size: 12px;
+}
+.mt-ok {
+  color: #22663e;
+}
+.mt-ok > p:first-child::before {
+  content: '✓ ';
+}
+.mt-error > p:first-child::before {
+  content: '⚠ ';
+}
+.mt-problem {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f9fcf8;
+}
+.mt-problem p {
+  margin: 0;
+}
+.mt-period {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.mt-result {
+  display: grid;
+  gap: 18px;
+}
+.mt-charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.mt-chart {
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  min-width: 0;
+}
+.mt-chart figcaption {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.mt-chart figcaption span {
+  color: var(--muted);
+  font-weight: 400;
+}
+.mt-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.mt-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.mt-axis {
+  fill: var(--muted);
+  font-size: 11px;
+}
+.mt-empty {
+  fill: var(--muted);
+  font-size: 13px;
+  /* white halo so the words stay readable over a grid line */
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 6px;
+}
+.mt-line {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.mt-dot {
+  fill: #fff;
+  stroke: var(--green);
+  stroke-width: 2;
+}
+.mt-bar {
+  fill: var(--green);
+}
+.mt-table-details summary {
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--green);
+}
+.mt-table-wrap {
+  margin-top: 10px;
+  overflow-x: auto;
+}
+.mt-table-wrap table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+.mt-table-wrap th,
+.mt-table-wrap td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 400;
+}
+.mt-table-wrap thead th {
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.mt-summary {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+.mt-summary dt {
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.mt-summary dd {
+  margin: 2px 0 0;
+  font-size: 14px;
+}
+.mt-insights {
+  display: grid;
+  gap: 8px;
+}
+.mt-insights h3 {
+  margin: 0;
+  font-size: 15px;
+}
+.mt-insights ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.mt-insight {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-left-width: 4px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.mt-warning {
+  border-left-color: #b26a00;
+}
+.mt-info {
+  border-left-color: var(--green);
+}
+
+@media (max-width: 760px) {
+  .mt-charts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .mt-card {
+    padding: 18px;
+  }
+  .mt-grid-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

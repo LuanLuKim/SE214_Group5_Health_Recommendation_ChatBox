@@ -84,6 +84,13 @@
       <resource>
         <directory>${project.basedir}/src/resources</directory>
       </resource>
+      <resource>
+        <directory>${project.basedir}/../docs/safety</directory>
+        <targetPath>safety</targetPath>
+        <includes>
+          <include>quy_tac_canh_bao.json</include>
+        </includes>
+      </resource>
     </resources>
     <testSourceDirectory>${project.basedir}/../tests/backend/java</testSourceDirectory>
     <testResources>

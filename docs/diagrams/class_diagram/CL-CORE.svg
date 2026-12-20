@@ -1,0 +1,307 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3394" height="2400" viewBox="0 175 3394 2055" role="img" aria-label="Sơ đồ lớp nghiệp vụ liên mô-đun">
+<title>Sơ đồ lớp nghiệp vụ liên mô-đun</title>
+<desc>16 lớp và giao diện tiêu biểu của M1–M6</desc>
+<defs>
+<marker id="arr0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#006E69" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#006E69" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#2054A2" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#9F451E" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#664697" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#466278" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#112E45" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+</defs>
+<g font-family="Segoe UI,Arial,sans-serif">
+<rect x="0" y="0" width="3394" height="2400" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2">
+</rect>
+<rect x="67" y="277" width="690" height="376" rx="0" fill="#FFFFFF" stroke="#9F451E" stroke-width="3">
+</rect>
+<rect x="67" y="277" width="690" height="101" rx="0" fill="#9F451E" stroke="none" stroke-width="2">
+</rect>
+<text x="412" y="315" font-size="24" fill="#FFFFFF" font-weight="550" text-anchor="middle">M1   /   safety</text>
+<text x="412" y="360" font-size="36" fill="#FFFFFF" font-weight="700" text-anchor="middle">RuleRepository</text>
+<path d="M67 506L757 506" fill="none" stroke="#B4C5D2" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="91" y="422.25" font-size="26" fill="#466278" font-weight="500" text-anchor="start">- jdbc : JdbcClient</text>
+<text x="91" y="480.75" font-size="26" fill="#466278" font-weight="500" text-anchor="start">- json : ObjectMapper</text>
+<text x="91" y="539.5" font-size="27" fill="#112E45" font-weight="600" text-anchor="start">+ listEvaluable() : List&lt;ApprovedSafetyRule&gt;</text>
+<text x="91" y="588.5" font-size="27" fill="#112E45" font-weight="600" text-anchor="start">+ create(input : RuleDraftInput) : SafetyRule</text>
+<text x="91" y="637.5" font-size="27" fill="#112E45" font-weight="600" text-anchor="start">~ applyReview(…) : void</text>
+<rect x="924" y="277" width="690" height="376" rx="0" fill="#FFFFFF" stroke="#9F451E" stroke-width="3">
+</rect>
+<rect x="924" y="277" width="690" height="101" rx="0" fill="#9F451E" stroke="none" stroke-width="2">
+</rect>
+<text x="1269" y="315" font-size="24" fill="#FFFFFF" font-weight="550" text-anchor="middle">M1   /   safety</text>
+<text x="1269" y="360" font-size="36" fill="#FFFFFF" font-weight="700" text-anchor="middle">RuleBasedSafetyEvaluator</text>
+<path d="M924 506L1614 506" fill="none" stroke="#B4C5D2" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="948" y="422.25" font-size="26" fill="#466278" font-weight="500" text-anchor="start">- repository : RuleRepository</text>
+<text x="948" y="480.75" font-size="26" fill="#466278" font-weight="500" text-anchor="start">- ai : PythonServiceClient</text>
+<text x="948" y="551.75" font-size="27" fill="#112E45" font-weight="600" text-anchor="start">+ evaluate(text : String) : SafetyDecision</text>
+<text x="948" y="625.25" font-size="27" fill="#112E45" font-weight="600" text-anchor="start">+ evaluateFacts(…) : SafetyDecision</text>
+<rect x="1781" y="277" width="690" height="376" rx="0" fill="#FFFFFF" stroke="#9F451E" stroke-width="3">
+</rect>
+<rect x="1781" y="277" width="690" height="101" rx="0" fill="#9F451E" stroke="none" stroke-width="2">
+</rect>
+<text x="2126" y="315" font-size="24" fill="#FFFFFF" font-weight="550" text-anchor="middle">M1   /   safety     ·     «interface»</text>
+<text x="2126" y="360" font-size="36" fill="#FFFFFF" font-weight="700" text-anchor="middle">SafetyEvaluator</text>
+<text x="1805" y="455.75" font-size="27" fill="#112E45" font-weight="600" text-anchor="start">+ evaluate(text : String) : SafetyDecision</text>
+<text x="1805" y="593.25" font-size="27" fill="#112E45" font-weight="600" text-anchor="start">+ evaluateFacts(…) : SafetyDecision</text>
+<rect x="2638" y="277" width="690" height="376" rx="0" fill="#FFFFFF" stroke="#096c83" stroke-width="3">
+</rect>
+<rect x="2638" y="277" width="690" height="101" rx="0" fill="#096c83" stroke="none" stroke-width="2">
+</rect>
+<text x="2983" y="315" font-size="24" fill="#FFFFFF" font-weight="550" text-anchor="middle">M2   /   knowledge</text>
+<text x="2983" y="360" font-size="36" fill="#FFFFFF" font-weight="700" text-anchor="middle">JdbcKnowledgeRetriever</text>
+<path d="M2638 506L3328 506" fill="none" stroke="#B4C5D2" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="2662" y="422.25" font-size="26" fill="#466278" font-weight="500" text-anchor="start">- jdbc : JdbcClient</text>
+<text x="2662" y="480.75" font-size="26" fill="#466278" font-weight="500" text-anchor="start">- minMatchedTerms : int</text>
+<text x="2662" y="588.5" font-size="27" fill="#112E45" font-weight="600" text-anchor="start">+ retrieve(…) : List&lt;RetrievedChunk&gt;</text>
+<rect x="67" y="784" width="690" height="376" rx="0" fill="#FFFFFF" stroke="#664697" stroke-width="3">
+</rect>
+<rect x="67" y="784" width="690" height="101" rx="0" fill="#664697" stroke="none" stroke-width="2">
+</rect>
+<text x="412" y="822" font-size="24" fill="#FFFFFF" font-weight="550" text-anchor="middle">M4   /   chat</text>
+<text x="412" y="867" font-size="36" fill="#FFFFFF" font-weight="700" text-anchor="middle">JdbcChatRepository</text>
+<path d="M67 1013L757 1013" fill="none" stroke="#B4C5D2" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="91" y="958.5" font-size="26" fill="#466278" font-weight="500" text-anchor="start">- jdbc : JdbcClient</text>
+<text x="91" y="1046.5" font-size="27" fill="#112E45" font-weight="600" text-anchor="start">+ createSession(userId : UUID) : ChatSession</text>
+<text x="91" y="1095.5" font-size="27" fill="#112E45" font-weight="600" text-anchor="start">+ addMessage(…) : ChatMessage</text>
+<text x="91" y="1144.5" font-size="27" fill="#112E45" font-weight="600" text-anchor="start">+ deleteSession(…) : boolean</text>
+<rect x="924" y="784" width="690" height="376" rx="0" fill="#FFFFFF" stroke="#664697" stroke-width="3">
+</rect>
+<rect x="924" y="784" width="690" height="101" rx="0" fill="#664697" stroke="none" stroke-width="2">
+</rect>
+<text x="1269" y="822" font-size="24" fill="#FFFFFF" font-weight="550" text-anchor="middle">M4   /   chat     ·     «interface»</text>
+<text x="1269" y="867" font-size="36" fill="#FFFFFF" font-weight="700" text-anchor="middle">ChatRepository</text>
+<text x="948" y="939.8333333333334" font-size="27" fill="#112E45" font-weight="600" text-anchor="start">+ createSession(userId : UUID) : ChatSession</text>
+<text x="948" y="1031.5" font-size="27" fill="#112E45" font-weight="600" text-anchor="start">+ addMessage(…) : ChatMessage</text>
+<text x="948" y="1123.1666666666667" font-size="27" fill="#112E45" font-weight="600" text-anchor="start">+ deleteSession(…) : boolean</text>
+<rect x="1781" y="784" width="690" height="376" rx="0" fill="#FFFFFF" stroke="#664697" stroke-width="3">
+</rect>
+<rect x="1781" y="784" width="690" height="101" rx="0" fill="#664697" stroke="none" stroke-width="2">
+</rect>
+<text x="2126" y="822" font-size="24" fill="#FFFFFF" font-weight="550" text-anchor="middle">M4   /   chat</text>
+<text x="2126" y="867" font-size="36" fill="#FFFFFF" font-weight="700" text-anchor="middle">ChatService</text>
+<path d="M1781 1013L2471 1013" fill="none" stroke="#B4C5D2" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="1805" y="919.5" font-size="26" fill="#466278" font-weight="500" text-anchor="start">- repository : ChatRepository</text>
+<text x="1805" y="958.5" font-size="26" fill="#466278" font-weight="500" text-anchor="start">- lexicon : ChatLexicon</text>
+<text x="1805" y="997.5" font-size="26" fill="#466278" font-weight="500" text-anchor="start">- consentQueries : ObjectProvider&lt;ConsentQuery&gt;</text>
+<text x="1805" y="1046.5" font-size="27" fill="#112E45" font-weight="600" text-anchor="start">+ send(…) : SseEmitter</text>
+<text x="1805" y="1095.5" font-size="27" fill="#112E45" font-weight="600" text-anchor="start">+ listSessions(userId : UUID) : List&lt;ChatSession&gt;</text>
+<text x="1805" y="1144.5" font-size="27" fill="#112E45" font-weight="600" text-anchor="start">+ deleteSession(…) : boolean</text>
+<rect x="2638" y="784" width="690" height="376" rx="0" fill="#FFFFFF" stroke="#096c83" stroke-width="3">
+</rect>
+<rect x="2638" y="784" width="690" height="101" rx="0" fill="#096c83" stroke="none" stroke-width="2">
+</rect>
+<text x="2983" y="822" font-size="24" fill="#FFFFFF" font-weight="550" text-anchor="middle">M2   /   knowledge     ·     «interface»</text>
+<text x="2983" y="867" font-size="36" fill="#FFFFFF" font-weight="700" text-anchor="middle">KnowledgeRetriever</text>
+<text x="2662" y="1031.5" font-size="27" fill="#112E45" font-weight="600" text-anchor="start">+ retrieve(…) : List&lt;RetrievedChunk&gt;</text>
+<rect x="67" y="1291" width="690" height="376" rx="0" fill="#FFFFFF" stroke="#006E69" stroke-width="3">
+</rect>
+<rect x="67" y="1291" width="690" height="101" rx="0" fill="#006E69" stroke="none" stroke-width="2">
+</rect>
+<text x="412" y="1329" font-size="24" fill="#FFFFFF" font-weight="550" text-anchor="middle">M3   /   health</text>
+<text x="412" y="1374" font-size="36" fill="#FFFFFF" font-weight="700" text-anchor="middle">HealthProfileRepository</text>
+<path d="M67 1520L757 1520" fill="none" stroke="#B4C5D2" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="91" y="1436.25" font-size="26" fill="#466278" font-weight="500" text-anchor="start">- jdbc : JdbcClient</text>
+<text x="91" y="1494.75" font-size="26" fill="#466278" font-weight="500" text-anchor="start">- transactions : TransactionOperations</text>
+<text x="91" y="1553.5" font-size="27" fill="#112E45" font-weight="600" text-anchor="start">~ findProfile(userId : UUID) : Optional&lt;ProfileRow&gt;</text>
+<text x="91" y="1602.5" font-size="25.8" fill="#112E45" font-weight="600" text-anchor="start">~ latestWeight(userId : UUID) : Optional&lt;WeightRow&gt;</text>
+<text x="91" y="1651.5" font-size="27" fill="#112E45" font-weight="600" text-anchor="start">~ save(…) : void</text>
+<rect x="924" y="1291" width="690" height="376" rx="0" fill="#FFFFFF" stroke="#006E69" stroke-width="3">
+</rect>
+<rect x="924" y="1291" width="690" height="101" rx="0" fill="#006E69" stroke="none" stroke-width="2">
+</rect>
+<text x="1269" y="1329" font-size="24" fill="#FFFFFF" font-weight="550" text-anchor="middle">M3   /   health</text>
+<text x="1269" y="1374" font-size="36" fill="#FFFFFF" font-weight="700" text-anchor="middle">HealthProfileService</text>
+<path d="M924 1520L1614 1520" fill="none" stroke="#B4C5D2" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="948" y="1436.25" font-size="26" fill="#466278" font-weight="500" text-anchor="start">- consents : ConsentQuery</text>
+<text x="948" y="1494.75" font-size="26" fill="#466278" font-weight="500" text-anchor="start">- repository : HealthProfileRepository</text>
+<text x="948" y="1553.5" font-size="27" fill="#112E45" font-weight="600" text-anchor="start">+ get(userId : UUID) : HealthProfileView</text>
+<text x="948" y="1602.5" font-size="27" fill="#112E45" font-weight="600" text-anchor="start">+ save(…) : HealthProfileView</text>
+<text x="948" y="1651.5" font-size="27" fill="#112E45" font-weight="600" text-anchor="start">+ delete(userId : UUID) : void</text>
+<rect x="1781" y="1291" width="690" height="376" rx="0" fill="#FFFFFF" stroke="#2054A2" stroke-width="3">
+</rect>
+<rect x="1781" y="1291" width="690" height="101" rx="0" fill="#2054A2" stroke="none" stroke-width="2">
+</rect>
+<text x="2126" y="1329" font-size="24" fill="#FFFFFF" font-weight="550" text-anchor="middle">M5   /   accounts     ·     «interface»</text>
+<text x="2126" y="1374" font-size="36" fill="#FFFFFF" font-weight="700" text-anchor="middle">ConsentQuery</text>
+<text x="1805" y="1538.5" font-size="24.4" fill="#112E45" font-weight="600" text-anchor="start">+ healthDataProcessingAccepted(userId : UUID) : boolean</text>
+<rect x="2638" y="1291" width="690" height="376" rx="0" fill="#FFFFFF" stroke="#2054A2" stroke-width="3">
+</rect>
+<rect x="2638" y="1291" width="690" height="101" rx="0" fill="#2054A2" stroke="none" stroke-width="2">
+</rect>
+<text x="2983" y="1329" font-size="24" fill="#FFFFFF" font-weight="550" text-anchor="middle">M5   /   accounts</text>
+<text x="2983" y="1374" font-size="36" fill="#FFFFFF" font-weight="700" text-anchor="middle">JdbcConsentQuery</text>
+<path d="M2638 1520L3328 1520" fill="none" stroke="#B4C5D2" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="2662" y="1465.5" font-size="26" fill="#466278" font-weight="500" text-anchor="start">- jdbc : JdbcClient</text>
+<text x="2662" y="1602.5" font-size="24.4" fill="#112E45" font-weight="600" text-anchor="start">+ healthDataProcessingAccepted(userId : UUID) : boolean</text>
+<rect x="67" y="1798" width="690" height="376" rx="0" fill="#FFFFFF" stroke="#006E69" stroke-width="3">
+</rect>
+<rect x="67" y="1798" width="690" height="101" rx="0" fill="#006E69" stroke="none" stroke-width="2">
+</rect>
+<text x="412" y="1836" font-size="24" fill="#FFFFFF" font-weight="550" text-anchor="middle">M3   /   health</text>
+<text x="412" y="1881" font-size="36" fill="#FFFFFF" font-weight="700" text-anchor="middle">JdbcHealthProfileQuery</text>
+<path d="M67 2027L757 2027" fill="none" stroke="#B4C5D2" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="91" y="1972.5" font-size="26" fill="#466278" font-weight="500" text-anchor="start">- jdbc : JdbcClient</text>
+<text x="91" y="2109.5" font-size="25.2" fill="#112E45" font-weight="600" text-anchor="start">+ foodAllergies(userId : UUID) : Optional&lt;Set&lt;String&gt;&gt;</text>
+<rect x="924" y="1798" width="690" height="376" rx="0" fill="#FFFFFF" stroke="#006E69" stroke-width="3">
+</rect>
+<rect x="924" y="1798" width="690" height="101" rx="0" fill="#006E69" stroke="none" stroke-width="2">
+</rect>
+<text x="1269" y="1836" font-size="24" fill="#FFFFFF" font-weight="550" text-anchor="middle">M3   /   health     ·     «interface»</text>
+<text x="1269" y="1881" font-size="36" fill="#FFFFFF" font-weight="700" text-anchor="middle">HealthProfileQuery</text>
+<text x="948" y="2045.5" font-size="25.2" fill="#112E45" font-weight="600" text-anchor="start">+ foodAllergies(userId : UUID) : Optional&lt;Set&lt;String&gt;&gt;</text>
+<rect x="1781" y="1798" width="690" height="376" rx="0" fill="#FFFFFF" stroke="#397139" stroke-width="3">
+</rect>
+<rect x="1781" y="1798" width="690" height="101" rx="0" fill="#397139" stroke="none" stroke-width="2">
+</rect>
+<text x="2126" y="1836" font-size="24" fill="#FFFFFF" font-weight="550" text-anchor="middle">M6   /   lifestyle</text>
+<text x="2126" y="1881" font-size="36" fill="#FFFFFF" font-weight="700" text-anchor="middle">LifestylePlanService</text>
+<path d="M1781 2027L2471 2027" fill="none" stroke="#B4C5D2" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="1805" y="1933.5" font-size="26" fill="#466278" font-weight="500" text-anchor="start">- repository : LifestyleRepository</text>
+<text x="1805" y="1972.5" font-size="26" fill="#466278" font-weight="500" text-anchor="start">- profiles : HealthProfileQuery</text>
+<text x="1805" y="2011.5" font-size="26" fill="#466278" font-weight="500" text-anchor="start">- consents : ConsentQuery</text>
+<text x="1805" y="2060.5" font-size="27" fill="#112E45" font-weight="600" text-anchor="start">+ templates(…) : TemplateCatalog</text>
+<text x="1805" y="2109.5" font-size="27" fill="#112E45" font-weight="600" text-anchor="start">+ preview(…) : TemplatePreview</text>
+<text x="1805" y="2158.5" font-size="27" fill="#112E45" font-weight="600" text-anchor="start">+ apply(…) : AppliedPlan</text>
+<rect x="2638" y="1798" width="690" height="376" rx="0" fill="#FFFFFF" stroke="#397139" stroke-width="3">
+</rect>
+<rect x="2638" y="1798" width="690" height="101" rx="0" fill="#397139" stroke="none" stroke-width="2">
+</rect>
+<text x="2983" y="1836" font-size="24" fill="#FFFFFF" font-weight="550" text-anchor="middle">M6   /   lifestyle</text>
+<text x="2983" y="1881" font-size="36" fill="#FFFFFF" font-weight="700" text-anchor="middle">LifestyleRepository</text>
+<path d="M2638 2027L3328 2027" fill="none" stroke="#B4C5D2" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<text x="2662" y="1943.25" font-size="26" fill="#466278" font-weight="500" text-anchor="start">- jdbc : JdbcClient</text>
+<text x="2662" y="2001.75" font-size="26" fill="#466278" font-weight="500" text-anchor="start">- transactions : TransactionOperations</text>
+<text x="2662" y="2060.5" font-size="25.5" fill="#112E45" font-weight="600" text-anchor="start">+ findActivePlan(userId : UUID) : Optional&lt;ActivePlan&gt;</text>
+<text x="2662" y="2109.5" font-size="27" fill="#112E45" font-weight="600" text-anchor="start">+ approvedTemplates(…) : List&lt;TemplateRow&gt;</text>
+<text x="2662" y="2158.5" font-size="27" fill="#112E45" font-weight="600" text-anchor="start">+ applyPlan(…) : PlanWrite</text>
+<path d="M924 465L757 465" fill="none" stroke="#466278" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="11 7" marker-end="url(#open5)">
+</path>
+<text x="840.5" y="450" font-size="26" fill="#466278" font-weight="550" text-anchor="middle">«use»</text>
+<path d="M1614 465L1781 465" fill="none" stroke="#006E69" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="11 7" marker-end="url(#uml0)">
+</path>
+<path d="M2983 653L2983 784" fill="none" stroke="#006E69" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="11 7" marker-end="url(#uml0)">
+</path>
+<path d="M757 972L924 972" fill="none" stroke="#006E69" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="11 7" marker-end="url(#uml0)">
+</path>
+<path d="M1781 972L1614 972" fill="none" stroke="#466278" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="11 7" marker-end="url(#open5)">
+</path>
+<text x="1697.5" y="957" font-size="26" fill="#466278" font-weight="550" text-anchor="middle">«use»</text>
+<path d="M2126 784L2126 653" fill="none" stroke="#466278" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="11 7" marker-end="url(#open5)">
+</path>
+<text x="2146" y="727.5" font-size="26" fill="#466278" font-weight="550" text-anchor="start">«use»</text>
+<path d="M2471 972L2638 972" fill="none" stroke="#466278" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="11 7" marker-end="url(#open5)">
+</path>
+<text x="2554.5" y="957" font-size="26" fill="#466278" font-weight="550" text-anchor="middle">«use»</text>
+<path d="M2126 1160L2126 1291" fill="none" stroke="#466278" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="11 7" marker-end="url(#open5)">
+</path>
+<text x="2146" y="1234.5" font-size="26" fill="#466278" font-weight="550" text-anchor="start">«use»</text>
+<path d="M924 1479L757 1479" fill="none" stroke="#466278" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="11 7" marker-end="url(#open5)">
+</path>
+<text x="840.5" y="1464" font-size="26" fill="#466278" font-weight="550" text-anchor="middle">«use»</text>
+<path d="M1614 1479L1781 1479" fill="none" stroke="#466278" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="11 7" marker-end="url(#open5)">
+</path>
+<text x="1697.5" y="1464" font-size="26" fill="#466278" font-weight="550" text-anchor="middle">«use»</text>
+<path d="M2638 1479L2471 1479" fill="none" stroke="#006E69" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="11 7" marker-end="url(#uml0)">
+</path>
+<path d="M757 1986L924 1986" fill="none" stroke="#006E69" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="11 7" marker-end="url(#uml0)">
+</path>
+<path d="M1781 1986L1614 1986" fill="none" stroke="#466278" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="11 7" marker-end="url(#open5)">
+</path>
+<text x="1697.5" y="1971" font-size="26" fill="#466278" font-weight="550" text-anchor="middle">«use»</text>
+<path d="M2126 1798L2126 1667" fill="none" stroke="#466278" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="11 7" marker-end="url(#open5)">
+</path>
+<text x="2146" y="1741.5" font-size="26" fill="#466278" font-weight="550" text-anchor="start">«use»</text>
+<path d="M2471 1986L2638 1986" fill="none" stroke="#466278" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="11 7" marker-end="url(#open5)">
+</path>
+<text x="2554.5" y="1971" font-size="26" fill="#466278" font-weight="550" text-anchor="middle">«use»</text>
+</g>
+</svg>

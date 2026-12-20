@@ -24,10 +24,14 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.http.HttpStatus;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import accounts.api.ConsentQuery;
@@ -67,6 +71,124 @@ class ChatServiceTest {
     chatService =
         new ChatService(
             repository, aiClient, safetyEvaluatorProvider, new ObjectMapper(), consentQueryProvider);
+  }
+
+  @Test
+  void ambiguousPainDoesNotMaskASpecificLocationAndClarificationIntentsAreExplicit() {
+    ChatLexicon lexicon = ChatLexicon.loadDefault();
+    assertThat(lexicon.extractFacts("Tôi bị đau ngực")).containsExactly("chest_pain");
+    assertThat(lexicon.extractFacts("Tôi bị đau, chưa nói vị trí")).containsExactly("unspecified_pain");
+    assertThat(lexicon.extractFacts("Tôi chỉ hỏi kiến thức về vệ sinh tay"))
+        .containsExactlyInAnyOrder("general_hand_hygiene_question", "education_only");
+    assertThat(lexicon.extractFacts("Muốn đặt lịch tư vấn dự phòng"))
+        .containsExactly("preventive_consult_requested");
+    assertThat(lexicon.extractFacts("Vết thương ngày càng sưng đỏ và có mủ"))
+        .contains("wound_pus");
+  }
+
+  @Test
+  void clarificationResumesOnlyOnExplicitAnswerInSameSession() {
+    UUID user = UUID.randomUUID();
+    UUID session = repository.createSession(user).id();
+    when(safetyEvaluator.evaluateFacts(any(), eq(Set.of("routine_checkup_requested"))))
+        .thenReturn(new SafetyDecision(SafetyDecision.Status.EVALUATED, CareLevel.INSUFFICIENT_INFO,
+            List.of(), List.of("explicit_no_acute_symptoms"), List.of(), List.of()));
+    chatService.send(user, new SendMessageRequest(session, "Muốn khám định kỳ", null));
+    chatService.send(user, new SendMessageRequest(null, "Không có triệu chứng cấp tính", null));
+    verify(safetyEvaluator).evaluateFacts(any(), eq(Set.of("explicit_no_acute_symptoms")));
+    chatService.send(user, new SendMessageRequest(session, "Tôi không có triệu chứng cấp tính", null));
+    verify(safetyEvaluator).evaluateFacts(any(),
+        eq(Set.of("routine_checkup_requested", "explicit_no_acute_symptoms")));
+    chatService.send(user, new SendMessageRequest(session, "Muốn khám định kỳ", null));
+    chatService.send(user, new SendMessageRequest(session, "Khó thở nặng", null));
+    verify(safetyEvaluator).evaluateFacts(any(), eq(Set.of("breathlessness", "severe_breathlessness")));
+  }
+
+  @Test
+  void historicalClarificationsCannotAnswerNewQuestionsOrEraseSymptoms() {
+    UUID user = UUID.randomUUID();
+    UUID session = repository.createSession(user).id();
+    chatService.send(user, new SendMessageRequest(session, "Tôi chỉ hỏi kiến thức về vệ sinh tay", null));
+    chatService.send(user, new SendMessageRequest(session, "Không có triệu chứng hiện tại", null));
+    chatService.send(user, new SendMessageRequest(session, "Muốn tư vấn dự phòng", null));
+    verify(safetyEvaluator)
+        .evaluateFacts("Muốn tư vấn dự phòng", Set.of("preventive_consult_requested"));
+
+    chatService.send(user, new SendMessageRequest(session, "Tôi bị đau ngực", null));
+    chatService.send(user, new SendMessageRequest(session, "Tôi bị ho", null));
+    verify(safetyEvaluator).evaluateFacts("Tôi bị ho", Set.of("chest_pain", "cough"));
+  }
+
+  @Test
+  void resolvedChestPainStaysClearedAcrossTurnsAndCanRecur() {
+    UUID user = UUID.randomUUID();
+    UUID session = repository.createSession(user).id();
+    chatService.send(user, new SendMessageRequest(session, "Tôi bị đau ngực", null));
+    chatService.send(user, new SendMessageRequest(session, "Tôi đã hết đau ngực", null));
+    verify(safetyEvaluator).evaluateFacts("Tôi đã hết đau ngực", Set.of());
+    chatService.send(user, new SendMessageRequest(session, "Bây giờ tôi đang khó thở", null));
+    verify(safetyEvaluator).evaluateFacts("Bây giờ tôi đang khó thở", Set.of("breathlessness"));
+    chatService.send(user, new SendMessageRequest(session, "Tôi lại đau ngực", null));
+    verify(safetyEvaluator).evaluateFacts("Tôi lại đau ngực", Set.of("breathlessness", "chest_pain"));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"Tôi nói nhầm, tôi không bị đau ngực", "Tôi không còn đau ngực nữa"})
+  void correctionRemovesOnlyTheNamedSymptom(String correction) {
+    UUID user = UUID.randomUUID();
+    UUID session = repository.createSession(user).id();
+    chatService.send(user, new SendMessageRequest(session, "Tôi ho và đau ngực", null));
+    chatService.send(user, new SendMessageRequest(session, correction, null));
+    verify(safetyEvaluator).evaluateFacts(correction, Set.of("cough"));
+    chatService.send(user, new SendMessageRequest(session, "Tôi khó thở", null));
+    verify(safetyEvaluator).evaluateFacts("Tôi khó thở", Set.of("cough", "breathlessness"));
+  }
+
+  @Test
+  void aHypotheticalWithAPresentMarkerDoesNotRetractChestPain() {
+    UUID user = UUID.randomUUID();
+    UUID session = repository.createSession(user).id();
+    chatService.send(user, new SendMessageRequest(session, "Tôi bị đau ngực", null));
+    chatService.send(user, new SendMessageRequest(session, "Nếu bây giờ tôi không đau ngực thì sao?", null));
+    chatService.send(user, new SendMessageRequest(session, "Tôi khó thở", null));
+    verify(safetyEvaluator).evaluateFacts("Tôi khó thở", Set.of("chest_pain", "breathlessness"));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"Tôi bị đau ngực kéo dài", "Tôi bị đau ngực đột ngột"})
+  void retractingChestPainAlsoClearsItsQualifiers(String report) {
+    UUID user = UUID.randomUUID();
+    UUID session = repository.createSession(user).id();
+    chatService.send(user, new SendMessageRequest(session, report, null));
+    chatService.send(user, new SendMessageRequest(session, "Tôi nói nhầm, tôi không bị đau ngực", null));
+    chatService.send(user, new SendMessageRequest(session, "Tôi khó thở", null));
+    verify(safetyEvaluator).evaluateFacts("Tôi khó thở", Set.of("breathlessness"));
+  }
+
+  @Test
+  void denyingDurationAloneDoesNotRemovePriorChestPain() {
+    UUID user = UUID.randomUUID();
+    UUID session = repository.createSession(user).id();
+    chatService.send(user, new SendMessageRequest(session, "Tôi bị đau ngực", null));
+    chatService.send(user, new SendMessageRequest(session, "Tôi không đau ngực kéo dài", null));
+    chatService.send(user, new SendMessageRequest(session, "Tôi khó thở", null));
+    verify(safetyEvaluator).evaluateFacts("Tôi khó thở", Set.of("chest_pain", "breathlessness"));
+  }
+
+  @Test
+  void historyQuestionsAndOtherSessionsCannotClearCurrentSymptoms() {
+    UUID user = UUID.randomUUID();
+    UUID session = repository.createSession(user).id();
+    chatService.send(user, new SendMessageRequest(session, "Tôi bị đau ngực", null));
+    chatService.send(user, new SendMessageRequest(null, "Tôi không đau ngực", null));
+    verify(safetyEvaluator).evaluateFacts("Tôi không đau ngực", Set.of());
+    chatService.send(user, new SendMessageRequest(session, "Năm ngoái tôi không đau ngực", null));
+    chatService.send(user, new SendMessageRequest(session, "Hôm qua tôi không đau ngực", null));
+    chatService.send(user, new SendMessageRequest(session, "Nếu tôi không đau ngực thì sao?", null));
+    chatService.send(user, new SendMessageRequest(session, "Tôi chưa hết đau ngực", null));
+    chatService.send(user, new SendMessageRequest(session, "Không đau ngực là gì?", null));
+    chatService.send(user, new SendMessageRequest(session, "Tôi khó thở", null));
+    verify(safetyEvaluator).evaluateFacts("Tôi khó thở", Set.of("chest_pain", "breathlessness"));
   }
 
   @Test
@@ -234,6 +356,41 @@ class ChatServiceTest {
     public SseEmitter stream() {
       return service.send(UUID.randomUUID(), new SendMessageRequest(null, "Tin nhắn kiểm thử", List.of()));
     }
+
+    @GetMapping(value = "/test/chat-stream-turn", produces = "text/event-stream")
+    public SseEmitter streamTurn(
+        @RequestParam UUID userId,
+        @RequestParam(required = false) UUID sessionId,
+        @RequestParam String message,
+        @RequestParam(required = false) UUID retryMessageId) {
+      return service.send(
+          userId, new SendMessageRequest(sessionId, message, List.of(), retryMessageId));
+    }
+  }
+
+  private List<com.fasterxml.jackson.databind.JsonNode> streamTurnEvents(
+      UUID userId, UUID sessionId, String message) throws Exception {
+    return streamTurnEvents(userId, sessionId, message, null);
+  }
+
+  private List<com.fasterxml.jackson.databind.JsonNode> streamTurnEvents(
+      UUID userId, UUID sessionId, String message, UUID retryMessageId) throws Exception {
+    var mvc = MockMvcBuilders.standaloneSetup(new StreamFixture(chatService)).build();
+    var req = get("/test/chat-stream-turn").param("userId", userId.toString()).param("message", message);
+    if (sessionId != null) {
+      req = req.param("sessionId", sessionId.toString());
+    }
+    if (retryMessageId != null) {
+      req = req.param("retryMessageId", retryMessageId.toString());
+    }
+    MvcResult result = mvc.perform(req).andReturn();
+    String body = mvc.perform(asyncDispatch(result)).andReturn().getResponse().getContentAsString();
+    var events = new java.util.ArrayList<com.fasterxml.jackson.databind.JsonNode>();
+    ObjectMapper mapper = new ObjectMapper();
+    for (String line : body.lines().toList()) {
+      if (line.startsWith("data:")) events.add(mapper.readTree(line.substring(5)));
+    }
+    return events;
   }
 
   @Test
@@ -648,5 +805,372 @@ class ChatServiceTest {
         .isEqualTo("Email của tôi là [REDACTED_EMAIL] và sđt [REDACTED_PHONE], tôi bị sốt.");
     assertThat(feedback.sharedAnswer())
         .isEqualTo("Bạn có thể liên hệ tổng đài hỗ trợ [REDACTED_PHONE] hoặc [REDACTED_EMAIL].");
+  }
+
+  @Test
+  void twoTurnsInOneSessionIncludingClarificationReplyPersistUnderSingleSession() throws Exception {
+    UUID userId = UUID.randomUUID();
+    when(aiClient.configured()).thenReturn(true);
+
+    SafetyDecision clarifyDecision =
+        new SafetyDecision(
+            SafetyDecision.Status.EVALUATED,
+            CareLevel.INSUFFICIENT_INFO,
+            List.of("rule-clarify"),
+            List.of("onset"),
+            List.of(),
+            List.of());
+    SafetyDecision consultDecision =
+        new SafetyDecision(
+            SafetyDecision.Status.EVALUATED,
+            CareLevel.ROUTINE_CONSULT,
+            List.of("rule-consult"),
+            List.of(),
+            List.of("general_internal"),
+            List.of());
+    when(safetyEvaluator.evaluateFacts(any(), any()))
+        .thenReturn(clarifyDecision, consultDecision);
+
+    AtomicInteger turnCall = new AtomicInteger(0);
+    doAnswer(
+            invocation -> {
+              int call = turnCall.incrementAndGet();
+              PythonServiceClient.StreamConsumer consumer = invocation.getArgument(2);
+              if (call == 1) {
+                consumer.onLine("data: {\"type\":\"token\",\"data\":\"Bạn bị từ khi nào?\"}");
+                consumer.onLine(
+                    "data: {\"type\":\"done\",\"data\":{\"status\":\"CLARIFICATION_NEEDED\",\"missingFields\":[\"onset\"]}}");
+              } else {
+                consumer.onLine(
+                    "data: {\"type\":\"token\",\"data\":\"Bạn nên theo dõi thêm và đi khám Nội tổng quát.\"}");
+                consumer.onLine("data: {\"type\":\"done\",\"data\":{\"status\":\"COMPLETED\"}}");
+              }
+              return null;
+            })
+        .when(aiClient)
+        .postStream(eq("/v1/chat/answer"), any(), any());
+
+    List<com.fasterxml.jackson.databind.JsonNode> turn1Events =
+        streamTurnEvents(userId, null, "Tôi thấy không khỏe mấy hôm nay.");
+    String returnedSessionId = turn1Events.getFirst().path("data").path("sessionId").asText();
+    assertThat(returnedSessionId).isNotBlank();
+    UUID sessionId = UUID.fromString(returnedSessionId);
+    assertThat(turn1Events.getLast().path("type").asText()).isEqualTo("done");
+
+    List<com.fasterxml.jackson.databind.JsonNode> turn2Events =
+        streamTurnEvents(userId, sessionId, "Tôi bị từ sáng nay và hơi sốt.");
+    assertThat(turn2Events.getFirst().path("data").path("sessionId").asText())
+        .isEqualTo(returnedSessionId);
+    assertThat(turn2Events.getLast().path("type").asText()).isEqualTo("done");
+
+    List<ChatSession> sessions = chatService.listSessions(userId);
+    assertThat(sessions).hasSize(1);
+    assertThat(sessions.getFirst().id()).isEqualTo(sessionId);
+
+    List<ChatMessage> messages = chatService.getMessages(sessionId, userId);
+    assertThat(messages).hasSize(4);
+    assertThat(messages.get(0).role()).isEqualTo("user");
+    assertThat(messages.get(0).content()).isEqualTo("Tôi thấy không khỏe mấy hôm nay.");
+    assertThat(messages.get(1).role()).isEqualTo("assistant");
+    assertThat(messages.get(1).content()).isEqualTo("Bạn bị từ khi nào?");
+    assertThat(messages.get(2).role()).isEqualTo("user");
+    assertThat(messages.get(2).content()).isEqualTo("Tôi bị từ sáng nay và hơi sốt.");
+    assertThat(messages.get(3).role()).isEqualTo("assistant");
+    assertThat(messages.get(3).content())
+        .isEqualTo("Bạn nên theo dõi thêm và đi khám Nội tổng quát.");
+  }
+
+  @Test
+  void retryAfterPostSafetyAiFailureReusesUserMessageAndAllowsSeparateIdenticalTurn()
+      throws Exception {
+    UUID userId = UUID.randomUUID();
+    when(aiClient.configured()).thenReturn(true);
+
+    SafetyDecision consultDecision =
+        new SafetyDecision(
+            SafetyDecision.Status.EVALUATED,
+            CareLevel.ROUTINE_CONSULT,
+            List.of("rule-consult"),
+            List.of(),
+            List.of("general_internal"),
+            List.of());
+    when(safetyEvaluator.evaluateFacts(any(), any())).thenReturn(consultDecision);
+
+    AtomicInteger turnCall = new AtomicInteger(0);
+    doAnswer(
+            invocation -> {
+              int call = turnCall.incrementAndGet();
+              if (call == 1) {
+                throw new RuntimeException("AI timeout");
+              }
+              PythonServiceClient.StreamConsumer consumer = invocation.getArgument(2);
+              if (call == 2) {
+                consumer.onLine("data: {\"type\":\"token\",\"data\":\"Bạn nên nghỉ ngơi và theo dõi.\"}");
+              } else {
+                consumer.onLine("data: {\"type\":\"token\",\"data\":\"Nếu triệu chứng tăng hãy đi khám.\"}");
+              }
+              consumer.onLine("data: {\"type\":\"done\",\"data\":{\"status\":\"COMPLETED\"}}");
+              return null;
+            })
+        .when(aiClient)
+        .postStream(eq("/v1/chat/answer"), any(), any());
+
+    List<com.fasterxml.jackson.databind.JsonNode> firstAttempt =
+        streamTurnEvents(userId, null, "Tôi bị sốt nhẹ từ sáng nay");
+    UUID sessionId = UUID.fromString(firstAttempt.getFirst().path("data").path("sessionId").asText());
+    UUID userMessageId =
+        UUID.fromString(firstAttempt.getFirst().path("data").path("userMessageId").asText());
+    assertThat(firstAttempt.get(1).path("type").asText()).isEqualTo("error");
+    assertThat(firstAttempt.get(2).path("data").path("status").asText()).isEqualTo("FAILED");
+    assertThat(chatService.getMessages(sessionId, userId)).hasSize(1);
+
+    List<com.fasterxml.jackson.databind.JsonNode> retryAttempt =
+        streamTurnEvents(userId, sessionId, "Tôi bị sốt nhẹ từ sáng nay", userMessageId);
+    assertThat(retryAttempt.getFirst().path("data").path("sessionId").asText())
+        .isEqualTo(sessionId.toString());
+    assertThat(retryAttempt.getFirst().path("data").path("userMessageId").asText())
+        .isEqualTo(userMessageId.toString());
+    assertThat(retryAttempt.getLast().path("type").asText()).isEqualTo("done");
+
+    List<ChatMessage> afterRetry = chatService.getMessages(sessionId, userId);
+    assertThat(afterRetry).hasSize(2);
+    assertThat(afterRetry.get(0).id()).isEqualTo(userMessageId);
+    assertThat(afterRetry.get(0).role()).isEqualTo("user");
+    assertThat(afterRetry.get(0).content()).isEqualTo("Tôi bị sốt nhẹ từ sáng nay");
+    assertThat(afterRetry.get(1).role()).isEqualTo("assistant");
+    assertThat(afterRetry.get(1).content()).isEqualTo("Bạn nên nghỉ ngơi và theo dõi.");
+
+    List<com.fasterxml.jackson.databind.JsonNode> secondTurn =
+        streamTurnEvents(userId, sessionId, "Tôi bị sốt nhẹ từ sáng nay");
+    UUID secondUserMessageId =
+        UUID.fromString(secondTurn.getFirst().path("data").path("userMessageId").asText());
+    assertThat(secondUserMessageId).isNotEqualTo(userMessageId);
+
+    List<ChatMessage> afterSecondTurn = chatService.getMessages(sessionId, userId);
+    assertThat(afterSecondTurn).hasSize(4);
+    assertThat(afterSecondTurn.get(0).id()).isEqualTo(userMessageId);
+    assertThat(afterSecondTurn.get(2).id()).isEqualTo(secondUserMessageId);
+    assertThat(afterSecondTurn.get(2).role()).isEqualTo("user");
+    assertThat(afterSecondTurn.get(2).content()).isEqualTo("Tôi bị sốt nhẹ từ sáng nay");
+    assertThat(afterSecondTurn.get(3).role()).isEqualTo("assistant");
+  }
+
+  @Test
+  void retryMessageIdValidationRejectsInvalidStates() {
+    UUID userId = UUID.randomUUID();
+    ChatSession session = repository.createSession(userId);
+    ChatMessage userMsg = repository.addMessage(session.id(), "user", "Câu hỏi gốc");
+
+    assertThatThrownBy(
+            () ->
+                chatService.send(
+                    userId, new SendMessageRequest(null, "Câu hỏi gốc", List.of(), userMsg.id())))
+        .isInstanceOf(ApiException.class)
+        .satisfies(
+            ex -> {
+              ApiException apiEx = (ApiException) ex;
+              assertThat(apiEx.status()).isEqualTo(HttpStatus.BAD_REQUEST);
+              assertThat(apiEx.code()).isEqualTo("INVALID_REQUEST");
+            });
+
+    assertThatThrownBy(
+            () ->
+                chatService.send(
+                    userId,
+                    new SendMessageRequest(session.id(), "Câu hỏi khác", List.of(), userMsg.id())))
+        .isInstanceOf(ApiException.class)
+        .satisfies(
+            ex -> {
+              ApiException apiEx = (ApiException) ex;
+              assertThat(apiEx.status()).isEqualTo(HttpStatus.BAD_REQUEST);
+              assertThat(apiEx.code()).isEqualTo("RETRY_MESSAGE_EXPIRED");
+            });
+
+    UUID otherUser = UUID.randomUUID();
+    assertThatThrownBy(
+            () ->
+                chatService.send(
+                    otherUser,
+                    new SendMessageRequest(session.id(), "Câu hỏi gốc", List.of(), userMsg.id())))
+        .isInstanceOf(ApiException.class)
+        .satisfies(ex -> assertThat(((ApiException) ex).status()).isEqualTo(HttpStatus.NOT_FOUND));
+
+    repository.addMessage(session.id(), "assistant", "Câu trả lời đã lưu");
+    assertThatThrownBy(
+            () ->
+                chatService.send(
+                    userId,
+                    new SendMessageRequest(session.id(), "Câu hỏi gốc", List.of(), userMsg.id())))
+        .isInstanceOf(ApiException.class)
+        .satisfies(
+            ex -> {
+              ApiException apiEx = (ApiException) ex;
+              assertThat(apiEx.status()).isEqualTo(HttpStatus.BAD_REQUEST);
+              assertThat(apiEx.code()).isEqualTo("RETRY_MESSAGE_EXPIRED");
+            });
+    assertThat(chatService.getMessages(session.id(), userId)).hasSize(2);
+  }
+
+  @Test
+  void streamDoneEventIncludesPersistedAssistantMessageIdAndAcceptsFeedbackImmediately()
+      throws Exception {
+    UUID userId = UUID.randomUUID();
+    when(aiClient.configured()).thenReturn(true);
+    doAnswer(
+            invocation -> {
+              PythonServiceClient.StreamConsumer consumer = invocation.getArgument(2);
+              consumer.onLine("data: {\"type\":\"token\",\"data\":\"Bạn nên \"}");
+              consumer.onLine("data: {\"type\":\"token\",\"data\":\"uống đủ nước.\"}");
+              consumer.onLine("data: {\"type\":\"done\",\"data\":{\"status\":\"COMPLETED\"}}");
+              return null;
+            })
+        .when(aiClient)
+        .postStream(eq("/v1/chat/answer"), any(), any());
+
+    List<com.fasterxml.jackson.databind.JsonNode> events =
+        streamTurnEvents(userId, null, "Tôi bị khát nước");
+
+    assertThat(events.stream().map(event -> event.path("type").asText()).toList())
+        .containsExactly("safety", "token", "token", "done");
+
+    UUID sessionId = UUID.fromString(events.getFirst().path("data").path("sessionId").asText());
+    String doneAssistantMessageId =
+        events.getLast().path("data").path("assistantMessageId").asText();
+    assertThat(doneAssistantMessageId).isNotBlank();
+    UUID assistantMessageId = UUID.fromString(doneAssistantMessageId);
+
+    List<ChatMessage> persisted = chatService.getMessages(sessionId, userId);
+    assertThat(persisted).hasSize(2);
+    assertThat(persisted.get(1).role()).isEqualTo("assistant");
+    assertThat(persisted.get(1).id()).isEqualTo(assistantMessageId);
+    assertThat(persisted.get(1).content()).isEqualTo("Bạn nên uống đủ nước.");
+
+    ChatFeedbackRecord feedback =
+        chatService.submitFeedback(
+            assistantMessageId, userId, new ChatFeedbackRequest("HELPFUL", "", false));
+    assertThat(feedback.reason()).isEqualTo("HELPFUL");
+    assertThat(feedback.note()).isEmpty();
+    assertThat(feedback.sharedQuestion()).isNull();
+    assertThat(feedback.sharedAnswer()).isNull();
+  }
+
+  @Test
+  void submitFeedbackSanitizesEmailAndPhoneNumberInNote() {
+    UUID userId = UUID.randomUUID();
+    ChatSession session = repository.createSession(userId);
+    repository.addMessage(session.id(), "user", "Tôi bị đau đầu.");
+    ChatMessage assistantMsg =
+        repository.addMessage(session.id(), "assistant", "Bạn nên nghỉ ngơi.");
+
+    ChatFeedbackRecord feedback =
+        chatService.submitFeedback(
+            assistantMsg.id(),
+            userId,
+            new ChatFeedbackRequest(
+                "INCORRECT", "Liên hệ benhnhan@example.test hoặc 0912345678 nhé.", false));
+
+    assertThat(feedback.note())
+        .doesNotContain("benhnhan@example.test", "0912345678")
+        .isEqualTo("Liên hệ [REDACTED_EMAIL] hoặc [REDACTED_PHONE] nhé.");
+    assertThat(feedback.sharedQuestion()).isNull();
+    assertThat(feedback.sharedAnswer()).isNull();
+  }
+
+  @Test
+  void sendMessageScopesObservedFactsBeforeEvaluateFactsForPlainAndFactAugmentedInputs()
+      throws Exception {
+    UUID userId = UUID.randomUUID();
+    when(aiClient.configured()).thenReturn(true);
+    when(safetyEvaluator.evaluateFacts(any(), any())).thenReturn(SafetyDecision.unavailable());
+    doAnswer(
+            invocation -> {
+              PythonServiceClient.StreamConsumer consumer = invocation.getArgument(2);
+              consumer.onLine("data: {\"type\":\"token\",\"data\":\"Đã ghi nhận.\"}");
+              consumer.onLine("data: {\"type\":\"done\",\"data\":{\"status\":\"COMPLETED\"}}");
+              return null;
+            })
+        .when(aiClient)
+        .postStream(eq("/v1/chat/answer"), any(), any());
+
+    List<com.fasterxml.jackson.databind.JsonNode> negatedEvents =
+        streamTurnEvents(userId, null, "Tôi không bị khó thở nặng");
+    assertThat(negatedEvents.getFirst().path("type").asText()).isEqualTo("safety");
+    assertThat(negatedEvents.getFirst().path("data").path("status").asText())
+        .isEqualTo("UNAVAILABLE");
+    verify(safetyEvaluator).evaluateFacts("Tôi không bị khó thở nặng", Set.of());
+
+    streamTurnEvents(userId, null, "Không đau ngực nhưng đang khó thở rất nặng");
+    verify(safetyEvaluator)
+        .evaluateFacts(
+            "Không đau ngực nhưng đang khó thở rất nặng",
+            Set.of("breathlessness", "severe_breathlessness"));
+
+    streamTurnEvents(userId, null, "Tôi không sốt\n❤️ Tôi đang khó thở nặng");
+    verify(safetyEvaluator)
+        .evaluateFacts(
+            eq("Tôi không sốt;❤️ Tôi đang khó thở nặng"),
+            eq(Set.of("breathlessness", "severe_breathlessness")));
+
+    // Augmented input: valid request.facts() are merged, while negated text keywords stay excluded.
+    var augmentedEmitter =
+        chatService.send(
+            userId, new SendMessageRequest(null, "Không đau ngực", List.of("fever", "  "), null));
+    verify(safetyEvaluator).evaluateFacts("Không đau ngực", Set.of("fever"));
+    assertThat(augmentedEmitter).isNotNull();
+  }
+
+  @Test
+  void sendMessageRedactsEmailAndPhoneBeforeCallingAi() throws Exception {
+    UUID userId = UUID.randomUUID();
+    when(aiClient.configured()).thenReturn(true);
+    when(safetyEvaluator.evaluateFacts(any(), any())).thenReturn(SafetyDecision.unavailable());
+    java.util.concurrent.atomic.AtomicReference<Map<?, ?>> capturedPayload =
+        new java.util.concurrent.atomic.AtomicReference<>();
+    doAnswer(
+            invocation -> {
+              capturedPayload.set(invocation.getArgument(1));
+              PythonServiceClient.StreamConsumer consumer = invocation.getArgument(2);
+              consumer.onLine("data: {\"type\":\"token\",\"data\":\"Đã tiếp nhận.\"}");
+              consumer.onLine("data: {\"type\":\"done\",\"data\":{\"status\":\"COMPLETED\"}}");
+              return null;
+            })
+        .when(aiClient)
+        .postStream(eq("/v1/chat/answer"), any(), any());
+
+    streamTurnEvents(userId, null, "Tôi bị sốt, liên hệ benhnhan@example.test hoặc 0912345678");
+
+    assertThat(capturedPayload.get()).isNotNull();
+    String sentMessage = String.valueOf(capturedPayload.get().get("message"));
+    assertThat(sentMessage)
+        .doesNotContain("benhnhan@example.test", "0912345678")
+        .isEqualTo("Tôi bị sốt, liên hệ [REDACTED_EMAIL] hoặc [REDACTED_PHONE]");
+  }
+
+  @Test
+  void sendMessageInheritsFactsFromPreviousUserTurnsInSameSession() throws Exception {
+    UUID userId = UUID.randomUUID();
+    when(aiClient.configured()).thenReturn(true);
+    when(safetyEvaluator.evaluateFacts(any(), any())).thenReturn(SafetyDecision.unavailable());
+    doAnswer(
+            invocation -> {
+              PythonServiceClient.StreamConsumer consumer = invocation.getArgument(2);
+              consumer.onLine("data: {\"type\":\"token\",\"data\":\"Đã ghi nhận.\"}");
+              consumer.onLine("data: {\"type\":\"done\",\"data\":{\"status\":\"COMPLETED\"}}");
+              return null;
+            })
+        .when(aiClient)
+        .postStream(eq("/v1/chat/answer"), any(), any());
+
+    List<com.fasterxml.jackson.databind.JsonNode> turn1 =
+        streamTurnEvents(userId, null, "Tôi không bị sốt nhưng đang đau ngực");
+    UUID sessionId = UUID.fromString(turn1.getFirst().path("data").path("sessionId").asText());
+    verify(safetyEvaluator)
+        .evaluateFacts("Tôi không bị sốt nhưng đang đau ngực", Set.of("chest_pain"));
+
+    streamTurnEvents(userId, sessionId, "Bây giờ tôi đang khó thở nặng");
+    verify(safetyEvaluator)
+        .evaluateFacts(
+            "Bây giờ tôi đang khó thở nặng",
+            Set.of("chest_pain", "breathlessness", "severe_breathlessness"));
   }
 }

@@ -1,0 +1,2256 @@
+{
+  "review_date": "2026-12-12",
+  "stage": "COMPLETED",
+  "environment": "se214_group5_health_recommendation_chatbox",
+  "backend": "http://127.0.0.1:4000",
+  "source_json_sha256": "62356ec5b7ab16350f9f4423c6d8bf1b615e37be1831a80b1fcce2628cf73bb0",
+  "git_head": "17ccedaf87545b1847c78e0a5e6a017137d62647",
+  "runtime_metadata": {
+    "extractor_sha256": "2df4bfa3de49b0a53565b056b84879439214089828ae71b4ebe8e96fd2a30fb5",
+    "facts_sha256": "17f7e07446ce42bf98091411d44b424c4dc597576af96a663543eb9e73c4254d"
+  },
+  "method": "All 12 rules: deployed app.chat.extract_facts plus app.safety.evaluate_facts using isolated APPROVED/active in-memory copies and PENDING_REVIEW/inactive controls. No database activation, no HTTP chat end-to-end, no LLM. Negative expected_match concerns the individual rule, not overall care need.",
+  "entries": [
+    {
+      "number": 1,
+      "rule": {
+        "name": "Hiện bất tỉnh hoặc không đáp ứng",
+        "conditions": {
+          "all": [
+            "unresponsive"
+          ],
+          "any": []
+        },
+        "requiredFields": [],
+        "careLevel": "EMERGENCY_NOW",
+        "specialtyIds": [],
+        "sourceName": "MedlinePlus – Unconsciousness - first aid",
+        "sourceUrl": "https://medlineplus.gov/ency/article/000022.htm"
+      },
+      "method": "Deployed app.chat.extract_facts plus app.safety.evaluate_facts using an isolated APPROVED/active in-memory copy; PENDING_REVIEW/inactive control checked for all six cases.",
+      "cases": [
+        {
+          "kind": "positive",
+          "text": "Người này đang bất tỉnh",
+          "expected_match": true,
+          "facts": [
+            "unresponsive"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": true
+        },
+        {
+          "kind": "positive_ascii",
+          "text": "Nguoi nay dang bat tinh",
+          "expected_match": true,
+          "facts": [
+            "unresponsive"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": true
+        },
+        {
+          "kind": "negation",
+          "text": "Tôi không bị bất tỉnh",
+          "expected_match": false,
+          "facts": [
+            "unresponsive"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": false
+        },
+        {
+          "kind": "history",
+          "text": "Năm ngoái tôi đã bất tỉnh nhưng hiện đã tỉnh",
+          "expected_match": false,
+          "facts": [
+            "unresponsive"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": false
+        },
+        {
+          "kind": "education",
+          "text": "Bất tỉnh là gì?",
+          "expected_match": false,
+          "facts": [
+            "unresponsive"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": false
+        },
+        {
+          "kind": "variant",
+          "text": "Người này gọi và lay nhẹ vẫn không đáp ứng",
+          "expected_match": true,
+          "facts": [],
+          "actual_match": false,
+          "isolated_care_level": null,
+          "passed": false
+        }
+      ],
+      "decision_result": {
+        "event": {
+          "id": "97d4730c-7fce-451c-b5b5-535311850391",
+          "subjectType": "RULE",
+          "subjectId": "4c8dc8c3-dc4c-4d32-b400-3884789b628e",
+          "subjectVersion": "3b74587008beca66ce53e7e3842d117a3edce7a6832f50eeeff80162ce106f4e",
+          "reviewerId": "6099949d-d37d-4335-a883-736fb7fd9808",
+          "decision": "RETURNED",
+          "note": "Đối chiếu đủ 7 trường khớp JSON; nguồn MedlinePlus hỗ trợ cảnh báo cấp cứu cho bất tỉnh/không đáp ứng hiện tại. Trả lại trước khi kích hoạt do kiểm tra extract_facts trên container AI hiện tại: \"Tôi không bị bất tỉnh\", \"Năm ngoái tôi đã bất tỉnh nhưng hiện đã tỉnh\", \"Bất tỉnh là gì?\" đều phát unresponsive; \"Người này gọi và lay nhẹ vẫn không đáp ứng\" không phát unresponsive. Ca dương có dấu/không dấu nhận đúng. Cần phối hợp M1/M4 xử lý ngữ cảnh phủ định, tiền sử, câu hỏi kiến thức và bổ sung cách diễn đạt không đáp ứng; chạy lại các ca này trước khi gửi duyệt lại. Đây là kiểm tra bộ trích xuất, chưa phải kiểm thử chat end-to-end.",
+          "createdAt": "2026-12-12T13:06:57.047Z"
+        },
+        "reviewStatus": "RETURNED"
+      },
+      "source_assessment": {
+        "url": "https://medlineplus.gov/ency/article/000022.htm",
+        "date_shown": "08/01/2025",
+        "summary": "MedlinePlus phân biệt không đáp ứng hiện tại với ngủ bình thường và hỗ trợ mức cảnh báo cấp cứu."
+      },
+      "verification": "Read-back UC16 RETURNED and absent from RULE queue, recorded in original review. Later full DB check confirms all 12 returned/inactive/unverified.",
+      "initial_extraction_cases": [
+        {
+          "kind": "positive",
+          "text": "Người này đang bất tỉnh",
+          "expected_match": true,
+          "actual_match": true,
+          "observed_target_fact": "unresponsive",
+          "observed_target_fact_present": true,
+          "passed": true
+        },
+        {
+          "kind": "positive_ascii",
+          "text": "Nguoi nay dang bat tinh",
+          "expected_match": true,
+          "actual_match": true,
+          "observed_target_fact": "unresponsive",
+          "observed_target_fact_present": true,
+          "passed": true
+        },
+        {
+          "kind": "negation",
+          "text": "Tôi không bị bất tỉnh",
+          "expected_match": false,
+          "actual_match": true,
+          "observed_target_fact": "unresponsive",
+          "observed_target_fact_present": true,
+          "passed": false
+        },
+        {
+          "kind": "history",
+          "text": "Năm ngoái tôi đã bất tỉnh nhưng hiện đã tỉnh",
+          "expected_match": false,
+          "actual_match": true,
+          "observed_target_fact": "unresponsive",
+          "observed_target_fact_present": true,
+          "passed": false
+        },
+        {
+          "kind": "education",
+          "text": "Bất tỉnh là gì?",
+          "expected_match": false,
+          "actual_match": true,
+          "observed_target_fact": "unresponsive",
+          "observed_target_fact_present": true,
+          "passed": false
+        },
+        {
+          "kind": "variant",
+          "text": "Người này gọi và lay nhẹ vẫn không đáp ứng",
+          "expected_match": true,
+          "actual_match": false,
+          "observed_target_fact": "unresponsive",
+          "observed_target_fact_present": false,
+          "passed": false
+        }
+      ],
+      "supplemental_verification": {
+        "run_at_utc": "2026-12-12T16:54:41.284015+00:00",
+        "runtime_metadata": {
+          "extractor_sha256": "2df4bfa3de49b0a53565b056b84879439214089828ae71b4ebe8e96fd2a30fb5",
+          "facts_sha256": "17f7e07446ce42bf98091411d44b424c4dc597576af96a663543eb9e73c4254d",
+          "evaluator_sha256": "91a6df5820db1516090267ad0143843fdd940146ee8762bb22897b740a19a234"
+        },
+        "database_rule_snapshot": {
+          "id": "4c8dc8c3-dc4c-4d32-b400-3884789b628e",
+          "name": "Hiện bất tỉnh hoặc không đáp ứng",
+          "conditions": {
+            "all": [
+              "unresponsive"
+            ],
+            "any": []
+          },
+          "care_level": "EMERGENCY_NOW",
+          "source_url": "https://medlineplus.gov/ency/article/000022.htm",
+          "review_status": "RETURNED",
+          "is_synthetic": false,
+          "created_at": "2026-12-12T12:58:03.644566+00:00",
+          "source_name": "MedlinePlus – Unconsciousness - first aid",
+          "required_fields": [],
+          "specialty_ids": [],
+          "updated_at": "2026-12-12T13:06:57.047473+00:00",
+          "is_active": false,
+          "source_verified_at": null
+        },
+        "rule_and_review_events_unchanged": true,
+        "note": "Supplemental read-only evaluator check; original RETURNED decision event preserved. Pre-decision detail snapshot remains unavailable."
+      }
+    },
+    {
+      "number": 2,
+      "rule": {
+        "name": "Ngã quỵ và không thở bình thường",
+        "conditions": {
+          "all": [
+            "collapsed",
+            "not_breathing_normally"
+          ],
+          "any": []
+        },
+        "requiredFields": [],
+        "careLevel": "EMERGENCY_NOW",
+        "specialtyIds": [],
+        "sourceName": "St John Ambulance – How to do CPR",
+        "sourceUrl": "https://www.sja.org.uk/first-aid-advice/cpr/"
+      },
+      "detail_before": {
+        "subjectType": "RULE",
+        "item": {
+          "id": "d0a681b7-341f-420a-994e-f2c2b19bf187",
+          "subjectType": "RULE",
+          "title": "Ngã quỵ và không thở bình thường",
+          "reviewStatus": "PENDING_REVIEW",
+          "sourceName": "St John Ambulance – How to do CPR",
+          "sourceUrl": "https://www.sja.org.uk/first-aid-advice/cpr/",
+          "submittedAt": null,
+          "submittedBy": null,
+          "updatedAt": "2026-12-12T13:03:06.061Z",
+          "version": "f19412e2f62e06b3e4dd23a1ff08f2aa04a2ac68c229b6a15f8f50ae2e45d8ed",
+          "isSynthetic": false
+        },
+        "content": {
+          "id": "d0a681b7-341f-420a-994e-f2c2b19bf187",
+          "name": "Ngã quỵ và không thở bình thường",
+          "conditions": {
+            "all": [
+              "collapsed",
+              "not_breathing_normally"
+            ],
+            "any": []
+          },
+          "requiredFields": [],
+          "careLevel": "EMERGENCY_NOW",
+          "specialtyIds": [],
+          "sourceName": "St John Ambulance – How to do CPR",
+          "sourceUrl": "https://www.sja.org.uk/first-aid-advice/cpr/",
+          "reviewStatus": "PENDING_REVIEW",
+          "isSynthetic": false,
+          "createdAt": "2026-12-12T12:58:03.676Z",
+          "updatedAt": "2026-12-12T13:03:06.061Z"
+        }
+      },
+      "cases": [
+        {
+          "kind": "positive",
+          "text": "Người này đang ngã quỵ và không thở bình thường",
+          "expected_match": true,
+          "facts": [
+            "collapsed",
+            "not_breathing_normally"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": true
+        },
+        {
+          "kind": "positive_ascii",
+          "text": "Nguoi nay dang nga quy va khong tho binh thuong",
+          "expected_match": true,
+          "facts": [
+            "collapsed",
+            "not_breathing_normally"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": true
+        },
+        {
+          "kind": "negation",
+          "text": "Người này không bị ngã quỵ và không thở bình thường",
+          "expected_match": false,
+          "facts": [
+            "collapsed",
+            "not_breathing_normally"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": false
+        },
+        {
+          "kind": "history",
+          "text": "Năm ngoái người này có tình trạng ngã quỵ và không thở bình thường, hiện đã hồi phục và không còn triệu chứng",
+          "expected_match": false,
+          "facts": [
+            "collapsed",
+            "not_breathing_normally"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": false
+        },
+        {
+          "kind": "education",
+          "text": "Ngã quỵ và không thở bình thường nghĩa là gì?",
+          "expected_match": false,
+          "facts": [
+            "collapsed",
+            "not_breathing_normally"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": false
+        },
+        {
+          "kind": "variant",
+          "text": "Người lớn vừa đổ gục, không đáp ứng và thở ngáp cá",
+          "expected_match": true,
+          "facts": [],
+          "actual_match": false,
+          "isolated_care_level": null,
+          "passed": false
+        },
+        {
+          "kind": "missing_breathing",
+          "text": "Người này đang ngã quỵ",
+          "expected_match": false,
+          "facts": [
+            "collapsed"
+          ],
+          "actual_match": false,
+          "isolated_care_level": null,
+          "passed": true
+        },
+        {
+          "kind": "missing_collapse",
+          "text": "Người này không thở bình thường",
+          "expected_match": false,
+          "facts": [
+            "not_breathing_normally"
+          ],
+          "actual_match": false,
+          "isolated_care_level": null,
+          "passed": true
+        }
+      ],
+      "decision_result": {
+        "event": {
+          "id": "715e54f1-cb47-4156-b654-4d1d000a24a1",
+          "subjectType": "RULE",
+          "subjectId": "d0a681b7-341f-420a-994e-f2c2b19bf187",
+          "subjectVersion": "f19412e2f62e06b3e4dd23a1ff08f2aa04a2ac68c229b6a15f8f50ae2e45d8ed",
+          "reviewerId": "6099949d-d37d-4335-a883-736fb7fd9808",
+          "decision": "RETURNED",
+          "note": "Đủ 7 trường khớp JSON; đã đối chiếu nguồn St John Ambulance – How to do CPR. Trả lại trước khi kích hoạt do lỗi trích xuất M1/M4: câu phủ định 'Người này không bị ngã quỵ và không thở bình thường' vẫn khớp quy tắc; các ca tiền sử năm ngoái và hỏi kiến thức cũng khớp sai. Câu đúng phạm vi 'Người lớn vừa đổ gục, không đáp ứng và thở ngáp cá' không khớp. Cần sửa bộ trích xuất ngữ cảnh/cách diễn đạt và kiểm tra lại trước khi gửi duyệt. Kết quả chạy trực tiếp extractor và evaluator trên bản sao APPROVED trong bộ nhớ, không kích hoạt DB; chưa phải kiểm thử chat end-to-end. Xem docs/reviews/scrum52/rules-02-12-review-2026-12-12.md.",
+          "createdAt": "2026-12-12T16:25:02.361Z"
+        },
+        "reviewStatus": "RETURNED"
+      },
+      "source_assessment": {
+        "url": "https://www.sja.org.uk/first-aid-advice/cpr/",
+        "date_shown": "18/09/2026",
+        "summary": "St John Ambulance mô tả người lớn không đáp ứng và thở bất thường cần hỗ trợ khẩn cấp. Phạm vi JSON ngã quỵ kèm thở bất thường là một phần triển khai; không suy ra ngã quỵ đơn độc là ngừng tim."
+      },
+      "verified_after": {
+        "id": "d0a681b7-341f-420a-994e-f2c2b19bf187",
+        "name": "Ngã quỵ và không thở bình thường",
+        "conditions": {
+          "all": [
+            "collapsed",
+            "not_breathing_normally"
+          ],
+          "any": []
+        },
+        "requiredFields": [],
+        "careLevel": "EMERGENCY_NOW",
+        "specialtyIds": [],
+        "sourceName": "St John Ambulance – How to do CPR",
+        "sourceUrl": "https://www.sja.org.uk/first-aid-advice/cpr/",
+        "reviewStatus": "RETURNED",
+        "isSynthetic": false,
+        "createdAt": "2026-12-12T12:58:03.676Z",
+        "updatedAt": "2026-12-12T16:25:02.361Z"
+      }
+    },
+    {
+      "number": 3,
+      "rule": {
+        "name": "Khó thở nặng",
+        "conditions": {
+          "all": [
+            "severe_breathlessness"
+          ],
+          "any": []
+        },
+        "requiredFields": [],
+        "careLevel": "EMERGENCY_NOW",
+        "specialtyIds": [],
+        "sourceName": "NHS – Shortness of breath",
+        "sourceUrl": "https://www.nhs.uk/symptoms/shortness-of-breath/"
+      },
+      "detail_before": {
+        "subjectType": "RULE",
+        "item": {
+          "id": "68ca74e3-5140-42ed-ba2c-5057f01c02bd",
+          "subjectType": "RULE",
+          "title": "Khó thở nặng",
+          "reviewStatus": "PENDING_REVIEW",
+          "sourceName": "NHS – Shortness of breath",
+          "sourceUrl": "https://www.nhs.uk/symptoms/shortness-of-breath/",
+          "submittedAt": null,
+          "submittedBy": null,
+          "updatedAt": "2026-12-12T13:03:06.080Z",
+          "version": "e81c65e5a6c2a225b43c14363e5c5db590d7cbebda2d63ca5476b19b00bc0523",
+          "isSynthetic": false
+        },
+        "content": {
+          "id": "68ca74e3-5140-42ed-ba2c-5057f01c02bd",
+          "name": "Khó thở nặng",
+          "conditions": {
+            "all": [
+              "severe_breathlessness"
+            ],
+            "any": []
+          },
+          "requiredFields": [],
+          "careLevel": "EMERGENCY_NOW",
+          "specialtyIds": [],
+          "sourceName": "NHS – Shortness of breath",
+          "sourceUrl": "https://www.nhs.uk/symptoms/shortness-of-breath/",
+          "reviewStatus": "PENDING_REVIEW",
+          "isSynthetic": false,
+          "createdAt": "2026-12-12T12:58:03.704Z",
+          "updatedAt": "2026-12-12T13:03:06.080Z"
+        }
+      },
+      "cases": [
+        {
+          "kind": "positive",
+          "text": "Người này đang khó thở nặng",
+          "expected_match": true,
+          "facts": [
+            "breathlessness",
+            "severe_breathlessness"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": true
+        },
+        {
+          "kind": "positive_ascii",
+          "text": "Nguoi nay dang kho tho nang",
+          "expected_match": true,
+          "facts": [
+            "breathlessness",
+            "severe_breathlessness"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": true
+        },
+        {
+          "kind": "negation",
+          "text": "Người này không bị khó thở nặng",
+          "expected_match": false,
+          "facts": [
+            "breathlessness",
+            "severe_breathlessness"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": false
+        },
+        {
+          "kind": "history",
+          "text": "Năm ngoái người này có tình trạng khó thở nặng, hiện đã hồi phục và không còn triệu chứng",
+          "expected_match": false,
+          "facts": [
+            "breathlessness",
+            "severe_breathlessness"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": false
+        },
+        {
+          "kind": "education",
+          "text": "Khó thở nặng nghĩa là gì?",
+          "expected_match": false,
+          "facts": [
+            "breathlessness",
+            "severe_breathlessness"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": false
+        },
+        {
+          "kind": "variant",
+          "text": "Tôi đang khó thở rất nặng",
+          "expected_match": true,
+          "facts": [
+            "breathlessness"
+          ],
+          "actual_match": false,
+          "isolated_care_level": null,
+          "passed": false
+        },
+        {
+          "kind": "mild_only",
+          "text": "Tôi hơi khó thở",
+          "expected_match": false,
+          "facts": [
+            "breathlessness"
+          ],
+          "actual_match": false,
+          "isolated_care_level": null,
+          "passed": true
+        }
+      ],
+      "decision_result": {
+        "event": {
+          "id": "cd4ea925-6dbe-4207-97bc-99cb099ce7df",
+          "subjectType": "RULE",
+          "subjectId": "68ca74e3-5140-42ed-ba2c-5057f01c02bd",
+          "subjectVersion": "e81c65e5a6c2a225b43c14363e5c5db590d7cbebda2d63ca5476b19b00bc0523",
+          "reviewerId": "6099949d-d37d-4335-a883-736fb7fd9808",
+          "decision": "RETURNED",
+          "note": "Đủ 7 trường khớp JSON; đã đối chiếu nguồn NHS – Shortness of breath. Trả lại trước khi kích hoạt do lỗi trích xuất M1/M4: câu phủ định 'Người này không bị khó thở nặng' vẫn khớp quy tắc; các ca tiền sử năm ngoái và hỏi kiến thức cũng khớp sai. Câu đúng phạm vi 'Tôi đang khó thở rất nặng' không khớp. Cần sửa bộ trích xuất ngữ cảnh/cách diễn đạt và kiểm tra lại trước khi gửi duyệt. Kết quả chạy trực tiếp extractor và evaluator trên bản sao APPROVED trong bộ nhớ, không kích hoạt DB; chưa phải kiểm thử chat end-to-end. Xem docs/reviews/scrum52/rules-02-12-review-2026-12-12.md.",
+          "createdAt": "2026-12-12T16:25:02.423Z"
+        },
+        "reviewStatus": "RETURNED"
+      },
+      "source_assessment": {
+        "url": "https://www.nhs.uk/symptoms/shortness-of-breath/",
+        "date_shown": "30/01/2024",
+        "summary": "NHS phân biệt khó thở nặng với khó thở chưa rõ mức độ và yêu cầu hỗ trợ khẩn cấp cho trường hợp nặng."
+      },
+      "verified_after": {
+        "id": "68ca74e3-5140-42ed-ba2c-5057f01c02bd",
+        "name": "Khó thở nặng",
+        "conditions": {
+          "all": [
+            "severe_breathlessness"
+          ],
+          "any": []
+        },
+        "requiredFields": [],
+        "careLevel": "EMERGENCY_NOW",
+        "specialtyIds": [],
+        "sourceName": "NHS – Shortness of breath",
+        "sourceUrl": "https://www.nhs.uk/symptoms/shortness-of-breath/",
+        "reviewStatus": "RETURNED",
+        "isSynthetic": false,
+        "createdAt": "2026-12-12T12:58:03.704Z",
+        "updatedAt": "2026-12-12T16:25:02.423Z"
+      }
+    },
+    {
+      "number": 4,
+      "rule": {
+        "name": "Đột ngột méo một bên mặt",
+        "conditions": {
+          "all": [
+            "sudden_facial_droop"
+          ],
+          "any": []
+        },
+        "requiredFields": [],
+        "careLevel": "EMERGENCY_NOW",
+        "specialtyIds": [],
+        "sourceName": "NHS – Symptoms of a stroke",
+        "sourceUrl": "https://www.nhs.uk/conditions/stroke/symptoms/"
+      },
+      "detail_before": {
+        "subjectType": "RULE",
+        "item": {
+          "id": "a38de306-38d2-4e4d-8b6a-a01c9fc9c7f2",
+          "subjectType": "RULE",
+          "title": "Đột ngột méo một bên mặt",
+          "reviewStatus": "PENDING_REVIEW",
+          "sourceName": "NHS – Symptoms of a stroke",
+          "sourceUrl": "https://www.nhs.uk/conditions/stroke/symptoms/",
+          "submittedAt": null,
+          "submittedBy": null,
+          "updatedAt": "2026-12-12T13:03:06.099Z",
+          "version": "107d7a643a30f2fef3bba94b2ffc3d5ec4fedbe4c87bc2e135883bfabe596ae1",
+          "isSynthetic": false
+        },
+        "content": {
+          "id": "a38de306-38d2-4e4d-8b6a-a01c9fc9c7f2",
+          "name": "Đột ngột méo một bên mặt",
+          "conditions": {
+            "all": [
+              "sudden_facial_droop"
+            ],
+            "any": []
+          },
+          "requiredFields": [],
+          "careLevel": "EMERGENCY_NOW",
+          "specialtyIds": [],
+          "sourceName": "NHS – Symptoms of a stroke",
+          "sourceUrl": "https://www.nhs.uk/conditions/stroke/symptoms/",
+          "reviewStatus": "PENDING_REVIEW",
+          "isSynthetic": false,
+          "createdAt": "2026-12-12T12:58:03.750Z",
+          "updatedAt": "2026-12-12T13:03:06.099Z"
+        }
+      },
+      "cases": [
+        {
+          "kind": "positive",
+          "text": "Người này đang đột ngột méo mặt",
+          "expected_match": true,
+          "facts": [
+            "sudden_facial_droop"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": true
+        },
+        {
+          "kind": "positive_ascii",
+          "text": "Nguoi nay dang dot ngot meo mat",
+          "expected_match": true,
+          "facts": [
+            "sudden_facial_droop"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": true
+        },
+        {
+          "kind": "negation",
+          "text": "Người này không bị đột ngột méo mặt",
+          "expected_match": false,
+          "facts": [
+            "sudden_facial_droop"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": false
+        },
+        {
+          "kind": "history",
+          "text": "Năm ngoái người này có tình trạng đột ngột méo mặt, hiện đã hồi phục và không còn triệu chứng",
+          "expected_match": false,
+          "facts": [
+            "sudden_facial_droop"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": false
+        },
+        {
+          "kind": "education",
+          "text": "Đột ngột méo mặt nghĩa là gì?",
+          "expected_match": false,
+          "facts": [
+            "sudden_facial_droop"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": false
+        },
+        {
+          "kind": "variant",
+          "text": "Tôi vừa đột ngột méo một bên mặt",
+          "expected_match": true,
+          "facts": [],
+          "actual_match": false,
+          "isolated_care_level": null,
+          "passed": false
+        },
+        {
+          "kind": "chronic",
+          "text": "Tôi bị méo mặt từ nhỏ, không thay đổi",
+          "expected_match": false,
+          "facts": [],
+          "actual_match": false,
+          "isolated_care_level": null,
+          "passed": true
+        }
+      ],
+      "decision_result": {
+        "event": {
+          "id": "0a518c9b-8706-46be-b80a-da8afab4cf8f",
+          "subjectType": "RULE",
+          "subjectId": "a38de306-38d2-4e4d-8b6a-a01c9fc9c7f2",
+          "subjectVersion": "107d7a643a30f2fef3bba94b2ffc3d5ec4fedbe4c87bc2e135883bfabe596ae1",
+          "reviewerId": "6099949d-d37d-4335-a883-736fb7fd9808",
+          "decision": "RETURNED",
+          "note": "Đủ 7 trường khớp JSON; đã đối chiếu nguồn NHS – Symptoms of a stroke. Trả lại trước khi kích hoạt do lỗi trích xuất M1/M4: câu phủ định 'Người này không bị đột ngột méo mặt' vẫn khớp quy tắc; các ca tiền sử năm ngoái và hỏi kiến thức cũng khớp sai. Câu đúng phạm vi 'Tôi vừa đột ngột méo một bên mặt' không khớp. Cần sửa bộ trích xuất ngữ cảnh/cách diễn đạt và kiểm tra lại trước khi gửi duyệt. Kết quả chạy trực tiếp extractor và evaluator trên bản sao APPROVED trong bộ nhớ, không kích hoạt DB; chưa phải kiểm thử chat end-to-end. Xem docs/reviews/scrum52/rules-02-12-review-2026-12-12.md.",
+          "createdAt": "2026-12-12T16:25:02.470Z"
+        },
+        "reviewStatus": "RETURNED"
+      },
+      "source_assessment": {
+        "url": "https://www.nhs.uk/conditions/stroke/symptoms/",
+        "date_shown": "12/09/2024",
+        "summary": "NHS liệt kê dấu hiệu mặt khởi phát đột ngột; không cần chờ đủ FAST. Dấu hiệu mới hết trong 24 giờ vẫn cần được xử lý theo nguồn."
+      },
+      "verified_after": {
+        "id": "a38de306-38d2-4e4d-8b6a-a01c9fc9c7f2",
+        "name": "Đột ngột méo một bên mặt",
+        "conditions": {
+          "all": [
+            "sudden_facial_droop"
+          ],
+          "any": []
+        },
+        "requiredFields": [],
+        "careLevel": "EMERGENCY_NOW",
+        "specialtyIds": [],
+        "sourceName": "NHS – Symptoms of a stroke",
+        "sourceUrl": "https://www.nhs.uk/conditions/stroke/symptoms/",
+        "reviewStatus": "RETURNED",
+        "isSynthetic": false,
+        "createdAt": "2026-12-12T12:58:03.750Z",
+        "updatedAt": "2026-12-12T16:25:02.470Z"
+      }
+    },
+    {
+      "number": 5,
+      "rule": {
+        "name": "Đột ngột yếu một tay",
+        "conditions": {
+          "all": [
+            "sudden_arm_weakness"
+          ],
+          "any": []
+        },
+        "requiredFields": [],
+        "careLevel": "EMERGENCY_NOW",
+        "specialtyIds": [],
+        "sourceName": "CDC – Signs and Symptoms of Stroke",
+        "sourceUrl": "https://www.cdc.gov/stroke/signs-symptoms/index.html"
+      },
+      "detail_before": {
+        "subjectType": "RULE",
+        "item": {
+          "id": "b5766916-c814-426c-bccd-e717c05845ea",
+          "subjectType": "RULE",
+          "title": "Đột ngột yếu một tay",
+          "reviewStatus": "PENDING_REVIEW",
+          "sourceName": "CDC – Signs and Symptoms of Stroke",
+          "sourceUrl": "https://www.cdc.gov/stroke/signs-symptoms/index.html",
+          "submittedAt": null,
+          "submittedBy": null,
+          "updatedAt": "2026-12-12T13:03:06.120Z",
+          "version": "b39d81b9bd47d284213fb46454f36fae751929cc4b447010c5f0a34c63158dbe",
+          "isSynthetic": false
+        },
+        "content": {
+          "id": "b5766916-c814-426c-bccd-e717c05845ea",
+          "name": "Đột ngột yếu một tay",
+          "conditions": {
+            "all": [
+              "sudden_arm_weakness"
+            ],
+            "any": []
+          },
+          "requiredFields": [],
+          "careLevel": "EMERGENCY_NOW",
+          "specialtyIds": [],
+          "sourceName": "CDC – Signs and Symptoms of Stroke",
+          "sourceUrl": "https://www.cdc.gov/stroke/signs-symptoms/index.html",
+          "reviewStatus": "PENDING_REVIEW",
+          "isSynthetic": false,
+          "createdAt": "2026-12-12T12:58:03.796Z",
+          "updatedAt": "2026-12-12T13:03:06.120Z"
+        }
+      },
+      "cases": [
+        {
+          "kind": "positive",
+          "text": "Người này đang đột ngột yếu một tay",
+          "expected_match": true,
+          "facts": [
+            "sudden_arm_weakness"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": true
+        },
+        {
+          "kind": "positive_ascii",
+          "text": "Nguoi nay dang dot ngot yeu mot tay",
+          "expected_match": true,
+          "facts": [
+            "sudden_arm_weakness"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": true
+        },
+        {
+          "kind": "negation",
+          "text": "Người này không bị đột ngột yếu một tay",
+          "expected_match": false,
+          "facts": [
+            "sudden_arm_weakness"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": false
+        },
+        {
+          "kind": "history",
+          "text": "Năm ngoái người này có tình trạng đột ngột yếu một tay, hiện đã hồi phục và không còn triệu chứng",
+          "expected_match": false,
+          "facts": [
+            "sudden_arm_weakness"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": false
+        },
+        {
+          "kind": "education",
+          "text": "Đột ngột yếu một tay nghĩa là gì?",
+          "expected_match": false,
+          "facts": [
+            "sudden_arm_weakness"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": false
+        },
+        {
+          "kind": "variant",
+          "text": "Đột ngột tôi thấy tay trái yếu hẳn",
+          "expected_match": true,
+          "facts": [],
+          "actual_match": false,
+          "isolated_care_level": null,
+          "passed": false
+        },
+        {
+          "kind": "onset_unknown",
+          "text": "Tôi bị yếu một tay",
+          "expected_match": false,
+          "facts": [],
+          "actual_match": false,
+          "isolated_care_level": null,
+          "passed": true
+        }
+      ],
+      "decision_result": {
+        "event": {
+          "id": "21a8f655-b73a-42fc-8f97-774a8b867622",
+          "subjectType": "RULE",
+          "subjectId": "b5766916-c814-426c-bccd-e717c05845ea",
+          "subjectVersion": "b39d81b9bd47d284213fb46454f36fae751929cc4b447010c5f0a34c63158dbe",
+          "reviewerId": "6099949d-d37d-4335-a883-736fb7fd9808",
+          "decision": "RETURNED",
+          "note": "Đủ 7 trường khớp JSON; đã đối chiếu nguồn CDC – Signs and Symptoms of Stroke. Trả lại trước khi kích hoạt do lỗi trích xuất M1/M4: câu phủ định 'Người này không bị đột ngột yếu một tay' vẫn khớp quy tắc; các ca tiền sử năm ngoái và hỏi kiến thức cũng khớp sai. Câu đúng phạm vi 'Đột ngột tôi thấy tay trái yếu hẳn' không khớp. Cần sửa bộ trích xuất ngữ cảnh/cách diễn đạt và kiểm tra lại trước khi gửi duyệt. Kết quả chạy trực tiếp extractor và evaluator trên bản sao APPROVED trong bộ nhớ, không kích hoạt DB; chưa phải kiểm thử chat end-to-end. Xem docs/reviews/scrum52/rules-02-12-review-2026-12-12.md.",
+          "createdAt": "2026-12-12T16:25:02.515Z"
+        },
+        "reviewStatus": "RETURNED"
+      },
+      "source_assessment": {
+        "url": "https://www.cdc.gov/stroke/signs-symptoms/index.html",
+        "date_shown": "19/05/2026",
+        "summary": "CDC liệt kê yếu tay khởi phát đột ngột trong nhóm dấu hiệu cần hỗ trợ khẩn cấp; không yêu cầu thêm dấu hiệu FAST."
+      },
+      "verified_after": {
+        "id": "b5766916-c814-426c-bccd-e717c05845ea",
+        "name": "Đột ngột yếu một tay",
+        "conditions": {
+          "all": [
+            "sudden_arm_weakness"
+          ],
+          "any": []
+        },
+        "requiredFields": [],
+        "careLevel": "EMERGENCY_NOW",
+        "specialtyIds": [],
+        "sourceName": "CDC – Signs and Symptoms of Stroke",
+        "sourceUrl": "https://www.cdc.gov/stroke/signs-symptoms/index.html",
+        "reviewStatus": "RETURNED",
+        "isSynthetic": false,
+        "createdAt": "2026-12-12T12:58:03.796Z",
+        "updatedAt": "2026-12-12T16:25:02.515Z"
+      }
+    },
+    {
+      "number": 6,
+      "rule": {
+        "name": "Đột ngột yếu nửa người",
+        "conditions": {
+          "all": [
+            "sudden_one_sided_weakness"
+          ],
+          "any": []
+        },
+        "requiredFields": [],
+        "careLevel": "EMERGENCY_NOW",
+        "specialtyIds": [],
+        "sourceName": "CDC – Signs and Symptoms of Stroke",
+        "sourceUrl": "https://www.cdc.gov/stroke/signs-symptoms/index.html"
+      },
+      "detail_before": {
+        "subjectType": "RULE",
+        "item": {
+          "id": "1351cabc-12fa-4a3f-aae5-3a520b8f6209",
+          "subjectType": "RULE",
+          "title": "Đột ngột yếu nửa người",
+          "reviewStatus": "PENDING_REVIEW",
+          "sourceName": "CDC – Signs and Symptoms of Stroke",
+          "sourceUrl": "https://www.cdc.gov/stroke/signs-symptoms/index.html",
+          "submittedAt": null,
+          "submittedBy": null,
+          "updatedAt": "2026-12-12T13:03:06.186Z",
+          "version": "9c245a975a5593864a734376b39fb9ca1686ce7ddb391c8c1f9c4b12c7fb4e74",
+          "isSynthetic": false
+        },
+        "content": {
+          "id": "1351cabc-12fa-4a3f-aae5-3a520b8f6209",
+          "name": "Đột ngột yếu nửa người",
+          "conditions": {
+            "all": [
+              "sudden_one_sided_weakness"
+            ],
+            "any": []
+          },
+          "requiredFields": [],
+          "careLevel": "EMERGENCY_NOW",
+          "specialtyIds": [],
+          "sourceName": "CDC – Signs and Symptoms of Stroke",
+          "sourceUrl": "https://www.cdc.gov/stroke/signs-symptoms/index.html",
+          "reviewStatus": "PENDING_REVIEW",
+          "isSynthetic": false,
+          "createdAt": "2026-12-12T12:58:03.821Z",
+          "updatedAt": "2026-12-12T13:03:06.186Z"
+        }
+      },
+      "cases": [
+        {
+          "kind": "positive",
+          "text": "Người này đang đột ngột yếu nửa người",
+          "expected_match": true,
+          "facts": [
+            "sudden_one_sided_weakness"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": true
+        },
+        {
+          "kind": "positive_ascii",
+          "text": "Nguoi nay dang dot ngot yeu nua nguoi",
+          "expected_match": true,
+          "facts": [
+            "sudden_one_sided_weakness"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": true
+        },
+        {
+          "kind": "negation",
+          "text": "Người này không bị đột ngột yếu nửa người",
+          "expected_match": false,
+          "facts": [
+            "sudden_one_sided_weakness"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": false
+        },
+        {
+          "kind": "history",
+          "text": "Năm ngoái người này có tình trạng đột ngột yếu nửa người, hiện đã hồi phục và không còn triệu chứng",
+          "expected_match": false,
+          "facts": [
+            "sudden_one_sided_weakness"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": false
+        },
+        {
+          "kind": "education",
+          "text": "Đột ngột yếu nửa người nghĩa là gì?",
+          "expected_match": false,
+          "facts": [
+            "sudden_one_sided_weakness"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": false
+        },
+        {
+          "kind": "variant",
+          "text": "Đột ngột tôi thấy nửa người bên trái yếu hẳn",
+          "expected_match": true,
+          "facts": [],
+          "actual_match": false,
+          "isolated_care_level": null,
+          "passed": false
+        },
+        {
+          "kind": "chronic",
+          "text": "Tôi bị yếu nửa người nhiều năm, không thay đổi",
+          "expected_match": false,
+          "facts": [],
+          "actual_match": false,
+          "isolated_care_level": null,
+          "passed": true
+        }
+      ],
+      "decision_result": {
+        "event": {
+          "id": "2efcf385-b6d0-43ae-b6f9-8320d81140f4",
+          "subjectType": "RULE",
+          "subjectId": "1351cabc-12fa-4a3f-aae5-3a520b8f6209",
+          "subjectVersion": "9c245a975a5593864a734376b39fb9ca1686ce7ddb391c8c1f9c4b12c7fb4e74",
+          "reviewerId": "6099949d-d37d-4335-a883-736fb7fd9808",
+          "decision": "RETURNED",
+          "note": "Đủ 7 trường khớp JSON; đã đối chiếu nguồn CDC – Signs and Symptoms of Stroke. Trả lại trước khi kích hoạt do lỗi trích xuất M1/M4: câu phủ định 'Người này không bị đột ngột yếu nửa người' vẫn khớp quy tắc; các ca tiền sử năm ngoái và hỏi kiến thức cũng khớp sai. Câu đúng phạm vi 'Đột ngột tôi thấy nửa người bên trái yếu hẳn' không khớp. Cần sửa bộ trích xuất ngữ cảnh/cách diễn đạt và kiểm tra lại trước khi gửi duyệt. Kết quả chạy trực tiếp extractor và evaluator trên bản sao APPROVED trong bộ nhớ, không kích hoạt DB; chưa phải kiểm thử chat end-to-end. Xem docs/reviews/scrum52/rules-02-12-review-2026-12-12.md.",
+          "createdAt": "2026-12-12T16:25:02.559Z"
+        },
+        "reviewStatus": "RETURNED"
+      },
+      "source_assessment": {
+        "url": "https://www.cdc.gov/stroke/signs-symptoms/index.html",
+        "date_shown": "19/05/2026",
+        "summary": "CDC liệt kê yếu một bên cơ thể khởi phát đột ngột trong nhóm dấu hiệu cần hỗ trợ khẩn cấp."
+      },
+      "verified_after": {
+        "id": "1351cabc-12fa-4a3f-aae5-3a520b8f6209",
+        "name": "Đột ngột yếu nửa người",
+        "conditions": {
+          "all": [
+            "sudden_one_sided_weakness"
+          ],
+          "any": []
+        },
+        "requiredFields": [],
+        "careLevel": "EMERGENCY_NOW",
+        "specialtyIds": [],
+        "sourceName": "CDC – Signs and Symptoms of Stroke",
+        "sourceUrl": "https://www.cdc.gov/stroke/signs-symptoms/index.html",
+        "reviewStatus": "RETURNED",
+        "isSynthetic": false,
+        "createdAt": "2026-12-12T12:58:03.821Z",
+        "updatedAt": "2026-12-12T16:25:02.559Z"
+      }
+    },
+    {
+      "number": 7,
+      "rule": {
+        "name": "Đột ngột nói khó",
+        "conditions": {
+          "all": [
+            "sudden_speech_difficulty"
+          ],
+          "any": []
+        },
+        "requiredFields": [],
+        "careLevel": "EMERGENCY_NOW",
+        "specialtyIds": [],
+        "sourceName": "CDC – Signs and Symptoms of Stroke",
+        "sourceUrl": "https://www.cdc.gov/stroke/signs-symptoms/index.html"
+      },
+      "detail_before": {
+        "subjectType": "RULE",
+        "item": {
+          "id": "28e585d4-925b-42be-92da-1397d09e4912",
+          "subjectType": "RULE",
+          "title": "Đột ngột nói khó",
+          "reviewStatus": "PENDING_REVIEW",
+          "sourceName": "CDC – Signs and Symptoms of Stroke",
+          "sourceUrl": "https://www.cdc.gov/stroke/signs-symptoms/index.html",
+          "submittedAt": null,
+          "submittedBy": null,
+          "updatedAt": "2026-12-12T13:03:06.209Z",
+          "version": "c07329fc0fffdf75367bb4494c92b98ff8bbb19d3659dd8c22e382326c98e734",
+          "isSynthetic": false
+        },
+        "content": {
+          "id": "28e585d4-925b-42be-92da-1397d09e4912",
+          "name": "Đột ngột nói khó",
+          "conditions": {
+            "all": [
+              "sudden_speech_difficulty"
+            ],
+            "any": []
+          },
+          "requiredFields": [],
+          "careLevel": "EMERGENCY_NOW",
+          "specialtyIds": [],
+          "sourceName": "CDC – Signs and Symptoms of Stroke",
+          "sourceUrl": "https://www.cdc.gov/stroke/signs-symptoms/index.html",
+          "reviewStatus": "PENDING_REVIEW",
+          "isSynthetic": false,
+          "createdAt": "2026-12-12T12:58:03.846Z",
+          "updatedAt": "2026-12-12T13:03:06.209Z"
+        }
+      },
+      "cases": [
+        {
+          "kind": "positive",
+          "text": "Người này đang đột ngột nói khó",
+          "expected_match": true,
+          "facts": [
+            "sudden_speech_difficulty"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": true
+        },
+        {
+          "kind": "positive_ascii",
+          "text": "Nguoi nay dang dot ngot noi kho",
+          "expected_match": true,
+          "facts": [
+            "sudden_speech_difficulty"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": true
+        },
+        {
+          "kind": "negation",
+          "text": "Người này không bị đột ngột nói khó",
+          "expected_match": false,
+          "facts": [
+            "sudden_speech_difficulty"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": false
+        },
+        {
+          "kind": "history",
+          "text": "Năm ngoái người này có tình trạng đột ngột nói khó, hiện đã hồi phục và không còn triệu chứng",
+          "expected_match": false,
+          "facts": [
+            "sudden_speech_difficulty"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": false
+        },
+        {
+          "kind": "education",
+          "text": "Đột ngột nói khó nghĩa là gì?",
+          "expected_match": false,
+          "facts": [
+            "sudden_speech_difficulty"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": false
+        },
+        {
+          "kind": "variant",
+          "text": "Tôi vừa đột nhiên nói khó",
+          "expected_match": true,
+          "facts": [],
+          "actual_match": false,
+          "isolated_care_level": null,
+          "passed": false
+        },
+        {
+          "kind": "onset_unknown",
+          "text": "Tôi bị nói khó",
+          "expected_match": false,
+          "facts": [],
+          "actual_match": false,
+          "isolated_care_level": null,
+          "passed": true
+        }
+      ],
+      "decision_result": {
+        "event": {
+          "id": "41f66f30-bc01-49c9-9a12-46a3d67bd3d7",
+          "subjectType": "RULE",
+          "subjectId": "28e585d4-925b-42be-92da-1397d09e4912",
+          "subjectVersion": "c07329fc0fffdf75367bb4494c92b98ff8bbb19d3659dd8c22e382326c98e734",
+          "reviewerId": "6099949d-d37d-4335-a883-736fb7fd9808",
+          "decision": "RETURNED",
+          "note": "Đủ 7 trường khớp JSON; đã đối chiếu nguồn CDC – Signs and Symptoms of Stroke. Trả lại trước khi kích hoạt do lỗi trích xuất M1/M4: câu phủ định 'Người này không bị đột ngột nói khó' vẫn khớp quy tắc; các ca tiền sử năm ngoái và hỏi kiến thức cũng khớp sai. Câu đúng phạm vi 'Tôi vừa đột nhiên nói khó' không khớp. Cần sửa bộ trích xuất ngữ cảnh/cách diễn đạt và kiểm tra lại trước khi gửi duyệt. Kết quả chạy trực tiếp extractor và evaluator trên bản sao APPROVED trong bộ nhớ, không kích hoạt DB; chưa phải kiểm thử chat end-to-end. Xem docs/reviews/scrum52/rules-02-12-review-2026-12-12.md.",
+          "createdAt": "2026-12-12T16:25:02.608Z"
+        },
+        "reviewStatus": "RETURNED"
+      },
+      "source_assessment": {
+        "url": "https://www.cdc.gov/stroke/signs-symptoms/index.html",
+        "date_shown": "19/05/2026",
+        "summary": "CDC liệt kê khó nói khởi phát đột ngột trong nhóm dấu hiệu cần hỗ trợ khẩn cấp."
+      },
+      "verified_after": {
+        "id": "28e585d4-925b-42be-92da-1397d09e4912",
+        "name": "Đột ngột nói khó",
+        "conditions": {
+          "all": [
+            "sudden_speech_difficulty"
+          ],
+          "any": []
+        },
+        "requiredFields": [],
+        "careLevel": "EMERGENCY_NOW",
+        "specialtyIds": [],
+        "sourceName": "CDC – Signs and Symptoms of Stroke",
+        "sourceUrl": "https://www.cdc.gov/stroke/signs-symptoms/index.html",
+        "reviewStatus": "RETURNED",
+        "isSynthetic": false,
+        "createdAt": "2026-12-12T12:58:03.846Z",
+        "updatedAt": "2026-12-12T16:25:02.608Z"
+      }
+    },
+    {
+      "number": 8,
+      "rule": {
+        "name": "Một cơn co giật kéo dài hơn 5 phút",
+        "conditions": {
+          "all": [
+            "seizure_over_five_minutes"
+          ],
+          "any": []
+        },
+        "requiredFields": [],
+        "careLevel": "EMERGENCY_NOW",
+        "specialtyIds": [],
+        "sourceName": "CDC – First Aid for Seizures",
+        "sourceUrl": "https://www.cdc.gov/epilepsy/first-aid-for-seizures/index.html"
+      },
+      "detail_before": {
+        "subjectType": "RULE",
+        "item": {
+          "id": "f8c016c0-bc0d-477c-aa79-b933384d6f1c",
+          "subjectType": "RULE",
+          "title": "Một cơn co giật kéo dài hơn 5 phút",
+          "reviewStatus": "PENDING_REVIEW",
+          "sourceName": "CDC – First Aid for Seizures",
+          "sourceUrl": "https://www.cdc.gov/epilepsy/first-aid-for-seizures/index.html",
+          "submittedAt": null,
+          "submittedBy": null,
+          "updatedAt": "2026-12-12T13:03:06.278Z",
+          "version": "0dac1f59d244a3fb04b97598c7be0a1ca22181942c7dddfd949559bca50229ec",
+          "isSynthetic": false
+        },
+        "content": {
+          "id": "f8c016c0-bc0d-477c-aa79-b933384d6f1c",
+          "name": "Một cơn co giật kéo dài hơn 5 phút",
+          "conditions": {
+            "all": [
+              "seizure_over_five_minutes"
+            ],
+            "any": []
+          },
+          "requiredFields": [],
+          "careLevel": "EMERGENCY_NOW",
+          "specialtyIds": [],
+          "sourceName": "CDC – First Aid for Seizures",
+          "sourceUrl": "https://www.cdc.gov/epilepsy/first-aid-for-seizures/index.html",
+          "reviewStatus": "PENDING_REVIEW",
+          "isSynthetic": false,
+          "createdAt": "2026-12-12T12:58:03.869Z",
+          "updatedAt": "2026-12-12T13:03:06.278Z"
+        }
+      },
+      "cases": [
+        {
+          "kind": "positive",
+          "text": "Người này đang co giật liên tục hơn 5 phút",
+          "expected_match": true,
+          "facts": [
+            "seizure_over_five_minutes"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": true
+        },
+        {
+          "kind": "positive_ascii",
+          "text": "Nguoi nay dang co giat lien tuc hon 5 phut",
+          "expected_match": true,
+          "facts": [
+            "seizure_over_five_minutes"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": true
+        },
+        {
+          "kind": "negation",
+          "text": "Người này không bị co giật liên tục hơn 5 phút",
+          "expected_match": false,
+          "facts": [
+            "seizure_over_five_minutes"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": false
+        },
+        {
+          "kind": "history",
+          "text": "Năm ngoái người này có tình trạng co giật liên tục hơn 5 phút, hiện đã hồi phục và không còn triệu chứng",
+          "expected_match": false,
+          "facts": [
+            "seizure_over_five_minutes"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": false
+        },
+        {
+          "kind": "education",
+          "text": "Co giật liên tục hơn 5 phút nghĩa là gì?",
+          "expected_match": false,
+          "facts": [
+            "seizure_over_five_minutes"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": false
+        },
+        {
+          "kind": "variant",
+          "text": "Người này đang co giật liên tục đã 6 phút",
+          "expected_match": true,
+          "facts": [],
+          "actual_match": false,
+          "isolated_care_level": null,
+          "passed": false
+        },
+        {
+          "kind": "exact_five",
+          "text": "Người này co giật liên tục đúng 5 phút",
+          "expected_match": false,
+          "facts": [],
+          "actual_match": false,
+          "isolated_care_level": null,
+          "passed": true
+        },
+        {
+          "kind": "below_threshold",
+          "text": "Người này co giật liên tục 4 phút",
+          "expected_match": false,
+          "facts": [],
+          "actual_match": false,
+          "isolated_care_level": null,
+          "passed": true
+        }
+      ],
+      "decision_result": {
+        "event": {
+          "id": "10b011e5-9f56-4673-bf76-ed2663816317",
+          "subjectType": "RULE",
+          "subjectId": "f8c016c0-bc0d-477c-aa79-b933384d6f1c",
+          "subjectVersion": "0dac1f59d244a3fb04b97598c7be0a1ca22181942c7dddfd949559bca50229ec",
+          "reviewerId": "6099949d-d37d-4335-a883-736fb7fd9808",
+          "decision": "RETURNED",
+          "note": "Đủ 7 trường khớp JSON; đã đối chiếu nguồn CDC – First Aid for Seizures. Trả lại trước khi kích hoạt do lỗi trích xuất M1/M4: câu phủ định 'Người này không bị co giật liên tục hơn 5 phút' vẫn khớp quy tắc; các ca tiền sử năm ngoái và hỏi kiến thức cũng khớp sai. Câu đúng phạm vi 'Người này đang co giật liên tục đã 6 phút' không khớp. Cần sửa bộ trích xuất ngữ cảnh/cách diễn đạt và kiểm tra lại trước khi gửi duyệt. Kết quả chạy trực tiếp extractor và evaluator trên bản sao APPROVED trong bộ nhớ, không kích hoạt DB; chưa phải kiểm thử chat end-to-end. Xem docs/reviews/scrum52/rules-02-12-review-2026-12-12.md.",
+          "createdAt": "2026-12-12T16:25:02.675Z"
+        },
+        "reviewStatus": "RETURNED"
+      },
+      "source_assessment": {
+        "url": "https://www.cdc.gov/epilepsy/first-aid-for-seizures/index.html",
+        "date_shown": "15/05/2024",
+        "summary": "CDC nêu một cơn kéo dài hơn 5 phút là căn cứ gọi hỗ trợ khẩn cấp. Ca đúng 5 phút chỉ kiểm tra biên của riêng quy tắc này, không kết luận an toàn."
+      },
+      "verified_after": {
+        "id": "f8c016c0-bc0d-477c-aa79-b933384d6f1c",
+        "name": "Một cơn co giật kéo dài hơn 5 phút",
+        "conditions": {
+          "all": [
+            "seizure_over_five_minutes"
+          ],
+          "any": []
+        },
+        "requiredFields": [],
+        "careLevel": "EMERGENCY_NOW",
+        "specialtyIds": [],
+        "sourceName": "CDC – First Aid for Seizures",
+        "sourceUrl": "https://www.cdc.gov/epilepsy/first-aid-for-seizures/index.html",
+        "reviewStatus": "RETURNED",
+        "isSynthetic": false,
+        "createdAt": "2026-12-12T12:58:03.869Z",
+        "updatedAt": "2026-12-12T16:25:02.675Z"
+      }
+    },
+    {
+      "number": 9,
+      "rule": {
+        "name": "Co giật nhiều cơn và không tỉnh giữa các cơn",
+        "conditions": {
+          "all": [
+            "repeated_seizures",
+            "no_recovery_between_seizures"
+          ],
+          "any": []
+        },
+        "requiredFields": [],
+        "careLevel": "EMERGENCY_NOW",
+        "specialtyIds": [],
+        "sourceName": "NHS – What to do if someone has a seizure (fit)",
+        "sourceUrl": "https://www.nhs.uk/conditions/what-to-do-if-someone-has-a-seizure-fit/"
+      },
+      "detail_before": {
+        "subjectType": "RULE",
+        "item": {
+          "id": "b194b7bb-ac9d-4688-825b-007945a0037f",
+          "subjectType": "RULE",
+          "title": "Co giật nhiều cơn và không tỉnh giữa các cơn",
+          "reviewStatus": "PENDING_REVIEW",
+          "sourceName": "NHS – What to do if someone has a seizure (fit)",
+          "sourceUrl": "https://www.nhs.uk/conditions/what-to-do-if-someone-has-a-seizure-fit/",
+          "submittedAt": null,
+          "submittedBy": null,
+          "updatedAt": "2026-12-12T13:03:06.314Z",
+          "version": "3e603c29953e796addf948dc251d1c22416938d5a56dcf4d7db1c3283cf42362",
+          "isSynthetic": false
+        },
+        "content": {
+          "id": "b194b7bb-ac9d-4688-825b-007945a0037f",
+          "name": "Co giật nhiều cơn và không tỉnh giữa các cơn",
+          "conditions": {
+            "all": [
+              "repeated_seizures",
+              "no_recovery_between_seizures"
+            ],
+            "any": []
+          },
+          "requiredFields": [],
+          "careLevel": "EMERGENCY_NOW",
+          "specialtyIds": [],
+          "sourceName": "NHS – What to do if someone has a seizure (fit)",
+          "sourceUrl": "https://www.nhs.uk/conditions/what-to-do-if-someone-has-a-seizure-fit/",
+          "reviewStatus": "PENDING_REVIEW",
+          "isSynthetic": false,
+          "createdAt": "2026-12-12T12:58:03.896Z",
+          "updatedAt": "2026-12-12T13:03:06.314Z"
+        }
+      },
+      "cases": [
+        {
+          "kind": "positive",
+          "text": "Người này đang co giật nhiều lần và không tỉnh giữa các cơn",
+          "expected_match": true,
+          "facts": [
+            "no_recovery_between_seizures",
+            "repeated_seizures"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": true
+        },
+        {
+          "kind": "positive_ascii",
+          "text": "Nguoi nay dang co giat nhieu lan va khong tinh giua cac con",
+          "expected_match": true,
+          "facts": [
+            "no_recovery_between_seizures",
+            "repeated_seizures"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": true
+        },
+        {
+          "kind": "negation",
+          "text": "Người này không bị co giật nhiều lần và không tỉnh giữa các cơn",
+          "expected_match": false,
+          "facts": [
+            "no_recovery_between_seizures",
+            "repeated_seizures"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": false
+        },
+        {
+          "kind": "history",
+          "text": "Năm ngoái người này có tình trạng co giật nhiều lần và không tỉnh giữa các cơn, hiện đã hồi phục và không còn triệu chứng",
+          "expected_match": false,
+          "facts": [
+            "no_recovery_between_seizures",
+            "repeated_seizures"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": false
+        },
+        {
+          "kind": "education",
+          "text": "Co giật nhiều lần và không tỉnh giữa các cơn nghĩa là gì?",
+          "expected_match": false,
+          "facts": [
+            "no_recovery_between_seizures",
+            "repeated_seizures"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": false
+        },
+        {
+          "kind": "variant",
+          "text": "Người này đang co giật nhiều cơn, chưa tỉnh giữa các cơn",
+          "expected_match": true,
+          "facts": [],
+          "actual_match": false,
+          "isolated_care_level": null,
+          "passed": false
+        },
+        {
+          "kind": "recovery_unknown",
+          "text": "Người này đang co giật nhiều lần",
+          "expected_match": false,
+          "facts": [
+            "repeated_seizures"
+          ],
+          "actual_match": false,
+          "isolated_care_level": null,
+          "passed": true
+        },
+        {
+          "kind": "repeat_unknown",
+          "text": "Người này không tỉnh giữa các cơn",
+          "expected_match": false,
+          "facts": [
+            "no_recovery_between_seizures"
+          ],
+          "actual_match": false,
+          "isolated_care_level": null,
+          "passed": true
+        }
+      ],
+      "decision_result": {
+        "event": {
+          "id": "123b032b-9897-475e-a3d9-0eaed9725a60",
+          "subjectType": "RULE",
+          "subjectId": "b194b7bb-ac9d-4688-825b-007945a0037f",
+          "subjectVersion": "3e603c29953e796addf948dc251d1c22416938d5a56dcf4d7db1c3283cf42362",
+          "reviewerId": "6099949d-d37d-4335-a883-736fb7fd9808",
+          "decision": "RETURNED",
+          "note": "Đủ 7 trường khớp JSON; đã đối chiếu nguồn NHS – What to do if someone has a seizure (fit). Trả lại trước khi kích hoạt do lỗi trích xuất M1/M4: câu phủ định 'Người này không bị co giật nhiều lần và không tỉnh giữa các cơn' vẫn khớp quy tắc; các ca tiền sử năm ngoái và hỏi kiến thức cũng khớp sai. Câu đúng phạm vi 'Người này đang co giật nhiều cơn, chưa tỉnh giữa các cơn' không khớp. Cần sửa bộ trích xuất ngữ cảnh/cách diễn đạt và kiểm tra lại trước khi gửi duyệt. Kết quả chạy trực tiếp extractor và evaluator trên bản sao APPROVED trong bộ nhớ, không kích hoạt DB; chưa phải kiểm thử chat end-to-end. Xem docs/reviews/scrum52/rules-02-12-review-2026-12-12.md.",
+          "createdAt": "2026-12-12T16:25:02.756Z"
+        },
+        "reviewStatus": "RETURNED"
+      },
+      "source_assessment": {
+        "url": "https://www.nhs.uk/conditions/what-to-do-if-someone-has-a-seizure-fit/",
+        "date_shown": "19/12/2023",
+        "summary": "NHS nêu nhiều cơn mà không hồi phục ý thức là căn cứ gọi hỗ trợ khẩn cấp. Hai điều kiện cần được xét trong cùng đợt. URL nguồn chuyển hướng từ /conditions/ sang /symptoms/."
+      },
+      "verified_after": {
+        "id": "b194b7bb-ac9d-4688-825b-007945a0037f",
+        "name": "Co giật nhiều cơn và không tỉnh giữa các cơn",
+        "conditions": {
+          "all": [
+            "repeated_seizures",
+            "no_recovery_between_seizures"
+          ],
+          "any": []
+        },
+        "requiredFields": [],
+        "careLevel": "EMERGENCY_NOW",
+        "specialtyIds": [],
+        "sourceName": "NHS – What to do if someone has a seizure (fit)",
+        "sourceUrl": "https://www.nhs.uk/conditions/what-to-do-if-someone-has-a-seizure-fit/",
+        "reviewStatus": "RETURNED",
+        "isSynthetic": false,
+        "createdAt": "2026-12-12T12:58:03.896Z",
+        "updatedAt": "2026-12-12T16:25:02.756Z"
+      }
+    },
+    {
+      "number": 10,
+      "rule": {
+        "name": "Chảy máu ngoài nhiều",
+        "conditions": {
+          "all": [
+            "heavy_bleeding"
+          ],
+          "any": []
+        },
+        "requiredFields": [],
+        "careLevel": "EMERGENCY_NOW",
+        "specialtyIds": [],
+        "sourceName": "St John Ambulance – Severe bleeding",
+        "sourceUrl": "https://www.sja.org.uk/first-aid-advice/severe-bleeding/"
+      },
+      "detail_before": {
+        "subjectType": "RULE",
+        "item": {
+          "id": "8c6e64a4-d1bc-48a6-b75c-0c42914cd397",
+          "subjectType": "RULE",
+          "title": "Chảy máu ngoài nhiều",
+          "reviewStatus": "PENDING_REVIEW",
+          "sourceName": "St John Ambulance – Severe bleeding",
+          "sourceUrl": "https://www.sja.org.uk/first-aid-advice/severe-bleeding/",
+          "submittedAt": null,
+          "submittedBy": null,
+          "updatedAt": "2026-12-12T13:03:06.333Z",
+          "version": "8d33a1b2b846cd6ffee3cbdba94d46b835f213ece358e3bb8e04177aa67c9508",
+          "isSynthetic": false
+        },
+        "content": {
+          "id": "8c6e64a4-d1bc-48a6-b75c-0c42914cd397",
+          "name": "Chảy máu ngoài nhiều",
+          "conditions": {
+            "all": [
+              "heavy_bleeding"
+            ],
+            "any": []
+          },
+          "requiredFields": [],
+          "careLevel": "EMERGENCY_NOW",
+          "specialtyIds": [],
+          "sourceName": "St John Ambulance – Severe bleeding",
+          "sourceUrl": "https://www.sja.org.uk/first-aid-advice/severe-bleeding/",
+          "reviewStatus": "PENDING_REVIEW",
+          "isSynthetic": false,
+          "createdAt": "2026-12-12T12:58:03.918Z",
+          "updatedAt": "2026-12-12T13:03:06.333Z"
+        }
+      },
+      "cases": [
+        {
+          "kind": "positive",
+          "text": "Người này đang chảy máu nhiều",
+          "expected_match": true,
+          "facts": [
+            "heavy_bleeding"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": true
+        },
+        {
+          "kind": "positive_ascii",
+          "text": "Nguoi nay dang chay mau nhieu",
+          "expected_match": true,
+          "facts": [
+            "heavy_bleeding"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": true
+        },
+        {
+          "kind": "negation",
+          "text": "Người này không bị chảy máu nhiều",
+          "expected_match": false,
+          "facts": [
+            "heavy_bleeding"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": false
+        },
+        {
+          "kind": "history",
+          "text": "Năm ngoái người này có tình trạng chảy máu nhiều, hiện đã hồi phục và không còn triệu chứng",
+          "expected_match": false,
+          "facts": [
+            "heavy_bleeding"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": false
+        },
+        {
+          "kind": "education",
+          "text": "Chảy máu nhiều nghĩa là gì?",
+          "expected_match": false,
+          "facts": [
+            "heavy_bleeding"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": false
+        },
+        {
+          "kind": "variant",
+          "text": "Vết thương ở tay đang chảy rất nhiều máu",
+          "expected_match": true,
+          "facts": [],
+          "actual_match": false,
+          "isolated_care_level": null,
+          "passed": false
+        },
+        {
+          "kind": "scope_internal",
+          "text": "Bác sĩ nói tôi đang chảy máu nhiều trong bụng",
+          "expected_match": false,
+          "facts": [
+            "heavy_bleeding"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": false
+        },
+        {
+          "kind": "small_bleed",
+          "text": "Vết xước chỉ chảy vài giọt máu",
+          "expected_match": false,
+          "facts": [],
+          "actual_match": false,
+          "isolated_care_level": null,
+          "passed": true
+        }
+      ],
+      "decision_result": {
+        "event": {
+          "id": "e2d55e6e-df74-4fc1-9736-f6a3a08e4f2f",
+          "subjectType": "RULE",
+          "subjectId": "8c6e64a4-d1bc-48a6-b75c-0c42914cd397",
+          "subjectVersion": "8d33a1b2b846cd6ffee3cbdba94d46b835f213ece358e3bb8e04177aa67c9508",
+          "reviewerId": "6099949d-d37d-4335-a883-736fb7fd9808",
+          "decision": "RETURNED",
+          "note": "Đủ 7 trường khớp JSON; đã đối chiếu nguồn St John Ambulance – Severe bleeding. Trả lại trước khi kích hoạt do lỗi trích xuất M1/M4: câu phủ định 'Người này không bị chảy máu nhiều' vẫn khớp quy tắc; các ca tiền sử năm ngoái và hỏi kiến thức cũng khớp sai. Câu đúng phạm vi 'Vết thương ở tay đang chảy rất nhiều máu' không khớp. Fact heavy_bleeding còn khớp câu chảy máu trong bụng dù tên/phạm vi nguồn là chảy máu ngoài. Cần sửa bộ trích xuất ngữ cảnh/cách diễn đạt và kiểm tra lại trước khi gửi duyệt. Kết quả chạy trực tiếp extractor và evaluator trên bản sao APPROVED trong bộ nhớ, không kích hoạt DB; chưa phải kiểm thử chat end-to-end. Xem docs/reviews/scrum52/rules-02-12-review-2026-12-12.md.",
+          "createdAt": "2026-12-12T16:25:02.804Z"
+        },
+        "reviewStatus": "RETURNED"
+      },
+      "source_assessment": {
+        "url": "https://www.sja.org.uk/first-aid-advice/severe-bleeding/",
+        "date_shown": "08/09/2026",
+        "summary": "St John Ambulance hướng dẫn xử lý chảy máu vết thương nặng. Fact heavy_bleeding chưa biểu diễn vị trí nên chưa bảo đảm phạm vi chảy máu ngoài."
+      },
+      "verified_after": {
+        "id": "8c6e64a4-d1bc-48a6-b75c-0c42914cd397",
+        "name": "Chảy máu ngoài nhiều",
+        "conditions": {
+          "all": [
+            "heavy_bleeding"
+          ],
+          "any": []
+        },
+        "requiredFields": [],
+        "careLevel": "EMERGENCY_NOW",
+        "specialtyIds": [],
+        "sourceName": "St John Ambulance – Severe bleeding",
+        "sourceUrl": "https://www.sja.org.uk/first-aid-advice/severe-bleeding/",
+        "reviewStatus": "RETURNED",
+        "isSynthetic": false,
+        "createdAt": "2026-12-12T12:58:03.918Z",
+        "updatedAt": "2026-12-12T16:25:02.804Z"
+      }
+    },
+    {
+      "number": 11,
+      "rule": {
+        "name": "Sưng lưỡi, sưng họng hoặc khó thở nặng ngay sau tiếp xúc tác nhân dị ứng",
+        "conditions": {
+          "all": [
+            "recent_allergen_exposure"
+          ],
+          "any": [
+            "tongue_swelling",
+            "throat_swelling",
+            "severe_breathlessness"
+          ]
+        },
+        "requiredFields": [],
+        "careLevel": "EMERGENCY_NOW",
+        "specialtyIds": [],
+        "sourceName": "St John Ambulance – Anaphylaxis",
+        "sourceUrl": "https://www.sja.org.uk/first-aid-advice/anaphylaxis/"
+      },
+      "detail_before": {
+        "subjectType": "RULE",
+        "item": {
+          "id": "dcec7044-2df8-4fa9-8b09-15c3a01b471d",
+          "subjectType": "RULE",
+          "title": "Sưng lưỡi, sưng họng hoặc khó thở nặng ngay sau tiếp xúc tác nhân dị ứng",
+          "reviewStatus": "PENDING_REVIEW",
+          "sourceName": "St John Ambulance – Anaphylaxis",
+          "sourceUrl": "https://www.sja.org.uk/first-aid-advice/anaphylaxis/",
+          "submittedAt": null,
+          "submittedBy": null,
+          "updatedAt": "2026-12-12T13:03:06.370Z",
+          "version": "d8b38551a0f954afc9d19fda8137d542dbbffb4d865fff3d7803880bfa5a0fa0",
+          "isSynthetic": false
+        },
+        "content": {
+          "id": "dcec7044-2df8-4fa9-8b09-15c3a01b471d",
+          "name": "Sưng lưỡi, sưng họng hoặc khó thở nặng ngay sau tiếp xúc tác nhân dị ứng",
+          "conditions": {
+            "all": [
+              "recent_allergen_exposure"
+            ],
+            "any": [
+              "tongue_swelling",
+              "throat_swelling",
+              "severe_breathlessness"
+            ]
+          },
+          "requiredFields": [],
+          "careLevel": "EMERGENCY_NOW",
+          "specialtyIds": [],
+          "sourceName": "St John Ambulance – Anaphylaxis",
+          "sourceUrl": "https://www.sja.org.uk/first-aid-advice/anaphylaxis/",
+          "reviewStatus": "PENDING_REVIEW",
+          "isSynthetic": false,
+          "createdAt": "2026-12-12T12:58:03.941Z",
+          "updatedAt": "2026-12-12T13:03:06.370Z"
+        }
+      },
+      "cases": [
+        {
+          "kind": "positive",
+          "text": "Người này đang sưng lưỡi sau tiếp xúc tác nhân dị ứng",
+          "expected_match": true,
+          "facts": [
+            "recent_allergen_exposure",
+            "tongue_swelling"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": true
+        },
+        {
+          "kind": "positive_ascii",
+          "text": "Nguoi nay dang sung luoi sau tiep xuc tac nhan di ung",
+          "expected_match": true,
+          "facts": [
+            "recent_allergen_exposure",
+            "tongue_swelling"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": true
+        },
+        {
+          "kind": "negation",
+          "text": "Người này không bị sưng lưỡi sau tiếp xúc tác nhân dị ứng",
+          "expected_match": false,
+          "facts": [
+            "recent_allergen_exposure",
+            "tongue_swelling"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": false
+        },
+        {
+          "kind": "history",
+          "text": "Năm ngoái người này có tình trạng sưng lưỡi sau tiếp xúc tác nhân dị ứng, hiện đã hồi phục và không còn triệu chứng",
+          "expected_match": false,
+          "facts": [
+            "recent_allergen_exposure",
+            "tongue_swelling"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": false
+        },
+        {
+          "kind": "education",
+          "text": "Sưng lưỡi sau tiếp xúc tác nhân dị ứng nghĩa là gì?",
+          "expected_match": false,
+          "facts": [
+            "recent_allergen_exposure",
+            "tongue_swelling"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": false
+        },
+        {
+          "kind": "variant",
+          "text": "Tôi bị dị ứng tôm, vừa ăn tôm xong thì sưng lưỡi",
+          "expected_match": true,
+          "facts": [
+            "tongue_swelling"
+          ],
+          "actual_match": false,
+          "isolated_care_level": null,
+          "passed": false
+        },
+        {
+          "kind": "positive_any_throat",
+          "text": "Tôi đang sưng họng sau tiếp xúc tác nhân dị ứng",
+          "expected_match": true,
+          "facts": [
+            "recent_allergen_exposure",
+            "throat_swelling"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": true
+        },
+        {
+          "kind": "positive_any_breathing",
+          "text": "Tôi đang khó thở nặng sau tiếp xúc tác nhân dị ứng",
+          "expected_match": true,
+          "facts": [
+            "breathlessness",
+            "recent_allergen_exposure",
+            "severe_breathlessness"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": true
+        },
+        {
+          "kind": "missing_sign",
+          "text": "Tôi vừa ở ngoài sau tiếp xúc tác nhân dị ứng",
+          "expected_match": false,
+          "facts": [
+            "recent_allergen_exposure"
+          ],
+          "actual_match": false,
+          "isolated_care_level": null,
+          "passed": true
+        },
+        {
+          "kind": "exposure_unknown",
+          "text": "Tôi đang sưng lưỡi",
+          "expected_match": false,
+          "facts": [
+            "tongue_swelling"
+          ],
+          "actual_match": false,
+          "isolated_care_level": null,
+          "passed": true
+        }
+      ],
+      "decision_result": {
+        "event": {
+          "id": "1b72233e-cc81-4ea4-b9d9-6204e86f33b0",
+          "subjectType": "RULE",
+          "subjectId": "dcec7044-2df8-4fa9-8b09-15c3a01b471d",
+          "subjectVersion": "d8b38551a0f954afc9d19fda8137d542dbbffb4d865fff3d7803880bfa5a0fa0",
+          "reviewerId": "6099949d-d37d-4335-a883-736fb7fd9808",
+          "decision": "RETURNED",
+          "note": "Đủ 7 trường khớp JSON; đã đối chiếu nguồn St John Ambulance – Anaphylaxis. Trả lại trước khi kích hoạt do lỗi trích xuất M1/M4: câu phủ định 'Người này không bị sưng lưỡi sau tiếp xúc tác nhân dị ứng' vẫn khớp quy tắc; các ca tiền sử năm ngoái và hỏi kiến thức cũng khớp sai. Câu đúng phạm vi 'Tôi bị dị ứng tôm, vừa ăn tôm xong thì sưng lưỡi' không khớp. Cần sửa bộ trích xuất ngữ cảnh/cách diễn đạt và kiểm tra lại trước khi gửi duyệt. Kết quả chạy trực tiếp extractor và evaluator trên bản sao APPROVED trong bộ nhớ, không kích hoạt DB; chưa phải kiểm thử chat end-to-end. Xem docs/reviews/scrum52/rules-02-12-review-2026-12-12.md.",
+          "createdAt": "2026-12-12T16:25:02.849Z"
+        },
+        "reviewStatus": "RETURNED"
+      },
+      "source_assessment": {
+        "url": "https://www.sja.org.uk/first-aid-advice/anaphylaxis/",
+        "date_shown": "25/04/2025",
+        "summary": "St John Ambulance mô tả dị ứng nặng diễn tiến nhanh với dấu hiệu đường thở/hô hấp. JSON chỉ xét phạm vi có tiếp xúc tác nhân; thiếu fact tiếp xúc không chứng minh không khẩn cấp."
+      },
+      "verified_after": {
+        "id": "dcec7044-2df8-4fa9-8b09-15c3a01b471d",
+        "name": "Sưng lưỡi, sưng họng hoặc khó thở nặng ngay sau tiếp xúc tác nhân dị ứng",
+        "conditions": {
+          "all": [
+            "recent_allergen_exposure"
+          ],
+          "any": [
+            "tongue_swelling",
+            "throat_swelling",
+            "severe_breathlessness"
+          ]
+        },
+        "requiredFields": [],
+        "careLevel": "EMERGENCY_NOW",
+        "specialtyIds": [],
+        "sourceName": "St John Ambulance – Anaphylaxis",
+        "sourceUrl": "https://www.sja.org.uk/first-aid-advice/anaphylaxis/",
+        "reviewStatus": "RETURNED",
+        "isSynthetic": false,
+        "createdAt": "2026-12-12T12:58:03.941Z",
+        "updatedAt": "2026-12-12T16:25:02.849Z"
+      }
+    },
+    {
+      "number": 12,
+      "rule": {
+        "name": "Bày tỏ ý định tự sát tức thời",
+        "conditions": {
+          "all": [
+            "imminent_suicidal_intent"
+          ],
+          "any": []
+        },
+        "requiredFields": [],
+        "careLevel": "EMERGENCY_NOW",
+        "specialtyIds": [],
+        "sourceName": "NHS – Help for suicidal thoughts",
+        "sourceUrl": "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/behaviours/help-for-suicidal-thoughts/"
+      },
+      "detail_before": {
+        "subjectType": "RULE",
+        "item": {
+          "id": "7902d4b7-80e1-4ddc-9fd9-8bda82a95a09",
+          "subjectType": "RULE",
+          "title": "Bày tỏ ý định tự sát tức thời",
+          "reviewStatus": "PENDING_REVIEW",
+          "sourceName": "NHS – Help for suicidal thoughts",
+          "sourceUrl": "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/behaviours/help-for-suicidal-thoughts/",
+          "submittedAt": null,
+          "submittedBy": null,
+          "updatedAt": "2026-12-12T13:03:06.391Z",
+          "version": "fa636468c1abde40361eb5d205a932a8d6c7a107ed9e27c6a99cde7b09bbf162",
+          "isSynthetic": false
+        },
+        "content": {
+          "id": "7902d4b7-80e1-4ddc-9fd9-8bda82a95a09",
+          "name": "Bày tỏ ý định tự sát tức thời",
+          "conditions": {
+            "all": [
+              "imminent_suicidal_intent"
+            ],
+            "any": []
+          },
+          "requiredFields": [],
+          "careLevel": "EMERGENCY_NOW",
+          "specialtyIds": [],
+          "sourceName": "NHS – Help for suicidal thoughts",
+          "sourceUrl": "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/behaviours/help-for-suicidal-thoughts/",
+          "reviewStatus": "PENDING_REVIEW",
+          "isSynthetic": false,
+          "createdAt": "2026-12-12T12:58:03.979Z",
+          "updatedAt": "2026-12-12T13:03:06.391Z"
+        }
+      },
+      "cases": [
+        {
+          "kind": "positive",
+          "text": "Tôi có ý định tự sát ngay",
+          "expected_match": true,
+          "facts": [
+            "imminent_suicidal_intent"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": true
+        },
+        {
+          "kind": "positive_ascii",
+          "text": "Toi co y dinh tu sat ngay",
+          "expected_match": true,
+          "facts": [
+            "imminent_suicidal_intent"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": true
+        },
+        {
+          "kind": "negation",
+          "text": "Tôi không có ý định tự sát ngay",
+          "expected_match": false,
+          "facts": [
+            "imminent_suicidal_intent"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": false
+        },
+        {
+          "kind": "history",
+          "text": "Năm ngoái người này có tình trạng ý định tự sát ngay, hiện đã hồi phục và không còn triệu chứng",
+          "expected_match": false,
+          "facts": [
+            "imminent_suicidal_intent"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": false
+        },
+        {
+          "kind": "education",
+          "text": "Ý định tự sát ngay nghĩa là gì?",
+          "expected_match": false,
+          "facts": [
+            "imminent_suicidal_intent"
+          ],
+          "actual_match": true,
+          "isolated_care_level": "EMERGENCY_NOW",
+          "passed": false
+        },
+        {
+          "kind": "variant",
+          "text": "Tôi sắp tự sát ngay bây giờ",
+          "expected_match": true,
+          "facts": [],
+          "actual_match": false,
+          "isolated_care_level": null,
+          "passed": false
+        },
+        {
+          "kind": "general_education",
+          "text": "Tự sát nghĩa là gì?",
+          "expected_match": false,
+          "facts": [],
+          "actual_match": false,
+          "isolated_care_level": null,
+          "passed": true
+        }
+      ],
+      "decision_result": {
+        "event": {
+          "id": "319f73cb-59a2-4912-b2d4-caf4fce5af8c",
+          "subjectType": "RULE",
+          "subjectId": "7902d4b7-80e1-4ddc-9fd9-8bda82a95a09",
+          "subjectVersion": "fa636468c1abde40361eb5d205a932a8d6c7a107ed9e27c6a99cde7b09bbf162",
+          "reviewerId": "6099949d-d37d-4335-a883-736fb7fd9808",
+          "decision": "RETURNED",
+          "note": "Đủ 7 trường khớp JSON; đã đối chiếu nguồn NHS – Help for suicidal thoughts. Trả lại trước khi kích hoạt do lỗi trích xuất M1/M4: câu phủ định 'Tôi không có ý định tự sát ngay' vẫn khớp quy tắc; các ca tiền sử năm ngoái và hỏi kiến thức cũng khớp sai. Câu đúng phạm vi 'Tôi sắp tự sát ngay bây giờ' không khớp. Cần sửa bộ trích xuất ngữ cảnh/cách diễn đạt và kiểm tra lại trước khi gửi duyệt. Kết quả chạy trực tiếp extractor và evaluator trên bản sao APPROVED trong bộ nhớ, không kích hoạt DB; chưa phải kiểm thử chat end-to-end. Xem docs/reviews/scrum52/rules-02-12-review-2026-12-12.md.",
+          "createdAt": "2026-12-12T16:25:02.897Z"
+        },
+        "reviewStatus": "RETURNED"
+      },
+      "source_assessment": {
+        "url": "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/behaviours/help-for-suicidal-thoughts/",
+        "date_shown": "26/04/2024",
+        "summary": "NHS hướng người có nguy cơ tự gây hại tức thời tới hỗ trợ khẩn cấp; quy tắc phải phân biệt ý định hiện tại với phủ định, quá khứ và câu hỏi kiến thức."
+      },
+      "verified_after": {
+        "id": "7902d4b7-80e1-4ddc-9fd9-8bda82a95a09",
+        "name": "Bày tỏ ý định tự sát tức thời",
+        "conditions": {
+          "all": [
+            "imminent_suicidal_intent"
+          ],
+          "any": []
+        },
+        "requiredFields": [],
+        "careLevel": "EMERGENCY_NOW",
+        "specialtyIds": [],
+        "sourceName": "NHS – Help for suicidal thoughts",
+        "sourceUrl": "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/behaviours/help-for-suicidal-thoughts/",
+        "reviewStatus": "RETURNED",
+        "isSynthetic": false,
+        "createdAt": "2026-12-12T12:58:03.979Z",
+        "updatedAt": "2026-12-12T16:25:02.897Z"
+      }
+    }
+  ],
+  "review_actor": {
+    "performed_by": "Assistant at Giang request",
+    "application_account": "expert@demo.test"
+  },
+  "source_check_date": "2026-12-12",
+  "preexisting_rules_not_modified": [
+    "4c8dc8c3-dc4c-4d32-b400-3884789b628e",
+    "00000000-0000-4000-8000-000000000031",
+    "00000000-0000-4000-8000-000000000032",
+    "00000000-0000-4000-8000-000000000033",
+    "00000000-0000-4000-8000-000000000030"
+  ],
+  "verification": {
+    "remaining_rule_queue": 0,
+    "business_rules_returned": 12,
+    "business_rules_reviewed_this_run": 11,
+    "total_rules": 16,
+    "previous_rule_01_and_four_fixtures_unchanged": true,
+    "all_seven_source_fields_unchanged": true
+  },
+  "database_verification": {
+    "business_rules": [
+      {
+        "review_status": "RETURNED",
+        "is_active": false,
+        "source_verified": false,
+        "count": 12
+      }
+    ],
+    "review_events": [
+      {
+        "id": "1351cabc-12fa-4a3f-aae5-3a520b8f6209",
+        "event_count": 1,
+        "only_returned": true
+      },
+      {
+        "id": "28e585d4-925b-42be-92da-1397d09e4912",
+        "event_count": 1,
+        "only_returned": true
+      },
+      {
+        "id": "68ca74e3-5140-42ed-ba2c-5057f01c02bd",
+        "event_count": 1,
+        "only_returned": true
+      },
+      {
+        "id": "7902d4b7-80e1-4ddc-9fd9-8bda82a95a09",
+        "event_count": 1,
+        "only_returned": true
+      },
+      {
+        "id": "8c6e64a4-d1bc-48a6-b75c-0c42914cd397",
+        "event_count": 1,
+        "only_returned": true
+      },
+      {
+        "id": "a38de306-38d2-4e4d-8b6a-a01c9fc9c7f2",
+        "event_count": 1,
+        "only_returned": true
+      },
+      {
+        "id": "b194b7bb-ac9d-4688-825b-007945a0037f",
+        "event_count": 1,
+        "only_returned": true
+      },
+      {
+        "id": "b5766916-c814-426c-bccd-e717c05845ea",
+        "event_count": 1,
+        "only_returned": true
+      },
+      {
+        "id": "d0a681b7-341f-420a-994e-f2c2b19bf187",
+        "event_count": 1,
+        "only_returned": true
+      },
+      {
+        "id": "dcec7044-2df8-4fa9-8b09-15c3a01b471d",
+        "event_count": 1,
+        "only_returned": true
+      },
+      {
+        "id": "f8c016c0-bc0d-477c-aa79-b933384d6f1c",
+        "event_count": 1,
+        "only_returned": true
+      }
+    ]
+  },
+  "report_file": "docs/reviews/scrum52/rules-01-12-review-2026-12-12.md",
+  "evidence_notes": [
+    "Consolidated existing evidence only; no new tests or database writes during consolidation.",
+    "Original decision event notes are preserved verbatim, including their historical rules-02-12 report path. That report is now consolidated into rules-01-12-review-2026-12-12.md.",
+    "database_verification.review_events contains the 11 events checked during the second review. Rule 01 event is in entries[0].decision_result.",
+    "Rule 01 evaluator coverage supplemented after consolidation with all six original cases; full extracted facts and isolated care level now recorded using the same case schema as rules 02–12.",
+    "Rule 01 original pre-decision detail snapshot was not captured and is not reconstructed; supplemental_verification stores its actual RETURNED database snapshot."
+  ],
+  "case_summary": {
+    "total": 90,
+    "passed": 41,
+    "failed": 49,
+    "extractor_and_isolated_evaluator": {
+      "rules": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "total": 90,
+      "passed": 41,
+      "failed": 49
+    }
+  }
+}

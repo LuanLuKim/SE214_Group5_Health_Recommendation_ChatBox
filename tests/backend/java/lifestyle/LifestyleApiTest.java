@@ -207,14 +207,15 @@ class LifestyleApiTest {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.error.code").value("INVALID_COMPLETION_DATE"));
 
+    UUID noPlanUser = UUID.randomUUID();
+    jdbc.sql("INSERT INTO accounts.users (id, email, display_name, is_synthetic) VALUES (?, ?, 'No plan', true)")
+        .params(noPlanUser, noPlanUser + "@example.invalid").update();
     Cookie noPlan =
         new Cookie(
             "HA_ACCESS",
-            tokens.issue(
-                UUID.fromString("00000000-0000-4000-8000-000000000002"), Instant.now().plus(10, ChronoUnit.MINUTES)));
-    jdbc.sql(
-            "INSERT INTO accounts.user_roles (user_id, role) VALUES (?, 'USER') ON CONFLICT DO NOTHING")
-        .param(UUID.fromString("00000000-0000-4000-8000-000000000002"))
+            tokens.issue(noPlanUser, Instant.now().plus(10, ChronoUnit.MINUTES)));
+    jdbc.sql("INSERT INTO accounts.user_roles (user_id, role) VALUES (?, 'USER')")
+        .param(noPlanUser)
         .update();
     jdbc.sql(
             """
@@ -224,7 +225,7 @@ class LifestyleApiTest {
             VALUES (?, 'test-consent', true, now(), true, true)
             ON CONFLICT DO NOTHING
             """)
-        .param(UUID.fromString("00000000-0000-4000-8000-000000000002"))
+        .param(noPlanUser)
         .update();
     mvc.perform(get("/api/v1/lifestyle/plan").cookie(noPlan))
         .andExpect(status().isNotFound())

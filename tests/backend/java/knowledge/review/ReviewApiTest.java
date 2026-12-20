@@ -238,6 +238,20 @@ class ReviewApiTest {
   }
 
   @Test
+  void expertCanProbeFactsButCannotSupplyRulesOrActivateDrafts() throws Exception {
+    String url = "/api/v1/safety/evaluate";
+    String facts = "{\"facts\":[\"chest_pain\"]}";
+    pending("RULE");
+    response(as(user, post(url)).content(facts), 403);
+    response(as(expert, post(url)).content("{\"facts\":[\"bogus\"]}"), 400);
+    response(as(expert, post(url)).content("{\"facts\":[]}"), 400);
+    response(as(expert, post(url)).content("{\"facts\":[\"chest_pain\"],\"rules\":[]}"), 400);
+    assertThat(response(as(expert, post(url)).content(facts), 200)
+        .path("data").path("status").asText()).isEqualTo("UNAVAILABLE");
+    verify(ai, never()).post(eq("/v1/safety/evaluate"), any(), eq(JsonNode.class));
+  }
+
+  @Test
   @SuppressWarnings("unchecked")
   void onlyApprovedRulesReachTheSafetyGateWithTheirVerifiedSource() throws Exception {
     UUID approved = pending("RULE");
@@ -261,6 +275,9 @@ class ReviewApiTest {
     SafetyDecision result = safety.evaluateFacts("[TEST] Explicit fixture fact", Set.of("chest_pain"));
     assertThat(result.status()).isEqualTo(SafetyDecision.Status.EVALUATED);
     assertThat(result.matchedRuleIds()).containsExactly(approved.toString());
+    assertThat(response(as(expert, post("/api/v1/safety/evaluate"))
+        .content("{\"facts\":[\"chest_pain\"]}"), 200).path("data")
+        .path("matchedRuleIds").get(0).asText()).isEqualTo(approved.toString());
     assertThat(offered.get()).extracting(ApprovedSafetyRule::id).containsExactly(approved.toString());
     assertThat(offered.get().getFirst().source().url()).isEqualTo("https://example.invalid/rule");
     assertThat(Instant.parse(offered.get().getFirst().source().verifiedAt())).isNotNull();

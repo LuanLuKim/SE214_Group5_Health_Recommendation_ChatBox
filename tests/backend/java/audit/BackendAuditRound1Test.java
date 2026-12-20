@@ -213,6 +213,15 @@ class BackendAuditRound1Test {
   void feedbackFromAnotherAccountDoesNotWrite() throws Exception {
     String note = "UC08 other account audit";
     mvc.perform(asAdmin(feedback(ASSISTANT_MESSAGE, note, true)))
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.error.code").value("ACCESS_DENIED"));
+    UUID other = UUID.randomUUID();
+    jdbc.update("INSERT INTO accounts.users (id, email, display_name, is_synthetic) VALUES (?, ?, 'Other', true)",
+        other, other + "@example.invalid");
+    jdbc.update("INSERT INTO accounts.user_roles (user_id, role) VALUES (?, 'USER')", other);
+    mvc.perform(feedback(ASSISTANT_MESSAGE, note, true)
+            .cookie(access(other), new Cookie("XSRF-TOKEN", csrf))
+            .header("X-XSRF-TOKEN", csrf))
         .andExpect(status().isNotFound())
         .andExpect(jsonPath("$.error.code").value("NOT_FOUND"));
     assertThat(feedbackRows(note)).isZero();

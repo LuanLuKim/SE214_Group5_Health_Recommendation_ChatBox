@@ -1,0 +1,15 @@
+case,llm,facts,evaluate,status,level,matched,missing,done
+pending,off,breathlessness severe_breathlessness,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+negated,off,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+history,off,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+definition,off,,0,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+compound,off,breathlessness severe_breathlessness,1,EVALUATED,EMERGENCY_NOW,3,,EMERGENCY_HANDLED
+contrast,off,breathlessness severe_breathlessness,1,EVALUATED,EMERGENCY_NOW,3,,EMERGENCY_HANDLED
+pain,off,unspecified_pain,1,EVALUATED,INSUFFICIENT_INFO,,pain_location severity onset,CLARIFICATION_NEEDED
+chest,off,chest_pain,1,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+fever,off,fever persistent_fever,1,EVALUATED,SEEK_CARE_SOON,31,,FALLBACK_SAFETY_RETAINED
+request,off,routine_checkup_requested,1,EVALUATED,INSUFFICIENT_INFO,,explicit_no_acute_symptoms,CLARIFICATION_NEEDED
+confirm,off,explicit_no_acute_symptoms routine_checkup_requested,1,EVALUATED,ROUTINE_CONSULT,33,,FALLBACK_SAFETY_RETAINED
+separate,off,explicit_no_acute_symptoms,1,UNAVAILABLE,,,,FALLBACK_SAFETY_RETAINED
+hygiene,off,general_hand_hygiene_question,1,EVALUATED,INSUFFICIENT_INFO,,education_only,CLARIFICATION_NEEDED
+education,off,education_only general_hand_hygiene_question,1,EVALUATED,GENERAL_SELF_CARE_INFO,35,,FALLBACK_SAFETY_RETAINED

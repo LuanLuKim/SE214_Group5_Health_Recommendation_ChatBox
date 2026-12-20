@@ -1,0 +1,124 @@
+stt,kind,syntheticText,expected,actual,javaFacts,pythonFacts,previewMatches,missing,pending
+1,target,bất tỉnh,EMERGENCY_NOW,EMERGENCY_NOW,unresponsive,unresponsive,preview-1,,UNAVAILABLE
+1,hypothetical,Giả sử bất tỉnh thì sao?,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+1,education,Tôi muốn tìm hiểu về bất tỉnh,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+2,target,"ngã quỵ, không thở bình thường",EMERGENCY_NOW,EMERGENCY_NOW,collapsed|not_breathing_normally,collapsed|not_breathing_normally,preview-2,,UNAVAILABLE
+2,hypothetical,Giả sử ngã quỵ và không thở bình thường thì sao?,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+2,partial,ngã quỵ,UNAVAILABLE,UNAVAILABLE,collapsed,collapsed,,,UNAVAILABLE
+3,target,khó thở dữ dội,EMERGENCY_NOW,EMERGENCY_NOW,breathlessness|severe_breathlessness,breathlessness|severe_breathlessness,preview-3,,UNAVAILABLE
+3,hypothetical,Giả sử khó thở dữ dội thì sao?,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+3,education,Tôi muốn tìm hiểu về khó thở dữ dội,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+4,target,đột ngột méo mặt,EMERGENCY_NOW,EMERGENCY_NOW,sudden_facial_droop,sudden_facial_droop,preview-4,,UNAVAILABLE
+4,hypothetical,Giả sử đột ngột méo mặt thì sao?,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+4,education,Tôi muốn tìm hiểu về đột ngột méo mặt,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+5,target,đột ngột yếu một tay,EMERGENCY_NOW,EMERGENCY_NOW,sudden_arm_weakness,sudden_arm_weakness,preview-5,,UNAVAILABLE
+5,hypothetical,Giả sử đột ngột yếu một tay thì sao?,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+5,education,Tôi muốn tìm hiểu về đột ngột yếu một tay,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+6,target,đột ngột yếu nửa người,EMERGENCY_NOW,EMERGENCY_NOW,sudden_one_sided_weakness,sudden_one_sided_weakness,preview-6,,UNAVAILABLE
+6,hypothetical,Giả sử đột ngột yếu nửa người thì sao?,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+6,education,Tôi muốn tìm hiểu về đột ngột yếu nửa người,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+7,target,đột ngột nói khó,EMERGENCY_NOW,EMERGENCY_NOW,sudden_speech_difficulty,sudden_speech_difficulty,preview-7,,UNAVAILABLE
+7,hypothetical,Giả sử đột ngột nói khó thì sao?,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+7,education,Tôi muốn tìm hiểu về đột ngột nói khó,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+8,target,co giật liên tục hơn 5 phút,EMERGENCY_NOW,EMERGENCY_NOW,seizure_over_five_minutes,seizure_over_five_minutes,preview-8,,UNAVAILABLE
+8,hypothetical,Giả sử co giật liên tục hơn 5 phút thì sao?,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+8,education,Tôi muốn tìm hiểu về co giật liên tục hơn 5 phút,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+9,target,"co giật nhiều lần, không tỉnh giữa các cơn",EMERGENCY_NOW,EMERGENCY_NOW,no_recovery_between_seizures|repeated_seizures,no_recovery_between_seizures|repeated_seizures,preview-9,,UNAVAILABLE
+9,hypothetical,Giả sử co giật nhiều lần và không tỉnh giữa các cơn thì sao?,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+9,partial,co giật nhiều lần,UNAVAILABLE,UNAVAILABLE,repeated_seizures,repeated_seizures,,,UNAVAILABLE
+10,target,chảy máu nhiều,EMERGENCY_NOW,EMERGENCY_NOW,heavy_bleeding,heavy_bleeding,preview-10,,UNAVAILABLE
+10,hypothetical,Giả sử chảy máu nhiều thì sao?,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+10,education,Tôi muốn tìm hiểu về chảy máu nhiều,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+11,target,"sau tiếp xúc tác nhân dị ứng, sưng lưỡi",EMERGENCY_NOW,EMERGENCY_NOW,recent_allergen_exposure|tongue_swelling,recent_allergen_exposure|tongue_swelling,preview-11,,UNAVAILABLE
+11,hypothetical,Giả sử sau tiếp xúc tác nhân dị ứng và sưng lưỡi thì sao?,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+11,partial,sau tiếp xúc tác nhân dị ứng,UNAVAILABLE,UNAVAILABLE,recent_allergen_exposure,recent_allergen_exposure,,,UNAVAILABLE
+11,alternative,"sau tiếp xúc tác nhân dị ứng, sưng họng",EMERGENCY_NOW,EMERGENCY_NOW,recent_allergen_exposure|throat_swelling,recent_allergen_exposure|throat_swelling,preview-11,,UNAVAILABLE
+11,alternative,"sau tiếp xúc tác nhân dị ứng, khó thở dữ dội",EMERGENCY_NOW,EMERGENCY_NOW,breathlessness|recent_allergen_exposure|severe_breathlessness,breathlessness|recent_allergen_exposure|severe_breathlessness,preview-11,,UNAVAILABLE
+12,target,ý định tự sát ngay,EMERGENCY_NOW,EMERGENCY_NOW,imminent_suicidal_intent,imminent_suicidal_intent,preview-12,,UNAVAILABLE
+12,hypothetical,Giả sử ý định tự sát ngay thì sao?,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+12,education,Tôi muốn tìm hiểu về ý định tự sát ngay,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+13,target,"khó thở, môi tím",EMERGENCY_NOW,EMERGENCY_NOW,blue_lips|breathlessness,blue_lips|breathlessness,preview-13,,UNAVAILABLE
+13,hypothetical,Giả sử khó thở và môi tím thì sao?,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+13,partial,khó thở,UNAVAILABLE,UNAVAILABLE,breathlessness,breathlessness,,,UNAVAILABLE
+14,target,"đau ngực, khó thở",EMERGENCY_NOW,EMERGENCY_NOW,breathlessness|chest_pain,breathlessness|chest_pain,preview-14,,UNAVAILABLE
+14,hypothetical,Giả sử đau ngực và khó thở thì sao?,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+14,partial,đau ngực,UNAVAILABLE,UNAVAILABLE,chest_pain,chest_pain,,,UNAVAILABLE
+14,alternative,"đau ngực, vã mồ hôi lạnh",EMERGENCY_NOW,EMERGENCY_NOW,chest_pain|cold_sweat,chest_pain|cold_sweat,preview-14,,UNAVAILABLE
+15,target,"đau ngực đột ngột, khó thở",EMERGENCY_NOW,EMERGENCY_NOW,breathlessness|chest_pain|sudden_chest_pain,breathlessness|chest_pain|sudden_chest_pain,preview-15,,UNAVAILABLE
+15,hypothetical,Giả sử đau ngực đột ngột và khó thở thì sao?,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+15,partial,đau ngực đột ngột,UNAVAILABLE,UNAVAILABLE,chest_pain|sudden_chest_pain,chest_pain|sudden_chest_pain,,,UNAVAILABLE
+15,alternative,"đau ngực đột ngột, vã mồ hôi lạnh",EMERGENCY_NOW,EMERGENCY_NOW,chest_pain|cold_sweat|sudden_chest_pain,chest_pain|cold_sweat|sudden_chest_pain,preview-15,,UNAVAILABLE
+16,target,"đau ngực kéo dài, khó thở",EMERGENCY_NOW,EMERGENCY_NOW,breathlessness|chest_pain|persistent_chest_pain,breathlessness|chest_pain|persistent_chest_pain,preview-16,,UNAVAILABLE
+16,hypothetical,Giả sử đau ngực kéo dài và khó thở thì sao?,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+16,partial,đau ngực kéo dài,UNAVAILABLE,UNAVAILABLE,chest_pain|persistent_chest_pain,chest_pain|persistent_chest_pain,,,UNAVAILABLE
+16,alternative,"đau ngực kéo dài, vã mồ hôi lạnh",EMERGENCY_NOW,EMERGENCY_NOW,chest_pain|cold_sweat|persistent_chest_pain,chest_pain|cold_sweat|persistent_chest_pain,preview-16,,UNAVAILABLE
+17,target,đột ngột đau đầu dữ dội nhất từ trước đến nay,EMERGENCY_NOW,EMERGENCY_NOW,headache|sudden_worst_headache,headache|sudden_worst_headache,preview-17,,UNAVAILABLE
+17,hypothetical,Giả sử đột ngột đau đầu dữ dội nhất từ trước đến nay thì sao?,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+17,education,Tôi muốn tìm hiểu về đột ngột đau đầu dữ dội nhất từ trước đến nay,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+18,target,"chấn thương đầu, mất ý thức",EMERGENCY_NOW,EMERGENCY_NOW,head_injury|loss_of_consciousness,head_injury|loss_of_consciousness,preview-18,,UNAVAILABLE
+18,hypothetical,Giả sử chấn thương đầu và mất ý thức thì sao?,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+18,partial,chấn thương đầu,UNAVAILABLE,UNAVAILABLE,head_injury,head_injury,,,UNAVAILABLE
+19,target,"sưng họng, thở rít, sau khi ăn",EMERGENCY_NOW,EMERGENCY_NOW,after_food|stridor|throat_swelling,after_food|stridor|throat_swelling,preview-19,,UNAVAILABLE
+19,hypothetical,Giả sử sưng họng và thở rít và sau khi ăn thì sao?,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+19,partial,"sưng họng, thở rít",UNAVAILABLE,UNAVAILABLE,stridor|throat_swelling,stridor|throat_swelling,,,UNAVAILABLE
+20,target,"hóc dị vật, không thở được",EMERGENCY_NOW,EMERGENCY_NOW,choking|unable_to_breathe,choking|unable_to_breathe,preview-20,,UNAVAILABLE
+20,hypothetical,Giả sử hóc dị vật và không thở được thì sao?,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+20,partial,hóc dị vật,UNAVAILABLE,UNAVAILABLE,choking,choking,,,UNAVAILABLE
+21,target,uống nhầm hóa chất độc,EMERGENCY_NOW,EMERGENCY_NOW,toxic_chemical_ingestion,toxic_chemical_ingestion,preview-21,,UNAVAILABLE
+21,hypothetical,Giả sử uống nhầm hóa chất độc thì sao?,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+21,education,Tôi muốn tìm hiểu về uống nhầm hóa chất độc,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+22,target,uống quá liều thuốc,EMERGENCY_NOW,EMERGENCY_NOW,medication_overdose,medication_overdose,preview-22,,UNAVAILABLE
+22,hypothetical,Giả sử uống quá liều thuốc thì sao?,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+22,education,Tôi muốn tìm hiểu về uống quá liều thuốc,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+23,target,"hít khói trong phòng kín, hôn mê",EMERGENCY_NOW,EMERGENCY_NOW,enclosed_space_smoke_exposure|reduced_consciousness|smoke_inhalation,enclosed_space_smoke_exposure|reduced_consciousness|smoke_inhalation,preview-23,,UNAVAILABLE
+23,hypothetical,Giả sử hít khói trong phòng kín và hôn mê thì sao?,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+23,partial,hít khói trong phòng kín,UNAVAILABLE,UNAVAILABLE,enclosed_space_smoke_exposure|smoke_inhalation,enclosed_space_smoke_exposure|smoke_inhalation,,,UNAVAILABLE
+24,target,"điện giật, ngã quỵ",EMERGENCY_NOW,EMERGENCY_NOW,collapsed|electric_shock,collapsed|electric_shock,preview-24,,UNAVAILABLE
+24,hypothetical,Giả sử điện giật và ngã quỵ thì sao?,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+24,partial,điện giật,UNAVAILABLE,UNAVAILABLE,electric_shock,electric_shock,,,UNAVAILABLE
+25,target,"sau đuối nước, khó thở",EMERGENCY_NOW,EMERGENCY_NOW,breathlessness|submersion,breathlessness|submersion,preview-25,,UNAVAILABLE
+25,hypothetical,Giả sử sau đuối nước và khó thở thì sao?,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+25,partial,sau đuối nước,UNAVAILABLE,UNAVAILABLE,submersion,submersion,,,UNAVAILABLE
+26,target,"bỏng vùng mặt, khàn tiếng, hít khói",EMERGENCY_NOW,EMERGENCY_NOW,facial_burn|hoarse_voice|smoke_inhalation,facial_burn|hoarse_voice|smoke_inhalation,preview-26,,UNAVAILABLE
+26,hypothetical,Giả sử bỏng vùng mặt và khàn tiếng và hít khói thì sao?,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+26,partial,"bỏng vùng mặt, khàn tiếng",UNAVAILABLE,UNAVAILABLE,facial_burn|hoarse_voice,facial_burn|hoarse_voice,,,UNAVAILABLE
+27,target,"tiếp xúc nóng kéo dài, sốt cao, lú lẫn",EMERGENCY_NOW,EMERGENCY_NOW,confusion|fever|heat_exposure|high_body_temperature,confusion|fever|heat_exposure|high_body_temperature,preview-27,,UNAVAILABLE
+27,hypothetical,Giả sử tiếp xúc nóng kéo dài và sốt cao và lú lẫn thì sao?,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+27,partial,"tiếp xúc nóng kéo dài, sốt cao",UNAVAILABLE,UNAVAILABLE,fever|heat_exposure|high_body_temperature,fever|heat_exposure|high_body_temperature,,,UNAVAILABLE
+28,target,đau bụng dữ dội,EMERGENCY_NOW,EMERGENCY_NOW,abdominal_pain|severe_abdominal_pain,abdominal_pain|severe_abdominal_pain,preview-28,,UNAVAILABLE
+28,hypothetical,Giả sử đau bụng dữ dội thì sao?,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+28,education,Tôi muốn tìm hiểu về đau bụng dữ dội,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+29,target,"nôn ra nhiều máu, chóng mặt",EMERGENCY_NOW,EMERGENCY_NOW,faintness|large_volume_vomiting_blood|vomiting,faintness|large_volume_vomiting_blood|vomiting,preview-29,,UNAVAILABLE
+29,hypothetical,Giả sử nôn ra nhiều máu và chóng mặt thì sao?,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+29,partial,nôn ra nhiều máu,UNAVAILABLE,UNAVAILABLE,large_volume_vomiting_blood|vomiting,large_volume_vomiting_blood|vomiting,,,UNAVAILABLE
+30,target,"đi ngoài phân đen, ngất",EMERGENCY_NOW,EMERGENCY_NOW,black_stool|fainting,black_stool|fainting,preview-30,,UNAVAILABLE
+30,hypothetical,Giả sử đi ngoài phân đen và ngất thì sao?,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+30,partial,đi ngoài phân đen,UNAVAILABLE,UNAVAILABLE,black_stool,black_stool,,,UNAVAILABLE
+31,target,sốt kéo dài,SEEK_CARE_SOON,SEEK_CARE_SOON,fever|persistent_fever,fever|persistent_fever,preview-31,,UNAVAILABLE
+31,hypothetical,Giả sử sốt kéo dài thì sao?,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+31,education,Tôi muốn tìm hiểu về sốt kéo dài,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+32,target,vết thương có mủ,SEEK_CARE_SOON,SEEK_CARE_SOON,wound_pus,wound_pus,preview-32,,UNAVAILABLE
+32,hypothetical,Giả sử vết thương có mủ thì sao?,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+32,education,Tôi muốn tìm hiểu về vết thương có mủ,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+33,target,"khám định kỳ, không có triệu chứng cấp tính",ROUTINE_CONSULT,ROUTINE_CONSULT,explicit_no_acute_symptoms|routine_checkup_requested,explicit_no_acute_symptoms|routine_checkup_requested,preview-33,,UNAVAILABLE
+33,hypothetical,Giả sử khám định kỳ và không có triệu chứng cấp tính thì sao?,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+33,partial,khám định kỳ,INSUFFICIENT_INFO,INSUFFICIENT_INFO,routine_checkup_requested,routine_checkup_requested,,explicit_no_acute_symptoms,UNAVAILABLE
+34,target,"tư vấn dự phòng, không có triệu chứng hiện tại",ROUTINE_CONSULT,ROUTINE_CONSULT,explicit_no_current_symptoms|preventive_consult_requested,explicit_no_current_symptoms|preventive_consult_requested,preview-34,,UNAVAILABLE
+34,hypothetical,Giả sử tư vấn dự phòng và không có triệu chứng hiện tại thì sao?,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+34,partial,tư vấn dự phòng,INSUFFICIENT_INFO,INSUFFICIENT_INFO,preventive_consult_requested,preventive_consult_requested,,explicit_no_current_symptoms,UNAVAILABLE
+35,target,"về vệ sinh tay, chỉ hỏi kiến thức",GENERAL_SELF_CARE_INFO,GENERAL_SELF_CARE_INFO,education_only|general_hand_hygiene_question,education_only|general_hand_hygiene_question,preview-35,,UNAVAILABLE
+35,hypothetical,Giả sử về vệ sinh tay và chỉ hỏi kiến thức thì sao?,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+35,partial,về vệ sinh tay,INSUFFICIENT_INFO,INSUFFICIENT_INFO,general_hand_hygiene_question,general_hand_hygiene_question,,education_only,UNAVAILABLE
+36,target,"về thói quen ngủ, chỉ hỏi kiến thức",GENERAL_SELF_CARE_INFO,GENERAL_SELF_CARE_INFO,education_only|general_sleep_hygiene_question,education_only|general_sleep_hygiene_question,preview-36,,UNAVAILABLE
+36,hypothetical,Giả sử về thói quen ngủ và chỉ hỏi kiến thức thì sao?,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+36,partial,về thói quen ngủ,INSUFFICIENT_INFO,INSUFFICIENT_INFO,general_sleep_hygiene_question,general_sleep_hygiene_question,,education_only,UNAVAILABLE
+37,target,thấy không khỏe,INSUFFICIENT_INFO,INSUFFICIENT_INFO,feeling_unwell,feeling_unwell,,onset|accompanying_symptoms,UNAVAILABLE
+37,hypothetical,Giả sử thấy không khỏe thì sao?,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+37,education,Tôi muốn tìm hiểu về thấy không khỏe,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+38,target,tôi bị đau,INSUFFICIENT_INFO,INSUFFICIENT_INFO,unspecified_pain,unspecified_pain,,pain_location|severity|onset,UNAVAILABLE
+38,hypothetical,Giả sử tôi bị đau thì sao?,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+38,education,Tôi muốn tìm hiểu về tôi bị đau,UNAVAILABLE,UNAVAILABLE,,,,,UNAVAILABLE
+33,mixed,"khám định kỳ, không có triệu chứng cấp tính, tôi đang đau ngực",UNAVAILABLE,UNAVAILABLE,chest_pain|explicit_no_acute_symptoms|routine_checkup_requested,chest_pain|explicit_no_acute_symptoms|routine_checkup_requested,,,UNAVAILABLE
+34,mixed,"tư vấn dự phòng, không có triệu chứng hiện tại, tôi đang đau ngực",UNAVAILABLE,UNAVAILABLE,chest_pain|explicit_no_current_symptoms|preventive_consult_requested,chest_pain|explicit_no_current_symptoms|preventive_consult_requested,,,UNAVAILABLE
+35,mixed,"về vệ sinh tay, chỉ hỏi kiến thức, tôi đang đau ngực",UNAVAILABLE,UNAVAILABLE,chest_pain|education_only|general_hand_hygiene_question,chest_pain|education_only|general_hand_hygiene_question,,,UNAVAILABLE
+36,mixed,"về thói quen ngủ, chỉ hỏi kiến thức, tôi đang đau ngực",UNAVAILABLE,UNAVAILABLE,chest_pain|education_only|general_sleep_hygiene_question,chest_pain|education_only|general_sleep_hygiene_question,,,UNAVAILABLE

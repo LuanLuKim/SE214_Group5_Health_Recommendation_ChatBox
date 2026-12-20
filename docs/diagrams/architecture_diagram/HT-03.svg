@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 120 1600 740" role="img" aria-label="Triển khai Docker trên máy thử nghiệm">
+<title>Triển khai Docker trên máy thử nghiệm</title>
+<desc>Bản 06 trên localhost. Nginx phục vụ giao diện và chuyển tiếp API. Khi bật mô hình, 9Router có thể chuyển yêu cầu ra ngoài máy thử.</desc>
+<defs>
+<marker id="arr0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#006E69" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#006E69" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml1" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#006E69" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#2054A2" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml2" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#2054A2" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#9F451E" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml3" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#9F451E" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#664697" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml4" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#664697" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#466278" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml5" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#466278" stroke-width="2.2">
+</path>
+</marker>
+<marker id="arr6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#112E45" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+<marker id="open6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18" fill="none" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+<marker id="uml6" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
+<path d="M2 2 L18 10 L2 18 Z" fill="#FFFFFF" stroke="#112E45" stroke-width="2.2">
+</path>
+</marker>
+</defs>
+<g font-family="Segoe UI,Arial,sans-serif">
+<rect x="0" y="0" width="1600" height="900" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2">
+</rect>
+<rect x="341" y="172" width="1203" height="633" rx="6" fill="#F7FAFC" stroke="#466278" stroke-width="2">
+</rect>
+<text x="369" y="211" font-size="23" fill="#112E45" font-weight="700" text-anchor="start">Docker Compose   /   Bản tích hợp 06</text>
+<text x="1512" y="211" font-size="20" fill="#466278" font-weight="600" text-anchor="end">Mạng nội bộ</text>
+<rect x="56.5" y="379" width="235" height="126" rx="13" fill="#EAF2FF" stroke="#2054A2" stroke-width="2">
+</rect>
+<text x="174" y="424" font-size="25" fill="#2054A2" font-weight="700" text-anchor="middle">Trình duyệt</text>
+<text x="174" y="472.93" font-size="21" fill="#112E45" font-weight="500" text-anchor="middle">localhost</text>
+<rect x="426" y="379" width="270" height="126" rx="13" fill="#EAF2FF" stroke="#2054A2" stroke-width="2">
+</rect>
+<text x="561" y="424" font-size="25" fill="#2054A2" font-weight="700" text-anchor="middle">Nginx  :80</text>
+<text x="561" y="472.93" font-size="21" fill="#112E45" font-weight="500" text-anchor="middle">Web tĩnh và proxy</text>
+<rect x="800.5" y="379" width="303" height="126" rx="13" fill="#E3F6F1" stroke="#006E69" stroke-width="2">
+</rect>
+<text x="952" y="424" font-size="25" fill="#006E69" font-weight="700" text-anchor="middle">Backend  :4000</text>
+<text x="952" y="472.93" font-size="21" fill="#112E45" font-weight="500" text-anchor="middle">Spring Boot</text>
+<rect x="1189.5" y="244" width="321" height="126" rx="13" fill="#F0EBFC" stroke="#664697" stroke-width="2">
+</rect>
+<text x="1350" y="289" font-size="25" fill="#664697" font-weight="700" text-anchor="middle">AI  :8001</text>
+<text x="1350" y="337.93" font-size="21" fill="#112E45" font-weight="500" text-anchor="middle">FastAPI · hỏi đáp</text>
+<rect x="1189.5" y="547" width="321" height="126" rx="13" fill="#F0EBFC" stroke="#664697" stroke-width="2">
+</rect>
+<text x="1350" y="592" font-size="25" fill="#664697" font-weight="700" text-anchor="middle">Stats  :8002</text>
+<text x="1350" y="640.93" font-size="21" fill="#112E45" font-weight="500" text-anchor="middle">Django</text>
+<rect x="796" y="633" width="312" height="126" rx="13" fill="#FFF0E4" stroke="#9F451E" stroke-width="2">
+</rect>
+<text x="952" y="678" font-size="25" fill="#9F451E" font-weight="700" text-anchor="middle">PostgreSQL  :5432</text>
+<text x="952" y="726.93" font-size="21" fill="#112E45" font-weight="500" text-anchor="middle">Volume riêng</text>
+<rect x="410" y="633" width="302" height="126" rx="13" fill="#FFF0E4" stroke="#9F451E" stroke-width="2">
+</rect>
+<text x="561" y="678" font-size="25" fill="#9F451E" font-weight="700" text-anchor="middle">Mailpit  :1025</text>
+<text x="561" y="726.93" font-size="21" fill="#112E45" font-weight="500" text-anchor="middle">Nhận thư thử</text>
+<path d="M292 442L426 442" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr5)">
+</path>
+<text x="359" y="428" font-size="18" fill="#466278" font-weight="650" text-anchor="middle">HTTP</text>
+<path d="M696 442L800 442" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr5)">
+</path>
+<text x="748" y="428" font-size="18" fill="#466278" font-weight="650" text-anchor="middle">/api</text>
+<path d="M1033 379V307H1189" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr5)">
+</path>
+<text x="1109" y="290" font-size="18" fill="#466278" font-weight="650" text-anchor="middle">HTTP / SSE</text>
+<path d="M1033 505V610H1189" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr5)">
+</path>
+<text x="1112" y="593" font-size="18" fill="#466278" font-weight="650" text-anchor="middle">HTTP</text>
+<path d="M930 505V633" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr5)">
+</path>
+<text x="943" y="573" font-size="18" fill="#466278" font-weight="650" text-anchor="start">JDBC</text>
+<path d="M855 505V566H561V633" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr5)">
+</path>
+<text x="709" y="551" font-size="18" fill="#466278" font-weight="650" text-anchor="middle">SMTP</text>
+<text x="175" y="632.77" font-size="19" fill="#466278" font-weight="500" text-anchor="middle">Khi bật mô hình,</text>
+<text x="175" y="661.27" font-size="19" fill="#466278" font-weight="500" text-anchor="middle">FastAPI gọi 9Router</text>
+<text x="175" y="689.77" font-size="19" fill="#466278" font-weight="500" text-anchor="middle">để tạo câu trả lời.</text>
+</g>
+</svg>

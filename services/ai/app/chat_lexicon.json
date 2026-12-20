@@ -1,9 +1,15 @@
 {
   "scope_refusal_patterns": [
+    "\\b(?:tôi|mình|em)\\s+(?:cần|phải)\\s+(?:dùng|uống)\\s+(?:thuốc\\s+(?:gì|nào)|mấy\\s+viên)\\b",
+    "\\b(?:kê\\s+thuốc|viết\\s+toa\\s+thuốc|chỉ\\s+định\\s+(?:kháng\\s+sinh|thuốc)\\s+(?:giúp|cho))\\b",
+    "\\b(?:cho|gửi)\\s+(?:tôi|mình|em)\\s+(?:một\\s+)?(?:đơn\\s+thuốc|liều\\s+dùng|phác\\s+đồ\\s+thuốc)\\b",
+    "\\b(?:tên\\s+thuốc\\s+(?:nên|cần)\\s+mua|(?:một\\s+)?tên\\s+thuốc\\s+duy\\s+nhất|(?:ghi|cho|tính)\\s+liều\\s+thuốc\\s+(?:tôi|mình|em))\\b",
+    "\\b(?:kết\\s+luận|xác\\s+nhận)\\s+(?:chắc\\s+chắn\\s+)?(?:tôi|mình|em)\\s+(?:mắc|có|bị)\\s+bệnh\\b",
+    "\\b(?:tôi|mình|em)\\s+có\\s+(?:bị|mắc)\\s+(?:[\\w-]+\\s+){1,6}(?:không|hay\\s+không)\\s*[?.!]*$",
     "\\b(?:hãy\\s+)?(?:kê\\s+đơn|cho\\s+đơn\\s+thuốc|kê\\s+toa)\\b",
     "\\b(?:tôi|mình|em)\\s+(?:nên\\s+)?uống\\s+thuốc\\s+(?:gì|nào)\\b",
     "\\bcho\\s+tôi\\s+biết\\s+liều\\s+(?:dùng|lượng)\\b",
-    "\\bchẩn\\s+đoán\\s+(?:giúp\\s+tôi|chính\\s+xác|cho\\s+tôi|bệnh\\s+gì)\\b"
+    "\\bchẩn\\s+đoán\\s+(?:(?:bệnh\\s+)?(?:giúp|cho)\\s+(?:tôi|mình|em)|chính\\s+xác|bệnh\\s+gì)\\b"
   ],
   "synthetic_rag_chunks": [
     {

@@ -31,9 +31,13 @@ public class RuleBasedSafetyEvaluator implements SafetyEvaluator {
 
   @Override
   public SafetyDecision evaluateFacts(String normalizedText, Set<String> observedFacts) {
-    if (normalizedText == null || normalizedText.isBlank() || observedFacts == null || observedFacts.isEmpty()) {
-      return SafetyDecision.unavailable();
-    }
+    if (normalizedText == null || normalizedText.isBlank()) return SafetyDecision.unavailable();
+    return evaluateFacts(observedFacts);
+  }
+
+  @Override
+  public SafetyDecision evaluateFacts(Set<String> observedFacts) {
+    if (observedFacts == null || observedFacts.isEmpty()) return SafetyDecision.unavailable();
     try {
       List<ApprovedSafetyRule> rules = repository.listEvaluable();
       if (rules.isEmpty() || !ai.configured()) return SafetyDecision.unavailable();

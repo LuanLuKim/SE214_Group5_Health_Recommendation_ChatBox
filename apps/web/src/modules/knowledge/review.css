@@ -1,0 +1,348 @@
+.review-queue .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.review-queue {
+  display: grid;
+  gap: 16px;
+}
+.review-tabs,
+.review-filters,
+.review-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.review-detail {
+  display: grid;
+  gap: 16px;
+}
+.review-detail > a {
+  color: #17473d;
+  font-weight: 600;
+  font-size: 13px;
+}
+.review-detail-heading {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.review-detail-heading h2 {
+  font-size: 23px;
+  line-height: 33px;
+  overflow-wrap: anywhere;
+}
+.review-pending {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #f6f8f7;
+  white-space: nowrap;
+}
+.review-pending img {
+  width: 8px;
+  height: 8px;
+}
+.review-detail-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.review-card {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid #dfe7e3;
+  border-radius: 16px;
+  background: white;
+  margin: 0;
+}
+.review-field {
+  min-width: 0;
+}
+.review-field dt {
+  color: #687c76;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.review-field dd {
+  margin: 0;
+  border: 1px solid #dfe7e3;
+  border-radius: 12px;
+  padding: 8px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.review-field ol {
+  padding-left: 20px;
+  white-space: normal;
+}
+.review-text {
+  white-space: pre-wrap;
+}
+.review-field a {
+  text-decoration: underline;
+}
+.review-decision-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.review-queue .review-primary {
+  background: #226657;
+  color: white;
+  border-radius: 8px;
+  min-height: 44px;
+  min-width: 180px;
+}
+.review-decision-form textarea {
+  width: 100%;
+  min-height: 100px;
+  padding: 12px;
+  border: 1px solid #dfe7e3;
+  border-radius: 12px;
+  font: inherit;
+  resize: vertical;
+}
+@media (max-width: 760px) {
+  .review-detail-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .review-detail-heading {
+    flex-wrap: wrap;
+  }
+}
+.review-queue button,
+.review-tabs > a,
+.review-tabs > span,
+.review-queue select {
+  border: 1px solid #dfe7e3;
+  border-radius: 12px;
+  padding: 8px 16px;
+  background: white;
+  color: #17473d;
+  font: inherit;
+  font-size: 14px;
+}
+.review-queue button {
+  cursor: pointer;
+}
+.review-queue button:disabled {
+  color: #687c76;
+  cursor: default;
+}
+.review-tabs > span {
+  background: #e8f3f0;
+  font-weight: 600;
+}
+.feedback-workspace {
+  display: grid;
+  gap: 16px;
+}
+.agent-check-form fieldset {
+  display: grid;
+  min-width: 0;
+  gap: 16px;
+  border: 0;
+  padding: 0;
+}
+.agent-check-form legend {
+  color: #687c76;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+.agent-check-form label {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  font-size: 13px;
+}
+.agent-check-form input {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid #dfe7e3;
+  border-radius: 12px;
+  padding: 8px;
+  font: inherit;
+}
+.agent-check-form fieldset > button {
+  justify-self: start;
+}
+.agent-source {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) auto;
+  align-items: end;
+  gap: 8px;
+}
+.agent-question-preview {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+@media (max-width: 760px) {
+  .agent-source {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.review-decision-form > .review-primary {
+  justify-self: start;
+}
+.feedback-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.feedback-filters label {
+  display: grid;
+  gap: 4px;
+  color: #687c76;
+  font-size: 12px;
+  font-weight: 600;
+  min-width: 0;
+}
+.feedback-filters input {
+  min-width: 0;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #dfe7e3;
+  border-radius: 12px;
+  background: #fafcfb;
+  color: #213c38;
+}
+.feedback-filters select {
+  width: 100%;
+  min-width: 0;
+}
+.review-queue .feedback-back {
+  justify-self: start;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font-weight: 600;
+  font-size: 13px;
+}
+.feedback-workspace .review-card > p {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .feedback-filter-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .review-tabs > a {
+    padding: 8px;
+    font-size: 12px;
+  }
+}
+.review-filters {
+  justify-content: space-between;
+}
+.review-filters label {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 13px;
+}
+.review-count {
+  margin: 0;
+  color: #687c76;
+  font-size: 13px;
+}
+.review-table-scroll {
+  overflow-x: auto;
+}
+.review-table {
+  width: 100%;
+  min-width: 850px;
+  border-spacing: 0 8px;
+  table-layout: fixed;
+  text-align: left;
+  font-size: 12px;
+}
+.review-table th {
+  padding: 8px 16px;
+  background: #e8f3f0;
+  color: #687c76;
+}
+.review-table th:first-child {
+  border-radius: 12px 0 0 12px;
+  width: 20%;
+}
+.review-table th:last-child {
+  border-radius: 0 12px 12px 0;
+}
+.review-table td {
+  height: 100px;
+  padding: 16px;
+  border-block: 1px solid #dfe7e3;
+  background: white;
+  overflow-wrap: anywhere;
+}
+.review-table td:first-child {
+  border-left: 1px solid #dfe7e3;
+  border-radius: 16px 0 0 16px;
+}
+.review-table td:last-child {
+  border-right: 1px solid #dfe7e3;
+  border-radius: 0 16px 16px 0;
+}
+.review-table small {
+  display: block;
+  margin-top: 4px;
+}
+.review-table button {
+  border: 0;
+  padding: 0;
+  font-size: 12px;
+  text-align: left;
+}
+.review-notice {
+  padding: 16px;
+  border: 1px solid #dfe7e3;
+  border-radius: 16px;
+  background: white;
+}
+.review-notice h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.review-notice p {
+  margin: 4px 0 12px;
+  color: #687c76;
+  font-size: 13px;
+}
+.review-m1 {
+  background: #e8f3f0;
+  font-size: 14px;
+}
+.review-pagination {
+  justify-content: flex-end;
+  font-size: 13px;
+}
+.review-queue :is(button, select, a):focus-visible {
+  outline: 2px solid #226657;
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .review-tabs {
+    gap: 4px;
+  }
+  .review-tabs > span,
+  .review-tabs button {
+    padding: 8px;
+    font-size: 12px;
+  }
+}
