@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-label="Public search">
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 120 1600 740" role="img" aria-label="Public search">
 <title>Public search</title>
-<desc>Public searches only return resources eligible for publication.</desc>
+<desc>Public resources.</desc>
 <defs>
 <marker id="arr0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
 <path d="M2 2 L18 10 L2 18 Z" fill="#006E69" stroke="#006E69" stroke-width="2.2">
@@ -90,51 +90,58 @@
 <g font-family="Segoe UI,Arial,sans-serif">
 <rect x="0" y="0" width="1600" height="900" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2">
 </rect>
-<rect x="58" y="36" width="8" height="25" rx="3" fill="#006E69" stroke="none" stroke-width="2">
-</rect>
-<text x="81" y="57" font-size="20" fill="#006E69" font-weight="700" text-anchor="start">AI HEALTH ASSISTANT     /     USE CASE</text>
-<text x="1542" y="57" font-size="22" fill="#2054A2" font-weight="700" text-anchor="end">UC-10-11</text>
-<text x="56" y="114" font-size="42" fill="#112E45" font-weight="700" text-anchor="start">Public search</text>
-<path d="M58 138L1542 138" fill="none" stroke="#D8E4E9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
-</path>
-<path d="M58 837L1542 837" fill="none" stroke="#D8E4E9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
-</path>
-<text x="58" y="875" font-size="21" fill="#466278" font-weight="500" text-anchor="start">Public searches only return resources eligible for publication.</text>
-<text x="1542" y="875" font-size="19" fill="#006E69" font-weight="700" text-anchor="end">SE214     /     TEAM 5     •     11</text>
 <rect x="370" y="173" width="902" height="615" rx="0" fill="#FCFEFF" stroke="#466278" stroke-width="2">
 </rect>
 <text x="401" y="213" font-size="23" fill="#112E45" font-weight="700" text-anchor="start">AI Health Assistant</text>
-<g transform="translate(175 364) scale(0.77)">
+<g transform="translate(165 340) scale(0.78)">
 <circle cx="0" cy="-44" r="16" fill="#FFFFFF" stroke="#006E69" stroke-width="5">
 </circle>
 <path d="M0 -27V18 M-32 -10H32 M-26 54L0 18L26 54" fill="none" stroke="#006E69" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
 </path>
 </g>
-<text x="175" y="439.58" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">Guest</text>
-<text x="175" y="466.58" font-size="19" fill="#006E69" font-weight="600" text-anchor="middle">R-01</text>
-<path d="M200 356L515 365" fill="none" stroke="#466278" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<text x="165" y="416.12" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">Guest</text>
+<path d="M190 332L515 365" fill="none" stroke="#466278" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
 </path>
-<path d="M200 356L515 606" fill="none" stroke="#466278" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M190 332L515 606" fill="none" stroke="#466278" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
 </path>
-<g transform="translate(1422 603) scale(0.77)">
+<g transform="translate(165 620) scale(0.78)">
 <circle cx="0" cy="-44" r="16" fill="#FFFFFF" stroke="#2054A2" stroke-width="5">
 </circle>
 <path d="M0 -27V18 M-32 -10H32 M-26 54L0 18L26 54" fill="none" stroke="#2054A2" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
 </path>
 </g>
-<text x="1422" y="678.58" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">User</text>
-<text x="1422" y="705.58" font-size="19" fill="#2054A2" font-weight="600" text-anchor="middle">R-02</text>
-<path d="M1397 595L1125 365" fill="none" stroke="#466278" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<text x="165" y="696.12" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">User</text>
+<path d="M190 612L515 365" fill="none" stroke="#466278" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
 </path>
-<path d="M1397 595L1125 606" fill="none" stroke="#466278" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M190 612L515 606" fill="none" stroke="#466278" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<g transform="translate(1430 340) scale(0.78)">
+<circle cx="0" cy="-44" r="16" fill="#FFFFFF" stroke="#664697" stroke-width="5">
+</circle>
+<path d="M0 -27V18 M-32 -10H32 M-26 54L0 18L26 54" fill="none" stroke="#664697" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+</g>
+<text x="1430" y="416.12" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">Content Expert</text>
+<path d="M1405 332L1125 365" fill="none" stroke="#466278" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1405 332L1125 606" fill="none" stroke="#466278" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<g transform="translate(1430 620) scale(0.78)">
+<circle cx="0" cy="-44" r="16" fill="#FFFFFF" stroke="#9F451E" stroke-width="5">
+</circle>
+<path d="M0 -27V18 M-32 -10H32 M-26 54L0 18L26 54" fill="none" stroke="#9F451E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+</path>
+</g>
+<text x="1430" y="696.12" font-size="24" fill="#112E45" font-weight="700" text-anchor="middle">Admin</text>
+<path d="M1405 612L1125 365" fill="none" stroke="#466278" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+</path>
+<path d="M1405 612L1125 606" fill="none" stroke="#466278" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
 </path>
 <ellipse cx="820" cy="365" rx="305" ry="64" fill="#F2F8FC" stroke="#2054A2" stroke-width="2.4">
 </ellipse>
-<text x="820" y="340.68" font-size="18" fill="#2054A2" font-weight="700" text-anchor="middle">UC-10</text>
-<text x="820" y="382.26" font-size="22" fill="#112E45" font-weight="600" text-anchor="middle">Browse health articles</text>
+<text x="820" y="372.26" font-size="22" fill="#112E45" font-weight="600" text-anchor="middle">Browse health articles</text>
 <ellipse cx="820" cy="606" rx="305" ry="64" fill="#F2F8FC" stroke="#2054A2" stroke-width="2.4">
 </ellipse>
-<text x="820" y="581.68" font-size="18" fill="#2054A2" font-weight="700" text-anchor="middle">UC-11</text>
-<text x="820" y="623.26" font-size="22" fill="#112E45" font-weight="600" text-anchor="middle">Find healthcare facilities</text>
+<text x="820" y="613.26" font-size="22" fill="#112E45" font-weight="600" text-anchor="middle">Find healthcare facilities</text>
 </g>
 </svg>

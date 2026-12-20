@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-label="Review and approve content">
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 120 1600 740" role="img" aria-label="Review and approve content">
 <title>Review and approve content</title>
-<desc>M2  ·  Knowledge and review     /     Roles R-03     /     FR-3.1, FR-3.2, FR-3.5</desc>
+<desc>M2  ·  Knowledge and review     /     Roles Content Expert     /     FR-3.1, FR-3.2, FR-3.5</desc>
 <defs>
 <marker id="arr0" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="18" refY="10" orient="auto">
 <path d="M2 2 L18 10 L2 18 Z" fill="#006E69" stroke="#006E69" stroke-width="2.2">
@@ -90,17 +90,6 @@
 <g font-family="Segoe UI,Arial,sans-serif">
 <rect x="0" y="0" width="1600" height="900" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2">
 </rect>
-<rect x="58" y="36" width="8" height="25" rx="3" fill="#006E69" stroke="none" stroke-width="2">
-</rect>
-<text x="81" y="57" font-size="20" fill="#006E69" font-weight="700" text-anchor="start">AI HEALTH ASSISTANT     /     FLOWCHART</text>
-<text x="1542" y="57" font-size="22" fill="#2054A2" font-weight="700" text-anchor="end">UC-17</text>
-<text x="56" y="114" font-size="42" fill="#112E45" font-weight="700" text-anchor="start">Review and approve content</text>
-<path d="M58 138L1542 138" fill="none" stroke="#D8E4E9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
-</path>
-<path d="M58 837L1542 837" fill="none" stroke="#D8E4E9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
-</path>
-<text x="58" y="875" font-size="21" fill="#466278" font-weight="500" text-anchor="start">M2  ·  Knowledge and review     /     Roles R-03     /     FR-3.1, FR-3.2, FR-3.5</text>
-<text x="1542" y="875" font-size="19" fill="#006E69" font-weight="700" text-anchor="end">SE214     /     TEAM 5     •     30</text>
 <rect x="380" y="151" width="172" height="44" rx="22" fill="#112E45" stroke="none" stroke-width="2">
 </rect>
 <text x="466" y="180" font-size="21" fill="#FFFFFF" font-weight="650" text-anchor="middle">Start</text>
@@ -115,8 +104,8 @@
 <text x="843" y="358" font-size="20" fill="#9F451E" font-weight="700" text-anchor="middle">No</text>
 <rect x="919" y="327" width="420" height="88" rx="0" fill="#FFF0E4" stroke="#9F451E" stroke-width="2">
 </rect>
-<text x="1129" y="363.96500000000003" font-size="21" fill="#112E45" font-weight="600" text-anchor="middle">Stop and reload</text>
-<text x="1129" y="391.895" font-size="21" fill="#112E45" font-weight="600" text-anchor="middle">the latest version</text>
+<text x="1129" y="363.96500000000003" font-size="21" fill="#112E45" font-weight="600" text-anchor="middle">Reject stale decision</text>
+<text x="1129" y="391.895" font-size="21" fill="#112E45" font-weight="600" text-anchor="middle">and reload the item</text>
 <path d="M1339 371H1381" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr5)">
 </path>
 <rect x="1381" y="349" width="172" height="44" rx="22" fill="#112E45" stroke="none" stroke-width="2">
@@ -134,8 +123,8 @@
 <text x="843" y="609" font-size="20" fill="#9F451E" font-weight="700" text-anchor="middle">No</text>
 <rect x="919" y="578" width="420" height="88" rx="0" fill="#FFF0E4" stroke="#9F451E" stroke-width="2">
 </rect>
-<text x="1129" y="614.9649999999999" font-size="21" fill="#112E45" font-weight="600" text-anchor="middle">Record the reason</text>
-<text x="1129" y="642.895" font-size="21" fill="#112E45" font-weight="600" text-anchor="middle">and return the item</text>
+<text x="1129" y="614.9649999999999" font-size="21" fill="#112E45" font-weight="600" text-anchor="middle">Record the reason and</text>
+<text x="1129" y="642.895" font-size="21" fill="#112E45" font-weight="600" text-anchor="middle">return for revision</text>
 <path d="M1339 622H1381" fill="none" stroke="#466278" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr5)">
 </path>
 <rect x="1381" y="600" width="172" height="44" rx="22" fill="#112E45" stroke="none" stroke-width="2">
@@ -144,7 +133,7 @@
 <text x="487" y="707" font-size="20" fill="#006E69" font-weight="700" text-anchor="start">Yes</text>
 <rect x="116" y="724" width="700" height="70" rx="0" fill="#E3F6F1" stroke="#006E69" stroke-width="2">
 </rect>
-<text x="466" y="765.93" font-size="21" fill="#112E45" font-weight="600" text-anchor="middle">Record approval and update the status atomically</text>
+<text x="466" y="765.93" font-size="21" fill="#112E45" font-weight="600" text-anchor="middle">Record event and apply approval in one transaction</text>
 <path d="M466 195V219" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr0)">
 </path>
 <path d="M466 281V311" fill="none" stroke="#006E69" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arr0)">
